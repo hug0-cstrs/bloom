@@ -1,0 +1,72 @@
+import { TZDate } from "@date-fns/tz";
+import { addDays, format, getISODay, startOfISOWeek } from "date-fns";
+import { fr } from "date-fns/locale/fr";
+
+/** Une journée dans le fuseau de l'utilisatrice, au format `YYYY-MM-DD`. */
+export type LocalDate = string;
+export type PartOfDay = "morning" | "afternoon" | "evening" | "night";
+
+export const DEFAULT_TIMEZONE = "Europe/Paris";
+
+const ISO_DATE = "yyyy-MM-dd";
+
+function inTimeZone(instant: Date | string | number, timeZone: string): TZDate {
+  const date = new TZDate(new Date(instant).getTime(), timeZone);
+  if (Number.isNaN(date.getTime())) throw new RangeError("Invalid instant or time zone");
+  return date;
+}
+
+/**
+ * Les calculs sur une journée se font en UTC : ni le fuseau du serveur ni un
+ * changement d'heure ne peuvent décaler le résultat.
+ */
+function parseLocalDate(date: LocalDate): TZDate {
+  const parsed = new TZDate(`${date}T00:00:00Z`, "UTC");
+  if (Number.isNaN(parsed.getTime()) || format(parsed, ISO_DATE) !== date) {
+    throw new RangeError("Invalid local date, expected YYYY-MM-DD");
+  }
+  return parsed;
+}
+
+/** Journée à laquelle appartient un instant, dans le fuseau donné. */
+export function toLocalDate(instant: Date | string | number, timeZone: string): LocalDate {
+  return format(inTimeZone(instant, timeZone), ISO_DATE);
+}
+
+export function todayLocal(timeZone: string, now: Date = new Date()): LocalDate {
+  return toLocalDate(now, timeZone);
+}
+
+export function addLocalDays(date: LocalDate, amount: number): LocalDate {
+  return format(addDays(parseLocalDate(date), amount), ISO_DATE);
+}
+
+/** Les 7 jours de la semaine de `date`, du lundi au dimanche. */
+export function weekDays(date: LocalDate): LocalDate[] {
+  const monday = startOfISOWeek(parseLocalDate(date));
+  return Array.from({ length: 7 }, (_, index) => format(addDays(monday, index), ISO_DATE));
+}
+
+/** Jour de la semaine : 1 = lundi, 7 = dimanche. */
+export function isoDow(date: LocalDate): number {
+  return getISODay(parseLocalDate(date));
+}
+
+/** « mardi 14 avril », « vendredi 1er mai » */
+export function formatLongFr(date: LocalDate): string {
+  return format(parseLocalDate(date), "EEEE do MMMM", { locale: fr });
+}
+
+/** « 14 avr. » */
+export function formatShortFr(date: LocalDate): string {
+  return format(parseLocalDate(date), "d MMM", { locale: fr });
+}
+
+/** Moment de la journée, selon les tranches de `docs/CONTENT.md` § 3. */
+export function partOfDay(instant: Date | string | number, timeZone: string): PartOfDay {
+  const hour = inTimeZone(instant, timeZone).getHours();
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 18) return "afternoon";
+  if (hour >= 18 && hour < 23) return "evening";
+  return "night";
+}

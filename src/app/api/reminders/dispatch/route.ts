@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { getCronSecret } from "@/lib/env.server";
 import { sendPush } from "@/lib/push/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -8,10 +9,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * Réserve les rappels dus de façon atomique, puis envoie les notifications.
  */
 export async function POST(request: Request) {
-  const expected = `Bearer ${process.env.CRON_SECRET ?? ""}`;
+  const expected = `Bearer ${getCronSecret()}`;
   const received = request.headers.get("authorization") ?? "";
   const authorized =
-    process.env.CRON_SECRET &&
     expected.length === received.length &&
     timingSafeEqual(Buffer.from(expected), Buffer.from(received));
   if (!authorized) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
