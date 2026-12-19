@@ -1,0 +1,273 @@
+# Bloom — Architecture
+
+## 1. Vue d'ensemble
+
+```
+iPhone (PWA installée) / navigateur desktop
+        │  HTTPS
+        ▼
+Next.js 16 sur Vercel ─────────────── public/sw.js (offline + push)
+  · proxy.ts : refresh de session Supabase
+  · Server Components : lectures (sous <Suspense>)
+  · Server Actions : mutations (Zod + getClaims)
+  · Route Handlers : /api/push/subscribe, /api/reminders/dispatch
+        │
+        ▼
+Supabase (région Europe)
+  · Auth (e-mail + mot de passe)
+  · Postgres + RLS (une ligne = une utilisatrice)
+  · Storage (bucket privé « inspiration », V2)
+  · pg_cron ── chaque minute ──► POST /api/reminders/dispatch ──► Web Push ──► iPhone
+```
+
+## 2. Arborescence cible
+
+```
+src/
+├── app/
+│   ├── (auth)/connexion/            # page de connexion (publique)
+│   ├── (auth)/mot-de-passe/         # mot de passe oublié / nouveau
+│   ├── (app)/                       # tout ce qui exige d'être connectée
+│   │   ├── layout.tsx               # AppShell : TabBar mobile + Sidebar desktop
+│   │   ├── page.tsx                 # Aujourd'hui  (/)
+│   │   ├── planning/
+│   │   ├── routines/  routines/[id]/  routines/[id]/lecture/
+│   │   ├── suivi/
+│   │   ├── journal/   journal/[id]/                     (V2)
+│   │   ├── univers/   inspiration/                      (V2)
+│   │   ├── grimoire/  grimoire/[rubrique]/[slug]/  grimoire/lune/   (V3)
+│   │   └── parametres/
+│   ├── api/push/subscribe/route.ts
+│   ├── api/reminders/dispatch/route.ts
+│   ├── offline/page.tsx
+│   ├── manifest.ts  icon.tsx  apple-icon.tsx
+│   ├── layout.tsx                   # html, polices, Providers
+│   └── globals.css                  # Tailwind + tokens des 3 thèmes
+├── features/                        # un dossier par domaine métier
+│   └── <feature>/                   # tasks, habits, routines, checkins, reminders, journal…
+│       ├── components/              # composants propres à la feature
+│       ├── actions.ts               # Server Actions ("use server")
+│       ├── queries.ts               # lectures serveur (server-only)
+│       ├── schemas.ts               # schémas Zod partagés client/serveur
+│       ├── logic.ts                 # fonctions pures (séries, calculs…)
+│       └── __tests__/
+├── components/
+│   ├── ui/                          # shadcn/ui (restylables, API conservée)
+│   ├── bloom/                       # design system Bloom (voir DESIGN.md)
+│   ├── providers/
+│   └── pwa/
+├── lib/
+│   ├── supabase/{client,server,admin,proxy}.ts + database.types.ts
+│   ├── push/{client,server,encoding}.ts
+│   ├── dates.ts                     # dates locales, fuseau (à créer en M0)
+│   ├── moon.ts                      # phase, signe, prochaines lunes (V1 pour Aujourd'hui)
+│   ├── motion.ts                    # presets d'animation (à créer en M0)
+│   ├── actions.ts                   # type ActionResult + helper authedAction (M0)
+│   └── themes.ts
+├── proxy.ts
+content/grimoire/<rubrique>/<slug>.mdx   # V3
+public/illustrations/<theme>/…           # illustrations par thème (WebP/AVIF)
+supabase/migrations/  supabase/seed.sql  supabase/snippets/
+```
+
+**Règle** : une feature n'importe jamais les `actions.ts` ou `queries.ts` d'une autre feature. Ce qui est partagé remonte dans `lib/` ou `components/bloom/`.
+
+## 3. Routing et protection
+
+- Les URL sont **en français** et lisibles : `/`, `/planning`, `/routines`, `/suivi`, `/journal`, `/grimoire`, `/parametres`.
+- `src/proxy.ts` rafraîchit la session sur chaque requête. Il **redirige vers `/connexion`** si l'utilisatrice n'est pas connectée et que la route appartient à `(app)` (à ajouter en M0).
+- `(app)/layout.tsx` revérifie avec `getClaims()` (défense en profondeur).
+- **Chaque Server Action et chaque Route Handler revérifie l'auth.** Le proxy ne suffit pas.
+
+## 4. Lire des données
+
+Les lectures se font dans les **Server Components**, via `features/<x>/queries.ts`, sous `<Suspense>` avec un squelette : Cache Components est activé et les données sont personnelles.
+
+```tsx
+// app/(app)/page.tsx
+export default function TodayPage() {
+  return (
+    <>
+      <TodayHeader />                         {/* statique : date calculée côté client */}
+      <Suspense fallback={<PrioritiesSkeleton />}>
+        <Priorities />                        {/* async, lit Supabase */}
+      </Suspense>
+    </>
+  );
+}
+```
+
+```ts
+// features/tasks/queries.ts
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+
+export async function getTodayPriorities(localDate: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tasks")
+    .select("id, title, completed_at")
+    .eq("due_date", localDate)
+    .eq("is_priority", true)
+    .order("position");
+  if (error) throw error;          // capturé par error.tsx
+  return data;
+}
+```
+
+- **`"use cache"`** est réservé au contenu non personnel (fiches du grimoire, données de lune d'un jour donné), avec `cacheLife` adapté.
+- **TanStack Query** n'est **pas** le mode par défaut. Il sert aux listes chargées côté client (infinite scroll de l'inspiration) ou aux données à rafraîchir en arrière-plan.
+
+## 5. Modifier des données
+
+Toutes les mutations passent par des **Server Actions** typées, avec le même squelette :
+
+```ts
+// lib/actions.ts (M0)
+export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: string };
+```
+
+```ts
+// features/checkins/actions.ts
+"use server";
+import { refresh } from "next/cache";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import type { ActionResult } from "@/lib/actions";
+
+const SetMoodSchema = z.object({
+  date: z.iso.date(),
+  mood: z.enum(["soleil", "eclaircie", "nuageux", "pluie", "orage", "arc_en_ciel"]),
+});
+
+export async function setMood(input: z.input<typeof SetMoodSchema>): Promise<ActionResult> {
+  const parsed = SetMoodSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Données invalides" };
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) return { ok: false, error: "Session expirée, reconnecte-toi" };
+
+  const { error } = await supabase
+    .from("daily_checkins")
+    .upsert({ checkin_date: parsed.data.date, mood: parsed.data.mood }, { onConflict: "user_id,checkin_date" });
+  if (error) return { ok: false, error: "Impossible d'enregistrer ton humeur" };
+
+  refresh();
+  return { ok: true, data: undefined };
+}
+```
+
+- **Côté client**, utilise `useOptimistic` + `startTransition` pour un retour immédiat. En cas de `ok: false` : rollback, toast `sonner` avec le message, et le bouton « Réessayer » si pertinent.
+- Les messages d'erreur sont **en français, doux et actionnables**. Ne remonte jamais l'erreur brute de la base à l'interface.
+- Les **formulaires** utilisent les schémas Zod de `schemas.ts`, pour une validation identique côté client et côté serveur.
+
+## 6. Supabase : quel client, où
+
+| Contexte | Client | RLS |
+|---|---|---|
+| Composant client | `lib/supabase/client.ts` (`createBrowserClient`) | ✅ |
+| Server Component, Server Action, Route Handler | `lib/supabase/server.ts` | ✅ |
+| Proxy | `lib/supabase/proxy.ts` (`updateSession`) | ✅ |
+| Tâche système (dispatch des rappels, seed, admin) | `lib/supabase/admin.ts` | ❌ contourne la RLS |
+
+- **Types** : `pnpm db:types` après chaque migration. Les clients sont typés avec `Database` dès que le fichier existe.
+- Ne jamais exposer `SUPABASE_SECRET_KEY` côté client. Seules les variables `NEXT_PUBLIC_*` sont publiques.
+
+## 7. Authentification
+
+- **E-mail + mot de passe** (pas de magic link : le stockage de la PWA installée est séparé de celui de Safari sur iOS).
+- **Inscription publique désactivée** (Supabase › Authentication › « Allow new users to sign up » = off). Les comptes sont créés depuis le dashboard.
+- **Mot de passe oublié** : l'e-mail de réinitialisation ouvre Safari. La page `/mot-de-passe/nouveau` le dit clairement : « Une fois ton mot de passe changé, reviens dans Bloom depuis ton écran d'accueil ».
+- **Création du profil** : un trigger SQL `handle_new_user` crée la ligne `profiles`. Les modèles de routines et d'habitudes sont créés au premier passage dans l'onboarding (action `seedDefaults`, idempotente).
+
+## 8. Dates et fuseau horaire
+
+- Une **journée** = une date locale `YYYY-MM-DD` dans `profiles.timezone`.
+- `lib/dates.ts` (M0) expose : `todayLocal(tz)`, `toLocalDate(instant, tz)`, `weekDays(date)`, `formatLongFr(date)` (« mardi 14 avril »), `isoDow(date)` (1 = lundi).
+  Il repose sur `date-fns` + `@date-fns/tz` (dépendance à ajouter en M0).
+- **Toujours envoyer la date locale depuis l'app** dans les mutations. Ne jamais compter sur `current_date` en SQL (UTC).
+- Le **calcul des rappels** est fait par Postgres (`next_occurrence`, fuseau de la ligne). On ne le duplique pas en TypeScript.
+
+## 9. Notifications push
+
+```
+[Onboarding, app installée]  tap « Activer mes rappels »
+   → enablePushNotifications()  (lib/push/client.ts)
+   → Notification.requestPermission() → pushManager.subscribe(VAPID)
+   → POST /api/push/subscribe → push_subscriptions (RLS)
+
+[Création d'un rappel]  Server Action → reminders (trigger calcule next_fire_at)
+
+[pg_cron, chaque minute] → POST /api/reminders/dispatch (Bearer CRON_SECRET)
+   → rpc claim_due_reminders()  (verrouillage SKIP LOCKED, avance next_fire_at)
+   → web-push vers chaque abonnement → 404/410 = abonnement supprimé
+
+[iPhone]  sw.js « push » → showNotification → tap → « notificationclick » → ouvre l'URL
+```
+
+- `getPushSupport()` renvoie `needs-install` sur iOS hors mode installé : on affiche alors l'onboarding d'installation, jamais un bouton qui ne marcherait pas.
+- Le contenu d'une notification ne contient **jamais** de donnée intime (pas d'extrait de journal).
+- En dev, le push fonctionne sur Chrome desktop via `localhost`. Le test sur iPhone se fait sur l'URL de preview Vercel (HTTPS).
+
+## 10. PWA
+
+- `app/manifest.ts` : `display: standalone`, `lang: fr`, icônes générées.
+- `public/sw.js` est **écrit à la main** (Serwist est incompatible avec Cache Components). Rôle en V1 : page `/offline` + push. En V2 : mise en cache de la page Aujourd'hui pour une lecture hors ligne.
+- **Mise à jour** : `skipWaiting` + `clients.claim`. Incrémenter `CACHE_VERSION` à chaque modification du fichier.
+- **iOS** : `appleWebApp.capable`, `viewportFit: cover`, safe areas gérées dans `globals.css` et l'AppShell.
+
+## 11. Thèmes
+
+- `next-themes` avec `attribute="data-theme"` et les thèmes `clair-de-lune`, `jardin-enchante` et `nuit-etoilee`.
+- Les tokens sont dans `globals.css` (variables shadcn surchargées par thème + `--sky`, `--lavender`, `--mist`, `--gold`, `--orchid`).
+- **Synchronisation** : au changement, mise à jour de `profiles.theme` (Server Action). Au chargement, si le thème du profil diffère du thème local, on applique celui du profil.
+
+## 12. Contenu du grimoire (V3)
+
+- Les fiches sont des fichiers **MDX versionnés** : `content/grimoire/<rubrique>/<slug>.mdx`, avec un frontmatter typé et validé par Zod au build (voir `CONTENT.md`).
+- Le rendu passe par `@next/mdx` (dépendance à ajouter en V3), avec des composants MDX du design system (`<Precautions>`, `<Tradition>`, `<Correspondances>`).
+- Les **favoris** et **notes personnelles** sont en base (`grimoire_favorites`, `grimoire_notes`) et référencent le `slug`.
+
+## 13. Images et illustrations
+
+- Les illustrations sont dans `public/illustrations/<theme>/<nom>.webp`, avec des variantes par thème et des tailles adaptées (via `next/image`).
+- Les images de l'utilisatrice (V2) vont dans le bucket privé `inspiration`. Chemin : `<user_id>/<uuid>.webp`. Les policies Storage limitent l'accès à son propre dossier, et l'affichage passe par des URL signées.
+
+## 14. Erreurs, logs, observabilité
+
+- `error.tsx` par segment de `(app)` (illustration douce + « Réessayer »), et `global-error.tsx`.
+- Logs serveur sobres (`console.error` avec contexte technique), **sans donnée personnelle**.
+- Pas d'analytics tiers. Vercel Speed Insights est envisageable plus tard, avec accord.
+
+## 15. Tests
+
+| Niveau | Outil | Quoi |
+|---|---|---|
+| Unitaires | Vitest | `lib/dates`, `lib/moon`, `features/*/logic.ts` (séries, jardin, regroupements), schémas Zod |
+| Composants | Vitest + Testing Library | Interactions clés : cocher une habitude, météo intérieure, ajout rapide |
+| Base | SQL dans `supabase/tests/` (pgTAP, plus tard) | RLS : une utilisatrice ne voit pas les lignes d'une autre |
+| Manuel | iPhone réel | Installation, push, safe areas, animations (avant chaque fin de jalon) |
+
+Les tests vont dans `__tests__/` à côté du code, nommés `*.test.ts(x)`.
+
+## 16. Variables d'environnement
+
+| Variable | Public | Rôle |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | oui | URL du projet Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | oui | Clé publique (RLS appliquée) |
+| `SUPABASE_SECRET_KEY` | **non** | Clé secrète (admin), serveur uniquement |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | oui | Clé publique Web Push |
+| `VAPID_PRIVATE_KEY` | **non** | Clé privée Web Push |
+| `VAPID_SUBJECT` | non | `mailto:` de contact |
+| `CRON_SECRET` | **non** | Secret partagé avec pg_cron |
+| `NEXT_PUBLIC_SITE_URL` | oui | URL publique de l'app |
+
+## 17. Déploiement
+
+1. **Supabase cloud** en région Europe. Puis `pnpm exec supabase link` et `pnpm exec supabase db push`.
+2. **Vercel** : import du repo, variables d'environnement, domaine.
+3. Exécuter `supabase/snippets/schedule_reminders.sql` une fois (URL de prod + `CRON_SECRET`).
+4. Désactiver l'inscription publique, puis créer le compte de Laëthitia.
+5. Sur son iPhone : ouvrir dans Safari → Partager → Sur l'écran d'accueil → ouvrir Bloom → activer les rappels → notification de test.
