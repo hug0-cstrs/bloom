@@ -12,7 +12,7 @@ C'est un mélange de **planner lifestyle**, de **journal magique** et de **grimo
 
 ## 2. Utilisatrice
 
-**Laëthitia**, seule utilisatrice.
+**Laëthitia**, première utilisatrice et référence pour tous les choix. D'autres personnes pourront créer leur espace, entièrement isolé du sien.
 - **Appareils** : iPhone 16 ou 17, avec Bloom installée sur l'écran d'accueil (usage principal, plusieurs fois par jour). Ordinateur en usage secondaire (planification, journal, lecture du grimoire).
 - **Univers** : Clean Girl, Gym Girl, Wellness, magie, nature, cottagecore, ésotérisme (cristaux, lune, astrologie, tarot, plantes).
 - **Deux usages** à servir :
@@ -71,7 +71,8 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 - Je navigue entre les sections principales en un tap.
 
 **CA**
-- L'auth se fait par e-mail + mot de passe, avec une session persistante (refresh automatique via le proxy). Il n'y a **pas d'inscription publique** : les comptes sont créés par l'admin.
+- L'auth se fait par e-mail + mot de passe, avec une session persistante (refresh automatique via le proxy).
+- Écrans `/inscription` et `/inscription/verification` conformes aux maquettes : le compte n'est utilisable qu'une fois l'**e-mail confirmé**.
 - Écran `/connexion` soigné, avec messages d'erreur en français et lien « Mot de passe oublié ».
 - Si Bloom est ouverte dans Safari iOS hors mode installé, un **onboarding d'installation** en 3 étapes illustrées s'affiche. Il peut être fermé et revient plus tard.
 - **Navigation mobile** : barre d'onglets flottante (Aujourd'hui · Planning · ＋ · Journal · Grimoire). En V1, Journal et Grimoire affichent un état « bientôt » élégant.
@@ -249,3 +250,4 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 | Q7 | Inspiration : import Pinterest souhaité ? | Non, import depuis la photothèque seulement |
 | Q8 | Le nom « Bloom » est-il définitif ? Y a-t-il une échéance ? | Oui ; pas d'échéance connue |
 | Q9 | Style d'illustration définitif (aquarelle, gouache, trait fin) ? | Aquarelle, comme l'image de référence |
+| Q10 | Code d'invitation : obligatoire (seules les personnes invitées s'inscrivent) ou facultatif (n'importe qui peut s'inscrire) ? La maquette indique « Optionnel ». | Obligatoire, à confirmer avant M0.6 |

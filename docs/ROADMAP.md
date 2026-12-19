@@ -5,7 +5,7 @@
 > - Un **lot** (`M0.1`, `M0.2`…) = une **branche** = une **PR**. On prend le premier lot non coché du jalon en cours.
 > - Une case est cochée dans la PR qui réalise la tâche, jamais avant que ce soit vérifié.
 > - Un jalon est clos quand tous ses lots sont cochés **et** que sa « Définition de terminé » est remplie.
-> - 🔒 = sécurité · 🧪 = test exigé · 📱 = vérification sur un vrai iPhone · ⚖️ = dépend d'une décision (voir « Décisions à valider »)
+> - 🔒 = sécurité · 🧪 = test exigé · 📱 = vérification sur un vrai iPhone · ⚖️ = dépend d'une décision (voir « Décisions »)
 
 **Jalon en cours : M0 · Fondations**
 
@@ -23,24 +23,25 @@
 - [x] État initial vérifié : `pnpm check` et `pnpm build` verts, `pnpm audit` sans vulnérabilité connue
 - [x] Export de 26 maquettes sur 27 dans `docs/design/stitch/`, et de 25 aquarelles dans `illustrations/`
 - [ ] Exporter « Mes univers » à la main depuis Stitch (plus de 16 Mo, refusé par l'API) → `univers.webp`
-- [ ] Valider les décisions ci-dessous
+- [x] Décisions A1, A2, A3 et A10 validées
+- [ ] Valider les autres décisions, au plus tard au lot concerné
 
-## Décisions à valider ⚖️
+## Décisions ⚖️
 
 Les lots sont écrits avec la **recommandation** pour hypothèse. Une fois tranchée, la décision passe dans `DECISIONS.md`.
 
 | # | Sujet | Constat | Recommandation |
 |---|---|---|---|
-| A1 | Inscription | PRD et D6 : pas d'inscription publique. Maquettes : écran d'inscription avec code « optionnel » | Aucune inscription, compte créé par l'admin. « Créer mon espace » et « Vérifie ton e-mail » sont abandonnés |
-| A2 | Hydratation | Deux sources de vérité : `daily_checkins.water_glasses` et l'habitude « Hydratation » | Une seule : l'habitude, repérée par `habits.metric = 'water'`. `water_glasses` est supprimée |
-| A3 | Paramètres de la maquette | « Sauvegarde iCloud » est impossible en PWA, « Stockage local chiffré » serait inexact | Les retirer, garder l'export JSON |
+| A1 | Inscription | PRD et D6 : pas d'inscription publique. Maquettes : écran d'inscription avec code « optionnel » | ✅ **Validé** : inscription comme sur la maquette, car d'autres personnes pourront utiliser Bloom (D11). Reste à trancher : code d'invitation obligatoire ou non (PRD Q10) |
+| A2 | Hydratation | Deux sources de vérité : `daily_checkins.water_glasses` et l'habitude « Hydratation » | ✅ **Validé** (D12) : une seule, l'habitude, repérée par `habits.metric = 'water'`. `water_glasses` est supprimée |
+| A3 | Paramètres de la maquette | « Sauvegarde iCloud » est impossible en PWA, « Stockage local chiffré » serait inexact | ✅ **Validé** (D13) : les retirer, export JSON dès la V1 |
 | A4 | Verrouillage du journal (Face ID) | Envisageable avec WebAuthn, absent du PRD | V2, lot M8.5 |
 | A5 | Journal : photos et mots-clés | Présents dans la maquette, absents du schéma et du PRD | V2, lot M8.4 |
 | A6 | Rappels « toutes les 2 h » et rappels lunaires | Présents dans la maquette, le schéma ne gère que l'horaire fixe | Intervalle en V1 (M5.1), lune en V3 (M16.3) |
 | A7 | Thèmes | V1 = Clair de lune seul, mais les 3 thèmes sont déjà dessinés | Un seul thème livré en V1, composants codés pour les trois |
-| A8 | E-mails (mot de passe oublié) | Le service d'e-mail intégré de Supabase n'est pas prévu pour la production | Brancher un fournisseur SMTP avant la mise en ligne |
+| A8 | E-mails (mot de passe oublié) | Le service d'e-mail intégré de Supabase n'est pas prévu pour la production | Boîte de test locale pendant le développement, puis Resend branché en SMTP dans Supabase une fois le domaine acheté. Nodemailer n'est pas nécessaire |
 | A9 | Sauvegardes | Perdre un journal intime serait irréparable | `pg_dump` chiffré et planifié, restauration testée, quelle que soit l'offre Supabase |
-| A10 | Dépendances à ajouter | Règle 12 : accord requis | `@date-fns/tz` ; en développement `@playwright/test` et `@axe-core/playwright` |
+| A10 | Dépendances à ajouter | Règle 12 : accord requis | ✅ **Validé** (D14) : `@date-fns/tz` ; en développement `@playwright/test` et `@axe-core/playwright` |
 | A11 | Questions produit Q1 à Q9 | Voir `PRD.md` § 10 | À poser à Laëthitia avant M8, rien ne bloque la V1 |
 
 ## Constats de l'audit initial
@@ -69,7 +70,7 @@ Chaque constat est rattaché au lot qui le corrige.
 
 **Outillage**
 
-- [ ] `supabase/.temp/` est versionné, SVG de démonstration inutiles, `@types/node` 20 pour Node 24 → M0.1
+- [x] `supabase/.temp/` est versionné, SVG de démonstration inutiles, `@types/node` 20 pour Node 24 → M0.1
 
 ---
 
@@ -79,14 +80,14 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M0.1 · Dépôt, CI et hygiène — `chore/repo-foundations`
 
-- [ ] GitHub Actions : lint, types, tests et build en jobs parallèles, sur chaque PR
-- [ ] 🔒 Actions épinglées par SHA, `permissions: contents: read`, `pnpm audit` et détection de secrets
-- [ ] Dependabot (npm et actions), groupé et hebdomadaire
-- [ ] Modèle de PR : objectif, captures, checklist sécurité et design
-- [ ] 🔒 Protection de `main` : PR et CI obligatoires, push forcé interdit (selon l'offre GitHub pour un dépôt privé)
-- [ ] Nettoyage : `supabase/.temp`, SVG de démonstration, `@types/node` 24
+- [x] GitHub Actions : lint, format, types, tests et build en jobs parallèles, sur chaque PR
+- [x] 🔒 Actions épinglées par SHA, `permissions: contents: read`, `pnpm audit` et détection de secrets
+- [x] Dependabot (npm et actions), groupé et hebdomadaire
+- [x] Modèle de PR : objectif, captures, checklist sécurité et design
+- [ ] 🔒 Protection de `main` : PR et CI obligatoires, push forcé interdit. **Bloqué** : GitHub la réserve aux dépôts publics ou à l'offre Pro
+- [x] Nettoyage : `supabase/.temp`, SVG de démonstration, `@types/node` 24
 
-### M0.2 · Bibliothèque commune — `feat/core-lib` ⚖️ A10
+### M0.2 · Bibliothèque commune — `feat/core-lib`
 
 - [ ] 🧪 `lib/dates.ts` : `todayLocal`, `toLocalDate`, `weekDays`, `formatLongFr`, `isoDow`, `partOfDay` ; passage à minuit, heure d'été et d'hiver
 - [ ] 🧪 `lib/typography.ts` : `fr()` (espaces insécables, guillemets, apostrophes)
@@ -94,7 +95,7 @@ Chaque constat est rattaché au lot qui le corrige.
 - [ ] 🧪 🔒 `lib/env.ts` : variables validées par Zod, secrets inaccessibles côté client
 - [ ] 🧪 🔒 `lib/actions.ts` : `ActionResult` et `authedAction(schema, handler)` (Zod → `getClaims()` → handler → erreur en français)
 
-### M0.3 · Base de données durcie — `feat/db-hardening` ⚖️ A1, A2
+### M0.3 · Base de données durcie — `feat/db-hardening`
 
 - [ ] Supabase local opérationnel, `pnpm db:types` généré, clients typés avec `Database`
 - [ ] Migration : suppression des `default current_date`
@@ -102,8 +103,8 @@ Chaque constat est rattaché au lot qui le corrige.
 - [ ] 🔒 Migration : longueurs maximales, `mood` contraint, `reminders.url` limité aux chemins internes
 - [ ] Migration : `habits.metric`, suppression de `water_glasses`, incrément atomique (aucun « +1 » perdu)
 - [ ] Migration : `routine_steps.description`, `routines.scheduled_time` et `days_of_week` (horaires affichés dans Planning et Paramètres)
-- [ ] 🔒 `config.jsonc` : inscription fermée, 12 caractères minimum, ré-authentification pour changer de mot de passe
-- [ ] 🧪 🔒 Tests pgTAP : une utilisatrice ne lit, ne modifie et ne référence jamais les lignes d'une autre, table par table ; `anon` n'a accès à rien
+- [ ] 🔒 `config.jsonc` : e-mail confirmé obligatoire, 12 caractères minimum (la maquette dit 8), ré-authentification pour changer de mot de passe
+- [ ] 🧪 🔒 Tests pgTAP : une utilisatrice ne lit, ne modifie et ne référence jamais les lignes d'une autre, table par table ; `anon` n'a accès à rien ; exécutés dans la CI
 - [ ] `seed.sql` : utilisatrice de démo et 7 jours de données réalistes
 - [ ] `DATA_MODEL.md` à jour
 
@@ -130,6 +131,10 @@ Chaque constat est rattaché au lot qui le corrige.
 ### M0.6 · Authentification — `feat/auth` ⚖️ A1
 
 - [ ] `/connexion` : maquette, erreurs en français, compatible avec le gestionnaire de mots de passe iOS
+- [ ] `/inscription` : prénom, e-mail, mot de passe avec robustesse, confirmation, code d'invitation, consentement
+- [ ] `/inscription/verification` : « Vérifie ton e-mail », renvoi limité dans le temps
+- [ ] 🧪 🔒 Code d'invitation vérifié côté serveur, protection anti-robots
+- [ ] Première version de la politique de confidentialité, liée depuis l'inscription
 - [ ] `/mot-de-passe` et `/mot-de-passe/nouveau`, avec le message de retour vers l'app installée
 - [ ] 🧪 🔒 Réponse identique que l'e-mail existe ou non, limitation des tentatives vérifiée
 - [ ] 🧪 🔒 Redirection du proxy vers `/connexion`, revérification côté serveur dans `(app)`, aucune redirection ouverte
@@ -252,7 +257,7 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ## M6 · Profil et paramètres (F14)
 
-### M6.1 · Profil et réglages — `feat/settings` ⚖️ A3
+### M6.1 · Profil et réglages — `feat/settings`
 
 - [ ] Profil, statistiques, prénom, fuseau, horaires des routines, rappels
 - [ ] 🧪 🔒 Changement de mot de passe et d'e-mail avec ré-authentification
@@ -276,7 +281,7 @@ Chaque constat est rattaché au lot qui le corrige.
 ### M7.2 · Production — `chore/production` ⚖️ A8, A9
 
 - [ ] Supabase en Europe, migrations appliquées, advisors de sécurité sans alerte
-- [ ] 🔒 Inscription désactivée, SMTP configuré, URL de redirection limitées au domaine
+- [ ] 🔒 Nom de domaine acheté, SMTP configuré et domaine vérifié, URL de redirection limitées au domaine
 - [ ] 🔒 Vercel : secrets par environnement, previews protégées et reliées à une base distincte
 - [ ] pg_cron actif, alerte si le dispatch cesse de répondre
 - [ ] 🔒 Sauvegarde chiffrée automatique et **restauration testée**
