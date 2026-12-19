@@ -1,8 +1,11 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCronSecret } from "@/lib/env.server";
+import { logError } from "@/lib/log";
 import { sendPush } from "@/lib/push/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+
+const sha256 = (value: string) => createHash("sha256").update(value).digest();
 
 /**
  * Appelée chaque minute par pg_cron (voir supabase/snippets/schedule_reminders.sql).
@@ -11,14 +14,16 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export async function POST(request: Request) {
   const expected = `Bearer ${getCronSecret()}`;
   const received = request.headers.get("authorization") ?? "";
-  const authorized =
-    expected.length === received.length &&
-    timingSafeEqual(Buffer.from(expected), Buffer.from(received));
+  // Comparer des empreintes : durée constante, quelle que soit la longueur reçue.
+  const authorized = timingSafeEqual(sha256(expected), sha256(received));
   if (!authorized) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
   const supabase = createAdminClient();
   const { data: reminders, error } = await supabase.rpc("claim_due_reminders", { p_limit: 100 });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    logError("Claiming reminders failed", error);
+    return NextResponse.json({ error: "Erreur interne" }, { status: 500 });
+  }
   if (!reminders?.length) return NextResponse.json({ sent: 0 });
 
   const userIds = [...new Set(reminders.map((r) => r.user_id))];

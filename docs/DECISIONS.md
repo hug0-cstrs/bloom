@@ -75,3 +75,13 @@
 
 ### D19 — Ports Supabase propres à Bloom · 2026-12
 - **Décision** : ports locaux 5532x au lieu de 5432x, pour tourner en même temps qu'un autre projet Supabase. Realtime, Edge Functions et Analytics sont coupés en local, car inutilisés.
+
+### D20 — CSP stricte avec nonce, sans page prérendue · 2026-12
+- **Décision** : `src/proxy.ts` génère un nonce par requête ; seuls les scripts qui le portent s'exécutent. Le layout racine lit ce nonce et déclare `instant = false`.
+- **Pourquoi** : Bloom contient un journal intime. Sans nonce, il faudrait `script-src 'unsafe-inline'`, qui laisse passer un script injecté. SRI est expérimental et ne couvre pas les scripts en ligne que Next.js écrit dans chaque page.
+- **Conséquences** : le premier chargement passe toujours par le serveur (pas de HTML servi par le CDN), et `instant = false` coupe le contrôle automatique du squelette statique. Les règles `<Suspense>` + squelette et `"use cache"` restent valables. À mesurer sur iPhone une fois l'app en ligne.
+- **Limite** : `style-src` garde `'unsafe-inline'`, car Motion et Sonner écrivent des styles en ligne.
+
+### D21 — Session illisible par le navigateur · 2026-12
+- **Décision** : cookies Supabase en `httpOnly`, et `lib/supabase/client.ts` supprimé.
+- **Conséquences** : toute lecture ou écriture Supabase passe par le serveur (Server Components, Server Actions, Route Handlers). Un envoi direct de fichier vers Storage utilisera une URL signée créée par le serveur.

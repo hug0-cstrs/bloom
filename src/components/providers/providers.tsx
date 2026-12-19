@@ -7,7 +7,7 @@ import { useState, type ReactNode } from "react";
 import { DEFAULT_THEME, THEMES } from "@/lib/themes";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({ nonce, children }: { nonce?: string; children: ReactNode }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -19,6 +19,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <ThemeProvider
+      nonce={nonce}
       attribute="data-theme"
       defaultTheme={DEFAULT_THEME}
       themes={THEMES.map((t) => t.id)}
@@ -26,7 +27,7 @@ export function Providers({ children }: { children: ReactNode }) {
       disableTransitionOnChange
     >
       <QueryClientProvider client={queryClient}>
-        <MotionConfig reducedMotion="user">
+        <MotionConfig reducedMotion="user" nonce={nonce}>
           {children}
           <RegisterServiceWorker />
         </MotionConfig>

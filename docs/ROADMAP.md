@@ -51,10 +51,10 @@ Chaque constat est rattaché au lot qui le corrige.
 **Sécurité et données**
 
 - [x] 🔒 Les tables enfants peuvent référencer la ligne d'une autre utilisatrice (`habit_logs.habit_id`, `routine_steps.routine_id`, `routine_completions.routine_id`) : la clé étrangère ne passe pas par la RLS → M0.3
-- [ ] 🔒 `reminders.url` accepte n'importe quelle adresse et le service worker l'ouvre telle quelle → M0.3 et M0.4
-- [ ] 🔒 `push/subscribe` accepte n'importe quelle URL, que le serveur appellera ensuite (SSRF, compte connecté requis) → M0.4
-- [ ] 🔒 Les routes API renvoient le message d'erreur brut de la base → M0.4
-- [ ] 🔒 Aucun en-tête de sécurité configuré (CSP, anti-iframe, HSTS…) → M0.4
+- [x] 🔒 `reminders.url` accepte n'importe quelle adresse et le service worker l'ouvre telle quelle → M0.3 et M0.4
+- [x] 🔒 `push/subscribe` accepte n'importe quelle URL, que le serveur appellera ensuite (SSRF, compte connecté requis) → M0.4
+- [x] 🔒 Les routes API renvoient le message d'erreur brut de la base → M0.4
+- [x] 🔒 Aucun en-tête de sécurité configuré (CSP, anti-iframe, HSTS…) → M0.4
 - [x] 🔒 Supabase local : inscription ouverte, mot de passe de 6 caractères, changement sans ré-authentification → M0.3
 - [x] 🔒 Textes sans longueur maximale (notes, journal, corps des rappels), `journal_entries.mood` sans contrainte → M0.3
 - [x] `default current_date` (UTC) sur trois tables → M0.3
@@ -111,12 +111,12 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M0.4 · Sécurité applicative — `feat/app-security`
 
-- [ ] 🔒 En-têtes : CSP, `frame-ancestors 'none'`, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`
-- [ ] 🔒 CSP compatible avec Cache Components : les nonces sont incompatibles avec le prérendu partiel (doc Next.js) ; évaluer SRI et documenter le compromis dans `DECISIONS.md`
-- [ ] 🧪 🔒 `push/subscribe` : liste blanche des services push (Apple, Google, Mozilla, Microsoft), HTTPS, tailles bornées
-- [ ] 🧪 🔒 Service worker : seules les URL de même origine sont ouvertes
-- [ ] 🧪 🔒 Erreurs génériques côté client, logs serveur sans donnée personnelle
-- [ ] 🔒 Cookies de session : évaluer `httpOnly` (aucune lecture Supabase depuis le navigateur n'est prévue en V1)
+- [x] 🔒 En-têtes : CSP, `frame-ancestors 'none'`, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`
+- [x] 🔒 CSP compatible avec Cache Components : les nonces sont incompatibles avec le prérendu partiel (doc Next.js) ; nonces retenus, SRI écarté, compromis documenté (D20)
+- [x] 🧪 🔒 `push/subscribe` : liste blanche des services push (Apple, Google, Mozilla, Microsoft), HTTPS, tailles bornées
+- [x] 🧪 🔒 Service worker : seules les URL de même origine sont ouvertes
+- [x] 🧪 🔒 Erreurs génériques côté client, logs serveur sans donnée personnelle
+- [x] 🔒 Cookies de session : `httpOnly`, Supabase uniquement côté serveur (D21)
 
 ### M0.5 · Design system — `feat/design-system`
 

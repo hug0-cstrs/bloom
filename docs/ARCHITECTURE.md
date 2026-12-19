@@ -57,8 +57,9 @@ src/
 │   ├── providers/
 │   └── pwa/
 ├── lib/
-│   ├── supabase/{client,server,admin,proxy}.ts + database.types.ts
-│   ├── push/{client,server,encoding}.ts
+│   ├── supabase/{server,admin,proxy,cookies}.ts + database.types.ts
+│   ├── push/{client,server,encoding,endpoint}.ts
+│   ├── csp.ts  log.ts               # politique CSP, logs sans donnée personnelle
 │   ├── dates.ts                     # dates locales, fuseau
 │   ├── env.ts  env.server.ts        # variables d'environnement validées
 │   ├── typography.ts                # fr() : typographie française
@@ -77,7 +78,7 @@ supabase/migrations/  supabase/seed.sql  supabase/snippets/
 ## 3. Routing et protection
 
 - Les URL sont **en français** et lisibles : `/`, `/planning`, `/routines`, `/suivi`, `/journal`, `/grimoire`, `/parametres`.
-- `src/proxy.ts` rafraîchit la session sur chaque requête. Il **redirige vers `/connexion`** si l'utilisatrice n'est pas connectée et que la route appartient à `(app)` (à ajouter en M0).
+- `src/proxy.ts` pose la CSP et son nonce (D20) et rafraîchit la session sur chaque requête. Les autres en-têtes de sécurité sont dans `next.config.ts`. Il **redirige vers `/connexion`** si l'utilisatrice n'est pas connectée et que la route appartient à `(app)` (à ajouter en M0).
 - `(app)/layout.tsx` revérifie avec `getClaims()` (défense en profondeur).
 - **Chaque Server Action et chaque Route Handler revérifie l'auth.** Le proxy ne suffit pas.
 
@@ -150,7 +151,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 
 | Contexte | Client | RLS |
 |---|---|---|
-| Composant client | `lib/supabase/client.ts` (`createBrowserClient`) | ✅ |
+| Composant client | aucun : les cookies de session sont `httpOnly` (D21) | — |
 | Server Component, Server Action, Route Handler | `lib/supabase/server.ts` | ✅ |
 | Proxy | `lib/supabase/proxy.ts` (`updateSession`) | ✅ |
 | Tâche système (dispatch des rappels, seed, admin) | `lib/supabase/admin.ts` | ❌ contourne la RLS |
@@ -192,6 +193,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 ```
 
 - `getPushSupport()` renvoie `needs-install` sur iOS hors mode installé : on affiche alors l'onboarding d'installation, jamais un bouton qui ne marcherait pas.
+- **Adresses autorisées** : `lib/push/endpoint.ts` n'accepte que les services d'Apple, Google, Mozilla et Microsoft, à l'abonnement et à l'envoi. `sw.js` n'ouvre que des pages de Bloom.
 - Le contenu d'une notification ne contient **jamais** de donnée intime (pas d'extrait de journal).
 - En dev, le push fonctionne sur Chrome desktop via `localhost`. Le test sur iPhone se fait sur l'URL de preview Vercel (HTTPS).
 
@@ -222,7 +224,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 ## 14. Erreurs, logs, observabilité
 
 - `error.tsx` par segment de `(app)` (illustration douce + « Réessayer »), et `global-error.tsx`.
-- Logs serveur sobres (`console.error` avec contexte technique), **sans donnée personnelle**.
+- Logs serveur : toujours `logError(contexte, error)` de `lib/log.ts` (nom, code et statut seulement), **sans donnée personnelle**.
 - Pas d'analytics tiers. Vercel Speed Insights est envisageable plus tard, avec accord.
 
 ## 15. Tests

@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { logError } from "@/lib/log";
+import { isAllowedPushEndpoint } from "@/lib/push/endpoint";
 import { createClient } from "@/lib/supabase/server";
 
 const SubscriptionSchema = z.object({
-  endpoint: z.url(),
-  keys: z.object({ p256dh: z.string().min(1), auth: z.string().min(1) }),
+  endpoint: z.string().refine(isAllowedPushEndpoint),
+  // Clé publique P-256 (65 octets) et secret (16 octets), en base64url
+  keys: z.object({
+    p256dh: z.string().regex(/^[\w-]{87}=?$/),
+    auth: z.string().regex(/^[\w-]{22}(==)?$/),
+  }),
 });
 
 export async function POST(request: Request) {
@@ -21,11 +27,14 @@ export async function POST(request: Request) {
       endpoint,
       p256dh: keys.p256dh,
       auth: keys.auth,
-      user_agent: request.headers.get("user-agent"),
+      user_agent: request.headers.get("user-agent")?.slice(0, 512),
     },
     { onConflict: "endpoint" },
   );
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    logError("Push subscription failed", error);
+    return NextResponse.json({ error: "Enregistrement impossible" }, { status: 500 });
+  }
 
   return NextResponse.json({ ok: true });
 }

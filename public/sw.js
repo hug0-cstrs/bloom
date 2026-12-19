@@ -3,8 +3,19 @@
  * - Réception des notifications Web Push (iOS 16.4+ une fois l'app installée)
  * Incrémente CACHE_VERSION à chaque changement de ce fichier.
  */
-const CACHE_VERSION = "bloom-v1";
+const CACHE_VERSION = "bloom-v2";
 const OFFLINE_URL = "/offline";
+
+/* Une notification n'ouvre qu'une page de Bloom, jamais un autre site. */
+function toInternalUrl(url) {
+  const { origin } = self.location;
+  try {
+    const target = new URL(typeof url === "string" ? url : "/", origin);
+    return target.origin === origin ? target.href : origin + "/";
+  } catch {
+    return origin + "/";
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -57,14 +68,14 @@ self.addEventListener("push", (event) => {
       body: data.body || "",
       icon: "/icon/small",
       tag: data.tag,
-      data: { url: data.url || "/" },
+      data: { url: toInternalUrl(data.url) },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || "/";
+  const url = toInternalUrl(event.notification.data && event.notification.data.url);
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
