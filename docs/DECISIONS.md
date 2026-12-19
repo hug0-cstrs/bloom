@@ -1,0 +1,43 @@
+# Bloom — Journal des décisions
+
+> Décisions structurantes déjà prises. **Ne pas les remettre en cause sans m'en parler.**
+> Pour en ajouter une : date, contexte, décision, conséquences. 5 lignes maximum.
+
+### D1 — PWA plutôt qu'app native · 2026-12
+- **Contexte** : une seule utilisatrice sur iPhone, pas de publication sur l'App Store.
+- **Décision** : PWA installée sur l'écran d'accueil. Le Web Push est supporté sur iOS 16.4+ en mode installé.
+- **Conséquences** : pas de widgets, pas d'accès à l'app Santé, pas de retour haptique. Capacitor reste une porte de sortie si un besoin natif devient indispensable.
+
+### D2 — Next.js 16 + Supabase · 2026-12
+- **Décision** : Next.js (App Router, Server Components, Server Actions) hébergé sur Vercel, Supabase pour Auth, Postgres, RLS et Storage.
+- **Conséquences** : toute la sécurité des données repose sur la RLS, à tester à chaque nouvelle table.
+
+### D3 — Cache Components activé · 2026-12
+- **Décision** : garder le réglage par défaut de Next.js 16.
+- **Conséquences** : les données personnelles sont rendues sous `<Suspense>`, et `"use cache"` est réservé au contenu non personnel.
+
+### D4 — Service worker écrit à la main · 2026-12
+- **Contexte** : la route de Serwist pour Turbopack exporte `dynamic` et `revalidate`, incompatibles avec Cache Components.
+- **Décision** : `public/sw.js` maison (page hors ligne + push), volontairement minimal.
+
+### D5 — Rappels planifiés par Postgres · 2026-12
+- **Décision** : `next_fire_at` est calculé en SQL (fuseau de l'utilisatrice). pg_cron appelle `/api/reminders/dispatch` chaque minute, et `claim_due_reminders` réserve atomiquement les rappels.
+- **Pourquoi** : le cron de Vercel en offre gratuite ne descend pas à la minute. Le verrouillage évite les doublons.
+
+### D6 — Auth par e-mail et mot de passe · 2026-12
+- **Contexte** : sur iOS, la PWA installée a son propre stockage. Un magic link s'ouvre dans Safari, pas dans l'app.
+- **Décision** : e-mail + mot de passe, inscription publique désactivée.
+
+### D7 — Polices auto-hébergées · 2026-12
+- **Décision** : `next/font/local` + `@fontsource-variable` (Fraunces, Inter).
+- **Pourquoi** : build sans réseau, aucune requête vers Google (confidentialité).
+
+### D8 — Journal unifié · 2026-12
+- **Décision** : un seul journal avec des types d'entrées (humeur, gratitude, rêve, intention, tirage…), au lieu de « Mon journal » et « Journal spirituel » séparés.
+
+### D9 — Trois thèmes, Clair de lune par défaut · 2026-12
+- **Décision** : Clair de lune (nouvelle palette bleue), Jardin enchanté (rose poudré et sauge), Nuit étoilée (sombre). Seul Clair de lune est en V1.
+- **À confirmer** avec Laëthitia (PRD Q1).
+
+### D10 — Grimoire en MDX versionné · 2026-12
+- **Décision** : les fiches sont des fichiers MDX dans le repo (relecture et historique via git). Les favoris et notes sont en base.

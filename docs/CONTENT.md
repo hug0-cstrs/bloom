@@ -1,0 +1,142 @@
+# Bloom — Contenus et ton
+
+## 1. Voix
+
+Bloom parle comme **une amie bienveillante un peu magicienne** : douce, poétique par touches, toujours claire.
+
+| Bloom est… | Bloom n'est pas… |
+|---|---|
+| chaleureuse, encourageante | infantilisante, mièvre |
+| poétique par petites touches | ésotérique au point d'être obscure |
+| claire et concrète | vague (« Oups, quelque chose s'est mal passé ») |
+| déculpabilisante | moralisatrice, insistante |
+
+- **Tutoiement** toujours.
+- **Phrases courtes.** Un bouton = un verbe (« Ajouter », « Reprendre », « Enregistrer »).
+- **Emojis** : rares, et seulement dans les titres festifs ou les salutations (✨ 🌙 🌸 🕯️). Jamais dans les boutons ni dans les messages d'erreur.
+- **Écriture inclusive** : non nécessaire, l'app s'adresse à Laëthitia (accords au féminin : « prête », « connectée »).
+
+## 2. Typographie française
+
+- Espace **insécable fine** (`\u202F`) avant `; ! ?`, et insécable (`\u00A0`) avant `:` et à l'intérieur des guillemets `« … »`.
+- Guillemets français `« »`, apostrophe typographique `'`, points de suspension `…` (un seul caractère).
+- Dates : « mardi 14 avril », « 14 avr. » en version courte. Heures au format 24 h : « 21 h 30 » dans le texte, « 21:30 » dans les champs.
+- Nombres : `Intl.NumberFormat("fr-FR")` (« 1 250 », « 7,5 »).
+- Pas de majuscule après les deux-points, ni aux jours et aux mois.
+
+Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamiques.
+
+## 3. Microcopie de référence
+
+**Salutations**
+- 5 h–12 h : « Bonjour Laëthitia ✨ »
+- 12 h–18 h : « Bel après-midi, Laëthitia »
+- 18 h–23 h : « Bonsoir Laëthitia 🌙 »
+- 23 h–5 h : « Douce nuit, Laëthitia »
+
+**États vides**
+- Priorités : « Aucune priorité pour aujourd'hui. Et si tu en choisissais une ? »
+- Habitudes : « Ton jardin attend ses premières graines. » → « Créer une habitude »
+- Journal : « Ta première page t'attend. »
+- Planning : « Journée libre comme l'air. »
+
+**Réussites**
+- Habitude du jour complète : « Une fleur de plus dans ton jardin 🌸 »
+- Routine terminée : « Routine du soir accomplie. Belle nuit à toi. »
+- Série : « 7 jours d'affilée, ta constellation s'agrandit. »
+
+**Série interrompue** (jamais de reproche)
+- « Nouveau départ aujourd'hui. Ton jardin garde toutes ses fleurs. »
+
+**Erreurs**
+- Réseau : « Pas de connexion pour le moment. On réessaie dès qu'elle revient. »
+- Enregistrement : « Ça n'a pas pu être enregistré. Réessaie dans un instant. »
+- Session : « Ta session a expiré, reconnecte-toi. »
+- Jamais de code technique ni de message anglais visible.
+
+**Confirmations destructives**
+- « Supprimer cette routine ? Ses étapes seront supprimées aussi. » → « Supprimer » / « Annuler »
+
+## 4. Notifications
+
+- **Titre ≤ 30 caractères, corps ≤ 80.** Pas de donnée intime (jamais d'extrait de journal ni d'humeur).
+- Un seul emoji maximum, en fin de titre.
+
+| Rappel | Titre | Corps |
+|---|---|---|
+| Routine du matin | « Ta routine du matin ☀️ » | « 6 étapes douces pour bien commencer. » |
+| Routine du soir | « Moment cocooning 🌙 » | « Ta routine du soir t'attend. » |
+| Hydratation | « Une gorgée de magie 💧 » | « Tu en es à 3 verres sur 8. » |
+| Pleine lune | « Pleine lune ce soir 🌕 » | « Un beau moment pour poser tes intentions. » |
+| Tâche | « {titre de la tâche} » | « Prévu à {heure}. » |
+| Test | « Bloom est bien connectée ✨ » | « Tes rappels arriveront ici. » |
+
+## 5. Modèles par défaut (créés à l'onboarding)
+
+**Routines**
+- **Matin** : Verre d'eau · Étirements (5 min) · Nettoyant visage · Sérum · Crème + SPF · Intention du jour
+- **Soir** : Démaquillage · Nettoyant · Sérum · Crème de nuit · Lecture (15 min) · Gratitude
+- **Sport** : Échauffement (10 min) · Séance · Étirements (10 min) · Protéines / collation · Note de ressenti
+- **Skincare** : Double nettoyage · Gommage (hebdo) · Masque · Sérum · Hydratant
+- **Sunday Reset** : Bilan de la semaine · Changer les draps · Ménage express · Préparer les repas · Planifier la semaine · Intentions
+
+**Habitudes**
+- Hydratation : 8 verres · Lecture : 10 min · Méditation : 1 · Sport : 1 (lun., mer., ven.)
+
+Ce sont des propositions modifiables et supprimables.
+
+## 6. Grimoire
+
+### 6.1 Principes
+
+1. **Tradition ≠ science.** Les propriétés des pierres, plantes et astres sont présentées comme **« traditionnellement attribuées »**, **« dans la tradition »**, **« symbolise »**. Jamais « guérit », « soigne », « traite » ou « prouvé ».
+2. **Sécurité d'abord.** Toute fiche qui touche le corps (plantes, huiles essentielles, encens, bougies, bains rituels) a un **bloc `<Precautions>` obligatoire**.
+3. **Respect des cultures.** Les pratiques venant d'une culture précise sont présentées avec leur origine, sans appropriation caricaturale.
+4. **Créations originales.** Les textes sont écrits pour Bloom. Pas de copie de livres ou de sites, pas de citation longue.
+5. **Contenu présenté comme une inspiration, pas une prescription.** Le ton reste léger et ouvert.
+
+### 6.2 Structure d'une fiche (MDX)
+
+```mdx
+---
+title: Améthyste
+rubrique: pierres-cristaux        # rituels | pierres-cristaux | astrologie | plantes | magie-folklore | nature-saisons
+slug: amethyste
+summary: Pierre violette associée au calme et à l'intuition dans la tradition.
+tags: [violet, calme, sommeil, intuition]
+correspondances:
+  couleur: violet
+  element: air
+  chakra: troisième œil
+  planete: Jupiter
+illustration: /illustrations/grimoire/amethyste.webp
+precautions: false               # true obligatoire pour plantes / huiles / encens / bains
+---
+
+<Tradition>
+Dans la tradition, l'améthyste est associée à…
+</Tradition>
+
+## Usages symboliques
+…
+
+## Entretien
+…
+```
+
+### 6.3 Bloc de précautions (plantes et huiles essentielles)
+
+Le bloc doit couvrir au minimum :
+- Ne remplace pas un avis médical. En cas de traitement, de maladie ou de doute, demander à un médecin ou à un pharmacien.
+- Déconseillé pendant la grossesse et l'allaitement, et chez l'enfant, sauf avis médical.
+- Huiles essentielles : **jamais pures sur la peau ni par voie orale**, test d'allergie au pli du coude, éloigner des yeux, garder hors de portée des enfants et des animaux (certaines sont toxiques pour les chats et les chiens).
+- Plantes : bien identifier la plante (risque de confusion avec des espèces toxiques), ne pas consommer une plante cueillie sans certitude.
+- Bougies et encens : ne jamais laisser sans surveillance, aérer la pièce.
+
+Le texte de ce bloc est relu à chaque nouvelle fiche concernée.
+
+### 6.4 Astrologie et tarot
+
+- Les descriptions des signes et des cartes sont **introspectives et positives**, jamais fatalistes ni alarmantes (« Une invitation à… » plutôt que « Attention, malheur »).
+- Le tarot utilise les **noms traditionnels** des arcanes (« La Lune », « L'Étoile », « Le Bateleur »), avec des **illustrations originales** dans le style Bloom.
+- Le tarot du jour est présenté comme un **outil de réflexion**, pas comme une prédiction.

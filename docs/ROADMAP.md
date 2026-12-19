@@ -1,0 +1,383 @@
+# Bloom : roadmap
+
+> **Mode d'emploi**
+>
+> - Un **lot** (`M0.1`, `M0.2`…) = une **branche** = une **PR**. On prend le premier lot non coché du jalon en cours.
+> - Une case est cochée dans la PR qui réalise la tâche, jamais avant que ce soit vérifié.
+> - Un jalon est clos quand tous ses lots sont cochés **et** que sa « Définition de terminé » est remplie.
+> - 🔒 = sécurité · 🧪 = test exigé · 📱 = vérification sur un vrai iPhone · ⚖️ = dépend d'une décision (voir « Décisions à valider »)
+
+**Jalon en cours : M0 · Fondations**
+
+| Version | Jalons | Résultat |
+|---|---|---|
+| **V1, le cœur** | M0 → M7 | Utilisable chaque jour sur son iPhone |
+| **V2, la vie** | M8 → M14 | Journal, jardin, thèmes, univers, sport, maison |
+| **V3, la magie** | M15 → M19 | Grimoire, lune, tarot, astrologie, finitions |
+
+---
+
+## Préparation
+
+- [x] Analyse de la documentation, du code existant et des maquettes Stitch
+- [x] État initial vérifié : `pnpm check` et `pnpm build` verts, `pnpm audit` sans vulnérabilité connue
+- [x] Export de 26 maquettes sur 27 dans `docs/design/stitch/`, et de 25 aquarelles dans `illustrations/`
+- [ ] Exporter « Mes univers » à la main depuis Stitch (plus de 16 Mo, refusé par l'API) → `univers.webp`
+- [ ] Valider les décisions ci-dessous
+
+## Décisions à valider ⚖️
+
+Les lots sont écrits avec la **recommandation** pour hypothèse. Une fois tranchée, la décision passe dans `DECISIONS.md`.
+
+| # | Sujet | Constat | Recommandation |
+|---|---|---|---|
+| A1 | Inscription | PRD et D6 : pas d'inscription publique. Maquettes : écran d'inscription avec code « optionnel » | Aucune inscription, compte créé par l'admin. « Créer mon espace » et « Vérifie ton e-mail » sont abandonnés |
+| A2 | Hydratation | Deux sources de vérité : `daily_checkins.water_glasses` et l'habitude « Hydratation » | Une seule : l'habitude, repérée par `habits.metric = 'water'`. `water_glasses` est supprimée |
+| A3 | Paramètres de la maquette | « Sauvegarde iCloud » est impossible en PWA, « Stockage local chiffré » serait inexact | Les retirer, garder l'export JSON |
+| A4 | Verrouillage du journal (Face ID) | Envisageable avec WebAuthn, absent du PRD | V2, lot M8.5 |
+| A5 | Journal : photos et mots-clés | Présents dans la maquette, absents du schéma et du PRD | V2, lot M8.4 |
+| A6 | Rappels « toutes les 2 h » et rappels lunaires | Présents dans la maquette, le schéma ne gère que l'horaire fixe | Intervalle en V1 (M5.1), lune en V3 (M16.3) |
+| A7 | Thèmes | V1 = Clair de lune seul, mais les 3 thèmes sont déjà dessinés | Un seul thème livré en V1, composants codés pour les trois |
+| A8 | E-mails (mot de passe oublié) | Le service d'e-mail intégré de Supabase n'est pas prévu pour la production | Brancher un fournisseur SMTP avant la mise en ligne |
+| A9 | Sauvegardes | Perdre un journal intime serait irréparable | `pg_dump` chiffré et planifié, restauration testée, quelle que soit l'offre Supabase |
+| A10 | Dépendances à ajouter | Règle 12 : accord requis | `@date-fns/tz` ; en développement `@playwright/test` et `@axe-core/playwright` |
+| A11 | Questions produit Q1 à Q9 | Voir `PRD.md` § 10 | À poser à Laëthitia avant M8, rien ne bloque la V1 |
+
+## Constats de l'audit initial
+
+Chaque constat est rattaché au lot qui le corrige.
+
+**Sécurité et données**
+
+- [ ] 🔒 Les tables enfants peuvent référencer la ligne d'une autre utilisatrice (`habit_logs.habit_id`, `routine_steps.routine_id`, `routine_completions.routine_id`) : la clé étrangère ne passe pas par la RLS → M0.3
+- [ ] 🔒 `reminders.url` accepte n'importe quelle adresse et le service worker l'ouvre telle quelle → M0.3 et M0.4
+- [ ] 🔒 `push/subscribe` accepte n'importe quelle URL, que le serveur appellera ensuite (SSRF, compte connecté requis) → M0.4
+- [ ] 🔒 Les routes API renvoient le message d'erreur brut de la base → M0.4
+- [ ] 🔒 Aucun en-tête de sécurité configuré (CSP, anti-iframe, HSTS…) → M0.4
+- [ ] 🔒 Supabase local : inscription ouverte, mot de passe de 6 caractères, changement sans ré-authentification → M0.3
+- [ ] 🔒 Textes sans longueur maximale (notes, journal, corps des rappels), `journal_entries.mood` sans contrainte → M0.3
+- [ ] `default current_date` (UTC) sur trois tables → M0.3
+- [ ] Le dispatch avance `next_fire_at` avant l'envoi et ignore l'erreur de lecture des abonnements : un rappel peut être perdu sans trace → M5.2
+
+**Design et accessibilité** (contrastes calculés sur les tokens actuels)
+
+- [ ] Focus `ring` sur `background` : 1,67 (Clair de lune) et 1,71 (Jardin enchanté), minimum 3 → M0.5
+- [ ] `muted-foreground` sur `sky` : 3,99 et 3,56, minimum 4,5 → M0.5
+- [ ] Nuit étoilée : `foreground` sur `gold` 1,45 et sur `lavender` 2,46, il manque des tokens `*-foreground` → M0.5
+- [ ] `body` ajoute les marges de safe area : les en-têtes illustrés ne peuvent pas monter sous la barre d'état → M0.5
+- [ ] Les maquettes ne montrent que 5 météos, le PRD en prévoit 6 (« Orage ») → M1.3
+
+**Outillage**
+
+- [ ] `supabase/.temp/` est versionné, SVG de démonstration inutiles, `@types/node` 20 pour Node 24 → M0.1
+
+---
+
+# V1 : le cœur
+
+## M0 · Fondations
+
+### M0.1 · Dépôt, CI et hygiène — `chore/repo-foundations`
+
+- [ ] GitHub Actions : lint, types, tests et build en jobs parallèles, sur chaque PR
+- [ ] 🔒 Actions épinglées par SHA, `permissions: contents: read`, `pnpm audit` et détection de secrets
+- [ ] Dependabot (npm et actions), groupé et hebdomadaire
+- [ ] Modèle de PR : objectif, captures, checklist sécurité et design
+- [ ] 🔒 Protection de `main` : PR et CI obligatoires, push forcé interdit (selon l'offre GitHub pour un dépôt privé)
+- [ ] Nettoyage : `supabase/.temp`, SVG de démonstration, `@types/node` 24
+
+### M0.2 · Bibliothèque commune — `feat/core-lib` ⚖️ A10
+
+- [ ] 🧪 `lib/dates.ts` : `todayLocal`, `toLocalDate`, `weekDays`, `formatLongFr`, `isoDow`, `partOfDay` ; passage à minuit, heure d'été et d'hiver
+- [ ] 🧪 `lib/typography.ts` : `fr()` (espaces insécables, guillemets, apostrophes)
+- [ ] `lib/motion.ts` : presets de `DESIGN.md` § 9.2
+- [ ] 🧪 🔒 `lib/env.ts` : variables validées par Zod, secrets inaccessibles côté client
+- [ ] 🧪 🔒 `lib/actions.ts` : `ActionResult` et `authedAction(schema, handler)` (Zod → `getClaims()` → handler → erreur en français)
+
+### M0.3 · Base de données durcie — `feat/db-hardening` ⚖️ A1, A2
+
+- [ ] Supabase local opérationnel, `pnpm db:types` généré, clients typés avec `Database`
+- [ ] Migration : suppression des `default current_date`
+- [ ] 🔒 Migration : clés étrangères composites `(id, user_id)` sur les tables enfants
+- [ ] 🔒 Migration : longueurs maximales, `mood` contraint, `reminders.url` limité aux chemins internes
+- [ ] Migration : `habits.metric`, suppression de `water_glasses`, incrément atomique (aucun « +1 » perdu)
+- [ ] Migration : `routine_steps.description`, `routines.scheduled_time` et `days_of_week` (horaires affichés dans Planning et Paramètres)
+- [ ] 🔒 `config.jsonc` : inscription fermée, 12 caractères minimum, ré-authentification pour changer de mot de passe
+- [ ] 🧪 🔒 Tests pgTAP : une utilisatrice ne lit, ne modifie et ne référence jamais les lignes d'une autre, table par table ; `anon` n'a accès à rien
+- [ ] `seed.sql` : utilisatrice de démo et 7 jours de données réalistes
+- [ ] `DATA_MODEL.md` à jour
+
+### M0.4 · Sécurité applicative — `feat/app-security`
+
+- [ ] 🔒 En-têtes : CSP, `frame-ancestors 'none'`, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`
+- [ ] 🔒 CSP compatible avec Cache Components : les nonces sont incompatibles avec le prérendu partiel (doc Next.js) ; évaluer SRI et documenter le compromis dans `DECISIONS.md`
+- [ ] 🧪 🔒 `push/subscribe` : liste blanche des services push (Apple, Google, Mozilla, Microsoft), HTTPS, tailles bornées
+- [ ] 🧪 🔒 Service worker : seules les URL de même origine sont ouvertes
+- [ ] 🧪 🔒 Erreurs génériques côté client, logs serveur sans donnée personnelle
+- [ ] 🔒 Cookies de session : évaluer `httpOnly` (aucune lecture Supabase depuis le navigateur n'est prévue en V1)
+
+### M0.5 · Design system — `feat/design-system`
+
+- [ ] Tokens d'ombre, de verre, grain de papier et `*-foreground` manquants ; contrastes corrigés dans les 3 thèmes
+- [ ] 🧪 Test automatique des contrastes AA sur les paires de tokens
+- [ ] Safe areas gérées par l'AppShell et non par `body`
+- [ ] `BloomCard`, `SectionHeader`, `ScreenHeader`, `EmptyState` et squelettes
+- [ ] 🧪 `CheckCircle`, `ProgressRing`, `Counter`, `StarScale`, clavier et lecteur d'écran inclus
+- [ ] Icônes maison : lune, bougie, cristal, constellation, 6 météos
+- [ ] Illustrations : recadrage (bords de photo visibles sur `grimoire-livre` et `jardin-fleurs`), 2 tailles, WebP et AVIF, `public/illustrations/`
+- [ ] Page `/dev/kit`, absente de la production
+
+### M0.6 · Authentification — `feat/auth` ⚖️ A1
+
+- [ ] `/connexion` : maquette, erreurs en français, compatible avec le gestionnaire de mots de passe iOS
+- [ ] `/mot-de-passe` et `/mot-de-passe/nouveau`, avec le message de retour vers l'app installée
+- [ ] 🧪 🔒 Réponse identique que l'e-mail existe ou non, limitation des tentatives vérifiée
+- [ ] 🧪 🔒 Redirection du proxy vers `/connexion`, revérification côté serveur dans `(app)`, aucune redirection ouverte
+- [ ] 🔒 Déconnexion : feuille de confirmation, caches locaux vidés
+
+### M0.7 · Coquille de l'app — `feat/app-shell`
+
+- [ ] `TabBar` mobile flottante et `Sidebar` desktop, état actif conforme
+- [ ] Route group `(app)`, pages « bientôt » soignées pour Journal et Grimoire
+- [ ] `error.tsx`, `not-found.tsx`, `global-error.tsx`, page hors ligne et toasts aux couleurs de Bloom
+- [ ] Thème synchronisé avec `profiles.theme`, sans flash, `theme-color` suivi
+- [ ] Icônes et écran de lancement iOS définitifs
+- [ ] 🧪 Playwright : connexion, navigation et déconnexion à 393 px et 1280 px, avec audit axe
+
+**Définition de terminé** : connexion avec le compte de démo, navigation mobile et desktop, kit correct dans les 3 thèmes, tests RLS verts, CI verte.
+
+## M1 · Aujourd'hui (F1)
+
+### M1.1 · Lune — `feat/moon`
+
+- [ ] 🧪 `lib/moon.ts` : 8 phases, illumination, signe, prochaines nouvelle et pleine lune, sur des dates connues
+- [ ] `MoonPhase` : dessin SVG exact de la phase, libellé accessible
+
+### M1.2 · En-tête et structure — `feat/today-header`
+
+- [ ] Salutation selon l'heure, date longue, illustration du moment, avatar
+- [ ] Squelettes par carte, sans décalage de mise en page
+
+### M1.3 · Météo intérieure — `feat/mood`
+
+- [ ] 🧪 `setMood` : enregistrement, remplacement, retour en arrière en cas d'erreur
+- [ ] `MoodWeatherPicker` : 6 météos, seule l'icône active est animée, utilisable au clavier
+
+### M1.4 · Priorités, routine et habitudes — `feat/today-cards`
+
+- [ ] « Mes 3 priorités », cochables avec l'animation du catalogue
+- [ ] Routine du moment : progression et « Reprendre »
+- [ ] 🧪 `HabitChip` : tap = +1 atomique, appui long = détail, alternative au clavier
+- [ ] États vides conformes à `CONTENT.md`
+
+### M1.5 · Desktop — `feat/today-desktop`
+
+- [ ] Grille bento et planning du jour à droite
+
+**Définition de terminé** : conforme à la maquette, actions express en 2 taps au plus, 60 fps 📱.
+
+## M2 · Planning, tâches et ajout rapide (F2, F5)
+
+### M2.1 · Domaine tâches — `feat/tasks`
+
+- [ ] 🧪 🔒 Schémas, requêtes et actions : créer, modifier, cocher, déplacer, supprimer, réordonner
+- [ ] Formulaire en feuille : titre, notes, date, heure, prioritaire
+
+### M2.2 · Vues — `feat/planning`
+
+- [ ] 🧪 Vue Jour : tâches, routines planifiées et rappels fusionnés et triés
+- [ ] Vue Semaine avec glyphe lunaire, section « À planifier »
+- [ ] Glisser pour cocher ou supprimer, « Annuler » pendant 5 s, et boutons équivalents
+
+### M2.3 · Ajout rapide — `feat/quick-add`
+
+- [ ] `QuickAddSheet` : 6 tuiles, verre d'eau et humeur sans quitter la feuille
+- [ ] « Qu'as-tu en tête ? » crée une tâche sans date
+- [ ] 📱 Clavier iOS : le champ reste visible
+
+**Définition de terminé** : une journée complète se planifie depuis l'iPhone, une suppression par erreur s'annule.
+
+## M3 · Routines (F3)
+
+### M3.1 · Domaine et écrans — `feat/routines`
+
+- [ ] 🧪 🔒 CRUD des routines et étapes (description, durée), réordonnancement au doigt et au clavier
+- [ ] 🧪 `seedDefaults` idempotente : routines et habitudes de `CONTENT.md` § 5
+- [ ] Écran « Mes routines », modèles à découvrir, création et édition
+
+### M3.2 · Lecteur — `feat/routine-player`
+
+- [ ] 🧪 Lecteur plein écran : étape, durée, « Passer », « Terminé », reprise après fermeture
+- [ ] 📱 Minuteur exact au retour de veille, écran maintenu allumé si possible
+- [ ] Écran de fin de routine
+
+**Définition de terminé** : une routine se joue, s'interrompt et se reprend sans perdre la progression.
+
+## M4 · Habitudes et suivi (F4)
+
+### M4.1 · Domaine — `feat/habits`
+
+- [ ] 🧪 🔒 CRUD et archivage, formulaire (icône, couleur, objectif, unité, jours)
+- [ ] 🧪 Séries et taux de réussite : jours inactifs, journée en cours, objectif modifié
+
+### M4.2 · Mon suivi — `feat/tracking`
+
+- [ ] Hydratation (carafe), Sommeil, Énergie ; carte Sport alimentée par l'habitude en V1
+- [ ] Vues Jour, Semaine et Mois, constellation de série
+- [ ] Graphiques SVG maison avec résumé textuel
+
+**Définition de terminé** : les chiffres affichés correspondent aux données de démo, vérifiés par les tests.
+
+## M5 · Rappels et notifications (F6)
+
+### M5.1 · Domaine — `feat/reminders` ⚖️ A6
+
+- [ ] Migration : `source_type`, `source_id`, rappels par intervalle dans une plage horaire
+- [ ] 🧪 🔒 CRUD : ponctuel, récurrent, lié à une routine, une habitude ou une tâche, nettoyé avec sa source
+- [ ] 🧪 pgTAP de `next_occurrence` : fuseaux, changements d'heure, intervalles
+
+### M5.2 · Envoi fiable — `feat/push-delivery`
+
+- [ ] 🧪 Erreurs journalisées, échecs temporaires retentés, abonnements expirés supprimés
+- [ ] 🧪 🔒 Contenu borné et sans donnée intime
+- [ ] 🔒 Notification de test : route authentifiée et limitée
+
+### M5.3 · Onboarding — `feat/onboarding`
+
+- [ ] 📱 Installation en 3 étapes selon la version d'iOS, fermable
+- [ ] « Activer mes rappels » dans le clic, refus expliqué avec douceur
+- [ ] 📱 De bout en bout : réception app fermée, tap vers le bon écran
+
+**Définition de terminé** : les rappels arrivent à ± 1 min sur un vrai iPhone, app fermée.
+
+## M6 · Profil et paramètres (F14)
+
+### M6.1 · Profil et réglages — `feat/settings` ⚖️ A3
+
+- [ ] Profil, statistiques, prénom, fuseau, horaires des routines, rappels
+- [ ] 🧪 🔒 Changement de mot de passe et d'e-mail avec ré-authentification
+- [ ] Page Confidentialité exacte et en français
+
+### M6.2 · Droits sur les données — `feat/data-rights`
+
+- [ ] 🧪 🔒 Export JSON complet (avancé de la V2 à la V1 : seule copie dont l'utilisatrice dispose)
+- [ ] 🧪 🔒 Suppression du compte : mot de passe revérifié, mot de confirmation, seul usage admin autorisé hors tâches système
+
+**Définition de terminé** : tous les réglages affichés fonctionnent, export et suppression testés.
+
+## M7 · Lancement V1
+
+### M7.1 · Qualité — `chore/v1-quality`
+
+- [ ] Audit d'accessibilité : axe, VoiceOver 📱, zoom 200 %, animations réduites
+- [ ] Performance : LCP < 2,5 s, INP < 200 ms, CLS < 0,05, Lighthouse mobile ≥ 90, budget JS par route
+- [ ] 🔒 Revue de sécurité : actions, routes, RLS, en-têtes, secrets, dépendances
+
+### M7.2 · Production — `chore/production` ⚖️ A8, A9
+
+- [ ] Supabase en Europe, migrations appliquées, advisors de sécurité sans alerte
+- [ ] 🔒 Inscription désactivée, SMTP configuré, URL de redirection limitées au domaine
+- [ ] 🔒 Vercel : secrets par environnement, previews protégées et reliées à une base distincte
+- [ ] pg_cron actif, alerte si le dispatch cesse de répondre
+- [ ] 🔒 Sauvegarde chiffrée automatique et **restauration testée**
+- [ ] 📱 Compte de Laëthitia, installation, une semaine d'usage, retours transformés en tâches
+
+**Définition de terminé** : Laëthitia utilise Bloom chaque jour, les rappels arrivent, une restauration a réussi.
+
+---
+
+# V2 : la vie
+
+Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les retours de la V1.
+
+## M8 · Journal (F7)
+
+- [ ] **M8.1** 🔒 Domaine : types d'entrée, contenu structuré (gratitude en 3 champs), favoris
+- [ ] **M8.2** 🧪 Éditeur « page de carnet » : sauvegarde automatique à 800 ms, brouillon conservé hors connexion
+- [ ] **M8.3** 🧪 Flux filtrable, calendrier de la météo intérieure, recherche plein texte en français
+- [ ] **M8.4** 🔒 🧪 Mots-clés et photos, bucket privé et policies Storage ⚖️ A5
+- [ ] **M8.5** 🔒 📱 Verrouillage par Face ID (WebAuthn) avec solution de secours ⚖️ A4
+- [ ] **M8.6** « Note au journal » dans l'ajout rapide
+
+## M9 · Jardin, bilan et Sunday Reset (F8)
+
+- [ ] **M9.1** 🧪 Règle des 80 %, jours sans habitude compris
+- [ ] **M9.2** `BloomGarden` : 7 fleurs, éclosions, jamais fanées
+- [ ] **M9.3** 🔒 Bilan hebdomadaire « page de grimoire », export image sans service tiers
+- [ ] **M9.4** Sunday Reset guidé
+
+## M10 · Thèmes (F9)
+
+- [ ] **M10.1** 🧪 Jardin enchanté et Nuit étoilée sur tous les écrans, contrastes vérifiés
+- [ ] **M10.2** Illustrations manquantes par thème
+- [ ] **M10.3** 🧪 Sélecteur avec aperçus, fondu croisé, nuit automatique de 21 h à 6 h
+
+## M11 · Univers (F10)
+
+- [ ] **M11.1** 🔒 🧪 `universes` et `universe_items`, RLS et tests
+- [ ] **M11.2** Écran « Mes univers » : créer, renommer, supprimer, accent
+- [ ] **M11.3** Page d'un univers : routines, habitudes, inspirations
+
+## M12 · Inspiration (F11)
+
+- [ ] **M12.1** 🔒 🧪 Bucket privé, URL signées courtes, type réel et taille contrôlés
+- [ ] **M12.2** 🔒 📱 Import photothèque : HEIC, compression ≤ 2000 px, métadonnées GPS supprimées
+- [ ] **M12.3** Grille masonry, collections, citations, favoris
+- [ ] **M12.4** Menu d'appui long et équivalent accessible
+
+## M13 · Sport et maison (F12)
+
+- [ ] **M13.1** 🧪 Séances, détail facultatif exercices × séries × charge, carte Sport du suivi
+- [ ] **M13.2** Repas de la semaine et recettes favorites
+- [ ] **M13.3** Courses par rayon, ajout depuis un repas
+- [ ] **M13.4** Ménage récurrent, relié au Sunday Reset
+
+## M14 · Hors ligne
+
+- [ ] **M14.1** 🔒 🧪 Aujourd'hui lisible hors connexion, cache vidé à la déconnexion
+- [ ] **M14.2** 🧪 📱 File d'attente des actions express, sans doublon au retour du réseau
+
+---
+
+# V3 : la magie
+
+## M15 · Grimoire (F13)
+
+- [ ] **M15.1** 🧪 MDX, frontmatter validé au build ; précautions manquantes = build en échec
+- [ ] **M15.2** Accueil, 7 rubriques, recherche insensible aux accents
+- [ ] **M15.3** Fiche, `<Tradition>`, `<Precautions>`, `<Correspondances>`
+- [ ] **M15.4** 🔒 🧪 Favoris et notes personnelles
+- [ ] **M15.5** Rédaction et relecture, une PR par rubrique
+
+## M16 · Lune
+
+- [ ] **M16.1** 🧪 Page Lune et calendrier mensuel
+- [ ] **M16.2** Rituels de nouvelle et pleine lune, joués par le lecteur de routine
+- [ ] **M16.3** 🧪 Rappels lunaires ⚖️ A6
+
+## M17 · Tarot du jour
+
+- [ ] **M17.1** 22 arcanes majeurs : illustrations originales et textes introspectifs
+- [ ] **M17.2** 🔒 🧪 Tirage stable sur la journée, décidé par le serveur
+- [ ] **M17.3** Retournement 3D, enregistrement dans le journal
+
+## M18 · Astrologie
+
+- [ ] **M18.1** 🧪 12 signes, transits simples
+- [ ] **M18.2** 🔒 Thème natal, seulement si Q3 est validée (date, heure et lieu de naissance)
+
+## M19 · Finitions
+
+- [ ] **M19.1** `CandleTimer` animé
+- [ ] **M19.2** 📱 Pages qui tournent, ambiances avancées, 60 fps
+- [ ] **M19.3** Audit final : sécurité, accessibilité, performance
+
+---
+
+## Définition de « fait » (à vérifier dans chaque PR)
+
+- Conforme à la maquette à 393 px, correct à 360 px et sur desktop
+- Les 3 thèmes fonctionnent, aucune couleur en dur
+- États vide, chargement et erreur soignés, animations réduites respectées
+- 🔒 Auth revérifiée, entrées validées par Zod, RLS testée pour toute nouvelle table, aucun secret ni donnée intime dans les logs
+- `pnpm check` et `pnpm build` verts, tests ajoutés, documentation et cases à jour
