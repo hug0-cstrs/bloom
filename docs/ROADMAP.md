@@ -32,7 +32,7 @@ Les lots sont écrits avec la **recommandation** pour hypothèse. Une fois tranc
 
 | # | Sujet | Constat | Recommandation |
 |---|---|---|---|
-| A1 | Inscription | PRD et D6 : pas d'inscription publique. Maquettes : écran d'inscription avec code « optionnel » | ✅ **Validé** : inscription comme sur la maquette, car d'autres personnes pourront utiliser Bloom (D11). Reste à trancher : code d'invitation obligatoire ou non (PRD Q10) |
+| A1 | Inscription | PRD et D6 : pas d'inscription publique. Maquettes : écran d'inscription avec code « optionnel » | ✅ **Validé** : inscription comme sur la maquette, car d'autres personnes pourront utiliser Bloom (D11), avec code d'invitation obligatoire (D16) |
 | A2 | Hydratation | Deux sources de vérité : `daily_checkins.water_glasses` et l'habitude « Hydratation » | ✅ **Validé** (D12) : une seule, l'habitude, repérée par `habits.metric = 'water'`. `water_glasses` est supprimée |
 | A3 | Paramètres de la maquette | « Sauvegarde iCloud » est impossible en PWA, « Stockage local chiffré » serait inexact | ✅ **Validé** (D13) : les retirer, export JSON dès la V1 |
 | A4 | Verrouillage du journal (Face ID) | Envisageable avec WebAuthn, absent du PRD | V2, lot M8.5 |
@@ -103,7 +103,8 @@ Chaque constat est rattaché au lot qui le corrige.
 - [ ] 🔒 Migration : longueurs maximales, `mood` contraint, `reminders.url` limité aux chemins internes
 - [ ] Migration : `habits.metric`, suppression de `water_glasses`, incrément atomique (aucun « +1 » perdu)
 - [ ] Migration : `routine_steps.description`, `routines.scheduled_time` et `days_of_week` (horaires affichés dans Planning et Paramètres)
-- [ ] 🔒 `config.jsonc` : e-mail confirmé obligatoire, 12 caractères minimum (la maquette dit 8), ré-authentification pour changer de mot de passe
+- [ ] 🔒 `config.jsonc` : e-mail confirmé obligatoire, 12 caractères minimum avec majuscule, minuscule et chiffre (D17), ré-authentification pour changer de mot de passe
+- [ ] 🧪 🔒 Migration : table des codes d'invitation et hook `before_user_created` qui refuse tout compte sans code valide, même en appelant l'API directement (D16)
 - [ ] 🧪 🔒 Tests pgTAP : une utilisatrice ne lit, ne modifie et ne référence jamais les lignes d'une autre, table par table ; `anon` n'a accès à rien ; exécutés dans la CI
 - [ ] `seed.sql` : utilisatrice de démo et 7 jours de données réalistes
 - [ ] `DATA_MODEL.md` à jour
@@ -128,12 +129,12 @@ Chaque constat est rattaché au lot qui le corrige.
 - [ ] Illustrations : recadrage (bords de photo visibles sur `grimoire-livre` et `jardin-fleurs`), 2 tailles, WebP et AVIF, `public/illustrations/`
 - [ ] Page `/dev/kit`, absente de la production
 
-### M0.6 · Authentification — `feat/auth` ⚖️ A1
+### M0.6 · Authentification — `feat/auth`
 
 - [ ] `/connexion` : maquette, erreurs en français, compatible avec le gestionnaire de mots de passe iOS
 - [ ] `/inscription` : prénom, e-mail, mot de passe avec robustesse, confirmation, code d'invitation, consentement
 - [ ] `/inscription/verification` : « Vérifie ton e-mail », renvoi limité dans le temps
-- [ ] 🧪 🔒 Code d'invitation vérifié côté serveur, protection anti-robots
+- [ ] 🧪 🔒 Code d'invitation refusé ou expiré : message clair, protection anti-robots
 - [ ] Première version de la politique de confidentialité, liée depuis l'inscription
 - [ ] `/mot-de-passe` et `/mot-de-passe/nouveau`, avec le message de retour vers l'app installée
 - [ ] 🧪 🔒 Réponse identique que l'e-mail existe ou non, limitation des tentatives vérifiée
