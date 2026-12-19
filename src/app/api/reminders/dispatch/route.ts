@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (!reminders?.length) return NextResponse.json({ sent: 0 });
 
-  const userIds = [...new Set(reminders.map((r: { user_id: string }) => r.user_id))];
+  const userIds = [...new Set(reminders.map((r) => r.user_id))];
   const { data: subs } = await supabase
     .from("push_subscriptions")
     .select("id, user_id, endpoint, p256dh, auth")
@@ -29,13 +29,7 @@ export async function POST(request: Request) {
 
   let sent = 0;
   const gone: string[] = [];
-  for (const r of reminders as Array<{
-    id: string;
-    user_id: string;
-    title: string;
-    body: string | null;
-    url: string | null;
-  }>) {
+  for (const r of reminders) {
     for (const s of subs?.filter((s) => s.user_id === r.user_id) ?? []) {
       const result = await sendPush(s, {
         title: r.title,

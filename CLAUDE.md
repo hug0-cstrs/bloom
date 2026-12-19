@@ -35,6 +35,7 @@ pnpm format              # Prettier (avec tri des classes Tailwind)
 pnpm test:watch          # Vitest en continu
 pnpm db:start            # Supabase local (Docker)
 pnpm db:reset            # recrée la base locale depuis les migrations + seed
+pnpm db:test             # tests pgTAP : isolation, invitations, limites
 pnpm db:types            # régénère src/lib/supabase/database.types.ts
 pnpm exec supabase migration new <nom>   # nouvelle migration
 pnpm dlx shadcn@latest add <composant>   # nouveau composant shadcn

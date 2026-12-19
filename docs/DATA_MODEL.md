@@ -10,9 +10,10 @@ Source de vérité : `supabase/migrations/`. Ce document en est le résumé lisi
 - **Propriétaire** : `user_id uuid not null default auth.uid() references auth.users(id) on delete cascade`.
 - Horodatage `created_at timestamptz default now()`, plus `updated_at` avec le trigger `set_updated_at()` si la ligne est modifiable.
 - **Énumérations** : `text` + `check (col in (...))`, pas de type `enum` Postgres (plus simple à faire évoluer).
-- **Dates de journée** : `date`, **toujours fournie par l'app** (date locale de l'utilisatrice). Les `default current_date` de la migration initiale sont à supprimer (lot M0.3).
+- **Dates de journée** : `date`, **toujours fournie par l'app** (date locale de l'utilisatrice). Aucun `default current_date`.
 - Les jours de la semaine sont des `smallint[]` ISO (1 = lundi … 7 = dimanche). Tableau vide = tous les jours.
 - Contraintes de longueur sur les textes saisis (`char_length(...) between 1 and N`).
+- **Table enfant** : clé étrangère composite `(parent_id, user_id)` vers `(id, user_id)`. Une clé simple échappe à la RLS et accepterait le parent d'un autre compte.
 - Index sur `(user_id, <date>)` pour chaque table consultée par jour.
 - Les fonctions SQL ont `set search_path = ''` et qualifient tous les noms (`public.`, `auth.`).
 
@@ -28,7 +29,7 @@ create policy <t>_update_own on public.<t> for update to authenticated using ((s
 create policy <t>_delete_own on public.<t> for delete to authenticated using ((select auth.uid()) = user_id);
 ```
 
-Il n'y a aucune policy pour `anon`. Les fonctions `security definer` sont réservées à `service_role` (`revoke … from public, anon, authenticated`).
+Il n'y a aucune policy ni aucun droit pour `anon`. Une nouvelle fonction n'est exécutable par personne : ajoute un `grant execute … to authenticated` si l'app l'appelle. Les fonctions `security definer` sont réservées à `service_role` (`revoke … from public, anon, authenticated`).
 
 ## 3. Tables existantes (V1)
 
@@ -36,9 +37,9 @@ Il n'y a aucune policy pour `anon`. Les fonctions `security definer` sont réser
 | Colonne | Type | Notes |
 |---|---|---|
 | id | uuid PK → auth.users | créé par le trigger `handle_new_user` |
-| display_name | text | prénom affiché |
+| display_name | text (1–50) | prénom affiché |
 | theme | text | `clair-de-lune` · `jardin-enchante` · `nuit-etoilee` |
-| timezone | text | défaut `Europe/Paris` |
+| timezone | text | défaut `Europe/Paris`, fuseau valide exigé |
 | birth_date | date | facultatif (astrologie) |
 | created_at, updated_at | timestamptz | |
 
@@ -48,7 +49,7 @@ RLS : select et update sur sa propre ligne (pas d'insert ni de delete côté cli
 | Colonne | Type | Notes |
 |---|---|---|
 | title | text (1–200) | |
-| notes | text | |
+| notes | text (≤ 5000) | |
 | due_date / due_time | date / time | facultatifs ; sans date = « À planifier » |
 | is_priority | boolean | « Mes priorités » (3 max affichées) |
 | completed_at | timestamptz | null = à faire |
@@ -58,6 +59,7 @@ RLS : select et update sur sa propre ligne (pas d'insert ni de delete côté cli
 | habits | Notes |
 |---|---|
 | name (1–80), icon, color | `color` = nom de token (`sky`, `gold`…), jamais un hex |
+| metric | `water` ou null : repère l'habitude d'hydratation (une seule active par compte) |
 | target_per_day | ≥ 1 |
 | unit | « verres », « min »… |
 | days_of_week | `smallint[]`, vide = tous les jours |
@@ -66,17 +68,20 @@ RLS : select et update sur sa propre ligne (pas d'insert ni de delete côté cli
 | habit_logs | Notes |
 |---|---|
 | habit_id → habits, log_date | **unique (habit_id, log_date)** → upsert |
-| value | quantité du jour (≥ 0) |
+| value | quantité du jour (0–10000) |
+
+**Pour un « +1 »**, appelle `increment_habit(p_habit_id, p_date, p_delta)` : l'incrément est atomique, deux taps simultanés comptent pour deux.
 
 ### `routines`, `routine_steps`, `routine_completions`
 | routines | Notes |
 |---|---|
 | name, icon, position | |
 | moment | `matin` · `soir` · `sport` · `skincare` · `sunday_reset` · `autre` |
+| scheduled_time, days_of_week | horaire facultatif ; jours vides = tous les jours |
 
 | routine_steps | Notes |
 |---|---|
-| routine_id, title (1–120), duration_minutes, position | |
+| routine_id, title (1–120), description (≤ 500), duration_minutes (1–600), position | |
 
 | routine_completions | Notes |
 |---|---|
@@ -89,15 +94,14 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 |---|---|
 | mood | `soleil` · `eclaircie` · `nuageux` · `pluie` · `orage` · `arc_en_ciel` |
 | energy | 1–5 |
-| water_glasses | ≥ 0 |
 | sleep_minutes | 0–1440 |
 
 ### `journal_entries` (créée en V1, utilisée en V2)
 | Colonne | Notes |
 |---|---|
 | entry_type | `note` · `humeur` · `gratitude` · `confiance` · `objectif` · `reve` · `intention` · `tirage` |
-| title, content | `content` en texte (Markdown léger) |
-| mood, entry_date, is_favorite | |
+| title (≤ 200), content (≤ 50000) | `content` en texte (Markdown léger) |
+| mood, entry_date, is_favorite | `mood` : mêmes valeurs que `daily_checkins` |
 
 ### `push_subscriptions`
 `endpoint` (unique), `p256dh`, `auth`, `user_agent`. Une ligne par appareil abonné.
@@ -105,7 +109,7 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 ### `reminders`
 | Colonne | Notes |
 |---|---|
-| title (1–120), body, url | contenu de la notification + écran à ouvrir |
+| title (1–120), body (≤ 200), url | contenu de la notification + écran à ouvrir. `url` est un **chemin interne** (`/routines/…`) |
 | kind | `once` (avec `fire_at`) ou `recurring` (avec `time_of_day` + `days_of_week`) |
 | timezone | défaut `Europe/Paris` |
 | enabled | |
@@ -118,6 +122,18 @@ Fonctions :
 - `claim_due_reminders(limit)` (`service_role` seulement) : réserve les rappels dus (`for update skip locked`) et avance `next_fire_at`.
 
 **À ajouter en M5.1** : `source_type` (`routine` · `habit` · `task` · null) + `source_id uuid` pour lier un rappel à un objet.
+
+### `private.invitations`
+Schéma non exposé par l'API, aucune policy : seule l'admin y accède, depuis le SQL Editor.
+
+| Colonne | Notes |
+|---|---|
+| code_hash | empreinte SHA-256, unique. Le code en clair n'est jamais conservé |
+| label | pour qui (facultatif) |
+| expires_at | création + 30 jours |
+| used_at, used_by | remplis à la création du compte |
+
+Créer un code : `select private.create_invitation('Prénom');` (affiché une seule fois). Voir D18.
 
 ## 4. Tables prévues
 
@@ -146,11 +162,12 @@ Fonctions :
 2. Tables : conventions ci-dessus, `user_id default auth.uid()`, contraintes, index.
 3. RLS activée + 4 policies (ou justification écrite si exception).
 4. Fonctions : `set search_path = ''`, droits minimaux.
-5. `pnpm db:reset` (applique toutes les migrations + `seed.sql`) → aucune erreur.
-6. `pnpm db:types` → `database.types.ts` régénéré et commité.
-7. Mettre à jour ce document.
-8. **Jamais** modifier une migration déjà commitée.
+5. Ajouter la table au jeu d'essai de `supabase/tests/database/isolation.test.sql`, qui échoue sinon, puis `pnpm db:test`.
+6. `pnpm db:reset` (applique toutes les migrations + `seed.sql`) → aucune erreur.
+7. `pnpm db:types` → `database.types.ts` régénéré et commité.
+8. Mettre à jour ce document.
+9. **Jamais** modifier une migration déjà commitée.
 
 ## 6. Seed local
 
-`supabase/seed.sql` (M0) crée une utilisatrice de démo (`laethitia@bloom.local` / mot de passe de dev) avec 3 tâches, 4 habitudes et 7 jours d'historique, 2 routines avec étapes, et 7 jours de `daily_checkins` variés. Ce seed sert au développement **local uniquement**.
+`supabase/seed.sql` crée une utilisatrice de démo (`laethitia@bloom.local` / `Bloom-local-2026`) avec 3 tâches, 4 habitudes et 7 jours d'historique, 2 routines avec étapes, et 7 jours de `daily_checkins` variés. Ce seed sert au développement **local uniquement**.

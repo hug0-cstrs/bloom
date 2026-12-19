@@ -23,6 +23,7 @@ pnpm dev               # http://localhost:3000
 | `pnpm check`                             | lint + types + tests                        |
 | `pnpm format`                            | formate tout le code                        |
 | `pnpm db:reset`                          | recrée la base locale depuis les migrations |
+| `pnpm db:test`                           | teste l'isolation et les règles de la base  |
 | `pnpm exec supabase migration new <nom>` | nouvelle migration SQL                      |
 
 ## Notifications sur iPhone

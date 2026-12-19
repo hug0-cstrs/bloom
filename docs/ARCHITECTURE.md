@@ -162,7 +162,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 
 - **E-mail + mot de passe** (pas de magic link : le stockage de la PWA installée est séparé de celui de Safari sur iOS).
 - **Inscription dans l'app** (D11) : e-mail confirmé obligatoire, protection anti-robots, limitation des tentatives. Le code d'invitation obligatoire (D16) est vérifié en base par le hook `before_user_created`.
-- **E-mails** : envoyés par Supabase Auth. En local, la boîte de test est sur `http://127.0.0.1:54324` (aucun envoi réel). En production, SMTP d'un fournisseur avec domaine vérifié (M7.2).
+- **E-mails** : envoyés par Supabase Auth. En local, la boîte de test est sur `http://127.0.0.1:55324` (aucun envoi réel). En production, SMTP d'un fournisseur avec domaine vérifié (M7.2).
 - **Mot de passe oublié** : l'e-mail de réinitialisation ouvre Safari. La page `/mot-de-passe/nouveau` le dit clairement : « Une fois ton mot de passe changé, reviens dans Bloom depuis ton écran d'accueil ».
 - **Création du profil** : un trigger SQL `handle_new_user` crée la ligne `profiles`. Les modèles de routines et d'habitudes sont créés au premier passage dans l'onboarding (action `seedDefaults`, idempotente).
 
@@ -231,7 +231,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 |---|---|---|
 | Unitaires | Vitest | `lib/dates`, `lib/moon`, `features/*/logic.ts` (séries, jardin, regroupements), schémas Zod |
 | Composants | Vitest + Testing Library | Interactions clés : cocher une habitude, météo intérieure, ajout rapide |
-| Base | SQL dans `supabase/tests/` (pgTAP, plus tard) | RLS : une utilisatrice ne voit pas les lignes d'une autre |
+| Base | pgTAP dans `supabase/tests/database/` (`pnpm db:test`) | Isolation entre comptes, invitations, limites de saisie |
 | Manuel | iPhone réel | Installation, push, safe areas, animations (avant chaque fin de jalon) |
 
 Les tests vont dans `__tests__/` à côté du code, nommés `*.test.ts(x)`.
@@ -257,5 +257,5 @@ Elles sont lues **uniquement** via `lib/env.ts` (publiques) et `lib/env.server.t
 2. **Vercel** : import du repo, variables d'environnement, domaine. Ensuite, une preview par PR et la production à chaque fusion dans `main`.
    Les contrôles (lint, format, types, tests, build, secrets, dépendances) tournent dans GitHub Actions (`.github/workflows/`).
 3. Exécuter `supabase/snippets/schedule_reminders.sql` une fois (URL de prod + `CRON_SECRET`).
-4. Configurer le SMTP et les URL de redirection, puis créer le compte de Laëthitia depuis `/inscription`.
+4. Dans Supabase › Authentication, reprendre les réglages de `supabase/config.jsonc` : hook `before_user_created`, confirmation de l'e-mail, règle des mots de passe, ré-authentification, SMTP et URL de redirection. Puis créer une invitation (D18) et le compte de Laëthitia depuis `/inscription`.
 5. Sur son iPhone : ouvrir dans Safari → Partager → Sur l'écran d'accueil → ouvrir Bloom → activer les rappels → notification de test.

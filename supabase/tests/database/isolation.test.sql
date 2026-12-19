@@ -1,0 +1,124 @@
+-- Isolation entre comptes : table par table, pour les quatre opérations.
+-- Une table ajoutée plus tard sans RLS ou sans jeu d'essai fait échouer ce fichier.
+begin;
+create extension if not exists pgtap with schema extensions;
+select * from no_plan();
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'alice@test.local',
+   jsonb_build_object('invitation_code', private.create_invitation())),
+  ('bbbbbbbb-0000-4000-8000-000000000002', 'bob@test.local',
+   jsonb_build_object('invitation_code', private.create_invitation()));
+
+-- Une ligne d'Alice par table
+insert into public.tasks (user_id, title) values ('aaaaaaaa-0000-4000-8000-000000000001', 'Tâche');
+insert into public.habits (id, user_id, name) values
+  ('aaaaaaaa-1111-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Habitude');
+insert into public.habit_logs (user_id, habit_id, log_date) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-1111-4000-8000-000000000001', '2026-01-01');
+insert into public.routines (id, user_id, name) values
+  ('aaaaaaaa-2222-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Routine');
+insert into public.routine_steps (user_id, routine_id, title) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-2222-4000-8000-000000000001', 'Étape');
+insert into public.routine_completions (user_id, routine_id, completed_on) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-2222-4000-8000-000000000001', '2026-01-01');
+insert into public.daily_checkins (user_id, checkin_date) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-01');
+insert into public.journal_entries (user_id, entry_date) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-01');
+insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'https://push.example/alice', 'p', 'a');
+insert into public.reminders (user_id, title, time_of_day) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'Rappel', '08:00');
+
+create temp table owned on commit drop as
+  select c.relname::text as name, case c.relname when 'profiles' then 'id' else 'user_id' end as owner
+  from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p');
+grant select on owned to authenticated, anon;
+
+-- Structure
+select ok(c.relrowsecurity, c.relname || ' : RLS activée')
+  from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p');
+select ok(not has_table_privilege('anon', format('public.%I', name), p), format('%s : anon sans droit %s', name, p))
+  from owned, unnest(array['select', 'insert', 'update', 'delete', 'truncate']) p;
+select is(
+  (select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace
+     and has_function_privilege('anon', p.oid, 'execute')
+     and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')),
+  0, 'anon ne peut exécuter aucune fonction');
+select ok(not has_schema_privilege(r, 'private', 'usage'), r || ' : schéma private fermé')
+  from unnest(array['anon', 'authenticated']) r;
+
+-- Le jeu d'essai couvre bien toutes les tables
+create function pg_temp.owned_count(p_table text, p_owner text, p_user uuid) returns int language plpgsql as $$
+declare n int;
+begin
+  execute format('select count(*) from public.%I where %I = $1', p_table, p_owner) into n using p_user;
+  return n;
+end $$;
+grant execute on function pg_temp.owned_count(text, text, uuid) to authenticated;
+select is(pg_temp.owned_count(name, owner, 'aaaaaaaa-0000-4000-8000-000000000001'), 1, name || ' : ligne d''Alice présente')
+  from owned;
+
+-- Bob, connecté
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "bbbbbbbb-0000-4000-8000-000000000002", "role": "authenticated"}';
+
+select is(pg_temp.owned_count(name, owner, 'aaaaaaaa-0000-4000-8000-000000000001'), 0, name || ' : Bob ne lit rien d''Alice')
+  from owned;
+
+create function pg_temp.affected(p_sql text) returns int language plpgsql as $$
+declare n int;
+begin
+  execute p_sql;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+select is(
+  pg_temp.affected(format('update public.%I set %I = %I where %I = %L', name, owner, owner, owner, 'aaaaaaaa-0000-4000-8000-000000000001')),
+  0, name || ' : Bob ne modifie rien d''Alice') from owned;
+select is(
+  pg_temp.affected(format('delete from public.%I where user_id = %L', name, 'aaaaaaaa-0000-4000-8000-000000000001')),
+  0, name || ' : Bob ne supprime rien d''Alice') from owned where name <> 'profiles';
+select throws_ok('delete from public.profiles', '42501', null, 'profiles : suppression interdite');
+
+-- Bob ne crée rien au nom d'Alice
+select throws_ok(q, '42501', null, 'refusé : ' || q) from unnest(array[
+  $q$insert into public.profiles (id) values ('aaaaaaaa-0000-4000-8000-000000000001')$q$,
+  $q$insert into public.tasks (user_id, title) values ('aaaaaaaa-0000-4000-8000-000000000001', 'x')$q$,
+  $q$insert into public.habits (user_id, name) values ('aaaaaaaa-0000-4000-8000-000000000001', 'x')$q$,
+  $q$insert into public.habit_logs (user_id, habit_id, log_date) values ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-1111-4000-8000-000000000001', '2026-01-02')$q$,
+  $q$insert into public.routines (user_id, name) values ('aaaaaaaa-0000-4000-8000-000000000001', 'x')$q$,
+  $q$insert into public.routine_steps (user_id, routine_id, title) values ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-2222-4000-8000-000000000001', 'x')$q$,
+  $q$insert into public.routine_completions (user_id, routine_id, completed_on) values ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-2222-4000-8000-000000000001', '2026-01-02')$q$,
+  $q$insert into public.daily_checkins (user_id, checkin_date) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-02')$q$,
+  $q$insert into public.journal_entries (user_id, entry_date) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-02')$q$,
+  $q$insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ('aaaaaaaa-0000-4000-8000-000000000001', 'https://push.example/x', 'p', 'a')$q$,
+  $q$insert into public.reminders (user_id, title, time_of_day) values ('aaaaaaaa-0000-4000-8000-000000000001', 'x', '08:00')$q$
+]) q;
+
+-- Bob ne rattache rien aux habitudes et routines d'Alice, même en son propre nom
+select throws_ok(q, '23503', null, 'rattachement refusé : ' || q) from unnest(array[
+  $q$insert into public.habit_logs (habit_id, log_date) values ('aaaaaaaa-1111-4000-8000-000000000001', '2026-01-02')$q$,
+  $q$insert into public.routine_steps (routine_id, title) values ('aaaaaaaa-2222-4000-8000-000000000001', 'x')$q$,
+  $q$insert into public.routine_completions (routine_id, completed_on) values ('aaaaaaaa-2222-4000-8000-000000000001', '2026-01-02')$q$,
+  $q$select public.increment_habit('aaaaaaaa-1111-4000-8000-000000000001', '2026-01-02')$q$
+]) q;
+select throws_ok(
+  $$select public.increment_habit('aaaaaaaa-1111-4000-8000-000000000001', '2026-01-01')$$,
+  '42501', null, 'Bob n''incrémente pas une ligne existante d''Alice');
+
+-- Bob ne cède pas ses lignes à Alice, et n'accède pas aux fonctions réservées
+insert into public.tasks (title) values ('Tâche de Bob');
+select throws_ok(
+  $$update public.tasks set user_id = 'aaaaaaaa-0000-4000-8000-000000000001'$$,
+  '42501', null, 'Bob ne change pas la propriétaire de sa tâche');
+select throws_ok('select public.claim_due_reminders()', '42501', null, 'claim_due_reminders réservée au serveur');
+select throws_ok('select private.create_invitation()', '42501', null, 'create_invitation réservée à l''admin');
+select throws_ok('select * from private.invitations', '42501', null, 'invitations illisibles');
+
+-- Les lignes d'Alice sont intactes
+reset role;
+select is(pg_temp.owned_count(name, owner, 'aaaaaaaa-0000-4000-8000-000000000001'), 1, name || ' : ligne d''Alice intacte')
+  from owned;
+
+select * from finish();
+rollback;

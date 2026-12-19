@@ -50,14 +50,14 @@ Chaque constat est rattaché au lot qui le corrige.
 
 **Sécurité et données**
 
-- [ ] 🔒 Les tables enfants peuvent référencer la ligne d'une autre utilisatrice (`habit_logs.habit_id`, `routine_steps.routine_id`, `routine_completions.routine_id`) : la clé étrangère ne passe pas par la RLS → M0.3
+- [x] 🔒 Les tables enfants peuvent référencer la ligne d'une autre utilisatrice (`habit_logs.habit_id`, `routine_steps.routine_id`, `routine_completions.routine_id`) : la clé étrangère ne passe pas par la RLS → M0.3
 - [ ] 🔒 `reminders.url` accepte n'importe quelle adresse et le service worker l'ouvre telle quelle → M0.3 et M0.4
 - [ ] 🔒 `push/subscribe` accepte n'importe quelle URL, que le serveur appellera ensuite (SSRF, compte connecté requis) → M0.4
 - [ ] 🔒 Les routes API renvoient le message d'erreur brut de la base → M0.4
 - [ ] 🔒 Aucun en-tête de sécurité configuré (CSP, anti-iframe, HSTS…) → M0.4
-- [ ] 🔒 Supabase local : inscription ouverte, mot de passe de 6 caractères, changement sans ré-authentification → M0.3
-- [ ] 🔒 Textes sans longueur maximale (notes, journal, corps des rappels), `journal_entries.mood` sans contrainte → M0.3
-- [ ] `default current_date` (UTC) sur trois tables → M0.3
+- [x] 🔒 Supabase local : inscription ouverte, mot de passe de 6 caractères, changement sans ré-authentification → M0.3
+- [x] 🔒 Textes sans longueur maximale (notes, journal, corps des rappels), `journal_entries.mood` sans contrainte → M0.3
+- [x] `default current_date` (UTC) sur trois tables → M0.3
 - [ ] Le dispatch avance `next_fire_at` avant l'envoi et ignore l'erreur de lecture des abonnements : un rappel peut être perdu sans trace → M5.2
 
 **Design et accessibilité** (contrastes calculés sur les tokens actuels)
@@ -97,17 +97,17 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M0.3 · Base de données durcie — `feat/db-hardening`
 
-- [ ] Supabase local opérationnel, `pnpm db:types` généré, clients typés avec `Database`
-- [ ] Migration : suppression des `default current_date`
-- [ ] 🔒 Migration : clés étrangères composites `(id, user_id)` sur les tables enfants
-- [ ] 🔒 Migration : longueurs maximales, `mood` contraint, `reminders.url` limité aux chemins internes
-- [ ] Migration : `habits.metric`, suppression de `water_glasses`, incrément atomique (aucun « +1 » perdu)
-- [ ] Migration : `routine_steps.description`, `routines.scheduled_time` et `days_of_week` (horaires affichés dans Planning et Paramètres)
-- [ ] 🔒 `config.jsonc` : e-mail confirmé obligatoire, 12 caractères minimum avec majuscule, minuscule et chiffre (D17), ré-authentification pour changer de mot de passe
-- [ ] 🧪 🔒 Migration : table des codes d'invitation et hook `before_user_created` qui refuse tout compte sans code valide, même en appelant l'API directement (D16)
-- [ ] 🧪 🔒 Tests pgTAP : une utilisatrice ne lit, ne modifie et ne référence jamais les lignes d'une autre, table par table ; `anon` n'a accès à rien ; exécutés dans la CI
-- [ ] `seed.sql` : utilisatrice de démo et 7 jours de données réalistes
-- [ ] `DATA_MODEL.md` à jour
+- [x] Supabase local opérationnel, `pnpm db:types` généré, clients typés avec `Database`
+- [x] Migration : suppression des `default current_date`
+- [x] 🔒 Migration : clés étrangères composites `(id, user_id)` sur les tables enfants
+- [x] 🔒 Migration : longueurs maximales, `mood` contraint, `reminders.url` limité aux chemins internes
+- [x] Migration : `habits.metric`, suppression de `water_glasses`, incrément atomique (aucun « +1 » perdu)
+- [x] Migration : `routine_steps.description`, `routines.scheduled_time` et `days_of_week` (horaires affichés dans Planning et Paramètres)
+- [x] 🔒 `config.jsonc` : e-mail confirmé obligatoire, 12 caractères minimum avec majuscule, minuscule et chiffre (D17), ré-authentification pour changer de mot de passe
+- [x] 🧪 🔒 Migration : table des codes d'invitation et hook `before_user_created` qui refuse tout compte sans code valide, même en appelant l'API directement (D16)
+- [x] 🧪 🔒 Tests pgTAP : une utilisatrice ne lit, ne modifie et ne référence jamais les lignes d'une autre, table par table ; `anon` n'a accès à rien ; exécutés dans la CI
+- [x] `seed.sql` : utilisatrice de démo et 7 jours de données réalistes
+- [x] `DATA_MODEL.md` à jour
 
 ### M0.4 · Sécurité applicative — `feat/app-security`
 
@@ -244,6 +244,7 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M5.2 · Envoi fiable — `feat/push-delivery`
 
+- [ ] 🧪 Appareil partagé : l'abonnement push passe au compte connecté (`endpoint` est unique, l'upsert actuel échouerait)
 - [ ] 🧪 Erreurs journalisées, échecs temporaires retentés, abonnements expirés supprimés
 - [ ] 🧪 🔒 Contenu borné et sans donnée intime
 - [ ] 🔒 Notification de test : route authentifiée et limitée
