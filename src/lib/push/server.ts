@@ -1,6 +1,8 @@
 import "server-only";
 import { sendNotification, WebPushError } from "web-push";
 import { getVapidDetails } from "@/lib/env.server";
+import { logError } from "@/lib/log";
+import { isAllowedPushEndpoint } from "./endpoint";
 
 export type PushPayload = { title: string; body?: string; url?: string; tag?: string };
 export type StoredSubscription = { endpoint: string; p256dh: string; auth: string };
@@ -10,6 +12,9 @@ export async function sendPush(
   sub: StoredSubscription,
   payload: PushPayload,
 ): Promise<"sent" | "gone" | "error"> {
+  // Revérifié à l'envoi : la ligne a pu être écrite via l'API Supabase, sans passer par notre route.
+  if (!isAllowedPushEndpoint(sub.endpoint)) return "gone";
+
   const vapidDetails = getVapidDetails();
   try {
     await sendNotification(
@@ -26,7 +31,7 @@ export async function sendPush(
     if (error instanceof WebPushError && (error.statusCode === 404 || error.statusCode === 410)) {
       return "gone";
     }
-    console.error("[Bloom] Échec d'envoi push", error);
+    logError("Push delivery failed", error);
     return "error";
   }
 }

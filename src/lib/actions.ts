@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
+import { logError } from "@/lib/log";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: string };
@@ -20,15 +21,6 @@ const MESSAGES = {
   session: "Ta session a expiré, reconnecte-toi.",
   unexpected: "Ça n'a pas pu être enregistré. Réessaie dans un instant.",
 } as const;
-
-/** Nom et code seulement : le message de Postgres peut contenir des données personnelles. */
-function logUnexpected(error: unknown) {
-  const isObject = typeof error === "object" && error !== null;
-  console.error("[Bloom] Server action failed", {
-    name: error instanceof Error ? error.name : typeof error,
-    code: isObject && "code" in error ? String(error.code) : undefined,
-  });
-}
 
 /**
  * Squelette de toutes les Server Actions : validation Zod, vérification de
@@ -54,7 +46,7 @@ export function authedAction<Schema extends z.ZodType, T>(
       // redirect() et notFound() passent par une exception, à laisser à Next.js.
       unstable_rethrow(error);
       if (error instanceof ActionError) return { ok: false, error: error.message };
-      logUnexpected(error);
+      logError("Server action failed", error);
       return { ok: false, error: MESSAGES.unexpected };
     }
   };
