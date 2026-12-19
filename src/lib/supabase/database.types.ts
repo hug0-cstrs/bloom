@@ -1,0 +1,361 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "daily_checkins": {
+                  Row: {
+                    "checkin_date": string,"energy": number | null,"id": string,"mood": string | null,"sleep_minutes": number | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checkin_date": string,"energy"?: number | null,"id"?: string,"mood"?: string | null,"sleep_minutes"?: number | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "checkin_date"?: string,"energy"?: number | null,"id"?: string,"mood"?: string | null,"sleep_minutes"?: number | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"habit_logs": {
+                  Row: {
+                    "created_at": string,"habit_id": string,"id": string,"log_date": string,"user_id": string,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"habit_id": string,"id"?: string,"log_date": string,"user_id"?: string,"value"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"habit_id"?: string,"id"?: string,"log_date"?: string,"user_id"?: string,"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "habit_logs_habit_fkey"
+      columns: ["habit_id","user_id"]
+isOneToOne: false
+      referencedRelation: "habits"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"habits": {
+                  Row: {
+                    "archived_at": string | null,"color": string | null,"created_at": string,"days_of_week": (number)[],"icon": string | null,"id": string,"metric": string | null,"name": string,"position": number,"target_per_day": number,"unit": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"color"?: string | null,"created_at"?: string,"days_of_week"?: (number)[],"icon"?: string | null,"id"?: string,"metric"?: string | null,"name": string,"position"?: number,"target_per_day"?: number,"unit"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"color"?: string | null,"created_at"?: string,"days_of_week"?: (number)[],"icon"?: string | null,"id"?: string,"metric"?: string | null,"name"?: string,"position"?: number,"target_per_day"?: number,"unit"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"journal_entries": {
+                  Row: {
+                    "content": string,"created_at": string,"entry_date": string,"entry_type": string,"id": string,"is_favorite": boolean,"mood": string | null,"title": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content"?: string,"created_at"?: string,"entry_date": string,"entry_type"?: string,"id"?: string,"is_favorite"?: boolean,"mood"?: string | null,"title"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "content"?: string,"created_at"?: string,"entry_date"?: string,"entry_type"?: string,"id"?: string,"is_favorite"?: boolean,"mood"?: string | null,"title"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "birth_date": string | null,"created_at": string,"display_name": string | null,"id": string,"theme": string,"timezone": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "birth_date"?: string | null,"created_at"?: string,"display_name"?: string | null,"id": string,"theme"?: string,"timezone"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "birth_date"?: string | null,"created_at"?: string,"display_name"?: string | null,"id"?: string,"theme"?: string,"timezone"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": string,"p256dh": string,"user_agent": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"p256dh": string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"reminders": {
+                  Row: {
+                    "body": string | null,"created_at": string,"days_of_week": (number)[],"enabled": boolean,"fire_at": string | null,"id": string,"kind": string,"last_sent_at": string | null,"next_fire_at": string | null,"time_of_day": string | null,"timezone": string,"title": string,"url": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"created_at"?: string,"days_of_week"?: (number)[],"enabled"?: boolean,"fire_at"?: string | null,"id"?: string,"kind"?: string,"last_sent_at"?: string | null,"next_fire_at"?: string | null,"time_of_day"?: string | null,"timezone"?: string,"title": string,"url"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "body"?: string | null,"created_at"?: string,"days_of_week"?: (number)[],"enabled"?: boolean,"fire_at"?: string | null,"id"?: string,"kind"?: string,"last_sent_at"?: string | null,"next_fire_at"?: string | null,"time_of_day"?: string | null,"timezone"?: string,"title"?: string,"url"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"routine_completions": {
+                  Row: {
+                    "completed_on": string,"id": string,"routine_id": string,"steps_done": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_on": string,"id"?: string,"routine_id": string,"steps_done"?: number,"user_id"?: string
+                  }
+                  Update: {
+                    "completed_on"?: string,"id"?: string,"routine_id"?: string,"steps_done"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routine_completions_routine_fkey"
+      columns: ["routine_id","user_id"]
+isOneToOne: false
+      referencedRelation: "routines"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"routine_steps": {
+                  Row: {
+                    "description": string | null,"duration_minutes": number | null,"id": string,"position": number,"routine_id": string,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description"?: string | null,"duration_minutes"?: number | null,"id"?: string,"position"?: number,"routine_id": string,"title": string,"user_id"?: string
+                  }
+                  Update: {
+                    "description"?: string | null,"duration_minutes"?: number | null,"id"?: string,"position"?: number,"routine_id"?: string,"title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routine_steps_routine_fkey"
+      columns: ["routine_id","user_id"]
+isOneToOne: false
+      referencedRelation: "routines"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"routines": {
+                  Row: {
+                    "created_at": string,"days_of_week": (number)[],"icon": string | null,"id": string,"moment": string,"name": string,"position": number,"scheduled_time": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"days_of_week"?: (number)[],"icon"?: string | null,"id"?: string,"moment"?: string,"name": string,"position"?: number,"scheduled_time"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"days_of_week"?: (number)[],"icon"?: string | null,"id"?: string,"moment"?: string,"name"?: string,"position"?: number,"scheduled_time"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"tasks": {
+                  Row: {
+                    "completed_at": string | null,"created_at": string,"due_date": string | null,"due_time": string | null,"id": string,"is_priority": boolean,"notes": string | null,"position": number,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string | null,"created_at"?: string,"due_date"?: string | null,"due_time"?: string | null,"id"?: string,"is_priority"?: boolean,"notes"?: string | null,"position"?: number,"title": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "completed_at"?: string | null,"created_at"?: string,"due_date"?: string | null,"due_time"?: string | null,"id"?: string,"is_priority"?: boolean,"notes"?: string | null,"position"?: number,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "claim_due_reminders":
+{ Args: { "p_limit"?: number }; Returns: {
+              "body": string | null,
+"created_at": string,
+"days_of_week": (number)[],
+"enabled": boolean,
+"fire_at": string | null,
+"id": string,
+"kind": string,
+"last_sent_at": string | null,
+"next_fire_at": string | null,
+"time_of_day": string | null,
+"timezone": string,
+"title": string,
+"url": string | null,
+"user_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "reminders"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"increment_habit":
+{ Args: { "p_date": string,"p_delta"?: number,"p_habit_id": string }; Returns: number
+                           },
+"is_valid_timezone":
+{ Args: { "p_tz": string }; Returns: boolean
+                           },
+"next_occurrence":
+{ Args: { "p_after": string,"p_days": (number)[],"p_time": string,"p_tz": string }; Returns: string
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            
+          }
+        }
+} as const

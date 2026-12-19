@@ -67,3 +67,11 @@
 ### D17 — Règle des mots de passe · 2026-12
 - **Décision** : 12 caractères minimum, avec au moins 1 majuscule, 1 minuscule et 1 chiffre (la maquette indique 8 caractères).
 - **Conséquences** : règle appliquée par Supabase Auth et reprise dans les formulaires. Le texte d'aide de la maquette est adapté.
+
+### D18 — Invitations : usage unique, 30 jours · 2026-12
+- **Décision** : code de la forme `BLOOM-XXXX-XXXX-XXXX` (60 bits d'aléa), créé depuis le SQL Editor avec `select private.create_invitation('Prénom');`. Seule son empreinte est conservée.
+- **Application** : le hook `before_user_created` refuse avec un message clair, et le trigger `handle_new_user` consomme le code dans la transaction qui crée le compte. Le second suffit, même si le hook n'est pas activé.
+- **Conséquences** : créer un compte depuis le dashboard Supabase échoue aussi sans code. Un compte créé avec une mauvaise adresse e-mail consomme le code : en créer un nouveau.
+
+### D19 — Ports Supabase propres à Bloom · 2026-12
+- **Décision** : ports locaux 5532x au lieu de 5432x, pour tourner en même temps qu'un autre projet Supabase. Realtime, Edge Functions et Analytics sont coupés en local, car inutilisés.
