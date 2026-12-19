@@ -45,7 +45,7 @@
 ### D11 — Inscription dans l'app, plusieurs utilisatrices possibles · 2026-12
 - **Contexte** : Bloom pourra servir à d'autres personnes que Laëthitia.
 - **Décision** : écrans « Créer mon espace » et « Vérifie ton e-mail » conformes aux maquettes, e-mail confirmé obligatoire.
-- **Conséquences** : aucun prénom en dur, protection anti-robots, politique de confidentialité, isolation entre comptes testée pour chaque table. Rôle du code d'invitation : PRD Q10.
+- **Conséquences** : aucun prénom en dur, protection anti-robots, politique de confidentialité, isolation entre comptes testée pour chaque table. Code d'invitation obligatoire : D16.
 
 ### D12 — L'hydratation est une habitude · 2026-12
 - **Décision** : une seule source, l'habitude repérée par `habits.metric = 'water'`. `daily_checkins.water_glasses` est supprimée (lot M0.3).
@@ -59,3 +59,11 @@
 ### D15 — CI sur GitHub Actions, déploiement par Vercel · 2026-12
 - **Décision** : GitHub Actions contrôle chaque PR. Vercel déploiera une preview par PR et la production à chaque fusion dans `main`, via son intégration Git.
 - **Conséquences** : aucun secret de déploiement dans GitHub.
+
+### D16 — Inscription sur invitation uniquement · 2026-12
+- **Décision** : le code d'invitation est **obligatoire** (la maquette indique « Optionnel »).
+- **Conséquences** : le code est vérifié par la base, dans le hook Supabase `before_user_created`. Un contrôle dans l'app seule serait contournable en appelant directement l'API d'authentification.
+
+### D17 — Règle des mots de passe · 2026-12
+- **Décision** : 12 caractères minimum, avec au moins 1 majuscule, 1 minuscule et 1 chiffre (la maquette indique 8 caractères).
+- **Conséquences** : règle appliquée par Supabase Auth et reprise dans les formulaires. Le texte d'aide de la maquette est adapté.

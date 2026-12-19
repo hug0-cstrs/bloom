@@ -72,7 +72,8 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 
 **CA**
 - L'auth se fait par e-mail + mot de passe, avec une session persistante (refresh automatique via le proxy).
-- Écrans `/inscription` et `/inscription/verification` conformes aux maquettes : le compte n'est utilisable qu'une fois l'**e-mail confirmé**.
+- Écrans `/inscription` et `/inscription/verification` conformes aux maquettes : **code d'invitation obligatoire**, et compte utilisable seulement une fois l'**e-mail confirmé**.
+- Mot de passe : 12 caractères minimum, avec au moins 1 majuscule, 1 minuscule et 1 chiffre.
 - Écran `/connexion` soigné, avec messages d'erreur en français et lien « Mot de passe oublié ».
 - Si Bloom est ouverte dans Safari iOS hors mode installé, un **onboarding d'installation** en 3 étapes illustrées s'affiche. Il peut être fermé et revient plus tard.
 - **Navigation mobile** : barre d'onglets flottante (Aujourd'hui · Planning · ＋ · Journal · Grimoire). En V1, Journal et Grimoire affichent un état « bientôt » élégant.
@@ -250,4 +251,3 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 | Q7 | Inspiration : import Pinterest souhaité ? | Non, import depuis la photothèque seulement |
 | Q8 | Le nom « Bloom » est-il définitif ? Y a-t-il une échéance ? | Oui ; pas d'échéance connue |
 | Q9 | Style d'illustration définitif (aquarelle, gouache, trait fin) ? | Aquarelle, comme l'image de référence |
-| Q10 | Code d'invitation : obligatoire (seules les personnes invitées s'inscrivent) ou facultatif (n'importe qui peut s'inscrire) ? La maquette indique « Optionnel ». | Obligatoire, à confirmer avant M0.6 |
