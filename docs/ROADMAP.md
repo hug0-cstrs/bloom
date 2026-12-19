@@ -89,11 +89,11 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M0.2 · Bibliothèque commune — `feat/core-lib`
 
-- [ ] 🧪 `lib/dates.ts` : `todayLocal`, `toLocalDate`, `weekDays`, `formatLongFr`, `isoDow`, `partOfDay` ; passage à minuit, heure d'été et d'hiver
-- [ ] 🧪 `lib/typography.ts` : `fr()` (espaces insécables, guillemets, apostrophes)
-- [ ] `lib/motion.ts` : presets de `DESIGN.md` § 9.2
-- [ ] 🧪 🔒 `lib/env.ts` : variables validées par Zod, secrets inaccessibles côté client
-- [ ] 🧪 🔒 `lib/actions.ts` : `ActionResult` et `authedAction(schema, handler)` (Zod → `getClaims()` → handler → erreur en français)
+- [x] 🧪 `lib/dates.ts` : `todayLocal`, `toLocalDate`, `weekDays`, `formatLongFr`, `isoDow`, `partOfDay` ; passage à minuit, heure d'été et d'hiver
+- [x] 🧪 `lib/typography.ts` : `fr()` (espaces insécables, guillemets, apostrophes)
+- [x] `lib/motion.ts` : presets de `DESIGN.md` § 9.2
+- [x] 🧪 🔒 `lib/env.ts` et `lib/env.server.ts` : variables validées par Zod, secrets inaccessibles côté client
+- [x] 🧪 🔒 `lib/actions.ts` : `ActionResult` et `authedAction(schema, handler)` (Zod → `getClaims()` → handler → erreur en français)
 
 ### M0.3 · Base de données durcie — `feat/db-hardening`
 

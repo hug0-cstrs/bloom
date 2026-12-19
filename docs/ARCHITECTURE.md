@@ -59,10 +59,12 @@ src/
 ├── lib/
 │   ├── supabase/{client,server,admin,proxy}.ts + database.types.ts
 │   ├── push/{client,server,encoding}.ts
-│   ├── dates.ts                     # dates locales, fuseau (à créer en M0)
+│   ├── dates.ts                     # dates locales, fuseau
+│   ├── env.ts  env.server.ts        # variables d'environnement validées
+│   ├── typography.ts                # fr() : typographie française
 │   ├── moon.ts                      # phase, signe, prochaines lunes (V1 pour Aujourd'hui)
-│   ├── motion.ts                    # presets d'animation (à créer en M0)
-│   ├── actions.ts                   # type ActionResult + helper authedAction (M0)
+│   ├── motion.ts                    # presets d'animation
+│   ├── actions.ts                   # type ActionResult + helper authedAction
 │   └── themes.ts
 ├── proxy.ts
 content/grimoire/<rubrique>/<slug>.mdx   # V3
@@ -120,44 +122,26 @@ export async function getTodayPriorities(localDate: string) {
 
 ## 5. Modifier des données
 
-Toutes les mutations passent par des **Server Actions** typées, avec le même squelette :
-
-```ts
-// lib/actions.ts (M0)
-export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: string };
-```
+Toutes les mutations passent par des **Server Actions** construites avec `authedAction(schema, handler)` (`lib/actions.ts`) :
 
 ```ts
 // features/checkins/actions.ts
 "use server";
 import { refresh } from "next/cache";
-import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
-import type { ActionResult } from "@/lib/actions";
+import { authedAction } from "@/lib/actions";
+import { SetMoodSchema } from "./schemas";
 
-const SetMoodSchema = z.object({
-  date: z.iso.date(),
-  mood: z.enum(["soleil", "eclaircie", "nuageux", "pluie", "orage", "arc_en_ciel"]),
-});
-
-export async function setMood(input: z.input<typeof SetMoodSchema>): Promise<ActionResult> {
-  const parsed = SetMoodSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Données invalides" };
-
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims) return { ok: false, error: "Session expirée, reconnecte-toi" };
-
+export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supabase }) => {
   const { error } = await supabase
     .from("daily_checkins")
-    .upsert({ checkin_date: parsed.data.date, mood: parsed.data.mood }, { onConflict: "user_id,checkin_date" });
-  if (error) return { ok: false, error: "Impossible d'enregistrer ton humeur" };
-
+    .upsert({ checkin_date: date, mood }, { onConflict: "user_id,checkin_date" });
+  if (error) throw error;
   refresh();
-  return { ok: true, data: undefined };
-}
+});
 ```
 
+- `authedAction` valide l'entrée (Zod), vérifie la session (`getClaims()`), puis exécute l'action. Le résultat est un `ActionResult` : `{ ok: true, data }` ou `{ ok: false, error }`.
+- **Toute erreur levée est masquée** : message neutre en français à l'écran, nom et code seuls dans les logs. Pour un message précis, lève `new ActionError("…")`.
 - **Côté client**, utilise `useOptimistic` + `startTransition` pour un retour immédiat. En cas de `ok: false` : rollback, toast `sonner` avec le message, et le bouton « Réessayer » si pertinent.
 - Les messages d'erreur sont **en français, doux et actionnables**. Ne remonte jamais l'erreur brute de la base à l'interface.
 - Les **formulaires** utilisent les schémas Zod de `schemas.ts`, pour une validation identique côté client et côté serveur.
@@ -185,8 +169,8 @@ export async function setMood(input: z.input<typeof SetMoodSchema>): Promise<Act
 ## 8. Dates et fuseau horaire
 
 - Une **journée** = une date locale `YYYY-MM-DD` dans `profiles.timezone`.
-- `lib/dates.ts` (M0) expose : `todayLocal(tz)`, `toLocalDate(instant, tz)`, `weekDays(date)`, `formatLongFr(date)` (« mardi 14 avril »), `isoDow(date)` (1 = lundi).
-  Il repose sur `date-fns` + `@date-fns/tz` (dépendance à ajouter en M0).
+- `lib/dates.ts` expose : `todayLocal(tz)`, `toLocalDate(instant, tz)`, `addLocalDays(date, n)`, `weekDays(date)`, `isoDow(date)` (1 = lundi), `formatLongFr(date)` (« mardi 14 avril »), `formatShortFr(date)` (« 14 avr. »), `partOfDay(instant, tz)`.
+  Il repose sur `date-fns` + `@date-fns/tz`.
 - **Toujours envoyer la date locale depuis l'app** dans les mutations. Ne jamais compter sur `current_date` en SQL (UTC).
 - Le **calcul des rappels** est fait par Postgres (`next_occurrence`, fuseau de la ligne). On ne le duplique pas en TypeScript.
 
@@ -253,6 +237,8 @@ export async function setMood(input: z.input<typeof SetMoodSchema>): Promise<Act
 Les tests vont dans `__tests__/` à côté du code, nommés `*.test.ts(x)`.
 
 ## 16. Variables d'environnement
+
+Elles sont lues **uniquement** via `lib/env.ts` (publiques) et `lib/env.server.ts` (secrètes), jamais avec `process.env` dans le reste du code.
 
 | Variable | Public | Rôle |
 |---|---|---|

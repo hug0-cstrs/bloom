@@ -1,5 +1,6 @@
 import "server-only";
 import { sendNotification, WebPushError } from "web-push";
+import { getVapidDetails } from "@/lib/env.server";
 
 export type PushPayload = { title: string; body?: string; url?: string; tag?: string };
 export type StoredSubscription = { endpoint: string; p256dh: string; auth: string };
@@ -9,6 +10,7 @@ export async function sendPush(
   sub: StoredSubscription,
   payload: PushPayload,
 ): Promise<"sent" | "gone" | "error"> {
+  const vapidDetails = getVapidDetails();
   try {
     await sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
@@ -16,11 +18,7 @@ export async function sendPush(
       {
         TTL: 60 * 60,
         urgency: "normal",
-        vapidDetails: {
-          subject: process.env.VAPID_SUBJECT!,
-          publicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-          privateKey: process.env.VAPID_PRIVATE_KEY!,
-        },
+        vapidDetails,
       },
     );
     return "sent";

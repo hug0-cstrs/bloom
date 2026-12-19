@@ -1,5 +1,6 @@
 "use client";
 
+import { getVapidPublicKey } from "@/lib/env";
 import { urlBase64ToUint8Array } from "./encoding";
 
 export type PushSupport = "supported" | "needs-install" | "unsupported";
@@ -32,7 +33,7 @@ export async function enablePushNotifications(): Promise<boolean> {
     (await registration.pushManager.getSubscription()) ??
     (await registration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!),
+      applicationServerKey: urlBase64ToUint8Array(getVapidPublicKey()),
     }));
 
   const res = await fetch("/api/push/subscribe", {

@@ -132,7 +132,7 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.**
 5. **Les animations d'ambiance sont en CSS** (`@keyframes`), en pause quand l'onglet est caché, et jamais plus de 2 simultanées par écran.
 6. **Pas d'animation au premier rendu des données** répétées (pas de stagger sur une liste de 50 éléments : 8 premiers éléments maximum).
 
-### 9.2 Presets (`src/lib/motion.ts`, à créer en M0)
+### 9.2 Presets (`src/lib/motion.ts`)
 
 ```ts
 import type { Transition, Variants } from "motion/react";
