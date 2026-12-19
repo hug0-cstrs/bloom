@@ -1,7 +1,7 @@
 # Bloom — instructions pour Claude Code
 
 Bloom est une **PWA lifestyle personnelle** : planner, journal magique et grimoire enchanté.
-Elle est faite pour **une seule utilisatrice, Laëthitia**, qui l'utilise surtout sur **iPhone (app installée sur l'écran d'accueil)**, et aussi sur ordinateur.
+Elle est faite **d'abord pour Laëthitia**, mais d'autres personnes pourront créer leur compte : aucun prénom en dur, données strictement isolées. Elle s'utilise surtout sur **iPhone (app installée sur l'écran d'accueil)**, et aussi sur ordinateur.
 Le niveau attendu est **premium** : belle, fluide, fiable. Chaque écran doit donner envie d'être ouvert.
 
 ## Documents de référence

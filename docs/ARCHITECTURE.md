@@ -177,7 +177,8 @@ export async function setMood(input: z.input<typeof SetMoodSchema>): Promise<Act
 ## 7. Authentification
 
 - **E-mail + mot de passe** (pas de magic link : le stockage de la PWA installée est séparé de celui de Safari sur iOS).
-- **Inscription publique désactivée** (Supabase › Authentication › « Allow new users to sign up » = off). Les comptes sont créés depuis le dashboard.
+- **Inscription dans l'app** (D11) : e-mail confirmé obligatoire, protection anti-robots, limitation des tentatives. Rôle du code d'invitation : PRD Q10.
+- **E-mails** : envoyés par Supabase Auth. En local, la boîte de test est sur `http://127.0.0.1:54324` (aucun envoi réel). En production, SMTP d'un fournisseur avec domaine vérifié (M7.2).
 - **Mot de passe oublié** : l'e-mail de réinitialisation ouvre Safari. La page `/mot-de-passe/nouveau` le dit clairement : « Une fois ton mot de passe changé, reviens dans Bloom depuis ton écran d'accueil ».
 - **Création du profil** : un trigger SQL `handle_new_user` crée la ligne `profiles`. Les modèles de routines et d'habitudes sont créés au premier passage dans l'onboarding (action `seedDefaults`, idempotente).
 
@@ -267,7 +268,8 @@ Les tests vont dans `__tests__/` à côté du code, nommés `*.test.ts(x)`.
 ## 17. Déploiement
 
 1. **Supabase cloud** en région Europe. Puis `pnpm exec supabase link` et `pnpm exec supabase db push`.
-2. **Vercel** : import du repo, variables d'environnement, domaine.
+2. **Vercel** : import du repo, variables d'environnement, domaine. Ensuite, une preview par PR et la production à chaque fusion dans `main`.
+   Les contrôles (lint, format, types, tests, build, secrets, dépendances) tournent dans GitHub Actions (`.github/workflows/`).
 3. Exécuter `supabase/snippets/schedule_reminders.sql` une fois (URL de prod + `CRON_SECRET`).
-4. Désactiver l'inscription publique, puis créer le compte de Laëthitia.
+4. Configurer le SMTP et les URL de redirection, puis créer le compte de Laëthitia depuis `/inscription`.
 5. Sur son iPhone : ouvrir dans Safari → Partager → Sur l'écran d'accueil → ouvrir Bloom → activer les rappels → notification de test.
