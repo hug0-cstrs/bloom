@@ -59,9 +59,20 @@ export function isoDow(date: LocalDate): number {
   return getISODay(parseLocalDate(date));
 }
 
+/** Jours actifs d'une habitude ou d'une routine. Aucun jour choisi = tous les jours. */
+export function isActiveOn(daysOfWeek: number[], date: LocalDate): boolean {
+  return daysOfWeek.length === 0 || daysOfWeek.includes(isoDow(date));
+}
+
 /** « mardi 14 avril », « vendredi 1er mai » */
 export function formatLongFr(date: LocalDate): string {
   return format(parseLocalDate(date), "EEEE do MMMM", { locale: fr });
+}
+
+/** « 10 h 30 », « 18 h », à partir d'une heure `HH:MM` ou `HH:MM:SS`. */
+export function formatTimeFr(time: string): string {
+  const [hours = "", minutes = ""] = time.split(":");
+  return `${Number(hours)}\u00A0h${minutes === "00" ? "" : `\u00A0${minutes}`}`;
 }
 
 /** « 14 avr. » */
@@ -69,9 +80,13 @@ export function formatShortFr(date: LocalDate): string {
   return format(parseLocalDate(date), "d MMM", { locale: fr });
 }
 
+export function localHour(instant: Date | string | number, timeZone: string): number {
+  return inTimeZone(instant, timeZone).getHours();
+}
+
 /** Moment de la journée, selon les tranches de `docs/CONTENT.md` § 3. */
 export function partOfDay(instant: Date | string | number, timeZone: string): PartOfDay {
-  const hour = inTimeZone(instant, timeZone).getHours();
+  const hour = localHour(instant, timeZone);
   if (hour >= 5 && hour < 12) return "morning";
   if (hour >= 12 && hour < 18) return "afternoon";
   if (hour >= 18 && hour < 23) return "evening";

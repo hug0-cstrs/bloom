@@ -6,6 +6,10 @@ const EMAIL = "laethitia@bloom.local";
 const PASSWORD = "Bloom-local-2026";
 
 async function expectAccessible(page: Page) {
+  // Rien ne dépasse en largeur : sur téléphone, toute la page rétrécirait.
+  const overflow = () =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth;
+  expect(await page.evaluate(overflow)).toBe(0);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id, nodes }) => [id, nodes.map((n) => n.html)])).toEqual([]);
 }
@@ -86,6 +90,38 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
       await page.reload();
       await expect(page.getByRole("radio", { name: mood })).toBeChecked();
     }
+  });
+
+  await test.step("une priorité se coche et se décoche", async () => {
+    const task = page.getByRole("checkbox", { name: /Finir le dossier/ });
+    for (const checked of [true, false]) {
+      const saved = page.waitForResponse((response) => response.request().method() === "POST");
+      await task.click();
+      await expect(task).toBeChecked({ checked });
+      await saved;
+      await page.reload();
+      await expect(task).toBeChecked({ checked });
+    }
+  });
+
+  await test.step("un tap ajoute un verre, le détail le retire", async () => {
+    const water = page.getByRole("button", { name: /^Hydratation/ });
+    const glasses = Number((await water.innerText()).match(/(\d+)\/8/)?.[1]);
+    let saved = page.waitForResponse((response) => response.request().method() === "POST");
+    await water.click();
+    await expect(water).toContainText(`${glasses + 1}/8`);
+    await saved;
+    await page.getByRole("button", { name: "Détail : Hydratation" }).press("Enter");
+    const sheet = page.getByRole("dialog", { name: "Hydratation" });
+    await expect(sheet).toBeVisible();
+    await expectAccessible(page);
+    saved = page.waitForResponse((response) => response.request().method() === "POST");
+    await sheet.getByRole("button", { name: "Retirer 1" }).click();
+    await saved;
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await page.reload();
+    await expect(water).toContainText(`${glasses}/8`);
   });
 
   await test.step("chaque thème est accessible", async () => {
