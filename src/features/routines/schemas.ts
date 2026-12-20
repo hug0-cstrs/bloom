@@ -35,3 +35,10 @@ export const DeleteRoutineSchema = z.object({ id: z.uuid() });
 
 export type StepInput = z.input<typeof StepSchema>;
 export type RoutineInput = z.input<typeof SaveRoutineSchema>;
+
+/** Progression du jour : étapes passées, faites ou sautées. */
+export const SetProgressSchema = z.object({
+  routineId: z.uuid(),
+  date: z.iso.date(),
+  stepsDone: z.int().min(0).max(50),
+});

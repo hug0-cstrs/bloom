@@ -2,7 +2,8 @@
 
 import { refresh } from "next/cache";
 import { ActionError, authedAction } from "@/lib/actions";
-import { DeleteRoutineSchema, SaveRoutineSchema } from "./schemas";
+import { addLocalDays, todayLocal } from "@/lib/dates";
+import { DeleteRoutineSchema, SaveRoutineSchema, SetProgressSchema } from "./schemas";
 
 const GONE = "Cette routine n'existe plus.";
 
@@ -44,6 +45,34 @@ export const deleteRoutine = authedAction(
       .maybeSingle();
     if (error) throw error;
     if (!data) throw new ActionError(GONE);
+    refresh();
+  },
+);
+
+/**
+ * Enregistre la progression du jour, en valeur absolue : un envoi perdu est rattrapé par le
+ * suivant. La journée vient de l'écran ouvert ; seule celle d'aujourd'hui ou d'hier est acceptée,
+ * pour une routine commencée avant minuit.
+ */
+export const setRoutineProgress = authedAction(
+  SetProgressSchema,
+  async ({ routineId, date, stepsDone }, { supabase, userId }) => {
+    const profile = await supabase.from("profiles").select("timezone").eq("id", userId).single();
+    if (profile.error) throw profile.error;
+    const today = todayLocal(profile.data.timezone);
+    if (date !== today && date !== addLocalDays(today, -1)) {
+      throw new ActionError("Cette journée est terminée. Rouvre la routine pour continuer.");
+    }
+
+    const { error } = await supabase
+      .from("routine_completions")
+      .upsert(
+        { routine_id: routineId, completed_on: date, steps_done: stepsDone, user_id: userId },
+        { onConflict: "routine_id,completed_on" },
+      );
+    // Clé étrangère : la routine a été supprimée entre-temps.
+    if (error?.code === "23503") throw new ActionError(GONE);
+    if (error) throw error;
     refresh();
   },
 );

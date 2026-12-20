@@ -114,7 +114,7 @@ function RoutineTile({ routine, wide }: { routine: RoutineSummary; wide: boolean
   return (
     <li className={cn(wide && "col-span-2")}>
       <Link
-        href={`/routines/${id}`}
+        href={`/routines/${id}/lecture`}
         className={cn(
           "flex h-full flex-col overflow-hidden rounded-3xl border border-border/60 bg-card text-card-foreground shadow-soft",
           FOCUS,
@@ -127,10 +127,7 @@ function RoutineTile({ routine, wide }: { routine: RoutineSummary; wide: boolean
         />
         <div className="flex flex-1 items-end gap-2 p-4">
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-xl/7 wrap-break-word">
-              <span className="sr-only">Modifier : </span>
-              {name}
-            </h2>
+            <h2 className="font-display text-xl/7 wrap-break-word">{name}</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
               {routineDetail(steps, minutes, days)}
             </p>
