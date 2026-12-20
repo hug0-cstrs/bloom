@@ -62,10 +62,10 @@ Chaque constat est rattaché au lot qui le corrige.
 
 **Design et accessibilité** (contrastes calculés sur les tokens actuels)
 
-- [ ] Focus `ring` sur `background` : 1,67 (Clair de lune) et 1,71 (Jardin enchanté), minimum 3 → M0.5
-- [ ] `muted-foreground` sur `sky` : 3,99 et 3,56, minimum 4,5 → M0.5
-- [ ] Nuit étoilée : `foreground` sur `gold` 1,45 et sur `lavender` 2,46, il manque des tokens `*-foreground` → M0.5
-- [ ] `body` ajoute les marges de safe area : les en-têtes illustrés ne peuvent pas monter sous la barre d'état → M0.5
+- [x] Focus `ring` sur `background` : 1,67 (Clair de lune) et 1,71 (Jardin enchanté), minimum 3 → M0.5
+- [x] `muted-foreground` sur `sky` : 3,99 et 3,56, minimum 4,5 → M0.5
+- [x] Nuit étoilée : `foreground` sur `gold` 1,45 et sur `lavender` 2,46, il manque des tokens `*-foreground` → M0.5
+- [x] `body` ajoute les marges de safe area : les en-têtes illustrés ne peuvent pas monter sous la barre d'état → M0.5
 - [ ] Les maquettes ne montrent que 5 météos, le PRD en prévoit 6 (« Orage ») → M1.3
 
 **Outillage**
@@ -120,14 +120,14 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M0.5 · Design system — `feat/design-system`
 
-- [ ] Tokens d'ombre, de verre, grain de papier et `*-foreground` manquants ; contrastes corrigés dans les 3 thèmes
-- [ ] 🧪 Test automatique des contrastes AA sur les paires de tokens
-- [ ] Safe areas gérées par l'AppShell et non par `body`
-- [ ] `BloomCard`, `SectionHeader`, `ScreenHeader`, `EmptyState` et squelettes
-- [ ] 🧪 `CheckCircle`, `ProgressRing`, `Counter`, `StarScale`, clavier et lecteur d'écran inclus
-- [ ] Icônes maison : lune, bougie, cristal, constellation, 6 météos
-- [ ] Illustrations : recadrage (bords de photo visibles sur `grimoire-livre` et `jardin-fleurs`), 2 tailles, WebP et AVIF, `public/illustrations/`
-- [ ] Page `/dev/kit`, absente de la production
+- [x] Tokens d'ombre, de verre, grain de papier et `*-foreground` manquants ; contrastes corrigés dans les 3 thèmes
+- [x] 🧪 Test automatique des contrastes AA sur les paires de tokens
+- [x] Safe areas retirées de `body` et gérées par `ScreenHeader` et chaque écran (`pt-safe-*`, `pb-safe-*`)
+- [x] `BloomCard`, `SectionHeader`, `ScreenHeader`, `EmptyState` et squelettes
+- [x] 🧪 `CheckCircle`, `ProgressRing`, `Counter`, `StarScale`, clavier et lecteur d'écran inclus
+- [x] Icônes maison : lune, bougie, cristal, constellation, 6 météos
+- [x] Illustrations : recadrage (bords de photo visibles sur `grimoire-livre` et `jardin-fleurs`), 2 tailles, WebP et AVIF, `public/illustrations/`
+- [x] Page `/dev/kit`, absente de la production
 
 ### M0.6 · Authentification — `feat/auth`
 

@@ -15,7 +15,17 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  // Les pages `*.dev.tsx` n'existent qu'en développement.
+  pageExtensions: process.env.NODE_ENV === "development" ? ["dev.tsx", "tsx", "ts"] : ["tsx", "ts"],
+  headers: async () => [
+    { source: "/:path*", headers: securityHeaders },
+    {
+      source: "/illustrations/:path*",
+      headers: [
+        { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" },
+      ],
+    },
+  ],
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
