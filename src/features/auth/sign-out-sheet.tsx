@@ -41,7 +41,7 @@ export function SignOutSheet() {
 
   return (
     <Drawer showSwipeHandle>
-      <DrawerTrigger render={<Button variant="outline" className="bg-card" />}>
+      <DrawerTrigger render={<Button variant="outline" className="w-full bg-card" />}>
         Me déconnecter
       </DrawerTrigger>
       <DrawerContent className="mx-auto max-w-md data-[swipe-direction=down]:rounded-t-4xl">

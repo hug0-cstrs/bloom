@@ -26,6 +26,7 @@ const mocks = vi.hoisted(() => ({
     updateUser: vi.fn(),
   },
   deleteWhere: vi.fn(),
+  profile: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
@@ -48,7 +49,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: mocks.auth,
-    from: () => ({ delete: () => ({ eq: mocks.deleteWhere }) }),
+    from: () => ({
+      delete: () => ({ eq: mocks.deleteWhere }),
+      select: () => ({ maybeSingle: mocks.profile }),
+    }),
   }),
 }));
 
@@ -78,6 +82,7 @@ beforeEach(() => {
   mocks.auth.getClaims.mockResolvedValue({ data: { claims: { sub: "user-1" } } });
   mocks.auth.signOut.mockResolvedValue({ error: null });
   mocks.deleteWhere.mockResolvedValue({ error: null });
+  mocks.profile.mockResolvedValue({ data: { theme: "nuit-etoilee" } });
 });
 
 describe("SignUpSchema", () => {
@@ -129,6 +134,12 @@ describe("signIn", () => {
     await expect(signIn({}, form({ ...values, suite: "//evil.test" }))).rejects.toThrow(
       /^redirect:\/$/,
     );
+  });
+
+  it("pose le thème du compte sur l'appareil", async () => {
+    mocks.auth.signInWithPassword.mockResolvedValue({ error: null });
+    await expect(signIn({}, form({ email: "a@exemple.fr", password: "x" }))).rejects.toThrow();
+    expect(mocks.cookies.get("bloom-theme")).toBe("nuit-etoilee");
   });
 
   it("bloque la onzième tentative sur un même compte, sans interroger Supabase", async () => {
@@ -215,17 +226,16 @@ describe("signOut", () => {
     expect(mocks.deleteWhere).not.toHaveBeenCalled();
   });
 
-  it("vide l'appareil, sauf le thème et la page hors ligne", async () => {
+  it("vide l'appareil, sauf la page hors ligne", async () => {
     const deleted: string[] = [];
     vi.stubGlobal("caches", {
       keys: async () => ["bloom-v2", "bloom-data-user"],
       delete: async (name: string) => deleted.push(name),
     });
-    localStorage.setItem("theme", "nuit-etoilee");
     localStorage.setItem("draft", "secret");
     sessionStorage.setItem("draft", "secret");
     await clearLocalData();
-    expect(Object.keys(localStorage)).toEqual(["theme"]);
+    expect(localStorage).toHaveLength(0);
     expect(sessionStorage).toHaveLength(0);
     expect(deleted).toEqual(["bloom-data-user"]);
     vi.unstubAllGlobals();

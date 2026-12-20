@@ -1,6 +1,5 @@
 "use client";
 
-import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import {
   CircleCheckIcon,
@@ -11,13 +10,13 @@ import {
 } from "lucide-react";
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme } = useTheme();
-
   return (
     <Sonner
-      theme={theme === "nuit-etoilee" ? "dark" : "light"}
-      mobileOffset={{ bottom: "calc(env(safe-area-inset-bottom) + 16px)" }}
-      className="toaster group"
+      position="bottom-center"
+      // Au-dessus de la barre d'onglets, qui disparaît à partir de `lg`.
+      offset={{ bottom: "var(--toast-bottom)" }}
+      mobileOffset={{ bottom: "var(--toast-bottom)" }}
+      className="toaster group [--toast-bottom:calc(env(safe-area-inset-bottom)+6.5rem)] lg:[--toast-bottom:1.5rem]"
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,
@@ -35,7 +34,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast: "cn-toast font-sans! shadow-float!",
+          description: "text-muted-foreground!",
         },
       }}
       {...props}

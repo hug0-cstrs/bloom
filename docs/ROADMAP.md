@@ -143,12 +143,12 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M0.7 · Coquille de l'app — `feat/app-shell`
 
-- [ ] `TabBar` mobile flottante et `Sidebar` desktop, état actif conforme
-- [ ] Route group `(app)`, pages « bientôt » soignées pour Journal et Grimoire
-- [ ] `error.tsx`, `not-found.tsx`, `global-error.tsx`, page hors ligne et toasts aux couleurs de Bloom
-- [ ] Thème synchronisé avec `profiles.theme`, sans flash, `theme-color` suivi
-- [ ] Icônes et écran de lancement iOS définitifs
-- [ ] 🧪 Playwright : connexion, navigation et déconnexion à 393 px et 1280 px, avec audit axe
+- [x] `TabBar` mobile flottante et `Sidebar` desktop, état actif conforme
+- [x] Route group `(app)`, pages « bientôt » soignées pour Journal et Grimoire
+- [x] `error.tsx`, `not-found.tsx`, `global-error.tsx`, page hors ligne et toasts aux couleurs de Bloom
+- [x] Thème synchronisé avec `profiles.theme`, sans flash, `theme-color` suivi
+- [x] Icônes et écran de lancement iOS définitifs
+- [x] 🧪 Playwright : connexion, navigation et déconnexion à 393 px et 1280 px, avec audit axe
 
 **Définition de terminé** : connexion avec le compte de démo, navigation mobile et desktop, kit correct dans les 3 thèmes, tests RLS verts, CI verte.
 

@@ -38,11 +38,14 @@ src/
 │   │   ├── journal/   journal/[id]/                     (V2)
 │   │   ├── univers/   inspiration/                      (V2)
 │   │   ├── grimoire/  grimoire/[rubrique]/[slug]/  grimoire/lune/   (V3)
-│   │   └── parametres/
+│   │   ├── parametres/
+│   │   ├── [...section]/            # sections « bientôt » et adresses inconnues
+│   │   └── template.tsx  error.tsx  not-found.tsx
 │   ├── api/push/subscribe/route.ts
 │   ├── api/reminders/dispatch/route.ts
 │   ├── offline/page.tsx
-│   ├── manifest.ts  icon.tsx  apple-icon.tsx
+│   ├── error.tsx  global-error.tsx   # erreurs hors de l'app, puis dernier recours
+│   ├── manifest.ts  favicon.ico
 │   ├── layout.tsx                   # html, polices, Providers
 │   └── globals.css                  # Tailwind + tokens des 3 thèmes
 ├── features/                        # un dossier par domaine métier
@@ -68,7 +71,9 @@ src/
 │   ├── moon.ts                      # phase, signe, prochaines lunes (V1 pour Aujourd'hui)
 │   ├── motion.ts                    # presets d'animation
 │   ├── actions.ts                   # type ActionResult + helper authedAction
-│   └── themes.ts
+│   ├── navigation.ts                # entrées de la TabBar, de la Sidebar et de « Mon espace »
+│   ├── launch-screens.json          # tailles d'iPhone des écrans de lancement
+│   └── themes.ts  theme-cookie.ts   # thèmes, copie du choix sur l'appareil
 ├── proxy.ts
 content/grimoire/<rubrique>/<slug>.mdx   # V3
 public/illustrations/<theme>/…           # illustrations par thème (WebP/AVIF)
@@ -205,16 +210,17 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 
 ## 10. PWA
 
-- `app/manifest.ts` : `display: standalone`, `lang: fr`, icônes générées.
-- `public/sw.js` est **écrit à la main** (Serwist est incompatible avec Cache Components). Rôle en V1 : page `/offline` + push. En V2 : mise en cache de la page Aujourd'hui pour une lecture hors ligne.
+- `app/manifest.ts` : `display: standalone`, `lang: fr`, icônes de `public/icons/`.
+- **Icônes et écrans de lancement iOS** : dessinés dans `scripts/app-icon.svg`, générés par `node scripts/build-app-icons.mjs`. Un nouvel iPhone = une ligne dans `lib/launch-screens.json`.
+- `public/sw.js` est **écrit à la main** (Serwist est incompatible avec Cache Components). Rôle en V1 : page `/offline` avec ses styles et polices + push. En V2 : mise en cache de la page Aujourd'hui pour une lecture hors ligne.
 - **Mise à jour** : `skipWaiting` + `clients.claim`. Incrémenter `CACHE_VERSION` à chaque modification du fichier.
 - **iOS** : `appleWebApp.capable`, `viewportFit: cover`, safe areas gérées dans `globals.css` et l'AppShell.
 
 ## 11. Thèmes
 
-- `next-themes` avec `attribute="data-theme"` et les thèmes `clair-de-lune`, `jardin-enchante` et `nuit-etoilee`.
+- Thèmes `clair-de-lune`, `jardin-enchante` et `nuit-etoilee`, portés par `data-theme` sur `<html>`. L'attribut fonctionne aussi sur un élément, pour les miniatures.
 - Les tokens sont dans `globals.css` (variables shadcn surchargées par thème + `--sky`, `--lavender`, `--mist`, `--gold`, `--orchid`).
-- **Synchronisation** : au changement, mise à jour de `profiles.theme` (Server Action). Au chargement, si le thème du profil diffère du thème local, on applique celui du profil.
+- **Synchronisation** (D23) : `profiles.theme` fait foi ; le cookie `bloom-theme` en garde une copie que le serveur lit pour envoyer la page déjà au bon thème, `theme-color` compris. Au changement, `showTheme()` applique tout de suite et `updateTheme` enregistre. Si le thème a changé sur un autre appareil, celui du profil l'emporte au chargement.
 
 ## 12. Contenu du grimoire (V3)
 

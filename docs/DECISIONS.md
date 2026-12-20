@@ -90,3 +90,8 @@
 - **Décision** : pas de captcha. Le code d'invitation obligatoire (60 bits, D18) bloque déjà les robots à l'inscription, et un captcha ajouterait un service tiers. `lib/rate-limit.ts` limite les tentatives par quart d'heure : 10 par compte et par IP, 30 connexions, 10 inscriptions et 5 e-mails par IP.
 - **Pourquoi** : les appels partent de notre serveur, donc Supabase voit son IP et non celle de la visiteuse. Ses propres limites par IP sont ainsi communes à tout le monde, et absentes en local.
 - **Limite** : les compteurs sont en mémoire, propres à chaque instance et remis à zéro à chaque déploiement. À renforcer avant la production (M7.2) : compteurs en base, ou transmission de l'IP à Supabase avec `Sb-Forwarded-For`, qui exige la clé secrète.
+
+### D23 — Thème rendu par le serveur, sans next-themes · 2026-12
+- **Décision** : un cookie `bloom-theme` (`httpOnly`, sans donnée personnelle) copie `profiles.theme`. Le layout racine le lit et envoie la page déjà au bon thème. `next-themes` est retiré.
+- **Pourquoi** : toutes les pages passent déjà par le serveur (D20). Avec `localStorage`, la couleur de la barre d'état restait fausse au lancement et un script en ligne de plus était nécessaire.
+- **Conséquences** : le thème reste sur l'appareil après la déconnexion. La page hors ligne garde le thème du moment où elle a été mise en cache.

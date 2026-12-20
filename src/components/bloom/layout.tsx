@@ -44,6 +44,8 @@ export function ScreenHeader({
           className={cn(
             "absolute -inset-x-5 top-0 -bottom-10 -z-10 bg-(image:--header-image) bg-cover bg-bottom opacity-(--header-opacity)",
             HEADER_FADE,
+            // Écran large : le titre, à gauche, reste sur un fond calme.
+            "lg:-inset-x-10 lg:mask-l-from-35% lg:mask-l-to-85%",
           )}
         />
       )}
