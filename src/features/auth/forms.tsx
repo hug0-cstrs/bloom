@@ -19,6 +19,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentProps,
   type ComponentType,
   type ReactNode,
@@ -114,13 +115,25 @@ function FormError({ children }: { children?: string }) {
   );
 }
 
+const noSubscription = () => () => {};
+
+/**
+ * Inactif tant que la page n'est pas prête : envoyé trop tôt, le formulaire rechargerait
+ * la page et viderait les champs, sans explication.
+ */
 function SubmitButton({ pending, children }: { pending: boolean; children: ReactNode }) {
+  const ready = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
   return (
     <Button
       type="submit"
       size="lg"
+      disabled={!ready}
       aria-disabled={pending}
-      className="w-full aria-disabled:opacity-70"
+      className="w-full disabled:opacity-70 aria-disabled:opacity-70"
     >
       {pending ? "Un instant…" : children}
     </Button>
@@ -285,12 +298,13 @@ function FocusedTitle({ children }: { children: ReactNode }) {
 
 /* ------------------------------------------------------------- Formulaires */
 
-export function SignInForm({ next }: { next?: string }) {
+/** `children` : champs cachés, qui peuvent arriver après le reste. */
+export function SignInForm({ children }: { children?: ReactNode }) {
   const { state, pending, onSubmit } = useAuthForm(signIn);
 
   return (
     <AuthForm state={state} onSubmit={onSubmit}>
-      {next && <input type="hidden" name="suite" value={next} />}
+      {children}
       <EmailField error={state.fieldErrors?.email} />
       <PasswordField
         label="Mot de passe"

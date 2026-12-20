@@ -30,9 +30,12 @@ export default function SignInPage({ searchParams }: PageProps<"/connexion">) {
           Bon retour parmi nous
           <SparkleIcon className="size-5 fill-gold stroke-none" />
         </h1>
-        <Suspense fallback={<SignInForm />}>
-          <SignInFormWithNext searchParams={searchParams} />
-        </Suspense>
+        {/* Le formulaire n'attend rien : remplacé en route, il perdrait ce qui est déjà saisi. */}
+        <SignInForm>
+          <Suspense>
+            <NextPathField searchParams={searchParams} />
+          </Suspense>
+        </SignInForm>
       </BloomCard>
       <p className="mt-4 text-center text-sm text-muted-foreground">
         Pas encore de compte ?{" "}
@@ -47,7 +50,7 @@ export default function SignInPage({ searchParams }: PageProps<"/connexion">) {
   );
 }
 
-async function SignInFormWithNext({ searchParams }: Pick<PageProps<"/connexion">, "searchParams">) {
+async function NextPathField({ searchParams }: Pick<PageProps<"/connexion">, "searchParams">) {
   const { suite } = await searchParams;
-  return <SignInForm next={typeof suite === "string" ? suite : undefined} />;
+  return typeof suite === "string" && <input type="hidden" name="suite" value={suite} />;
 }
