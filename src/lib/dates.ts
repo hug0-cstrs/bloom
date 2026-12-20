@@ -74,6 +74,21 @@ export function formatShortFr(date: LocalDate): string {
   return format(parseLocalDate(date), "d MMM", { locale: fr });
 }
 
+/** « lun. » */
+export function formatWeekdayFr(date: LocalDate): string {
+  return format(parseLocalDate(date), "EEE", { locale: fr });
+}
+
+/** « décembre 2026 » */
+export function formatMonthFr(date: LocalDate): string {
+  return format(parseLocalDate(date), "LLLL yyyy", { locale: fr });
+}
+
+/** Heure locale d'un instant, au format `HH:MM:SS` de la base. */
+export function toLocalTime(instant: Date | string | number, timeZone: string): string {
+  return format(inTimeZone(instant, timeZone), "HH:mm:ss");
+}
+
 export function localHour(instant: Date | string | number, timeZone: string): number {
   return inTimeZone(instant, timeZone).getHours();
 }

@@ -10,6 +10,9 @@ import {
   toLocalDate,
   todayLocal,
   weekDays,
+  formatMonthFr,
+  formatWeekdayFr,
+  toLocalTime,
 } from "../dates";
 import { formatTimeFr } from "../format-time";
 
@@ -131,4 +134,10 @@ describe("partOfDay", () => {
   ])("à %s : %s", (time, expected) => {
     expect(partOfDay(`2026-01-14T${time}:00+01:00`, PARIS)).toBe(expected);
   });
+});
+
+it("formats du planning", () => {
+  expect(formatWeekdayFr("2026-12-14")).toBe("lun.");
+  expect(formatMonthFr("2026-08-31")).toBe("août 2026");
+  expect(toLocalTime("2026-12-20T23:30:00Z", "Europe/Paris")).toBe("00:30:00");
 });

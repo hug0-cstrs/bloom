@@ -4,12 +4,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getProfile } from "@/features/profile/queries";
 import { todayLocal } from "@/lib/dates";
 import { DayPlanCard } from "./day-plan-card";
-import { getDayPlan } from "./queries";
+import { getPlan } from "./queries";
 
 /** À rendre sous `<Suspense>`. */
 export async function DayPlan() {
   const { timeZone } = await getProfile();
-  return <DayPlanCard items={await getDayPlan(todayLocal(timeZone))} />;
+  const today = todayLocal(timeZone);
+  return <DayPlanCard items={(await getPlan([today], timeZone)).get(today) ?? []} />;
 }
 
 export function DayPlanSkeleton() {

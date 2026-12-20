@@ -10,6 +10,11 @@ export const OFFLINE = "Pas de connexion pour le moment. Réessaie dans un insta
 export async function succeeds(request: Promise<ActionResult<unknown>>): Promise<boolean> {
   const result = await request.catch(() => null);
   if (result?.ok) return true;
-  toast.error(result?.error ?? OFFLINE);
+  reportFailure(result);
   return false;
+}
+
+/** Annonce l'échec d'une Server Action. `null` : elle n'a pas abouti, faute de connexion. */
+export function reportFailure(result: { ok: boolean; error?: string } | null) {
+  toast.error(result?.error ?? OFFLINE);
 }

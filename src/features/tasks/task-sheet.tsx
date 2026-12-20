@@ -8,14 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { OFFLINE, succeeds } from "@/lib/notify";
-import { createTask, deleteTask, restoreTask, updateTask } from "./actions";
+import { OFFLINE } from "@/lib/notify";
+import { createTask, updateTask } from "./actions";
+import { removeTask } from "./remove";
 import type { Task, TaskInput } from "./schemas";
 
 /** Tâche à modifier, ou point de départ d'une nouvelle. */
 export type TaskDraft = Pick<TaskInput, "dueDate" | "isPriority"> & Partial<Task>;
-
-const UNDO_MS = 5000;
 
 /** Champs de date et d'heure d'iOS : même largeur et même alignement que les autres. */
 const PICKER =
@@ -92,16 +91,9 @@ function TaskForm({ draft, onDone }: { draft: TaskDraft; onDone: () => void }) {
   function remove(taskId: string) {
     setError("");
     startTransition(async () => {
-      const result = await deleteTask({ id: taskId }).catch(() => null);
-      if (!result?.ok) {
-        setError(result?.error ?? OFFLINE);
-        return;
-      }
-      onDone();
-      toast("Tâche supprimée.", {
-        duration: UNDO_MS,
-        action: { label: "Annuler", onClick: () => void succeeds(restoreTask(result.data)) },
-      });
+      const result = await removeTask(taskId);
+      if (result?.ok) onDone();
+      else setError(result?.error ?? OFFLINE);
     });
   }
 
