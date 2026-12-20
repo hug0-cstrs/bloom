@@ -119,7 +119,7 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.** Catalogue in
 - **Motifs** : lunes et croissants, petites étoiles, fleurs sauvages, papillons, livres anciens ouverts, bougies, silhouettes de château dans la brume, prairies.
 - **Originales uniquement** : aucun élément reconnaissable d'une œuvre existante. L'image de référence (clipart) **ne doit pas** être intégrée.
 - **Fichiers** : sources dans `docs/design/stitch/illustrations/`. `node scripts/build-illustrations.mjs` les recadre et génère `public/illustrations/<nom>[-800].{avif,webp}`. Affiche-les avec `<Illustration name="…" />`.
-- **En-têtes par thème** : `<ScreenHeader illustration="theme" />` lit le token `--header-image` de `globals.css`.
+- **En-têtes par thème** : `<ScreenHeader illustration="theme" />` lit le token `--header-image` de `globals.css`. Avec `moment`, l'image suit aussi l'heure (Aujourd'hui).
 - **Avant les illustrations finales** : des placeholders élégants (dégradés de tokens + formes SVG simples), jamais de photo stock.
 - Chaque thème a ses variantes des en-têtes principaux (matin, soir, planning, grimoire, onboarding).
 

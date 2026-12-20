@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { PartOfDay } from "@/lib/dates";
 import { Illustration, type IllustrationName } from "./illustration";
 
 /** Fond fixe de chaque écran : dégradé du thème et grain de papier. */
@@ -27,6 +28,7 @@ export function ScreenHeader({
   subtitle,
   action,
   illustration,
+  moment,
   size = "title",
 }: {
   title: ReactNode;
@@ -34,6 +36,8 @@ export function ScreenHeader({
   subtitle?: ReactNode;
   action?: ReactNode;
   illustration?: "theme" | IllustrationName;
+  /** Avec `theme` : l'image change selon le moment de la journée. */
+  moment?: PartOfDay;
   size?: "title" | "display";
 }) {
   return (
@@ -41,8 +45,9 @@ export function ScreenHeader({
       {illustration === "theme" && (
         <div
           aria-hidden="true"
+          data-moment={moment}
           className={cn(
-            "absolute -inset-x-5 top-0 -bottom-10 -z-10 bg-(image:--header-image) bg-cover bg-bottom opacity-(--header-opacity)",
+            "absolute -inset-x-5 top-0 -bottom-10 -z-10 bg-(image:--header-image) bg-cover bg-position-(--header-position) opacity-(--header-opacity)",
             HEADER_FADE,
             // Écran large : le titre, à gauche, reste sur un fond calme.
             "lg:-inset-x-10 lg:mask-l-from-35% lg:mask-l-to-85%",
@@ -63,7 +68,7 @@ export function ScreenHeader({
         </div>
       )}
       <div className="flex min-h-11 items-center justify-between gap-4">
-        <p className="type-overline">{overline}</p>
+        <div className="type-overline">{overline}</div>
         {action}
       </div>
       <h1 className={cn("mt-4", size === "display" ? "type-display" : "type-title")}>{title}</h1>

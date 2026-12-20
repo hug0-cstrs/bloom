@@ -51,7 +51,7 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
       ["Journal", "Mon journal"],
       ["Grimoire", "Grimoire"],
       ["Planning", "Planning"],
-      ["Aujourd'hui", "Bienvenue, Laëthitia"],
+      ["Aujourd'hui", "Laëthitia"],
     ];
     if (!isMobile) sections.unshift(["Routines", "Mes routines"], ["Paramètres", "Paramètres"]);
     for (const [link = "", title = ""] of sections) {
@@ -74,7 +74,7 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
 
   await test.step("l'accueil montre la lune du jour", async () => {
     await page.goto("/");
-    await expect(page.getByText(/^Lune en \p{L}+ · éclairée à \d+\s%$/u)).toBeVisible();
+    await expect(page.getByText(/^En \p{L}+ · éclairée à \d+\s%$/u)).toBeVisible();
   });
 
   await test.step("chaque thème est accessible", async () => {

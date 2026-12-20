@@ -88,9 +88,10 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 - Je note ma météo intérieure en un tap.
 
 **CA**
-- Salutation selon l'heure (« Bonjour », « Bon après-midi », « Bonsoir ») avec le prénom, la date longue en français et l'illustration du moment (matin, journée, soir).
+- Salutation selon l'heure (textes de `CONTENT.md` § 3) avec le prénom, la date longue en français et l'illustration du moment (matin, journée, soir).
 - **Météo intérieure** : 6 icônes ; un tap enregistre (upsert sur `daily_checkins`) ; un second tap sur une autre icône remplace le choix.
 - **Lune** : phase du jour (nom + illustration), calculée localement (`astronomy-engine`).
+- **Météo du ciel** *(facultative)* : température et état du ciel en une ligne de texte, pour la ville choisie. Jamais d'icônes, pour ne pas la confondre avec la météo intérieure.
 - **Mes priorités** : jusqu'à 3 tâches du jour marquées prioritaires, cochables directement.
 - **Routine du moment** : la routine du matin avant 12 h, celle du soir après 18 h, avec progression et bouton « Reprendre ».
 - **Habitudes du jour** : rangée de pastilles avec progression (ex. 3/8 verres). Un tap ajoute +1, un appui long ouvre le détail.
