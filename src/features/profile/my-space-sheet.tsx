@@ -12,6 +12,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { SignOutSheet } from "@/features/auth/sign-out-sheet";
+import { CitySheet } from "@/features/weather/city-sheet";
 import { MORE } from "@/lib/navigation";
 import { showTheme, type ThemeId } from "@/lib/themes";
 import { updateTheme } from "./actions";
@@ -21,11 +22,13 @@ export function MySpaceSheet({
   name,
   theme,
   themeOutdated,
+  city,
 }: {
   name: string;
   theme: ThemeId;
   /** Le thème a été changé depuis un autre appareil. */
   themeOutdated: boolean;
+  city: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const initial = name.trim().charAt(0).toUpperCase() || "✦";
@@ -72,6 +75,7 @@ export function MySpaceSheet({
             </ul>
           </nav>
           <ThemePicker current={theme} />
+          <CitySheet city={city} />
           <SignOutSheet />
         </div>
       </DrawerContent>

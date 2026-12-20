@@ -14,6 +14,13 @@ export function MySpace() {
 }
 
 async function Loaded() {
-  const [{ name, theme }, deviceTheme] = await Promise.all([getProfile(), getDeviceTheme()]);
-  return <MySpaceSheet name={name} theme={theme} themeOutdated={theme !== deviceTheme} />;
+  const [{ name, theme, city }, deviceTheme] = await Promise.all([getProfile(), getDeviceTheme()]);
+  return (
+    <MySpaceSheet
+      name={name}
+      theme={theme}
+      themeOutdated={theme !== deviceTheme}
+      city={city?.name ?? null}
+    />
+  );
 }

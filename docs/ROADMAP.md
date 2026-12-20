@@ -184,12 +184,12 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M1.6 · Météo du ciel — `feat/sky-weather` (D25)
 
-- [ ] 🔒 Migration : ville facultative et position arrondie dans le profil
-- [ ] 🔒 Choix de la ville dans « Mon espace », sans GPS ; effacer la ville coupe la météo
-- [ ] 🧪 🔒 Lecture d'Open-Meteo par le serveur : délai maximal court, réponse validée par Zod, cache partagé par position arrondie
-- [ ] Une ligne de texte dans l'en-tête (« 8° · ciel voilé »), absente en cas de panne
-- [ ] 🧪 Carte de la lune : ciel dégagé ou couvert ce soir
-- [ ] Mention de la source, et service ajouté à la politique de confidentialité
+- [x] 🔒 Migration : ville facultative et position arrondie dans le profil
+- [x] 🔒 Choix de la ville dans « Mon espace », sans GPS ; effacer la ville coupe la météo
+- [x] 🧪 🔒 Lecture d'Open-Meteo par le serveur : délai maximal court, réponse validée par Zod, cache partagé par position arrondie
+- [x] Une ligne de texte dans l'en-tête (« 8° · ciel voilé »), absente en cas de panne
+- [x] 🧪 Carte de la lune : ciel dégagé ou couvert ce soir
+- [x] Mention de la source, et service ajouté à la politique de confidentialité
 
 **Définition de terminé** : conforme à la maquette, actions express en 2 taps au plus, 60 fps 📱.
 

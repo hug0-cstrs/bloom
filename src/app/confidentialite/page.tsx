@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version du 20 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 2 du 20 décembre 2026</p>
         </>
       }
     >
@@ -37,6 +37,10 @@ export default function PrivacyPage() {
             <li>
               tes réglages, dont le thème, le fuseau horaire et ta date de naissance si tu la donnes
               ;
+            </li>
+            <li>
+              ta ville, si tu en choisis une pour la météo, avec une position arrondie à une dizaine
+              de kilomètres. Bloom ne lit jamais la position de ton appareil ;
             </li>
             <li>ce que tu ajoutes : tâches, habitudes, routines et rappels ;</li>
             <li>
@@ -62,6 +66,11 @@ export default function PrivacyPage() {
             Des prestataires techniques interviennent aussi : Supabase pour la base de données et
             les comptes, l&apos;hébergeur du site, le service d&apos;envoi des e-mails, et Apple,
             Google, Mozilla ou Microsoft pour acheminer les notifications.
+          </p>
+          <p>
+            Si tu utilises la météo, le serveur de Bloom interroge Open-Meteo. Ce service reçoit le
+            nom de ville que tu cherches et la position arrondie, jamais ton identité ni ton adresse
+            IP. Effacer ta ville suffit à arrêter la météo.
           </p>
         </Section>
         <Section title="Combien de temps">

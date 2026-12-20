@@ -35,8 +35,20 @@ select throws_ok(q, '23514', null, 'refusé : ' || left(q, 90)) from unnest(arra
   $q$insert into public.reminders (title, time_of_day, body) values ('x', '08:00', repeat('x', 201))$q$,
   $q$insert into public.reminders (title, kind, fire_at, timezone) values ('x', 'once', now(), 'Lune/Mer')$q$,
   $q$update public.profiles set timezone = 'Lune/Mer'$q$,
-  $q$update public.profiles set display_name = ''$q$
+  $q$update public.profiles set display_name = ''$q$,
+  $q$update public.profiles set city = 'Lyon'$q$,
+  $q$update public.profiles set city_lat = 45.7, city_lon = 4.8$q$,
+  $q$update public.profiles set city = '', city_lat = 45.7, city_lon = 4.8$q$,
+  $q$update public.profiles set city = repeat('x', 81), city_lat = 45.7, city_lon = 4.8$q$,
+  $q$update public.profiles set city = 'x', city_lat = 90.1, city_lon = 4.8$q$,
+  $q$update public.profiles set city = 'x', city_lat = 45.7, city_lon = -180.1$q$
 ]) q;
+
+-- Ville facultative : position toujours arrondie, effaçable
+update public.profiles set city = 'Lyon', city_lat = 45.74906, city_lon = 4.84789;
+select results_eq('select city, city_lat, city_lon from public.profiles',
+  $$values ('Lyon', 45.7, 4.8)$$, 'position de la ville arrondie à une décimale');
+select lives_ok('update public.profiles set city = null, city_lat = null, city_lon = null', 'ville effacée');
 
 -- La journée est obligatoire
 select throws_ok('insert into public.daily_checkins (mood) values (''soleil'')', '23502', null, 'date du jour exigée');

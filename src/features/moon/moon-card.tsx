@@ -1,10 +1,12 @@
 import { BloomCard } from "@/components/bloom/card";
+import { Suspense } from "react";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { MoonPhase } from "@/components/bloom/moon-phase";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getProfile } from "@/features/profile/queries";
-import { todayLocal } from "@/lib/dates";
-import { moonOn, type MoonPhaseId } from "@/lib/moon";
+import { EveningSky } from "@/features/weather/sky";
+import { atLocalHour, todayLocal } from "@/lib/dates";
+import { EVENING, moonOn, type MoonPhaseId } from "@/lib/moon";
 
 const WORDS: Record<MoonPhaseId, string> = {
   new: "Le ciel se repose. Une page blanche pour tes intentions.",
@@ -17,19 +19,27 @@ const WORDS: Record<MoonPhaseId, string> = {
   "waning-crescent": "Ralentis un peu, un nouveau cycle approche.",
 };
 
+/** Remplacé par l'état du ciel quand une ville est choisie. */
+const TITLE = "La lune ce soir";
+
 /** En colonne sur ordinateur, où la carte est étroite et prend la hauteur de sa voisine. */
 const LAYOUT = "flex items-center gap-4 lg:flex-col lg:items-start lg:justify-between";
 
 /** À rendre sous `<Suspense>` : la journée dépend du fuseau du profil. */
 export async function MoonCard() {
   const { timeZone } = await getProfile();
-  const moon = moonOn(todayLocal(timeZone), timeZone);
+  const date = todayLocal(timeZone);
+  const moon = moonOn(date, timeZone);
 
   return (
     <BloomCard className={LAYOUT}>
       <MoonPhase illumination={moon.illumination} waxing={moon.waxing} className="size-16" />
       <div className="min-w-0">
-        <p className="type-overline text-muted-foreground">La lune ce soir</p>
+        <p className="type-overline text-muted-foreground">
+          <Suspense fallback={TITLE}>
+            <EveningSky at={atLocalHour(date, EVENING, timeZone)} fallback={TITLE} />
+          </Suspense>
+        </p>
         <h2 className="mt-1 type-section">{moon.name}</h2>
         <p className="text-sm font-semibold">
           En {moon.sign} · éclairée à {Math.round(moon.illumination * 100)}&nbsp;%

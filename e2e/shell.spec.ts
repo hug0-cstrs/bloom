@@ -98,6 +98,22 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     else await expect(plan).toBeVisible();
   });
 
+  await test.step("la ville de la météo se règle dans « Mon espace »", async () => {
+    await page.getByRole("button", { name: "Mon espace" }).click();
+    await page.getByRole("button", { name: /Ma ville/ }).click();
+    const field = page.getByLabel("Chercher une ville");
+    await expect(field).toBeVisible();
+    await expectAccessible(page);
+    // Trop court : rien n'est envoyé au service de météo.
+    await field.fill("L");
+    await field.press("Enter");
+    await expect(page.getByText("Écris au moins 2 lettres.")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(field).toBeHidden();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+  });
+
   await test.step("une priorité se coche et se décoche", async () => {
     const task = page.getByRole("checkbox", { name: /Finir le dossier/ });
     for (const checked of [true, false]) {

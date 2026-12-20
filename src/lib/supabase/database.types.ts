@@ -87,14 +87,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "birth_date": string | null,"created_at": string,"display_name": string | null,"id": string,"theme": string,"timezone": string,"updated_at": string
+                    "birth_date": string | null,"city": string | null,"city_lat": number | null,"city_lon": number | null,"created_at": string,"display_name": string | null,"id": string,"theme": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "birth_date"?: string | null,"created_at"?: string,"display_name"?: string | null,"id": string,"theme"?: string,"timezone"?: string,"updated_at"?: string
+                    "birth_date"?: string | null,"city"?: string | null,"city_lat"?: number | null,"city_lon"?: number | null,"created_at"?: string,"display_name"?: string | null,"id": string,"theme"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "birth_date"?: string | null,"created_at"?: string,"display_name"?: string | null,"id"?: string,"theme"?: string,"timezone"?: string,"updated_at"?: string
+                    "birth_date"?: string | null,"city"?: string | null,"city_lat"?: number | null,"city_lon"?: number | null,"created_at"?: string,"display_name"?: string | null,"id"?: string,"theme"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
