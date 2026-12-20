@@ -75,7 +75,7 @@ Définis dans `src/app/globals.css`. Dans les composants, utilise **uniquement l
 
 - **Mobile** (cible 393 × 852) : une colonne, contenu `max-w-[480px] mx-auto`. Safe areas : `pt-[env(safe-area-inset-top)]`, et barre d'onglets à `bottom: calc(env(safe-area-inset-bottom) + 12px)`.
 - Le contenu a une marge basse suffisante pour ne jamais passer sous la barre d'onglets (`pb-32`).
-- **Desktop** (≥ `lg`) : sidebar fixe de 264 px + contenu en grille bento de 12 colonnes, `max-w-6xl`. Sur Aujourd'hui, la timeline du jour est dans la colonne de droite.
+- **Desktop** (≥ `lg`) : sidebar fixe de 264 px + contenu en grille bento de 12 colonnes, `max-w-6xl`. Sur Aujourd'hui, le planning du jour est dans la colonne de droite à partir de `xl`, sous les cartes entre `lg` et `xl`.
 - **En-têtes d'écran** : illustration aquarelle en fond (hauteur 220–280 px sur mobile), avec un dégradé vers `background` en bas pour fondre le contenu.
 
 ## 6. Navigation

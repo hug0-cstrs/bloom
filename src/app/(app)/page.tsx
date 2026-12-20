@@ -1,11 +1,17 @@
+import { cn } from "cn";
 import { Suspense } from "react";
 import { MoodCard, MoodCardSkeleton } from "@/features/checkins/mood-card";
 import { MoonCard, MoonCardSkeleton } from "@/features/moon/moon-card";
+import { DayPlan, DayPlanSkeleton } from "@/features/planning/day-plan";
 import { DayCards, DayCardsSkeleton } from "@/features/today/day-cards";
 import { TodayHeader, TodayHeaderSkeleton } from "@/features/today/header";
 import { RefreshOnReturn } from "@/features/today/refresh-on-return";
 
-const GRID = "grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start";
+/** Le planning passe à droite quand la largeur le permet. Sur téléphone, il a son onglet. */
+const PAGE = "grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_19rem] xl:items-start";
+const BENTO = "grid grid-cols-1 gap-4 lg:grid-cols-12";
+/** Les cartes d'une même rangée ont la même hauteur. */
+const CELL = "grid grid-cols-1";
 
 /**
  * Aujourd'hui. La salutation peut tenir sur deux lignes : les cartes attendent l'en-tête,
@@ -17,16 +23,27 @@ export default function TodayPage() {
       <RefreshOnReturn />
       <Suspense fallback={<TodaySkeleton />}>
         <TodayHeader />
-        <div className={GRID}>
-          <Suspense fallback={<MoodCardSkeleton />}>
-            <MoodCard />
-          </Suspense>
-          <Suspense fallback={<MoonCardSkeleton />}>
-            <MoonCard />
-          </Suspense>
-          <Suspense fallback={<DayCardsSkeleton />}>
-            <DayCards />
-          </Suspense>
+        <div className={PAGE}>
+          <div className={BENTO}>
+            <div className={cn(CELL, "lg:col-span-7")}>
+              <Suspense fallback={<MoodCardSkeleton />}>
+                <MoodCard />
+              </Suspense>
+            </div>
+            <div className={cn(CELL, "lg:col-span-5")}>
+              <Suspense fallback={<MoonCardSkeleton />}>
+                <MoonCard />
+              </Suspense>
+            </div>
+            <Suspense fallback={<DayCardsSkeleton />}>
+              <DayCards />
+            </Suspense>
+          </div>
+          <div className="hidden lg:block">
+            <Suspense fallback={<DayPlanSkeleton />}>
+              <DayPlan />
+            </Suspense>
+          </div>
         </div>
       </Suspense>
     </>
@@ -37,10 +54,19 @@ function TodaySkeleton() {
   return (
     <>
       <TodayHeaderSkeleton />
-      <div className={GRID}>
-        <MoodCardSkeleton />
-        <MoonCardSkeleton />
-        <DayCardsSkeleton />
+      <div className={PAGE}>
+        <div className={BENTO}>
+          <div className={cn(CELL, "lg:col-span-7")}>
+            <MoodCardSkeleton />
+          </div>
+          <div className={cn(CELL, "lg:col-span-5")}>
+            <MoonCardSkeleton />
+          </div>
+          <DayCardsSkeleton />
+        </div>
+        <div className="hidden lg:block">
+          <DayPlanSkeleton />
+        </div>
       </div>
     </>
   );
