@@ -66,7 +66,7 @@ Chaque constat est rattaché au lot qui le corrige.
 - [x] `muted-foreground` sur `sky` : 3,99 et 3,56, minimum 4,5 → M0.5
 - [x] Nuit étoilée : `foreground` sur `gold` 1,45 et sur `lavender` 2,46, il manque des tokens `*-foreground` → M0.5
 - [x] `body` ajoute les marges de safe area : les en-têtes illustrés ne peuvent pas monter sous la barre d'état → M0.5
-- [ ] Les maquettes ne montrent que 5 météos, le PRD en prévoit 6 (« Orage ») → M1.3
+- [x] Les maquettes ne montrent que 5 météos, le PRD en prévoit 6 (« Orage ») → M1.3
 
 **Outillage**
 
@@ -168,8 +168,8 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M1.3 · Météo intérieure — `feat/mood`
 
-- [ ] 🧪 `setMood` : enregistrement, remplacement, retour en arrière en cas d'erreur
-- [ ] `MoodWeatherPicker` : 6 météos, seule l'icône active est animée, utilisable au clavier
+- [x] 🧪 `setMood` : enregistrement, remplacement, retour en arrière en cas d'erreur
+- [x] `MoodWeatherPicker` : 6 météos, seule l'icône active est animée, utilisable au clavier
 
 ### M1.4 · Priorités, routine et habitudes — `feat/today-cards`
 

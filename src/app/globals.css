@@ -63,6 +63,11 @@
   --shadow-float: var(--elevation-float);
   --animate-breathe: breathe 4s ease-in-out infinite;
   --animate-moonlight: moonlight 800ms var(--ease-soft) both;
+  --animate-sunrays: spin 18s linear infinite;
+  --animate-drift: drift 4s ease-in-out infinite;
+  --animate-rainfall: rainfall 1.4s ease-in infinite;
+  --animate-lightning: lightning 3.2s ease-out infinite;
+  --animate-shimmer: shimmer 2.4s ease-in-out infinite;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -229,6 +234,55 @@
 @keyframes moonlight {
   from {
     transform: translateX(var(--moonlight-from));
+  }
+}
+
+/* Météo intérieure : boucles discrètes. Les distances sont dans le repère de l'icône (24). */
+@keyframes drift {
+  from,
+  to {
+    transform: translateX(-0.8px);
+  }
+  50% {
+    transform: translateX(0.8px);
+  }
+}
+
+@keyframes rainfall {
+  from {
+    opacity: 0;
+    transform: translateY(-1.5px);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(1.5px);
+  }
+}
+
+/* Deux éclats brefs et doux : loin du seuil de trois flashs par seconde. */
+@keyframes lightning {
+  from,
+  12%,
+  24%,
+  to {
+    opacity: 1;
+  }
+  6%,
+  18% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes shimmer {
+  from,
+  to {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
   }
 }
 

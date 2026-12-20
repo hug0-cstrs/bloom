@@ -3,6 +3,8 @@ import { cn } from "cn";
 
 type IconProps = ComponentProps<"svg">;
 
+// Les six météos s'animent sous un élément `data-alive`, pour l'icône choisie seulement.
+
 /** Décoratives par défaut : le libellé est porté par le bouton ou le texte voisin. */
 function Icon({ className, ...props }: IconProps) {
   return (
@@ -81,7 +83,10 @@ export function SunIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <circle cx="12" cy="12" r="4.2" className="fill-gold/60" />
-      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" />
+      <path
+        d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"
+        className="origin-center in-data-alive:animate-sunrays"
+      />
     </Icon>
   );
 }
@@ -92,7 +97,7 @@ export function ClearingIcon(props: IconProps) {
       <circle cx="8" cy="8" r="4" className="fill-gold/60" />
       <path
         d="M9.2 19.5a3.8 3.8 0 0 1-.4-7.58 5 5 0 0 1 9.5 1.2 3.2 3.2 0 0 1-.5 6.38Z"
-        className="fill-sky"
+        className="fill-sky in-data-alive:animate-drift"
       />
     </Icon>
   );
@@ -101,7 +106,7 @@ export function ClearingIcon(props: IconProps) {
 export function CloudyIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d={CLOUD} className="fill-sky" />
+      <path d={CLOUD} className="fill-sky in-data-alive:animate-drift" />
     </Icon>
   );
 }
@@ -110,7 +115,10 @@ export function RainIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d={HIGH_CLOUD} className="fill-sky" />
-      <path d="m8.5 18-.9 2.5M12.3 18l-.9 2.5M16.1 18l-.9 2.5" />
+      <path
+        d="m8.5 18-.9 2.5M12.3 18l-.9 2.5M16.1 18l-.9 2.5"
+        className="in-data-alive:animate-rainfall"
+      />
     </Icon>
   );
 }
@@ -122,7 +130,7 @@ export function StormIcon(props: IconProps) {
       <path
         d="m12.6 11.5-2.8 4.6h3.6l-2 5.4 5-6.9H13l1.6-3.1Z"
         strokeWidth={1.2}
-        className="fill-gold"
+        className="fill-gold in-data-alive:animate-lightning"
       />
     </Icon>
   );
@@ -131,9 +139,15 @@ export function StormIcon(props: IconProps) {
 export function RainbowIcon(props: IconProps) {
   return (
     <Icon strokeWidth={2} {...props}>
-      <path d="M3 18a9 9 0 0 1 18 0" className="stroke-orchid" />
-      <path d="M6.2 18a5.8 5.8 0 0 1 11.6 0" className="stroke-gold" />
-      <path d="M9.4 18a2.6 2.6 0 0 1 5.2 0" className="stroke-mist" />
+      <path d="M3 18a9 9 0 0 1 18 0" className="stroke-orchid in-data-alive:animate-shimmer" />
+      <path
+        d="M6.2 18a5.8 5.8 0 0 1 11.6 0"
+        className="stroke-gold [animation-delay:300ms] in-data-alive:animate-shimmer"
+      />
+      <path
+        d="M9.4 18a2.6 2.6 0 0 1 5.2 0"
+        className="stroke-mist [animation-delay:600ms] in-data-alive:animate-shimmer"
+      />
     </Icon>
   );
 }

@@ -77,6 +77,17 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     await expect(page.getByText(/^En \p{L}+ · éclairée à \d+\s%$/u)).toBeVisible();
   });
 
+  await test.step("l'humeur s'enregistre en un tap et remplace la précédente", async () => {
+    for (const mood of ["Orage", "Soleil"]) {
+      const saved = page.waitForResponse((response) => response.request().method() === "POST");
+      await page.getByRole("radio", { name: mood }).click();
+      await expect(page.getByRole("radio", { name: mood })).toBeChecked();
+      await saved;
+      await page.reload();
+      await expect(page.getByRole("radio", { name: mood })).toBeChecked();
+    }
+  });
+
   await test.step("chaque thème est accessible", async () => {
     await page.goto("/");
     await chooseTheme(page, "Jardin enchanté", "jardin-enchante");
