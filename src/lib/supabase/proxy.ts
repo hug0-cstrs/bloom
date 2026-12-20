@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isGuestPath, isPublicPath, LOGIN_PATH } from "@/lib/auth/paths";
 import { getSupabaseEnv } from "@/lib/env";
 import { SESSION_COOKIE_OPTIONS } from "@/lib/supabase/cookies";
 
@@ -31,7 +32,28 @@ export async function updateSession(request: NextRequest) {
   });
 
   // Ne rien exécuter entre createServerClient et getClaims().
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims.sub);
+  const { pathname, search } = request.nextUrl;
 
+  // Une Server Action revérifie l'auth et renvoie elle-même son message.
+  if (request.method === "POST" && request.headers.has("next-action")) return response;
+
+  if (!signedIn && !isPublicPath(pathname)) {
+    const url = new URL(LOGIN_PATH, request.nextUrl);
+    if (pathname !== "/") url.searchParams.set("suite", pathname + search);
+    return redirectTo(url, response);
+  }
+  if (signedIn && isGuestPath(pathname)) {
+    return redirectTo(new URL("/", request.nextUrl), response);
+  }
   return response;
+}
+
+/** Garde les cookies de session rafraîchis ou effacés, sinon la session serait perdue. */
+function redirectTo(url: URL, response: NextResponse) {
+  const redirect = NextResponse.redirect(url);
+  response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  redirect.headers.set("Cache-Control", "private, no-store");
+  return redirect;
 }

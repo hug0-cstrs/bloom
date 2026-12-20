@@ -26,6 +26,8 @@ Supabase (région Europe)
 src/
 ├── app/
 │   ├── (auth)/connexion/            # page de connexion (publique)
+│   ├── (auth)/inscription/          # compte, verification/, confirmation/
+│   ├── confidentialite/page.tsx     # politique de confidentialité (publique)
 │   ├── (auth)/mot-de-passe/         # mot de passe oublié / nouveau
 │   ├── (app)/                       # tout ce qui exige d'être connectée
 │   │   ├── layout.tsx               # AppShell : TabBar mobile + Sidebar desktop
@@ -78,8 +80,8 @@ supabase/migrations/  supabase/seed.sql  supabase/snippets/
 ## 3. Routing et protection
 
 - Les URL sont **en français** et lisibles : `/`, `/planning`, `/routines`, `/suivi`, `/journal`, `/grimoire`, `/parametres`.
-- `src/proxy.ts` pose la CSP et son nonce (D20) et rafraîchit la session sur chaque requête. Les autres en-têtes de sécurité sont dans `next.config.ts`. Il **redirige vers `/connexion`** si l'utilisatrice n'est pas connectée et que la route appartient à `(app)` (à ajouter en M0).
-- `(app)/layout.tsx` revérifie avec `getClaims()` (défense en profondeur).
+- `src/proxy.ts` pose la CSP et son nonce (D20) et rafraîchit la session sur chaque requête. Les autres en-têtes de sécurité sont dans `next.config.ts`. Il **redirige vers `/connexion`** toute visite sans session, sauf vers les pages de la liste publique de `lib/auth/paths.ts` (refus par défaut). La page demandée est rouverte après la connexion, via `safeNextPath()` qui n'accepte que les pages de Bloom.
+- Chaque page de `(app)` revérifie avec `requireUser()` (`lib/auth/session.ts`), sous `<Suspense>`. Pas dans le layout : il n'est pas rejoué à chaque navigation.
 - **Chaque Server Action et chaque Route Handler revérifie l'auth.** Le proxy ne suffit pas.
 
 ## 4. Lire des données
@@ -166,6 +168,10 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 - **E-mails** : envoyés par Supabase Auth. En local, la boîte de test est sur `http://127.0.0.1:55324` (aucun envoi réel). En production, SMTP d'un fournisseur avec domaine vérifié (M7.2).
 - **Mot de passe oublié** : l'e-mail de réinitialisation ouvre Safari. La page `/mot-de-passe/nouveau` le dit clairement : « Une fois ton mot de passe changé, reviens dans Bloom depuis ton écran d'accueil ».
 - **Création du profil** : un trigger SQL `handle_new_user` crée la ligne `profiles`. Les modèles de routines et d'habitudes sont créés au premier passage dans l'onboarding (action `seedDefaults`, idempotente).
+
+- **Liens reçus par e-mail** (`supabase/templates/`) : ils portent un `token_hash` et ouvrent une page avec un bouton. Rien n'est validé à l'ouverture, car les filtres anti-spam visitent les liens. Cela fonctionne aussi quand le lien s'ouvre dans un autre navigateur.
+- **Aucune fuite sur l'existence d'un compte** : réponses identiques, et envois d'e-mails après la réponse (`after()`).
+- **Déconnexion** : `SignOutSheet` retire l'abonnement push, ferme la session de l'appareil, vide les données locales (`clearLocalData`), puis recharge la page. Toute nouvelle donnée gardée sur l'appareil doit être couverte par `clearLocalData`.
 
 ## 8. Dates et fuseau horaire
 
@@ -259,5 +265,5 @@ Elles sont lues **uniquement** via `lib/env.ts` (publiques) et `lib/env.server.t
 2. **Vercel** : import du repo, variables d'environnement, domaine. Ensuite, une preview par PR et la production à chaque fusion dans `main`.
    Les contrôles (lint, format, types, tests, build, secrets, dépendances) tournent dans GitHub Actions (`.github/workflows/`).
 3. Exécuter `supabase/snippets/schedule_reminders.sql` une fois (URL de prod + `CRON_SECRET`).
-4. Dans Supabase › Authentication, reprendre les réglages de `supabase/config.jsonc` : hook `before_user_created`, confirmation de l'e-mail, règle des mots de passe, ré-authentification, SMTP et URL de redirection. Puis créer une invitation (D18) et le compte de Laëthitia depuis `/inscription`.
+4. Dans Supabase › Authentication, reprendre les réglages de `supabase/config.jsonc` : hook `before_user_created`, confirmation de l'e-mail, règle des mots de passe, modèles d'e-mails, délai de 60 s entre deux envois, ré-authentification, SMTP et URL de redirection. Puis créer une invitation (D18) et le compte de Laëthitia depuis `/inscription`.
 5. Sur son iPhone : ouvrir dans Safari → Partager → Sur l'écran d'accueil → ouvrir Bloom → activer les rappels → notification de test.

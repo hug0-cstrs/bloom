@@ -131,15 +131,15 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M0.6 · Authentification — `feat/auth`
 
-- [ ] `/connexion` : maquette, erreurs en français, compatible avec le gestionnaire de mots de passe iOS
-- [ ] `/inscription` : prénom, e-mail, mot de passe avec robustesse, confirmation, code d'invitation, consentement
-- [ ] `/inscription/verification` : « Vérifie ton e-mail », renvoi limité dans le temps
-- [ ] 🧪 🔒 Code d'invitation refusé ou expiré : message clair, protection anti-robots
-- [ ] Première version de la politique de confidentialité, liée depuis l'inscription
-- [ ] `/mot-de-passe` et `/mot-de-passe/nouveau`, avec le message de retour vers l'app installée
-- [ ] 🧪 🔒 Réponse identique que l'e-mail existe ou non, limitation des tentatives vérifiée
-- [ ] 🧪 🔒 Redirection du proxy vers `/connexion`, revérification côté serveur dans `(app)`, aucune redirection ouverte
-- [ ] 🔒 Déconnexion : feuille de confirmation, caches locaux vidés
+- [x] `/connexion` : maquette, erreurs en français, compatible avec le gestionnaire de mots de passe iOS
+- [x] `/inscription` : prénom, e-mail, mot de passe avec robustesse, confirmation, code d'invitation, consentement
+- [x] `/inscription/verification` : « Vérifie ton e-mail », renvoi limité dans le temps
+- [x] 🧪 🔒 Code d'invitation refusé ou expiré : message clair, protection anti-robots
+- [x] Première version de la politique de confidentialité, liée depuis l'inscription
+- [x] `/mot-de-passe` et `/mot-de-passe/nouveau`, avec le message de retour vers l'app installée
+- [x] 🧪 🔒 Réponse identique que l'e-mail existe ou non, limitation des tentatives vérifiée
+- [x] 🧪 🔒 Redirection du proxy vers `/connexion`, revérification côté serveur dans `(app)`, aucune redirection ouverte
+- [x] 🔒 Déconnexion : feuille de confirmation, caches locaux vidés
 
 ### M0.7 · Coquille de l'app — `feat/app-shell`
 
@@ -284,6 +284,8 @@ Chaque constat est rattaché au lot qui le corrige.
 
 - [ ] Supabase en Europe, migrations appliquées, advisors de sécurité sans alerte
 - [ ] 🔒 Nom de domaine acheté, SMTP configuré et domaine vérifié, URL de redirection limitées au domaine
+- [ ] 🔒 Limitation des tentatives commune à toutes les instances, ou transmission de l'IP à Supabase Auth (D22)
+- [ ] 🔒 Politique de confidentialité : nom du responsable, adresse de contact et hébergeurs définitifs
 - [ ] 🔒 Vercel : secrets par environnement, previews protégées et reliées à une base distincte
 - [ ] pg_cron actif, alerte si le dispatch cesse de répondre
 - [ ] 🔒 Sauvegarde chiffrée automatique et **restauration testée**

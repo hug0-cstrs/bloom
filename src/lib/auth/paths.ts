@@ -1,0 +1,38 @@
+export const LOGIN_PATH = "/connexion";
+
+/** Accessibles sans compte. Toute autre page exige une session (refus par défaut). */
+const PUBLIC_PATHS = [
+  LOGIN_PATH,
+  "/inscription",
+  "/inscription/verification",
+  "/inscription/confirmation",
+  "/mot-de-passe",
+  "/mot-de-passe/nouveau",
+  "/confidentialite",
+  "/offline",
+  // Ces routes vérifient elles-mêmes l'auth et répondent 401, pas une redirection.
+  "/api/push/subscribe",
+  "/api/reminders/dispatch",
+];
+
+/** Sans intérêt une fois connectée. */
+const GUEST_PATHS = [LOGIN_PATH, "/inscription", "/inscription/verification", "/mot-de-passe"];
+
+export function isPublicPath(pathname: string): boolean {
+  if (process.env.NODE_ENV === "development" && pathname.startsWith("/dev/")) return true;
+  return PUBLIC_PATHS.includes(pathname);
+}
+
+export function isGuestPath(pathname: string): boolean {
+  return GUEST_PATHS.includes(pathname);
+}
+
+/** Page à rouvrir après la connexion : toujours dans Bloom, sinon l'accueil. */
+export function safeNextPath(next: unknown): string {
+  const base = "https://bloom.invalid";
+  if (typeof next !== "string" || !next.startsWith("/") || !URL.canParse(next, base)) return "/";
+  const url = new URL(next, base);
+  if (url.origin !== base || url.pathname.startsWith("//") || isPublicPath(url.pathname))
+    return "/";
+  return url.pathname + url.search;
+}
