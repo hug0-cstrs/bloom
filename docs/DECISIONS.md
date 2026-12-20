@@ -100,3 +100,8 @@
 - **Décision** : nouvelle lune, quartiers et pleine lune ne durent qu'un jour, celui où ils ont lieu dans le fuseau du profil. Le signe et la part éclairée sont ceux de cet instant ; les autres jours, ceux de 21 h.
 - **Pourquoi** : c'est la convention des almanachs, et le rappel « Pleine lune ce soir » doit tomber le bon soir. Huit parts égales afficheraient « Pleine lune » près de quatre jours de suite, comme sur la maquette du calendrier.
 - **Limite** : le dessin est celui de l'hémisphère nord.
+
+### D25 — Météo du ciel avec Open-Meteo · 2026-12
+- **Décision** : ajouter la vraie météo après le cœur d'Aujourd'hui (M1.6), en une ligne de texte. La lune reste calculée par Bloom (D24) : une API n'apporterait que la dépendance à un service.
+- **Pourquoi Open-Meteo** : ni clé ni compte, gratuit jusqu'à 10 000 appels par jour pour un usage **non commercial**, sans garantie de disponibilité. Source à citer (CC BY 4.0). Si Bloom devient payante, il faudra un abonnement.
+- **Vie privée** : ville facultative choisie à la main, jamais de GPS. L'appel part du serveur avec une position arrondie : le service ne voit ni l'adresse IP ni le compte.

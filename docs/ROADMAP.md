@@ -162,8 +162,9 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M1.2 · En-tête et structure — `feat/today-header`
 
-- [ ] Salutation selon l'heure, date longue, illustration du moment, avatar
-- [ ] Squelettes par carte, sans décalage de mise en page
+- [x] Salutation selon l'heure, date longue, illustration du moment, avatar
+- [x] Squelettes par carte, sans décalage de mise en page
+- [x] 🧪 Page relue au retour dans l'app : salutation, date et lune toujours à jour
 
 ### M1.3 · Météo intérieure — `feat/mood`
 
@@ -180,6 +181,15 @@ Chaque constat est rattaché au lot qui le corrige.
 ### M1.5 · Desktop — `feat/today-desktop`
 
 - [ ] Grille bento et planning du jour à droite
+
+### M1.6 · Météo du ciel — `feat/sky-weather` (D25)
+
+- [ ] 🔒 Migration : ville facultative et position arrondie dans le profil
+- [ ] 🔒 Choix de la ville dans « Mon espace », sans GPS ; effacer la ville coupe la météo
+- [ ] 🧪 🔒 Lecture d'Open-Meteo par le serveur : délai maximal court, réponse validée par Zod, cache partagé par position arrondie
+- [ ] Une ligne de texte dans l'en-tête (« 8° · ciel voilé »), absente en cas de panne
+- [ ] 🧪 Carte de la lune : ciel dégagé ou couvert ce soir
+- [ ] Mention de la source, et service ajouté à la politique de confidentialité
 
 **Définition de terminé** : conforme à la maquette, actions express en 2 taps au plus, 60 fps 📱.
 
