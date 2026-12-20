@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import type { ActionResult } from "@/lib/actions";
 
-const OFFLINE = "Pas de connexion pour le moment. Réessaie dans un instant.";
+export const OFFLINE = "Pas de connexion pour le moment. Réessaie dans un instant.";
 
 /**
  * Attend une Server Action et annonce son échec. À appeler dans la transition d'un

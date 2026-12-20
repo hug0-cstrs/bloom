@@ -1,10 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { DayPlanCard } from "../day-plan";
+import type { Task } from "@/features/tasks/schemas";
+import { DayPlanCard } from "../day-plan-card";
 import { sortPlan, type PlanItem } from "../logic";
 
-vi.mock("@/features/profile/queries", () => ({ getProfile: vi.fn() }));
-vi.mock("../queries", () => ({ getDayPlan: vi.fn() }));
+vi.mock("@/features/tasks/actions", () => ({}));
 
 function item(title: string, time: string | null, extra: Partial<PlanItem> = {}): PlanItem {
   return { id: title, kind: "task", title, detail: "Tâche", time, done: false, ...extra };
@@ -50,6 +50,31 @@ describe("DayPlanCard", () => {
       "7\u00A0h\u00A030Matin douxRoutine · 6 étapes, accomplie",
       "Sans horaireCoursesTâche",
     ]);
+  });
+
+  it("ouvre la feuille d'une tâche, pas celle d'une routine", async () => {
+    const task: Task = {
+      id: "t1",
+      title: "Courses",
+      notes: "Pain, lait",
+      dueDate: "2026-12-20",
+      dueTime: "18:00:00",
+      isPriority: false,
+      done: false,
+    };
+    render(
+      <DayPlanCard
+        items={[
+          item("Matin doux", "07:30:00", { kind: "routine" }),
+          item("Courses", "18:00:00", { task }),
+        ]}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /Matin doux/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Modifier :\s*Courses/ }));
+    expect(await screen.findByLabelText("Titre")).toHaveValue("Courses");
+    expect(screen.getByLabelText("Heure")).toHaveValue("18:00");
+    expect(screen.getByLabelText("Notes")).toHaveValue("Pain, lait");
   });
 
   it("accueille une journée libre", () => {

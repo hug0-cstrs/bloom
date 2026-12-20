@@ -69,12 +69,6 @@ export function formatLongFr(date: LocalDate): string {
   return format(parseLocalDate(date), "EEEE do MMMM", { locale: fr });
 }
 
-/** « 10 h 30 », « 18 h », à partir d'une heure `HH:MM` ou `HH:MM:SS`. */
-export function formatTimeFr(time: string): string {
-  const [hours = "", minutes = ""] = time.split(":");
-  return `${Number(hours)}\u00A0h${minutes === "00" ? "" : `\u00A0${minutes}`}`;
-}
-
 /** « 14 avr. » */
 export function formatShortFr(date: LocalDate): string {
   return format(parseLocalDate(date), "d MMM", { locale: fr });

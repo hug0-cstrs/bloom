@@ -1,5 +1,6 @@
 import "server-only";
 import { requireUser } from "@/lib/auth/session";
+import { TASK_COLUMNS, toTask } from "@/features/tasks/logic";
 import { isActiveOn, type LocalDate } from "@/lib/dates";
 import { sortPlan, type PlanItem } from "./logic";
 
@@ -9,7 +10,7 @@ export async function getDayPlan(date: LocalDate): Promise<PlanItem[]> {
   const [tasks, routines] = await Promise.all([
     supabase
       .from("tasks")
-      .select("id, title, due_time, completed_at")
+      .select(TASK_COLUMNS)
       .eq("user_id", userId)
       .eq("due_date", date)
       .order("position")
@@ -42,13 +43,14 @@ export async function getDayPlan(date: LocalDate): Promise<PlanItem[]> {
           done: steps > 0 && (routine.routine_completions[0]?.steps_done ?? 0) >= steps,
         };
       }),
-    ...tasks.data.map((task): PlanItem => ({
+    ...tasks.data.map(toTask).map((task): PlanItem => ({
       id: task.id,
       kind: "task",
       title: task.title,
       detail: "Tâche",
-      time: task.due_time,
-      done: task.completed_at !== null,
+      time: task.dueTime,
+      done: task.done,
+      task,
     })),
   ]);
 }

@@ -12,11 +12,9 @@ import {
 } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { succeeds } from "@/lib/notify";
+import { OFFLINE, succeeds } from "@/lib/notify";
 import { findCities, updateCity } from "./actions";
 import type { City, CityMatch } from "./schemas";
-
-const OFFLINE = "Pas de connexion pour le moment. Réessaie dans un instant.";
 
 /** Réglage « Ma ville ». La recherche part au clic, jamais pendant la frappe. */
 export function CitySheet({ city }: { city: string | null }) {

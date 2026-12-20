@@ -118,30 +118,44 @@ it("reachesGoal : seulement au passage de l'objectif", () => {
 });
 
 describe("PrioritiesCard", () => {
+  const base = { notes: null, dueDate: DATE, isPriority: true, done: false };
   const tasks = [
-    { id: ID, title: "Appeler le dentiste", time: "10 h 30", done: false },
-    { id: OTHER_ID, title: "Acheter des fleurs", time: null, done: false },
+    { ...base, id: ID, title: "Appeler le dentiste", dueTime: "10:30:00" },
+    { ...base, id: OTHER_ID, title: "Acheter des fleurs", dueTime: null },
   ];
 
   it("compte, range la tâche cochée en bas, et revient en arrière en cas d'échec", async () => {
     let answer: (value: { data: null; error: object }) => void = () => undefined;
     mocks.updated.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    render(<PrioritiesCard tasks={tasks} />);
+    render(<PrioritiesCard date={DATE} tasks={tasks} />);
     expect(screen.getByText("0/2 accomplie")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("checkbox", { name: /dentiste/ }));
     await waitFor(() => expect(screen.getByText("1/2 accomplie")).toBeInTheDocument());
     const names = screen.getAllByRole("listitem").map((row) => row.textContent);
-    expect(names).toEqual(["Acheter des fleurs", "Appeler le dentiste10 h 30"]);
+    expect(names).toEqual([
+      "Modifier : Acheter des fleurs",
+      "Modifier : Appeler le dentiste10\u00A0h\u00A030",
+    ]);
 
     answer({ data: null, error: { code: "XX000" } });
     await waitFor(() => expect(screen.getByText("0/2 accomplie")).toBeInTheDocument());
     expect(mocks.toastError).toHaveBeenCalledOnce();
   });
 
-  it("invite à choisir une priorité quand il n'y en a pas", () => {
-    render(<PrioritiesCard tasks={[]} />);
-    expect(screen.getByRole("link", { name: "Choisir une priorité" })).toBeInTheDocument();
+  it("propose une priorité du jour quand il n'y en a pas", async () => {
+    render(<PrioritiesCard date={DATE} tasks={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Choisir une priorité" }));
+    expect(await screen.findByLabelText("Date")).toHaveValue(DATE);
+    expect(screen.getByRole("switch", { name: "Prioritaire" })).toBeChecked();
+  });
+
+  it("n'en propose plus au-delà de trois", () => {
+    const third = { ...base, id: "3", title: "Lire", dueTime: null };
+    const { rerender } = render(<PrioritiesCard date={DATE} tasks={tasks} />);
+    expect(screen.getByRole("button", { name: "Ajouter une priorité" })).toBeInTheDocument();
+    rerender(<PrioritiesCard date={DATE} tasks={[...tasks, third]} />);
+    expect(screen.queryByRole("button", { name: "Ajouter une priorité" })).toBeNull();
   });
 });
 
