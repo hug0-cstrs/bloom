@@ -42,6 +42,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # Linux picks outgoing ports from 32768-60999: without this, a download can take one of ours.
+      - name: Reserve the Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -78,6 +81,9 @@ jobs:
       NEXT_PUBLIC_SITE_URL: http://localhost:3200
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
+      # Linux picks outgoing ports from 32768-60999: without this, a download can take one of ours.
+      - name: Reserve the Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
