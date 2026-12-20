@@ -245,11 +245,14 @@ describe("HabitRow", () => {
 });
 
 describe("RoutineCard", () => {
-  const routine = { name: "Rituel du soir", moment: "soir" as const, total: 6 };
+  const routine = { id: "r1", name: "Rituel du soir", moment: "soir" as const, total: 6 };
 
   it("propose de commencer, de reprendre, puis félicite", () => {
     const { rerender } = render(<RoutineCard routine={{ ...routine, done: 0, next: "Sérum" }} />);
-    expect(screen.getByRole("link", { name: "Commencer" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Commencer" })).toHaveAttribute(
+      "href",
+      "/routines/r1/lecture",
+    );
     rerender(<RoutineCard routine={{ ...routine, done: 4, next: "Lecture" }} />);
     expect(screen.getByRole("link", { name: "Reprendre" })).toBeInTheDocument();
     expect(screen.getByText("Lecture")).toBeInTheDocument();

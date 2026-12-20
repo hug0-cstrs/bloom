@@ -6,6 +6,7 @@ import { totalMinutes, type RoutineMoment } from "./logic";
 import { MOMENTS, type Moment, type RoutineInput } from "./schemas";
 
 export type RoutineProgress = {
+  id: string;
   name: string;
   moment: RoutineMoment;
   done: number;
@@ -21,7 +22,7 @@ export async function getRoutine(
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("routines")
-    .select("name, days_of_week, routine_steps(title), routine_completions(steps_done)")
+    .select("id, name, days_of_week, routine_steps(title), routine_completions(steps_done)")
     .eq("user_id", userId)
     .eq("moment", moment)
     .eq("routine_completions.completed_on", date)
@@ -37,7 +38,14 @@ export async function getRoutine(
   const total = routine.routine_steps.length;
   // Des étapes ont pu être supprimées depuis.
   const done = Math.min(routine.routine_completions[0]?.steps_done ?? 0, total);
-  return { name: routine.name, moment, done, total, next: routine.routine_steps[done]?.title };
+  return {
+    id: routine.id,
+    name: routine.name,
+    moment,
+    done,
+    total,
+    next: routine.routine_steps[done]?.title,
+  };
 }
 
 export type RoutineSummary = {
@@ -109,6 +117,45 @@ export async function getRoutineInput(id: string): Promise<RoutineInput | null> 
       description: step.description,
       durationMinutes: step.duration_minutes,
     })),
+  };
+}
+
+export type RoutinePlay = {
+  id: string;
+  name: string;
+  moment: Moment;
+  steps: { title: string; description: string | null; durationMinutes: number | null }[];
+  /** Étapes déjà passées aujourd'hui, faites ou sautées. */
+  done: number;
+};
+
+/** Routine à jouer ce jour-là. `null` si elle n'existe plus ou n'a pas d'étape. */
+export async function getRoutinePlay(id: string, date: LocalDate): Promise<RoutinePlay | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  const { supabase, userId } = await requireUser();
+  const { data, error } = await supabase
+    .from("routines")
+    .select(
+      "id, name, moment, routine_steps(title, description, duration_minutes), routine_completions(steps_done)",
+    )
+    .eq("id", id)
+    .eq("user_id", userId)
+    .eq("routine_completions.completed_on", date)
+    .order("position", { referencedTable: "routine_steps" })
+    .maybeSingle();
+  if (error) throw error;
+  if (!data || data.routine_steps.length === 0) return null;
+  const steps = data.routine_steps.map((step) => ({
+    title: step.title,
+    description: step.description,
+    durationMinutes: step.duration_minutes,
+  }));
+  return {
+    id: data.id,
+    name: data.name,
+    moment: toMoment(data.moment),
+    steps,
+    done: Math.min(data.routine_completions[0]?.steps_done ?? 0, steps.length),
   };
 }
 

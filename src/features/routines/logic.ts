@@ -85,3 +85,43 @@ export function templatesToDiscover<T extends { name: string }>(
 ): T[] {
   return templates.filter((template) => !names.some((name) => sameName(name, template.name)));
 }
+
+/** Minuteur d'étape : `endsAt` quand il tourne, sinon le temps restant figé dans `left`. */
+export type StepTimer = { endsAt: number | null; left: number };
+
+export const startTimer = (minutes: number, now: number): StepTimer => ({
+  endsAt: now + minutes * 60_000,
+  left: minutes * 60_000,
+});
+
+/** Calculé depuis l'heure de fin : exact même après une mise en veille. */
+export const remainingMs = ({ endsAt, left }: StepTimer, now: number): number =>
+  endsAt === null ? left : Math.min(left, Math.max(0, endsAt - now));
+
+export const pauseTimer = (timer: StepTimer, now: number): StepTimer => ({
+  endsAt: null,
+  left: remainingMs(timer, now),
+});
+
+export const resumeTimer = (timer: StepTimer, now: number): StepTimer => ({
+  endsAt: now + timer.left,
+  left: timer.left,
+});
+
+/** « 02:52 », « 1:05:00 » au-delà d'une heure. Arrondi à la seconde supérieure. */
+export function formatCountdown(ms: number): string {
+  const total = Math.ceil(ms / 1000);
+  const two = (n: number) => String(n).padStart(2, "0");
+  const hours = Math.floor(total / 3600);
+  const rest = `${two(Math.floor((total % 3600) / 60))}:${two(total % 60)}`;
+  return hours ? `${hours}:${rest}` : rest;
+}
+
+export const FAREWELLS: Record<Moment, string> = {
+  matin: "Belle journée à toi.",
+  soir: "Belle nuit à toi.",
+  sport: "Bravo pour cette séance.",
+  skincare: "Ta peau te remercie.",
+  sunday_reset: "Une semaine toute neuve t'attend.",
+  autre: "Prends soin de toi.",
+};

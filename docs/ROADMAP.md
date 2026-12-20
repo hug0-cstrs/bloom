@@ -226,9 +226,9 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M3.2 · Lecteur — `feat/routine-player`
 
-- [ ] 🧪 Lecteur plein écran : étape, durée, « Passer », « Terminé », reprise après fermeture
-- [ ] 📱 Minuteur exact au retour de veille, écran maintenu allumé si possible
-- [ ] Écran de fin de routine
+- [x] 🧪 Lecteur plein écran : étape, durée, « Passer », « Terminé », reprise après fermeture
+- [x] 📱 Minuteur exact au retour de veille, écran maintenu allumé si possible
+- [x] Écran de fin de routine
 
 **Définition de terminé** : une routine se joue, s'interrompt et se reprend sans perdre la progression.
 

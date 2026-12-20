@@ -112,3 +112,9 @@
 - **Pourquoi** : une coupure réseau ne laisse jamais une routine à moitié modifiée. Rien ne pointe vers une étape : la progression du jour ne compte que des étapes faites, plafonnée au nouveau nombre d'étapes.
 - **Modèles de départ** : `seed_defaults` s'exécute à la première connexion et à la confirmation de l'e-mail (l'onboarding n'arrive qu'en M5.3 et reprendra la même fonction). `profiles.defaults_seeded_at` retient le passage : un compte qui a tout supprimé ne revoit pas les modèles, et un compte déjà rempli n'en reçoit aucun. Un échec n'empêche pas d'entrer ; le passage suivant réessaie.
 - **Écran** : Next garde la page quittée (Activity, Cache Components). Le formulaire de création revient donc à zéro après une création, et celui de modification se recrée quand la routine enregistrée change.
+
+### D27 — Lecteur de routine : progression du jour, minuteur sur l'appareil · 2026-12
+- **Décision** : « Passer » et « Terminé » avancent tous deux d'une étape, et toutes deux comptent dans la progression du jour. Chaque pas enregistre le nombre d'étapes passées dans `routine_completions`, en valeur absolue et les envois l'un après l'autre : un envoi perdu est rattrapé par le suivant, aucune migration n'a été nécessaire. Le serveur n'accepte que la journée d'aujourd'hui ou d'hier, pour une routine commencée avant minuit.
+- **Minuteur** : il démarre à l'ouverture d'une étape chronométrée, se met en pause, et n'enchaîne jamais seul : à zéro, un message doux s'affiche. Il garde son heure de fin sur l'appareil (`localStorage`, sans donnée personnelle hormis le numéro d'étape) : il reste exact après une mise en veille ou une fermeture de l'app. L'écran reste allumé grâce au Wake Lock quand le navigateur le permet.
+- **Écran** : le lecteur vit dans un groupe de routes `(focus)`, sans barre d'onglets ni menu. Toucher une routine dans « Mes routines » la lance ; on la modifie depuis le crayon du lecteur.
+

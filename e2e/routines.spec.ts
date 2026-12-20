@@ -62,8 +62,30 @@ test("une routine naît d'un modèle, se range, se modifie et disparaît", async
     await expect(tile).toContainText(/6\sétapes · 22\smin · Chaque jeudi/);
   });
 
-  await test.step("la routine se relit et se modifie", async () => {
+  await test.step("la routine se joue, s'interrompt et se reprend", async () => {
     await tile.click();
+    await expect(page).toHaveURL(/\/routines\/[\w-]+\/lecture$/);
+    await expect(page.getByRole("heading", { level: 2, name: "Échauffement" })).toBeVisible();
+    await expect(page.getByText("Étape 1 sur 6")).toBeAttached();
+    await expect(page.getByText(/^(10:00|09:\d\d) restant$/)).toBeVisible();
+    // La barre d'onglets n'a pas sa place dans le lecteur.
+    await expect(page.getByRole("button", { name: "Ajouter" })).toHaveCount(0);
+    await expectAccessible(page);
+
+    await page.getByRole("button", { name: "Terminé" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Séance" })).toBeFocused();
+    await page.getByRole("button", { name: "Passer" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Note de ressenti" })).toBeVisible();
+
+    // Rouverte de zéro, elle reprend à l'étape enregistrée.
+    await expect
+      .poll(async () => (await page.reload(), page.getByText("Étape 3 sur 6").count()))
+      .toBe(1);
+    await expect(page.getByRole("heading", { level: 2, name: "Note de ressenti" })).toBeVisible();
+  });
+
+  await test.step("la routine se relit et se modifie", async () => {
+    await page.getByRole("link", { name: "Modifier la routine" }).click();
     await expect(form(page).getByLabel("Nom")).toHaveValue(name);
     await expect
       .poll(() => stepTitles(page))
@@ -92,6 +114,7 @@ test("une routine naît d'un modèle, se range, se modifie et disparaît", async
 
   await test.step("la suppression se confirme", async () => {
     await tile.click();
+    await page.getByRole("link", { name: "Modifier la routine" }).click();
     await form(page).getByRole("button", { name: "Supprimer la routine" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expectAccessible(page);
