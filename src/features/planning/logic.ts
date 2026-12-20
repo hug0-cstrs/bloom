@@ -49,15 +49,43 @@ export function taskItem(task: Task): PlanItem {
   };
 }
 
-/** Changements affichés avant la réponse du serveur : tâche cochée, décochée ou retirée. */
-export type Patch = Record<string, "done" | "todo" | "gone">;
+/** Changements affichés avant la réponse du serveur. */
+export type Patch = {
+  state?: Record<string, "done" | "todo" | "gone">;
+  /** Rang des tâches rangées à la main. */
+  rank?: Record<string, number>;
+};
 
-export function applyPatch(items: PlanItem[], patch: Patch): PlanItem[] {
-  return items.flatMap((item) => {
-    const change = patch[item.id];
+export function mergePatch(current: Patch, change: Patch): Patch {
+  return {
+    state: { ...current.state, ...change.state },
+    rank: { ...current.rank, ...change.rank },
+  };
+}
+
+export function rankOf(ids: string[]): Record<string, number> {
+  return Object.fromEntries(ids.map((id, index) => [id, index]));
+}
+
+export function applyPatch(items: PlanItem[], { state = {}, rank = {} }: Patch): PlanItem[] {
+  const patched = items.flatMap((item) => {
+    const change = state[item.id];
     if (!change || !item.task) return [item];
     if (change === "gone") return [];
     const done = change === "done";
     return [{ ...item, done, task: { ...item.task, done } }];
   });
+  // Seuls les éléments rangés échangent leurs places : les autres ne bougent pas.
+  const ranked = patched
+    .filter((item) => item.id in rank)
+    .sort((a, b) => rank[a.id]! - rank[b.id]!);
+  return patched.map((item) => (item.id in rank ? ranked.shift()! : item));
+}
+
+/** Monte ou descend d'un cran. Rend la même liste si rien ne bouge. */
+export function moveId(ids: string[], id: string, step: -1 | 1): string[] {
+  const from = ids.indexOf(id);
+  const to = from + step;
+  if (from < 0 || to < 0 || to >= ids.length) return ids;
+  return ids.with(from, ids[to]!).with(to, id);
 }

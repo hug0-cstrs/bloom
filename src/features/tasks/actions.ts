@@ -6,6 +6,7 @@ import { MAX_PRIORITIES } from "./logic";
 import {
   CreateTaskSchema,
   DeleteTaskSchema,
+  ReorderTasksSchema,
   RestoreTaskSchema,
   ToggleTaskSchema,
   UpdateTaskSchema,
@@ -87,6 +88,15 @@ export const toggleTask = authedAction(ToggleTaskSchema, async ({ id, done }, co
   if (error) throw error;
   if (!data) throw new ActionError(GONE);
   refresh();
+});
+
+/** Tout ou rien : la base refuse une liste qui contient une tâche disparue. */
+export const reorderTasks = authedAction(ReorderTasksSchema, async ({ ids }, { supabase }) => {
+  const { error } = await supabase.rpc("reorder_tasks", { p_ids: ids });
+  // L'écran est relu même en cas d'échec : sa liste n'est plus à jour.
+  if (!error || error.code === "P0002") refresh();
+  if (error?.code === "P0002") throw new ActionError("Ta liste a changé entre-temps. Réessaie.");
+  if (error) throw error;
 });
 
 /** Rend la tâche supprimée, pour que l'écran puisse proposer d'annuler. */

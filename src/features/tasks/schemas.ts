@@ -24,6 +24,8 @@ export const CreateTaskSchema = fields.transform(withoutOrphanTime);
 export const UpdateTaskSchema = fields.extend({ id }).transform(withoutOrphanTime);
 export const ToggleTaskSchema = z.object({ id, done: z.boolean() });
 export const DeleteTaskSchema = z.object({ id });
+/** Les tâches d'une liste, dans leur nouvel ordre. */
+export const ReorderTasksSchema = z.object({ ids: z.array(id).min(1).max(500) });
 
 /** Tâche supprimée, gardée par l'écran le temps de pouvoir annuler. */
 export const RestoreTaskSchema = fields.extend({

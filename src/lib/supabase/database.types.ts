@@ -232,6 +232,9 @@ isOneToOne: false
                            },
 "next_occurrence":
 { Args: { "p_after": string,"p_days": (number)[],"p_time": string,"p_tz": string }; Returns: string
+                           },
+"reorder_tasks":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
                            }
           }
           Enums: {

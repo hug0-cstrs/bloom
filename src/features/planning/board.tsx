@@ -2,30 +2,23 @@
 
 import { cn } from "cn";
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { startTransition, useOptimistic, useState, type ReactNode } from "react";
 import { BloomCard } from "@/components/bloom/card";
-import { CheckCircle } from "@/components/bloom/check-circle";
 import { MoonPhase } from "@/components/bloom/moon-phase";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { toggleTask } from "@/features/tasks/actions";
+import { reorderTasks, toggleTask } from "@/features/tasks/actions";
 import { removeTask } from "@/features/tasks/remove";
 import type { Task } from "@/features/tasks/schemas";
 import { useTaskSheet } from "@/features/tasks/task-sheet";
 import type { LocalDate } from "@/lib/dates";
 import { spring } from "@/lib/motion";
 import { reportFailure, succeeds } from "@/lib/notify";
-import { applyPatch, type Patch, type PlanDay, type PlanItem } from "./logic";
-import { ACCENT, PlanList, PlanTime } from "./plan-list";
-import { SwipeRow } from "./swipe-row";
+import { applyPatch, mergePatch, rankOf, type PlanDay, type PlanItem } from "./logic";
+import { PlanList } from "./plan-list";
+import { SortableList, TimelineList, type TimelineHandlers } from "./timeline-list";
 import { planningUrl, type PlanningView } from "./url";
-
-type Handlers = {
-  onOpen: (task: Task) => void;
-  onToggle: (task: Task, done: boolean) => void;
-  onRemove: (task: Task) => void;
-};
 
 /**
  * La semaine est déjà là en entier : changer de jour ou de vue ne demande rien au serveur.
@@ -51,10 +44,7 @@ export function PlanningBoard({
 }) {
   const [date, setDate] = useState(selected);
   const [view, setView] = useState(initialView);
-  const [patch, setPatch] = useOptimistic({}, (current: Patch, change: Patch) => ({
-    ...current,
-    ...change,
-  }));
+  const [patch, setPatch] = useOptimistic({}, mergePatch);
   const { openSheet, sheet } = useTaskSheet({ dueDate: date, isPriority: false });
 
   const day = days.find((candidate) => candidate.date === date) ?? days[0]!;
@@ -66,19 +56,25 @@ export function PlanningBoard({
     window.history.replaceState(null, "", planningUrl(nextDate, nextView));
   }
 
-  const handlers: Handlers = {
+  const handlers: TimelineHandlers = {
     onOpen: openSheet,
     onToggle(task, done) {
       startTransition(async () => {
-        setPatch({ [task.id]: done ? "done" : "todo" });
+        setPatch({ state: { [task.id]: done ? "done" : "todo" } });
         await succeeds(toggleTask({ id: task.id, done }));
       });
     },
     onRemove(task) {
       startTransition(async () => {
-        setPatch({ [task.id]: "gone" });
+        setPatch({ state: { [task.id]: "gone" } });
         const result = await removeTask(task.id);
         if (!result?.ok) reportFailure(result);
+      });
+    },
+    onReorder(ids) {
+      startTransition(async () => {
+        setPatch({ rank: rankOf(ids) });
+        await succeeds(reorderTasks({ ids }));
       });
     },
   };
@@ -157,7 +153,9 @@ export function PlanningBoard({
               Rien en attente. Note ici ce qui n&apos;a pas encore de date.
             </p>
           ) : (
-            <TimelineList items={loose} withTime={false} {...handlers} />
+            <div className="mt-4">
+              <SortableList items={loose} {...handlers} />
+            </div>
           )}
         </section>
       </div>
@@ -268,7 +266,7 @@ function DaySection({
   items,
   onAdd,
   ...handlers
-}: { day: PlanDay; items: PlanItem[]; onAdd: () => void } & Handlers) {
+}: { day: PlanDay; items: PlanItem[]; onAdd: () => void } & TimelineHandlers) {
   return (
     <section aria-labelledby="plan-day">
       <div className="flex items-end justify-between gap-4">
@@ -284,112 +282,13 @@ function DaySection({
       {items.length === 0 ? (
         <p className="mt-1 text-muted-foreground">Journée libre comme l’air.</p>
       ) : (
-        <TimelineList key={day.date} items={items} withTime {...handlers} />
+        <TimelineList key={day.date} items={items} {...handlers} />
       )}
       <Button variant="secondary" onClick={onAdd} className="mt-4">
         <PlusIcon />
         Ajouter une tâche
       </Button>
     </section>
-  );
-}
-
-function TimelineList({
-  items,
-  withTime,
-  onOpen,
-  onToggle,
-  onRemove,
-}: { items: PlanItem[]; withTime: boolean } & Handlers) {
-  return (
-    <ol className="mt-4 space-y-3">
-      <AnimatePresence initial={false}>
-        {items.map((item) => {
-          const { task } = item;
-          return (
-            <motion.li
-              key={item.id}
-              layout="position"
-              exit={{ opacity: 0 }}
-              transition={spring.ui}
-              className="relative flex gap-3"
-            >
-              {withTime && <PlanTime time={item.time} className="w-14 pt-5" />}
-              {task ? (
-                <SwipeRow
-                  done={item.done}
-                  onToggle={() => onToggle(task, !item.done)}
-                  onRemove={() => onRemove(task)}
-                  className="flex-1"
-                >
-                  <TimelineCard item={item}>
-                    <button
-                      type="button"
-                      onClick={() => onOpen(task)}
-                      className="min-w-0 flex-1 rounded-xl py-4 text-left"
-                    >
-                      <span className="sr-only">Modifier : </span>
-                      <TimelineText item={item} notes={task.notes} />
-                    </button>
-                    <CheckCircle
-                      aria-label={item.title}
-                      checked={item.done}
-                      onCheckedChange={(done) => onToggle(task, done)}
-                    />
-                  </TimelineCard>
-                </SwipeRow>
-              ) : (
-                <TimelineCard item={item} className="flex-1 py-4">
-                  <div className="min-w-0">
-                    <TimelineText item={item} />
-                  </div>
-                </TimelineCard>
-              )}
-            </motion.li>
-          );
-        })}
-      </AnimatePresence>
-    </ol>
-  );
-}
-
-function TimelineCard({
-  item,
-  className,
-  children,
-}: {
-  item: PlanItem;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <BloomCard
-      className={cn(
-        "flex min-w-0 items-center gap-4 border-l-4 py-0",
-        ACCENT[item.kind],
-        className,
-      )}
-    >
-      {children}
-    </BloomCard>
-  );
-}
-
-function TimelineText({ item, notes }: { item: PlanItem; notes?: string | null }) {
-  return (
-    <>
-      <span className="block type-overline text-muted-foreground">{item.detail}</span>
-      <span
-        className={cn(
-          "mt-1 block font-display text-lg/6 wrap-break-word",
-          item.done && "text-muted-foreground line-through",
-        )}
-      >
-        {item.title}
-      </span>
-      {notes && <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">{notes}</span>}
-      {item.done && <span className="sr-only">, accomplie</span>}
-    </>
   );
 }
 

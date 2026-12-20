@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createTask, deleteTask, restoreTask, updateTask } from "../actions";
+import { createTask, deleteTask, reorderTasks, restoreTask, updateTask } from "../actions";
 
 type Call = { method: string; args: unknown[] };
 type Answer = { data?: unknown; count?: number; error: object | null };
@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   claims: vi.fn(),
   queries: [] as Call[][],
   answers: [] as Answer[],
+  rpc: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => {
@@ -29,7 +30,9 @@ vi.mock("@/lib/supabase/server", () => {
     );
     return query;
   }
-  return { createClient: async () => ({ auth: { getClaims: mocks.claims }, from }) };
+  return {
+    createClient: async () => ({ auth: { getClaims: mocks.claims }, from, rpc: mocks.rpc }),
+  };
 });
 
 const ID = "3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f60";
@@ -131,4 +134,27 @@ it("une tâche supprimée revient à l'identique", async () => {
 
   expect((await restoreTask(deleted.data)).ok).toBe(true);
   expect(argsOf("insert")).toEqual([[{ ...row, user_id: "user-1" }]]);
+});
+
+describe("reorderTasks", () => {
+  const ids = [ID, "3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f61"];
+  it("envoie la liste entière en une fois", async () => {
+    mocks.rpc.mockResolvedValue({ error: null });
+    expect(await reorderTasks({ ids })).toMatchObject({ ok: true });
+    expect(mocks.rpc).toHaveBeenCalledWith("reorder_tasks", { p_ids: ids });
+  });
+  it("explique qu'une tâche a disparu", async () => {
+    mocks.rpc.mockResolvedValue({ error: { code: "P0002" } });
+    expect(await reorderTasks({ ids })).toEqual({
+      ok: false,
+      error: "Ta liste a changé entre-temps. Réessaie.",
+    });
+  });
+  it("refuse une liste invalide ou une session absente sans toucher à la base", async () => {
+    mocks.rpc.mockClear();
+    expect(await reorderTasks({ ids: ["x"] })).toMatchObject({ ok: false });
+    mocks.claims.mockResolvedValue({ data: null });
+    expect(await reorderTasks({ ids })).toMatchObject({ ok: false });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
 });
