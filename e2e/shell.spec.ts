@@ -149,6 +149,10 @@ test("sur un réseau lent, un formulaire rempli tôt n'est pas perdu", async ({ 
   await page.getByLabel("Adresse e-mail").fill(EMAIL);
   await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
   await expect(submit).toBeDisabled();
+  await expect(submit).toBeEnabled();
+  // La suite n'a plus besoin d'être lente.
+  await page.unrouteAll({ behavior: "wait" });
+  await expect(page.getByLabel("Adresse e-mail")).toHaveValue(EMAIL);
   await submit.click();
   await expect(page).toHaveURL("/");
 });

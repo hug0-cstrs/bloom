@@ -298,12 +298,13 @@ function FocusedTitle({ children }: { children: ReactNode }) {
 
 /* ------------------------------------------------------------- Formulaires */
 
-export function SignInForm({ next }: { next?: string }) {
+/** `children` : champs cachés, qui peuvent arriver après le reste. */
+export function SignInForm({ children }: { children?: ReactNode }) {
   const { state, pending, onSubmit } = useAuthForm(signIn);
 
   return (
     <AuthForm state={state} onSubmit={onSubmit}>
-      {next && <input type="hidden" name="suite" value={next} />}
+      {children}
       <EmailField error={state.fieldErrors?.email} />
       <PasswordField
         label="Mot de passe"
