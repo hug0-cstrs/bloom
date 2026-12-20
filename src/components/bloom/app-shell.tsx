@@ -1,26 +1,17 @@
 "use client";
 
 import { cn } from "cn";
-import { BookmarkIcon, PlusIcon } from "lucide-react";
+import { BookmarkIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
+import type { ReactNode } from "react";
 import { spring } from "@/lib/motion";
 import { isActive, SECTIONS, SETTINGS, TABS, type NavItem } from "@/lib/navigation";
 import { MoonIcon } from "./icons";
 
-/** Navigation mobile : pilule flottante, au-dessus de la barre d'accueil de l'iPhone. */
-export function TabBar() {
+/** Navigation mobile : pilule flottante, au-dessus de la barre d'accueil de l'iPhone. `add` : le ＋. */
+export function TabBar({ add }: { add: ReactNode }) {
   const pathname = usePathname();
 
   return (
@@ -32,9 +23,7 @@ export function TabBar() {
         {TABS.slice(0, 2).map((item) => (
           <Tab key={item.href} item={item} active={isActive(item.href, pathname)} />
         ))}
-        <li className="flex justify-center">
-          <QuickAdd />
-        </li>
+        <li className="flex justify-center">{add}</li>
         {TABS.slice(2).map((item) => (
           <Tab key={item.href} item={item} active={isActive(item.href, pathname)} />
         ))}
@@ -65,40 +54,6 @@ function Tab({ item: { href, label, icon: Icon }, active }: { item: NavItem; act
         )}
       </Link>
     </li>
-  );
-}
-
-/** Le ＋. Ses tuiles arrivent avec l'ajout rapide (M2.3). */
-function QuickAdd() {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
-      <DrawerTrigger
-        render={
-          <Button
-            size="icon-lg"
-            aria-label="Ajouter"
-            className="relative -mt-6 bg-gold text-gold-foreground shadow-float before:absolute before:inset-0 before:-z-10 before:animate-breathe before:rounded-full before:bg-gold hover:bg-gold"
-          />
-        }
-      >
-        <PlusIcon className={cn("transition-transform duration-300", open && "rotate-45")} />
-      </DrawerTrigger>
-      <DrawerContent className="mx-auto max-w-md data-[swipe-direction=down]:rounded-t-4xl">
-        <div className="space-y-5 px-6 pt-6 pb-safe-6 text-center">
-          <div className="space-y-2">
-            <DrawerTitle>Bientôt, tout s&apos;ajoute ici</DrawerTitle>
-            <DrawerDescription className="text-base">
-              Une tâche, un verre d&apos;eau, une humeur : un seul geste suffira.
-            </DrawerDescription>
-          </div>
-          <DrawerClose render={<Button variant="outline" size="lg" className="w-full" />}>
-            D&apos;accord
-          </DrawerClose>
-        </div>
-      </DrawerContent>
-    </Drawer>
   );
 }
 

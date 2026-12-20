@@ -128,6 +128,41 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     await expect(edit).toBeVisible();
   });
 
+  if (isMobile) {
+    await test.step("l'ajout rapide note une pensée, un verre et une humeur", async () => {
+      await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+      const sheet = page.getByRole("dialog", { name: "Ajouter…" });
+      const water = sheet.getByRole("button", { name: /Verre d'eau/ });
+      const glasses = Number((await water.innerText()).match(/(\d+)\/8/)?.[1]);
+      const saved = page.waitForResponse((response) => response.request().method() === "POST");
+      await water.click();
+      await saved;
+      await expect(water).toContainText(`${glasses + 1}/8`);
+      await sheet.getByRole("button", { name: "Humeur" }).click();
+      await expect(sheet.getByRole("radio", { name: "Soleil" })).toBeVisible();
+      await expectAccessible(page);
+
+      const title = `Pensée ${Date.now()}`;
+      await sheet.getByLabel(/Qu'as-tu en tête/).fill(title);
+      await page.keyboard.press("Enter");
+      await expect(sheet.getByText(/C'est noté/)).toBeVisible();
+      await sheet.getByRole("button", { name: "Fermer" }).click();
+      await expect(sheet).toBeHidden();
+
+      // Le planning la montre, puis tout est remis en place.
+      await page.goto("/planning");
+      await page.getByRole("button", { name: new RegExp(`Modifier.*${title}`) }).click();
+      await page.getByRole("button", { name: "Supprimer" }).click();
+      await expect(page.getByText("Tâche supprimée.")).toBeVisible();
+      await page.goto("/");
+      await page.getByRole("button", { name: "Détail : Hydratation" }).press("Enter");
+      const undone = page.waitForResponse((response) => response.request().method() === "POST");
+      await page.getByRole("button", { name: "Retirer 1" }).click();
+      await undone;
+      await page.reload();
+    });
+  }
+
   await test.step("le planning montre le jour et la semaine, et se balaie", async () => {
     await page.goto("/planning");
     const row = page.getByRole("listitem").filter({ hasText: "Finir le dossier" });

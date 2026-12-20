@@ -1,0 +1,139 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Habit } from "@/features/habits/queries";
+import { QuickAddPanel } from "../panel";
+import { QuickAdd } from "../quick-add";
+
+const mocks = vi.hoisted(() => ({
+  createTask: vi.fn(),
+  incrementHabit: vi.fn(),
+  setMood: vi.fn(),
+}));
+const { toast } = vi.hoisted(() => ({
+  toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
+}));
+vi.mock("@/features/tasks/actions", () => ({ createTask: mocks.createTask }));
+vi.mock("@/features/habits/actions", () => ({ incrementHabit: mocks.incrementHabit }));
+vi.mock("@/features/checkins/actions", () => ({ setMood: mocks.setMood }));
+vi.mock("sonner", () => ({ toast }));
+
+const DATE = "2026-12-20";
+const WATER: Habit = {
+  id: "h1",
+  name: "Hydratation",
+  icon: null,
+  color: null,
+  unit: "verres",
+  target: 8,
+  value: 7,
+  isWater: true,
+};
+const READING: Habit = { ...WATER, id: "h2", name: "Lecture", target: 1, value: 0, isWater: false };
+
+function setup(props: Partial<Parameters<typeof QuickAddPanel>[0]> = {}) {
+  render(
+    <QuickAdd>
+      <QuickAddPanel date={DATE} mood={null} water={WATER} habits={[READING]} {...props} />
+    </QuickAdd>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
+}
+const field = () => screen.getByLabelText(/Qu'as-tu en tête/);
+const send = () => fireEvent.submit(field().closest("form")!);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  for (const action of Object.values(mocks)) action.mockResolvedValue({ ok: true });
+});
+
+describe("Qu'as-tu en tête ?", () => {
+  it("crée une tâche sans date, vide le champ et garde la feuille ouverte", async () => {
+    setup();
+    fireEvent.change(field(), { target: { value: "  Rappeler Zoé " } });
+    send();
+    expect(await screen.findByText("C'est noté dans « À planifier ».")).toBeInTheDocument();
+    expect(mocks.createTask).toHaveBeenCalledExactlyOnceWith({
+      title: "Rappeler Zoé",
+      notes: null,
+      dueDate: null,
+      dueTime: null,
+      isPriority: false,
+    });
+    expect(field()).toHaveValue("");
+  });
+
+  it("n'envoie ni un champ vide, ni deux fois la même pensée", async () => {
+    let answer: (value: object) => void = () => undefined;
+    mocks.createTask.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    setup();
+    send();
+    expect(screen.getByRole("status")).toHaveTextContent("Écris d'abord quelques mots.");
+    expect(mocks.createTask).not.toHaveBeenCalled();
+    fireEvent.change(field(), { target: { value: "Pain" } });
+    send();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Ajouter la tâche" })).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      ),
+    );
+    send();
+    expect(mocks.createTask).toHaveBeenCalledTimes(1);
+    answer({ ok: true });
+    await waitFor(() => expect(field()).toHaveValue(""));
+  });
+
+  it("garde le texte si l'envoi échoue", async () => {
+    mocks.createTask.mockRejectedValue(new Error("offline"));
+    setup();
+    fireEvent.change(field(), { target: { value: "Pain" } });
+    send();
+    expect(await screen.findByText(/Pas de connexion/)).toBeInTheDocument();
+    expect(field()).toHaveValue("Pain");
+  });
+});
+
+describe("tuiles", () => {
+  it("ajoute un verre d'eau en un tap et fête l'objectif", async () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: /Verre d'eau/ }));
+    expect(mocks.incrementHabit).toHaveBeenCalledExactlyOnceWith({
+      id: "h1",
+      date: DATE,
+      delta: 1,
+    });
+    await waitFor(() => expect(toast.success).toHaveBeenCalledOnce());
+  });
+
+  it("enregistre l'humeur sans quitter la feuille", async () => {
+    setup();
+    const tile = screen.getByRole("button", { name: "Humeur" });
+    fireEvent.click(tile);
+    expect(tile).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("radio", { name: "Pluie" }));
+    await waitFor(() =>
+      expect(mocks.setMood).toHaveBeenCalledExactlyOnceWith({ date: DATE, mood: "pluie" }),
+    );
+    fireEvent.click(tile);
+    expect(screen.queryByRole("radio", { name: "Pluie" })).not.toBeInTheDocument();
+  });
+
+  it("déplie les habitudes du jour", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Habitude" }));
+    expect(screen.getByRole("button", { name: /^Lecture/ })).toBeInTheDocument();
+  });
+
+  it("ouvre une nouvelle tâche pour aujourd'hui", async () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Tâche" }));
+    expect(await screen.findByLabelText("Date")).toHaveValue(DATE);
+  });
+
+  it("ne montre ni eau ni habitude quand rien n'est prévu", () => {
+    setup({ water: null, habits: [] });
+    expect(screen.queryByRole("button", { name: /Verre d'eau/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Habitude" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Rappel/ })).toBeDisabled();
+  });
+});

@@ -406,6 +406,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     /* Zéro exactement : avec 0,01 ms, un changement de thème se propage niveau par niveau. */
     transition-duration: 0s !important;

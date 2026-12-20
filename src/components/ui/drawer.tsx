@@ -28,9 +28,11 @@ function Drawer({
   showSwipeHandle = false,
   snapPoints,
   swipeDirection = "down",
+  children,
   ...props
-}: DrawerPrimitive.Root.Props & {
+}: Omit<DrawerPrimitive.Root.Props, "children"> & {
   showSwipeHandle?: boolean;
+  children?: React.ReactNode;
 }) {
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0;
   const contextValue = React.useMemo(
@@ -46,7 +48,12 @@ function Drawer({
         snapPoints={snapPoints}
         swipeDirection={swipeDirection}
         {...props}
-      />
+      >
+        {/* Le clavier de l'iPhone recouvre la page : le champ actif est ramené au-dessus. */}
+        <DrawerPrimitive.VirtualKeyboardProvider>
+          {children}
+        </DrawerPrimitive.VirtualKeyboardProvider>
+      </DrawerPrimitive.Root>
     </DrawerContext.Provider>
   );
 }

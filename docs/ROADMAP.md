@@ -210,9 +210,9 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M2.3 · Ajout rapide — `feat/quick-add`
 
-- [ ] `QuickAddSheet` : 6 tuiles, verre d'eau et humeur sans quitter la feuille
-- [ ] « Qu'as-tu en tête ? » crée une tâche sans date
-- [ ] 📱 Clavier iOS : le champ reste visible
+- [x] `QuickAddSheet` : 6 tuiles, verre d'eau et humeur sans quitter la feuille
+- [x] « Qu'as-tu en tête ? » crée une tâche sans date
+- [x] 📱 Clavier iOS : le champ reste visible
 
 **Définition de terminé** : une journée complète se planifie depuis l'iPhone, une suppression par erreur s'annule.
 
