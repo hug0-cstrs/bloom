@@ -43,7 +43,7 @@ export type MoonDay = {
 };
 
 /** Heure à laquelle on regarde la lune « ce soir ». */
-const EVENING = 21;
+export const EVENING = 21;
 const QUARTER = 90;
 
 /**

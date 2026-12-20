@@ -105,3 +105,4 @@
 - **Décision** : ajouter la vraie météo après le cœur d'Aujourd'hui (M1.6), en une ligne de texte. La lune reste calculée par Bloom (D24) : une API n'apporterait que la dépendance à un service.
 - **Pourquoi Open-Meteo** : ni clé ni compte, gratuit jusqu'à 10 000 appels par jour pour un usage **non commercial**, sans garantie de disponibilité. Source à citer (CC BY 4.0). Si Bloom devient payante, il faudra un abonnement.
 - **Vie privée** : ville facultative choisie à la main, jamais de GPS. L'appel part du serveur avec une position arrondie : le service ne voit ni l'adresse IP ni le compte.
+- **Réalisation** : la base impose l'arrondi à 0,1° (environ 11 km). Cache partagé par position (`use cache: remote`), 30 min, ou 1 min après une panne. La recherche de ville part au clic, jamais pendant la frappe. Appels par `node:https` et non `fetch`, qui abandonne une connexion après 250 ms : le serveur de recherche est parfois plus lent.

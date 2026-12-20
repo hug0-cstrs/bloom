@@ -41,6 +41,8 @@ Il n'y a aucune policy ni aucun droit pour `anon`. Une nouvelle fonction n'est e
 | theme | text | `clair-de-lune` · `jardin-enchante` · `nuit-etoilee` |
 | timezone | text | défaut `Europe/Paris`, fuseau valide exigé |
 | birth_date | date | facultatif (astrologie) |
+| city | text (1–80) | facultatif, choisi à la main (météo du ciel, D25) |
+| city_lat, city_lon | numeric(3,1), numeric(4,1) | position arrondie à 0,1° (≈ 11 km) ; remplies avec `city` ou vides toutes les trois |
 | created_at, updated_at | timestamptz | |
 
 RLS : select et update sur sa propre ligne (pas d'insert ni de delete côté client).

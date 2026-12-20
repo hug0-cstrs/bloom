@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { MoonIcon, SparkleIcon } from "@/components/bloom/icons";
 import { ScreenHeader } from "@/components/bloom/layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MySpace } from "@/features/profile/my-space";
 import { getProfile } from "@/features/profile/queries";
+import { CurrentSky } from "@/features/weather/sky";
 import { formatLongFr, partOfDay, todayLocal, type PartOfDay } from "@/lib/dates";
 
 const GREETINGS: Record<PartOfDay, { words: string; comma?: boolean; icon?: ReactNode }> = {
@@ -27,7 +28,7 @@ export function Greeting({ moment, name }: { moment: PartOfDay; name: string }) 
 
 /** À rendre sous `<Suspense>` : l'heure et la date sont celles du fuseau du profil. */
 export async function TodayHeader() {
-  const { name, timeZone } = await getProfile();
+  const { name, timeZone, city } = await getProfile();
   const now = new Date();
   const moment = partOfDay(now, timeZone);
 
@@ -36,7 +37,19 @@ export async function TodayHeader() {
       size="display"
       illustration="theme"
       moment={moment}
-      overline={formatLongFr(todayLocal(timeZone, now))}
+      overline={
+        <>
+          {formatLongFr(todayLocal(timeZone, now))}
+          {/* La ligne est réservée dès qu'une ville est choisie : rien ne bouge à son arrivée. */}
+          {city && (
+            <p className="h-5 font-sans text-sm/5 font-normal tracking-normal normal-case">
+              <Suspense>
+                <CurrentSky />
+              </Suspense>
+            </p>
+          )}
+        </>
+      }
       title={<Greeting moment={moment} name={name} />}
       action={<MySpace />}
     />
