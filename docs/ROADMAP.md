@@ -197,14 +197,16 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M2.1 · Domaine tâches — `feat/tasks`
 
-- [ ] 🧪 🔒 Schémas, requêtes et actions : créer, modifier, cocher, déplacer, supprimer, réordonner
-- [ ] Formulaire en feuille : titre, notes, date, heure, prioritaire
+- [x] 🧪 🔒 Schémas, requêtes et actions : créer, modifier, cocher, déplacer (par la date), supprimer
+- [x] Formulaire en feuille : titre, notes, date, heure, prioritaire (3 par jour au plus)
+- [x] Suppression annulable pendant 5 s
 
 ### M2.2 · Vues — `feat/planning`
 
 - [ ] 🧪 Vue Jour : tâches, routines planifiées et rappels fusionnés et triés
 - [ ] Vue Semaine avec glyphe lunaire, section « À planifier »
-- [ ] Glisser pour cocher ou supprimer, « Annuler » pendant 5 s, et boutons équivalents
+- [ ] Glisser pour cocher ou supprimer, et boutons équivalents
+- [ ] 🧪 🔒 Réordonner les tâches sans horaire, au doigt et au clavier
 
 ### M2.3 · Ajout rapide — `feat/quick-add`
 

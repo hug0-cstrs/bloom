@@ -28,7 +28,7 @@ export async function DayCards() {
   return (
     <>
       <div className="grid grid-cols-1 lg:col-span-7 lg:self-start lg:last:col-span-12">
-        <PrioritiesCard tasks={tasks} />
+        <PrioritiesCard date={date} tasks={tasks} />
       </div>
       {(routine || habits?.length !== 0) && (
         <div className="grid grid-cols-1 content-start gap-4 lg:col-span-5">

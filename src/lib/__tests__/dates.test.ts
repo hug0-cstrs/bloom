@@ -5,13 +5,13 @@ import {
   formatLongFr,
   formatShortFr,
   isoDow,
-  formatTimeFr,
   isActiveOn,
   partOfDay,
   toLocalDate,
   todayLocal,
   weekDays,
 } from "../dates";
+import { formatTimeFr } from "../format-time";
 
 const PARIS = "Europe/Paris";
 

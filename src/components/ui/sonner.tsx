@@ -36,6 +36,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         classNames: {
           toast: "cn-toast font-sans! shadow-float!",
           description: "text-muted-foreground!",
+          actionButton: "h-11! rounded-full! px-5! text-sm! font-semibold!",
         },
       }}
       {...props}

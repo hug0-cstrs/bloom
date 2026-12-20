@@ -1,26 +1,21 @@
 import "server-only";
 import { requireUser } from "@/lib/auth/session";
-import { formatTimeFr, type LocalDate } from "@/lib/dates";
+import type { LocalDate } from "@/lib/dates";
+import { MAX_PRIORITIES, TASK_COLUMNS, toTask } from "./logic";
+import type { Task } from "./schemas";
 
-export type Priority = { id: string; title: string; time: string | null; done: boolean };
-
-/** Les trois premières tâches prioritaires de la journée. */
-export async function getPriorities(date: LocalDate): Promise<Priority[]> {
+/** Les premières tâches prioritaires de la journée. */
+export async function getPriorities(date: LocalDate): Promise<Task[]> {
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("tasks")
-    .select("id, title, due_time, completed_at")
+    .select(TASK_COLUMNS)
     .eq("user_id", userId)
     .eq("due_date", date)
     .eq("is_priority", true)
     .order("position")
     .order("created_at")
-    .limit(3);
+    .limit(MAX_PRIORITIES);
   if (error) throw error;
-  return data.map((task) => ({
-    id: task.id,
-    title: task.title,
-    time: task.due_time && formatTimeFr(task.due_time),
-    done: task.completed_at !== null,
-  }));
+  return data.map(toTask);
 }

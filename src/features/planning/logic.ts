@@ -1,3 +1,5 @@
+import type { Task } from "@/features/tasks/schemas";
+
 /** `time` au format `HH:MM:SS`, comme dans la base. `null` : dans la journée, sans horaire. */
 export type PlanItem = {
   id: string;
@@ -6,6 +8,8 @@ export type PlanItem = {
   detail: string;
   time: string | null;
   done: boolean;
+  /** Pour une tâche, de quoi ouvrir sa feuille. */
+  task?: Task;
 };
 
 /** Par heure, puis les éléments sans horaire. À égalité, l'ordre reçu est gardé. */

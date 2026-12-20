@@ -114,6 +114,20 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     await expect(page.getByRole("dialog")).toBeHidden();
   });
 
+  await test.step("une tâche s'ouvre, se supprime et revient", async () => {
+    const row = page.getByRole("listitem").filter({ has: page.getByRole("checkbox") });
+    const edit = row.getByRole("button", { name: /Finir le dossier/ });
+    await edit.click();
+    await expect(page.getByLabel("Titre")).toHaveValue("Finir le dossier");
+    await expectAccessible(page);
+    await page.getByRole("button", { name: "Supprimer" }).click();
+    await expect(edit).toBeHidden();
+    await page.getByRole("button", { name: "Annuler" }).click();
+    await expect(edit).toBeVisible();
+    await page.reload();
+    await expect(edit).toBeVisible();
+  });
+
   await test.step("une priorité se coche et se décoche", async () => {
     const task = page.getByRole("checkbox", { name: /Finir le dossier/ });
     for (const checked of [true, false]) {
