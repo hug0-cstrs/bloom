@@ -203,9 +203,9 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M2.2 · Vues — `feat/planning`
 
-- [ ] 🧪 Vue Jour : tâches, routines planifiées et rappels fusionnés et triés
-- [ ] Vue Semaine avec glyphe lunaire, section « À planifier »
-- [ ] Glisser pour cocher ou supprimer, et boutons équivalents
+- [x] 🧪 Vue Jour : tâches, routines planifiées et rappels fusionnés et triés
+- [x] Vue Semaine avec glyphe lunaire, section « À planifier »
+- [x] Glisser pour cocher ou supprimer, et boutons équivalents
 - [ ] 🧪 🔒 Réordonner les tâches sans horaire, au doigt et au clavier
 
 ### M2.3 · Ajout rapide — `feat/quick-add`

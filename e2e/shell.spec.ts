@@ -128,6 +128,31 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     await expect(edit).toBeVisible();
   });
 
+  await test.step("le planning montre le jour et la semaine, et se balaie", async () => {
+    await page.goto("/planning");
+    const row = page.getByRole("listitem").filter({ hasText: "Finir le dossier" });
+    await expect(row).toBeVisible();
+    await expectAccessible(page);
+
+    // Vers la gauche : supprimer, puis annuler.
+    await row.scrollIntoViewIfNeeded();
+    const box = (await row.getByRole("button").boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width - 10, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 160, y, { steps: 8 });
+    await page.mouse.up();
+    await page.getByRole("button", { name: "Annuler" }).click();
+    await expect(page.getByText("Tâche supprimée.")).toBeHidden();
+    await page.reload();
+    await expect(row).toBeVisible();
+
+    await page.getByRole("button", { name: "Semaine", exact: true }).click();
+    await expect(page).toHaveURL(/vue=semaine/);
+    await expectAccessible(page);
+    await page.goto("/");
+  });
+
   await test.step("une priorité se coche et se décoche", async () => {
     const task = page.getByRole("checkbox", { name: /Finir le dossier/ });
     for (const checked of [true, false]) {

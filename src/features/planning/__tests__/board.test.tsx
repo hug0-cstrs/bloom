@@ -1,0 +1,123 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Task } from "@/features/tasks/schemas";
+import { PlanningBoard } from "../board";
+import { applyPatch, taskItem, type PlanDay } from "../logic";
+import { readPlanningParams } from "../params";
+
+const actions = vi.hoisted(() => ({
+  toggleTask: vi.fn(),
+  deleteTask: vi.fn(),
+  restoreTask: vi.fn(),
+}));
+const { toast } = vi.hoisted(() => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
+vi.mock("@/features/tasks/actions", () => actions);
+vi.mock("sonner", () => ({ toast }));
+
+const WEEK = [14, 15, 16, 17, 18, 19, 20];
+const BREAD: Task = {
+  id: "t1",
+  title: "Acheter du pain",
+  notes: null,
+  dueDate: "2026-12-16",
+  dueTime: "18:00:00",
+  isPriority: true,
+  done: false,
+};
+const IDEA: Task = { ...BREAD, id: "t2", title: "Trier les photos", dueDate: null, dueTime: null };
+
+const days = WEEK.map((day): PlanDay => ({
+  date: `2026-12-${day}`,
+  label: `jour ${day} décembre`,
+  weekday: "j",
+  day,
+  moon: { name: "Pleine lune", illumination: 1, waxing: true },
+  items: day === 16 ? [taskItem(BREAD)] : [],
+}));
+
+function setup(view: "jour" | "semaine" = "jour") {
+  render(
+    <PlanningBoard
+      days={days}
+      unscheduled={[taskItem(IDEA)]}
+      today="2026-12-20"
+      selected="2026-12-20"
+      view={view}
+      previous="2026-12-13"
+      next="2026-12-27"
+    />,
+  );
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  window.history.replaceState(null, "", "/planning");
+});
+
+describe("readPlanningParams", () => {
+  const today = "2026-12-20";
+  it("lit un jour et une vue", () => {
+    expect(readPlanningParams({ jour: "2027-01-02", vue: "semaine" }, today)).toEqual({
+      date: "2027-01-02",
+      view: "semaine",
+    });
+  });
+  it.each(["demain", "2026-02-30", "1026-01-01", "9999-01-01", ["2026-01-01", "x"], undefined])(
+    "revient à aujourd'hui pour %j",
+    (jour) => {
+      expect(readPlanningParams({ jour, vue: "x" }, today)).toEqual({ date: today, view: "jour" });
+    },
+  );
+});
+
+it("applyPatch : coche, retire, et laisse les routines tranquilles", () => {
+  const routine = { ...taskItem(BREAD), id: "r1", kind: "routine" as const, task: undefined };
+  const items = [taskItem(BREAD), taskItem(IDEA), routine];
+  const shown = applyPatch(items, { t1: "done", t2: "gone", r1: "gone" });
+  expect(shown.map(({ id, done }) => [id, done])).toEqual([
+    ["t1", true],
+    ["r1", false],
+  ]);
+  expect(shown[0]?.task?.done).toBe(true);
+});
+
+describe("PlanningBoard", () => {
+  it("change de jour sans recharger, et garde l'adresse à jour", () => {
+    setup();
+    expect(screen.getByText("Journée libre comme l’air.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^jour 16 décembre/ }));
+    expect(screen.getByRole("heading", { name: "jour 16 décembre" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Modifier :\s*.*Acheter du pain/ })).toBeVisible();
+    expect(window.location.search).toBe("?jour=2026-12-16");
+  });
+
+  it("montre les sept jours dans la vue Semaine", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Semaine" }));
+    const week = screen.getByRole("region", { name: "Semaine" });
+    expect(within(week).getAllByRole("heading")).toHaveLength(7);
+    expect(window.location.search).toBe("?jour=2026-12-20&vue=semaine");
+    fireEvent.click(within(week).getByRole("button", { name: "jour 16 décembre" }));
+    expect(screen.getByRole("button", { name: "Jour" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("coche tout de suite, et revient en arrière en cas d'échec", async () => {
+    let answer: (value: object) => void = () => undefined;
+    actions.toggleTask.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    setup();
+    const box = screen.getByRole("checkbox", { name: "Trier les photos" });
+    fireEvent.click(box);
+    await waitFor(() => expect(box).toBeChecked());
+    expect(actions.toggleTask).toHaveBeenCalledExactlyOnceWith({ id: "t2", done: true });
+    answer({ ok: false, error: "Raté." });
+    await waitFor(() => expect(box).not.toBeChecked());
+    expect(toast.error).toHaveBeenCalledWith("Raté.");
+  });
+
+  it("prépare une tâche pour le jour affiché", async () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: /^jour 17 décembre/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter une tâche" }));
+    expect(await screen.findByLabelText("Date")).toHaveValue("2026-12-17");
+  });
+});
