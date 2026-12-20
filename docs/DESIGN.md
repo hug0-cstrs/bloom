@@ -22,12 +22,14 @@ Définis dans `src/app/globals.css`. Dans les composants, utilise **uniquement l
 | `card` | `#FFFFFF` | `#FFFFFF` | `#1F2A44` |
 | `primary` | `#1F2A44` | `#2F3B2F` | `#E3C48A` or bougie |
 | `secondary` | `#E8E3F5` lavande | `#EBC8C4` rose poudré | `#2A3554` |
-| `muted` / `muted-foreground` | `#EDF1F6` / `#5A6888` | `#F1EBE1` / `#6B7563` | `#232D47` / `#B8B3C9` |
+| `muted` / `muted-foreground` | `#EDF1F6` / `#4F5C7A` | `#F1EBE1` / `#4F5948` | `#232D47` / `#B8B3C9` |
 | `accent` | `#C7DDF2` bleu ciel | `#B5C4A8` sauge | `#9C93C4` |
-| `border` / `input` | `#E4E1DA` | `#E6DED0` | `#2E3A5C` |
-| `ring` | `#A8C4D8` | `#B5C4A8` | `#9C93C4` |
-| `sky` | `#C7DDF2` | `#E8DCC8` beige | `#6F8AA6` |
-| `lavender` | `#E8E3F5` | `#E8E3F5` | `#9C93C4` |
+| `border` (décoratif) | `#E4E1DA` | `#E6DED0` | `#2E3A5C` |
+| `input` (contour de champ, de case) | `#7B859D` | `#7F8777` | `#7F8AAB` |
+| `ring` (focus) | `#557B99` | `#637857` | `#B3ABD6` |
+| `destructive` | `#A94148` | `#A94148` | `#EE9498` |
+| `sky` | `#C7DDF2` | `#E8DCC8` beige | `#2C3F5E` |
+| `lavender` | `#E8E3F5` | `#E8E3F5` | `#37375F` |
 | `mist` | `#A8C4D8` bleu brume | `#B5C4A8` | `#6F8AA6` |
 | `gold` (réussite, séries) | `#E9B88A` pêche doré | `#D9A47A` miel | `#E3C48A` |
 | `orchid` (magie, grimoire) | `#C9A0C8` | `#EBC8C4` | `#9C93C4` |
@@ -35,15 +37,13 @@ Définis dans `src/app/globals.css`. Dans les composants, utilise **uniquement l
 **Usages sémantiques**
 - `gold` : réussite, habitude cochée, série, fleur éclose, bouton ＋.
 - `orchid` : tout ce qui touche au grimoire, au rêve, à l'intention.
-- `sky` et `lavender` : fonds de cartes, dégradés d'en-tête.
+- `sky` et `lavender` : fonds de cartes, dégradés d'en-tête. `foreground` et `muted-foreground` s'y lisent dans les 3 thèmes.
+- `gold`, `orchid`, `mist` et `accent` sont des aplats : le texte posé dessus est en `text-gold-foreground`, `text-orchid-foreground`… Ne les utilise pas comme couleur de texte.
 - Le **rouge n'existe pas** pour l'échec d'une habitude. `destructive` est réservé à la suppression.
 
-À ajouter en M0 dans `globals.css` (tokens d'ombre et de verre) :
-```css
---shadow-soft: 0 8px 32px color-mix(in oklab, var(--foreground) 8%, transparent);
---shadow-float: 0 12px 40px color-mix(in oklab, var(--foreground) 12%, transparent);
---glass: color-mix(in oklab, var(--card) 72%, transparent);
-```
+**Matières** : `shadow-soft`, `shadow-float`, `bg-glass`, `bg-page` (dégradé d'écran du thème) et `bg-grain` (grain de papier). Le composant `PageBackdrop` pose les deux derniers.
+
+**Variantes `dark:`** : elles s'appliquent au thème Nuit étoilée.
 
 ## 3. Typographie
 
@@ -58,6 +58,7 @@ Définis dans `src/app/globals.css`. Dans les composants, utilise **uniquement l
 | Overline | Inter | 12 / 16, `uppercase tracking-[0.12em]` | 600 |
 | Citation, journal | Fraunces *italic* | 18 / 28 | 400 |
 
+- Classes prêtes : `type-display`, `type-title`, `type-section`, `type-overline`.
 - `h1`–`h3` sont en Fraunces par défaut (`globals.css`).
 - Les chiffres des compteurs sont en `tabular-nums`.
 - Pas plus de 2 tailles de texte par carte.
@@ -88,7 +89,7 @@ Définis dans `src/app/globals.css`. Dans les composants, utilise **uniquement l
 
 ## 7. Composants Bloom (`src/components/bloom/`)
 
-Ils sont créés au fil des jalons. **Réutilise avant de créer.**
+Ils sont créés au fil des jalons. **Réutilise avant de créer.** Catalogue interactif en développement : `http://localhost:3000/dev/kit` (absent de la production).
 
 | Composant | Rôle |
 |---|---|
@@ -117,7 +118,8 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.**
 - **Style** : aquarelle peinte à la main, lavis doux, trait d'encre délicat, grain de papier visible.
 - **Motifs** : lunes et croissants, petites étoiles, fleurs sauvages, papillons, livres anciens ouverts, bougies, silhouettes de château dans la brume, prairies.
 - **Originales uniquement** : aucun élément reconnaissable d'une œuvre existante. L'image de référence (clipart) **ne doit pas** être intégrée.
-- **Fichiers** : `public/illustrations/<theme>/<nom>.webp` (+ `.avif`), avec 2 tailles (mobile 800 px, desktop 1600 px), fond transparent quand c'est possible.
+- **Fichiers** : sources dans `docs/design/stitch/illustrations/`. `node scripts/build-illustrations.mjs` les recadre et génère `public/illustrations/<nom>[-800].{avif,webp}`. Affiche-les avec `<Illustration name="…" />`.
+- **En-têtes par thème** : `<ScreenHeader illustration="theme" />` lit le token `--header-image` de `globals.css`.
 - **Avant les illustrations finales** : des placeholders élégants (dégradés de tokens + formes SVG simples), jamais de photo stock.
 - Chaque thème a ses variantes des en-têtes principaux (matin, soir, planning, grimoire, onboarding).
 
@@ -190,11 +192,11 @@ export const pressable = { whileTap: { scale: 0.96 }, transition: spring.tap };
 
 ## 10. Accessibilité
 
-- Contraste **AA** dans les 3 thèmes. Vérifie particulièrement `muted-foreground` sur `sky` et `lavender`.
-- Focus visible : `ring-2 ring-ring ring-offset-2 ring-offset-background`.
+- Contraste **AA** dans les 3 thèmes, vérifié par `src/lib/__tests__/contrast.test.ts`. Ajoute-y chaque nouvelle paire de tokens.
+- Focus visible : contour global `ring` de 2 px (`globals.css`), jamais à opacité réduite.
 - Les icônes météo, phases de lune et étoiles ont un **libellé textuel** (`aria-label`, ou texte `sr-only`).
 - Les graphiques ont un résumé textuel (« 7 h 20 de sommeil en moyenne cette semaine »).
-- Cibles tactiles ≥ 44 × 44 px, même pour les petites pastilles (zone de tap élargie).
+- Cibles tactiles ≥ 44 × 44 px, même pour les petites pastilles (zone de tap élargie). `StarScale` a besoin de 220 px de large pour y arriver : préfère la pleine largeur à la demi-carte pour la saisie.
 - Aucune information transmise par la couleur seule.
 
 ## 11. Checklist visuelle (avant de clore une tâche)

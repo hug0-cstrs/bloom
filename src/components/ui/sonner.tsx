@@ -11,11 +11,12 @@ import {
 } from "lucide-react";
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme();
+  const { theme } = useTheme();
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={theme === "nuit-etoilee" ? "dark" : "light"}
+      mobileOffset={{ bottom: "calc(env(safe-area-inset-bottom) + 16px)" }}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

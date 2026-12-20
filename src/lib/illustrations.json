@@ -1,0 +1,98 @@
+{
+  "amethyste": {
+    "width": 636,
+    "height": 896
+  },
+  "bougie-eteinte": {
+    "width": 1024,
+    "height": 1024
+  },
+  "connexion-ciel": {
+    "width": 815,
+    "height": 1104
+  },
+  "entete-clair-de-lune": {
+    "width": 1328,
+    "height": 753
+  },
+  "entete-jardin-enchante": {
+    "width": 1293,
+    "height": 730
+  },
+  "entete-nuit-etoilee": {
+    "width": 1245,
+    "height": 660
+  },
+  "grimoire-livre": {
+    "width": 892,
+    "height": 607
+  },
+  "inspiration-coiffeuse": {
+    "width": 1376,
+    "height": 768
+  },
+  "inspiration-tasse": {
+    "width": 1055,
+    "height": 768
+  },
+  "jardin-chaumiere": {
+    "width": 1245,
+    "height": 684
+  },
+  "jardin-fleurs": {
+    "width": 1087,
+    "height": 768
+  },
+  "jardin-nocturne": {
+    "width": 1376,
+    "height": 768
+  },
+  "jardin-semaine": {
+    "width": 815,
+    "height": 1134
+  },
+  "lavis-crepuscule": {
+    "width": 768,
+    "height": 1376
+  },
+  "lettre": {
+    "width": 666,
+    "height": 922
+  },
+  "planning-nuages": {
+    "width": 1280,
+    "height": 684
+  },
+  "porte-jardin-crepuscule": {
+    "width": 1080,
+    "height": 833
+  },
+  "porte-onboarding": {
+    "width": 703,
+    "height": 1087
+  },
+  "rappels-bougie-cloche": {
+    "width": 1080,
+    "height": 824
+  },
+  "routine-matin": {
+    "width": 1200,
+    "height": 896
+  },
+  "routine-skincare": {
+    "width": 1200,
+    "height": 896
+  },
+  "routine-soir": {
+    "width": 1200,
+    "height": 896
+  },
+  "routine-sport": {
+    "width": 1200,
+    "height": 896
+  },
+  "routine-sunday-reset": {
+    "width": 1376,
+    "height": 768
+  }
+}
