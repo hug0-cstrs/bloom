@@ -111,6 +111,15 @@ insert into public.tasks (title) values ('Tâche de Bob');
 select throws_ok(
   $$update public.tasks set user_id = 'aaaaaaaa-0000-4000-8000-000000000001'$$,
   '42501', null, 'Bob ne change pas la propriétaire de sa tâche');
+-- Bob ne range pas les tâches d'Alice, même mêlées aux siennes
+create temp table alice_task as select null::uuid as id;
+reset role;
+update alice_task set id = (select id from public.tasks where user_id = 'aaaaaaaa-0000-4000-8000-000000000001');
+set local role authenticated;
+select isnt((select id from alice_task), null, 'jeu d''essai : la tâche d''Alice est connue');
+select throws_ok(
+  'select public.reorder_tasks(array[(select id from alice_task), (select id from public.tasks)])',
+  'P0002', null, 'Bob ne range pas la tâche d''Alice');
 select throws_ok('select public.claim_due_reminders()', '42501', null, 'claim_due_reminders réservée au serveur');
 select throws_ok('select private.create_invitation()', '42501', null, 'create_invitation réservée à l''admin');
 select throws_ok('select * from private.invitations', '42501', null, 'invitations illisibles');

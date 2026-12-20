@@ -55,7 +55,7 @@ RLS : select et update sur sa propre ligne (pas d'insert ni de delete côté cli
 | due_date / due_time | date / time | facultatifs ; sans date = « À planifier » |
 | is_priority | boolean | « Mes priorités » (3 max affichées) |
 | completed_at | timestamptz | null = à faire |
-| position | integer | ordre manuel |
+| position | integer | ordre manuel, enregistré par `reorder_tasks(ids)` : tout ou rien, sous RLS |
 
 ### `habits` et `habit_logs`
 | habits | Notes |

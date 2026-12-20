@@ -68,5 +68,27 @@ select is(pg_temp.water(10000), 10000, 'plafond atteint');
 select is(pg_temp.water(1), 10000, 'plafond respecté');
 select throws_ok('select pg_temp.water(10001)', '22003', null, 'pas d''incrément démesuré');
 
+-- Ordre des tâches : tout ou rien
+insert into public.tasks (id, title, position) values
+  ('aaaaaaaa-3333-4000-8000-000000000001', 'un', 5),
+  ('aaaaaaaa-3333-4000-8000-000000000002', 'deux', 5),
+  ('aaaaaaaa-3333-4000-8000-000000000003', 'trois', 9);
+create function pg_temp.task_order() returns text language sql as $$
+  select string_agg(title || position, ' ' order by position, title) from public.tasks;
+$$;
+select lives_ok($q$select public.reorder_tasks(array[
+  'aaaaaaaa-3333-4000-8000-000000000003',
+  'aaaaaaaa-3333-4000-8000-000000000001',
+  'aaaaaaaa-3333-4000-8000-000000000002']::uuid[])$q$, 'tâches rangées');
+select is(pg_temp.task_order(), 'trois5 un6 deux7', 'nouvel ordre, à la même place');
+select throws_ok(q, 'P0002', null, 'refusé : ' || q) from unnest(array[
+  $q$select public.reorder_tasks(array['aaaaaaaa-3333-4000-8000-000000000002', 'aaaaaaaa-3333-4000-8000-000000000009']::uuid[])$q$,
+  $q$select public.reorder_tasks(array['aaaaaaaa-3333-4000-8000-000000000002', 'aaaaaaaa-3333-4000-8000-000000000002']::uuid[])$q$,
+  $q$select public.reorder_tasks(array['aaaaaaaa-3333-4000-8000-000000000002', null]::uuid[])$q$
+]) q;
+select throws_ok('select public.reorder_tasks(array(select gen_random_uuid() from generate_series(1, 501)))',
+  '54000', null, 'liste démesurée refusée');
+select is(pg_temp.task_order(), 'trois5 un6 deux7', 'un refus ne change rien');
+
 select * from finish();
 rollback;

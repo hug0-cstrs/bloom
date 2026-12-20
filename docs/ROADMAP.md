@@ -206,7 +206,7 @@ Chaque constat est rattaché au lot qui le corrige.
 - [x] 🧪 Vue Jour : tâches, routines planifiées et rappels fusionnés et triés
 - [x] Vue Semaine avec glyphe lunaire, section « À planifier »
 - [x] Glisser pour cocher ou supprimer, et boutons équivalents
-- [ ] 🧪 🔒 Réordonner les tâches sans horaire, au doigt et au clavier
+- [x] 🧪 🔒 Réordonner les tâches sans horaire, au doigt et au clavier
 
 ### M2.3 · Ajout rapide — `feat/quick-add`
 

@@ -2,11 +2,12 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Task } from "@/features/tasks/schemas";
 import { PlanningBoard } from "../board";
-import { applyPatch, taskItem, type PlanDay } from "../logic";
+import { applyPatch, moveId, rankOf, taskItem, type PlanDay } from "../logic";
 import { readPlanningParams } from "../params";
 
 const actions = vi.hoisted(() => ({
   toggleTask: vi.fn(),
+  reorderTasks: vi.fn(),
   deleteTask: vi.fn(),
   restoreTask: vi.fn(),
 }));
@@ -35,11 +36,11 @@ const days = WEEK.map((day): PlanDay => ({
   items: day === 16 ? [taskItem(BREAD)] : [],
 }));
 
-function setup(view: "jour" | "semaine" = "jour") {
+function setup(view: "jour" | "semaine" = "jour", unscheduled = [IDEA]) {
   render(
     <PlanningBoard
       days={days}
-      unscheduled={[taskItem(IDEA)]}
+      unscheduled={unscheduled.map(taskItem)}
       today="2026-12-20"
       selected="2026-12-20"
       view={view}
@@ -73,7 +74,7 @@ describe("readPlanningParams", () => {
 it("applyPatch : coche, retire, et laisse les routines tranquilles", () => {
   const routine = { ...taskItem(BREAD), id: "r1", kind: "routine" as const, task: undefined };
   const items = [taskItem(BREAD), taskItem(IDEA), routine];
-  const shown = applyPatch(items, { t1: "done", t2: "gone", r1: "gone" });
+  const shown = applyPatch(items, { state: { t1: "done", t2: "gone", r1: "gone" } });
   expect(shown.map(({ id, done }) => [id, done])).toEqual([
     ["t1", true],
     ["r1", false],
@@ -81,7 +82,61 @@ it("applyPatch : coche, retire, et laisse les routines tranquilles", () => {
   expect(shown[0]?.task?.done).toBe(true);
 });
 
+describe("ordre à la main", () => {
+  const items = ["a", "b", "c", "d"].map((id) => taskItem({ ...IDEA, id }));
+  it("range les tâches citées sans bouger les autres", () => {
+    const shown = applyPatch(items, { rank: rankOf(["d", "b", "a"]) });
+    expect(shown.map(({ id }) => id)).toEqual(["d", "b", "c", "a"]);
+  });
+  it("monte, descend, et s'arrête aux bords", () => {
+    const ids = ["a", "b", "c"];
+    expect(moveId(ids, "c", -1)).toEqual(["a", "c", "b"]);
+    expect(moveId(ids, "a", 1)).toEqual(["b", "a", "c"]);
+    expect(moveId(ids, "a", -1)).toBe(ids);
+    expect(moveId(ids, "c", 1)).toBe(ids);
+    expect(moveId(ids, "x", 1)).toBe(ids);
+  });
+});
+
 describe("PlanningBoard", () => {
+  const titles = () =>
+    screen.getAllByRole("button", { name: /^Déplacer/ }).map((node) => node.ariaLabel);
+
+  it("range au clavier : focus gardé, position annoncée, échec annulé", async () => {
+    let answer: (value: object) => void = () => undefined;
+    actions.reorderTasks.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    setup("jour", [IDEA, { ...IDEA, id: "t3", title: "Écrire à Zoé" }]);
+    const handle = screen.getByRole("button", { name: "Déplacer : Trier les photos" });
+    handle.focus();
+    fireEvent.keyDown(handle, { key: "ArrowUp" });
+    expect(actions.reorderTasks).not.toHaveBeenCalled();
+    fireEvent.keyDown(handle, { key: "ArrowDown" });
+    await waitFor(() =>
+      expect(titles()).toEqual(["Déplacer : Écrire à Zoé", "Déplacer : Trier les photos"]),
+    );
+    expect(actions.reorderTasks).toHaveBeenCalledExactlyOnceWith({ ids: ["t3", "t2"] });
+    expect(document.activeElement).toHaveAccessibleName("Déplacer : Trier les photos");
+    expect(screen.getByText("Trier les photos, position 2 sur 2")).toBeInTheDocument();
+    answer({ ok: false, error: "Raté." });
+    await waitFor(() => expect(titles()[0]).toBe("Déplacer : Trier les photos"));
+  });
+
+  it("range sans glisser, avec Monter et Descendre", async () => {
+    actions.reorderTasks.mockResolvedValue({ ok: true });
+    setup("jour", [IDEA, { ...IDEA, id: "t3", title: "Écrire à Zoé" }]);
+    fireEvent.click(screen.getByRole("button", { name: "Déplacer : Écrire à Zoé" }));
+    expect(screen.getByRole("button", { name: "Descendre" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Monter" }));
+    await waitFor(() =>
+      expect(actions.reorderTasks).toHaveBeenCalledExactlyOnceWith({ ids: ["t3", "t2"] }),
+    );
+  });
+
+  it("ne propose pas de ranger une tâche seule", () => {
+    setup();
+    expect(screen.queryByRole("button", { name: /^Déplacer/ })).not.toBeInTheDocument();
+  });
+
   it("change de jour sans recharger, et garde l'adresse à jour", () => {
     setup();
     expect(screen.getByText("Journée libre comme l’air.")).toBeInTheDocument();
