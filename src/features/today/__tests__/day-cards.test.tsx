@@ -220,7 +220,7 @@ describe("HabitChip", () => {
 });
 
 describe("HabitRow", () => {
-  const habit = { id: ID, icon: null, color: "sky", unit: null };
+  const habit = { id: ID, icon: null, color: "sky", unit: null, isWater: false };
 
   it("compte chaque tap et fête l'objectif atteint", async () => {
     render(<HabitRow date={DATE} habits={[{ ...habit, name: "Lecture", target: 10, value: 9 }]} />);

@@ -5,7 +5,6 @@ import { MoonCard, MoonCardSkeleton } from "@/features/moon/moon-card";
 import { DayPlan, DayPlanSkeleton } from "@/features/planning/day-plan";
 import { DayCards, DayCardsSkeleton } from "@/features/today/day-cards";
 import { TodayHeader, TodayHeaderSkeleton } from "@/features/today/header";
-import { RefreshOnReturn } from "@/features/today/refresh-on-return";
 
 /** Le planning passe à droite quand la largeur le permet. Sur téléphone, il a son onglet. */
 const PAGE = "grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_19rem] xl:items-start";
@@ -20,7 +19,6 @@ const CELL = "grid grid-cols-1";
 export default function TodayPage() {
   return (
     <>
-      <RefreshOnReturn />
       <Suspense fallback={<TodaySkeleton />}>
         <TodayHeader />
         <div className={PAGE}>

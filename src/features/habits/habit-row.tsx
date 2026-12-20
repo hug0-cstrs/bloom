@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { startTransition, useId, useOptimistic, useState } from "react";
-import { toast } from "sonner";
 import { BloomCard } from "@/components/bloom/card";
 import { Counter } from "@/components/bloom/counter";
 import { HabitChip } from "@/components/bloom/habit-chip";
@@ -18,9 +17,8 @@ import { EmptyState } from "@/components/bloom/layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import type { LocalDate } from "@/lib/dates";
-import { succeeds } from "@/lib/notify";
-import { incrementHabit } from "./actions";
-import { clampValue, MAX_VALUE, reachesGoal } from "./logic";
+import { addToHabit } from "./add";
+import { clampValue, MAX_VALUE } from "./logic";
 import type { Habit } from "./queries";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -48,10 +46,7 @@ export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] })
   function change(habit: Habit, delta: number) {
     startTransition(async () => {
       add({ id: habit.id, delta });
-      const saved = await succeeds(incrementHabit({ id: habit.id, date, delta }));
-      if (saved && reachesGoal(habit.value, delta, habit.target)) {
-        toast.success("Une fleur de plus dans ton jardin 🌸");
-      }
+      await addToHabit(habit, date, delta);
     });
   }
 
