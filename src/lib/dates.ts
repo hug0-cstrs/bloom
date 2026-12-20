@@ -41,6 +41,13 @@ export function addLocalDays(date: LocalDate, amount: number): LocalDate {
   return format(addDays(parseLocalDate(date), amount), ISO_DATE);
 }
 
+/** Instant où il est `hour` heures, ce jour-là, dans le fuseau donné. */
+export function atLocalHour(date: LocalDate, hour: number, timeZone: string): Date {
+  const day = parseLocalDate(date);
+  const local = new TZDate(day.getFullYear(), day.getMonth(), day.getDate(), hour, timeZone);
+  return new Date(local.getTime());
+}
+
 /** Les 7 jours de la semaine de `date`, du lundi au dimanche. */
 export function weekDays(date: LocalDate): LocalDate[] {
   const monday = startOfISOWeek(parseLocalDate(date));

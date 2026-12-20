@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addLocalDays,
+  atLocalHour,
   formatLongFr,
   formatShortFr,
   isoDow,
@@ -32,6 +33,14 @@ describe("toLocalDate", () => {
   it("refuse un instant ou un fuseau invalide", () => {
     expect(() => toLocalDate("pas une date", PARIS)).toThrow(RangeError);
     expect(() => toLocalDate("2026-01-14T12:00:00Z", "Lune/Mer")).toThrow(RangeError);
+  });
+});
+
+describe("atLocalHour", () => {
+  it("suit l'heure d'hiver et l'heure d'été", () => {
+    expect(atLocalHour("2026-01-14", 21, PARIS).toISOString()).toBe("2026-01-14T20:00:00.000Z");
+    expect(atLocalHour("2026-07-14", 21, PARIS).toISOString()).toBe("2026-07-14T19:00:00.000Z");
+    expect(atLocalHour("2026-07-14", 0, PARIS).toISOString()).toBe("2026-07-13T22:00:00.000Z");
   });
 });
 

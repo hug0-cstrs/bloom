@@ -95,3 +95,8 @@
 - **Décision** : un cookie `bloom-theme` (`httpOnly`, sans donnée personnelle) copie `profiles.theme`. Le layout racine le lit et envoie la page déjà au bon thème. `next-themes` est retiré.
 - **Pourquoi** : toutes les pages passent déjà par le serveur (D20). Avec `localStorage`, la couleur de la barre d'état restait fausse au lancement et un script en ligne de plus était nécessaire.
 - **Conséquences** : le thème reste sur l'appareil après la déconnexion. La page hors ligne garde le thème du moment où elle a été mise en cache.
+
+### D24 — La lune d'une journée · 2026-12
+- **Décision** : nouvelle lune, quartiers et pleine lune ne durent qu'un jour, celui où ils ont lieu dans le fuseau du profil. Le signe et la part éclairée sont ceux de cet instant ; les autres jours, ceux de 21 h.
+- **Pourquoi** : c'est la convention des almanachs, et le rappel « Pleine lune ce soir » doit tomber le bon soir. Huit parts égales afficheraient « Pleine lune » près de quatre jours de suite, comme sur la maquette du calendrier.
+- **Limite** : le dessin est celui de l'hémisphère nord.
