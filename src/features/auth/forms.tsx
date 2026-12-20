@@ -19,6 +19,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentProps,
   type ComponentType,
   type ReactNode,
@@ -114,13 +115,25 @@ function FormError({ children }: { children?: string }) {
   );
 }
 
+const noSubscription = () => () => {};
+
+/**
+ * Inactif tant que la page n'est pas prête : envoyé trop tôt, le formulaire rechargerait
+ * la page et viderait les champs, sans explication.
+ */
 function SubmitButton({ pending, children }: { pending: boolean; children: ReactNode }) {
+  const ready = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
   return (
     <Button
       type="submit"
       size="lg"
+      disabled={!ready}
       aria-disabled={pending}
-      className="w-full aria-disabled:opacity-70"
+      className="w-full disabled:opacity-70 aria-disabled:opacity-70"
     >
       {pending ? "Un instant…" : children}
     </Button>

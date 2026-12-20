@@ -138,3 +138,17 @@ test("hors ligne, la page de secours garde son style", async ({ page, context })
   await retry.click();
   await expect(page.getByRole("button", { name: "Se connecter" })).toBeVisible();
 });
+
+test("sur un réseau lent, un formulaire rempli tôt n'est pas perdu", async ({ page }) => {
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto("/connexion", { waitUntil: "commit" });
+  const submit = page.getByRole("button", { name: "Se connecter" });
+  await page.getByLabel("Adresse e-mail").fill(EMAIL);
+  await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+  await expect(submit).toBeDisabled();
+  await submit.click();
+  await expect(page).toHaveURL("/");
+});
