@@ -156,8 +156,9 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M1.1 · Lune — `feat/moon`
 
-- [ ] 🧪 `lib/moon.ts` : 8 phases, illumination, signe, prochaines nouvelle et pleine lune, sur des dates connues
-- [ ] `MoonPhase` : dessin SVG exact de la phase, libellé accessible
+- [x] 🧪 `lib/moon.ts` : 8 phases, illumination, signe, prochaines nouvelle et pleine lune, sur des dates connues
+- [x] `MoonPhase` : dessin SVG exact de la phase, libellé accessible
+- [x] Carte « La lune ce soir » : phase, signe, part éclairée, une phrase par phase
 
 ### M1.2 · En-tête et structure — `feat/today-header`
 

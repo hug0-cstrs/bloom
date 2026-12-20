@@ -21,6 +21,7 @@ import {
 } from "@/components/bloom/icons";
 import { Illustration, type IllustrationName } from "@/components/bloom/illustration";
 import { EmptyState, PageBackdrop, ScreenHeader, SectionHeader } from "@/components/bloom/layout";
+import { MoonPhase } from "@/components/bloom/moon-phase";
 import { ProgressRing } from "@/components/bloom/progress-ring";
 import { CardSkeleton, ChecklistSkeleton, SkeletonGroup } from "@/components/bloom/skeletons";
 import { StarScale } from "@/components/bloom/star-scale";
@@ -46,6 +47,17 @@ const ICONS = [
   ["Cristal", CrystalIcon],
   ["Constellation", ConstellationIcon],
   ["Étincelle", SparkleIcon],
+] as const;
+
+const MOONS = [
+  ["Nouvelle lune", 0, true],
+  ["Premier croissant", 0.2, true],
+  ["Premier quartier", 0.5, true],
+  ["Gibbeuse croissante", 0.78, true],
+  ["Pleine lune", 1, true],
+  ["Gibbeuse décroissante", 0.78, false],
+  ["Dernier quartier", 0.5, false],
+  ["Dernier croissant", 0.2, false],
 ] as const;
 
 export function Kit() {
@@ -169,6 +181,18 @@ export function Kit() {
               <div key={label} className="flex flex-col items-center gap-2">
                 <Icon className="size-8" />
                 {label}
+              </div>
+            ))}
+          </BloomCard>
+        </section>
+
+        <section className="mt-8 space-y-4">
+          <SectionHeader title="Lune" />
+          <BloomCard className="grid grid-cols-4 gap-4 text-center text-xs lg:grid-cols-8">
+            {MOONS.map(([name, illumination, waxing]) => (
+              <div key={name} className="flex flex-col items-center gap-2">
+                <MoonPhase illumination={illumination} waxing={waxing} />
+                {name}
               </div>
             ))}
           </BloomCard>
