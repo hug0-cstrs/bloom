@@ -3,6 +3,7 @@ import {
   requestPasswordReset,
   resendConfirmation,
   resetPassword,
+  confirmEmail,
   signIn,
   signOut,
   signUp,
@@ -27,6 +28,7 @@ const mocks = vi.hoisted(() => ({
   },
   deleteWhere: vi.fn(),
   profile: vi.fn(),
+  rpc: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
@@ -49,6 +51,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: mocks.auth,
+    rpc: mocks.rpc,
     from: () => ({
       delete: () => ({ eq: mocks.deleteWhere }),
       select: () => ({ maybeSingle: mocks.profile }),
@@ -82,7 +85,10 @@ beforeEach(() => {
   mocks.auth.getClaims.mockResolvedValue({ data: { claims: { sub: "user-1" } } });
   mocks.auth.signOut.mockResolvedValue({ error: null });
   mocks.deleteWhere.mockResolvedValue({ error: null });
-  mocks.profile.mockResolvedValue({ data: { theme: "nuit-etoilee" } });
+  mocks.profile.mockResolvedValue({
+    data: { theme: "nuit-etoilee", defaults_seeded_at: "2026-01-01" },
+  });
+  mocks.rpc.mockResolvedValue({ data: true, error: null });
 });
 
 describe("SignUpSchema", () => {
@@ -140,6 +146,26 @@ describe("signIn", () => {
     mocks.auth.signInWithPassword.mockResolvedValue({ error: null });
     await expect(signIn({}, form({ email: "a@exemple.fr", password: "x" }))).rejects.toThrow();
     expect(mocks.cookies.get("bloom-theme")).toBe("nuit-etoilee");
+  });
+
+  it("crée les routines de départ au premier passage seulement", async () => {
+    mocks.auth.signInWithPassword.mockResolvedValue({ error: null });
+    const attempt = () => signIn({}, form({ email: "a@exemple.fr", password: "x" }));
+    await expect(attempt()).rejects.toThrow("redirect:/");
+    expect(mocks.rpc).not.toHaveBeenCalled();
+
+    mocks.profile.mockResolvedValue({ data: { theme: "clair-de-lune", defaults_seeded_at: null } });
+    await expect(attempt()).rejects.toThrow("redirect:/");
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("seed_defaults");
+  });
+
+  it("entre même si les routines de départ n'ont pas pu être créées", async () => {
+    mocks.auth.signInWithPassword.mockResolvedValue({ error: null });
+    mocks.profile.mockResolvedValue({ data: { theme: "clair-de-lune", defaults_seeded_at: null } });
+    mocks.rpc.mockResolvedValue({ data: null, error: { code: "XX000" } });
+    await expect(signIn({}, form({ email: "a@exemple.fr", password: "x" }))).rejects.toThrow(
+      "redirect:/",
+    );
   });
 
   it("bloque la onzième tentative sur un même compte, sans interroger Supabase", async () => {
@@ -246,5 +272,21 @@ describe("authErrorMessage", () => {
   it("ne montre jamais un message technique", () => {
     const message = authErrorMessage({ code: "unexpected_failure", message: "Database error" });
     expect(message).toBe(MESSAGES.unexpected);
+  });
+});
+
+describe("confirmEmail", () => {
+  const values = { token: "a".repeat(56) };
+
+  it("crée les routines de départ du nouveau compte", async () => {
+    mocks.auth.verifyOtp.mockResolvedValue({ error: null });
+    await expect(confirmEmail({}, form(values))).rejects.toThrow("redirect:/");
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("seed_defaults");
+  });
+
+  it("ne crée rien avec un lien refusé", async () => {
+    mocks.auth.verifyOtp.mockResolvedValue({ error: { status: 403, code: "otp_expired" } });
+    expect(await confirmEmail({}, form(values))).toEqual({ error: MESSAGES.link });
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });

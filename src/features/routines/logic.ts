@@ -1,4 +1,6 @@
+import type { IllustrationName } from "@/components/bloom/illustration";
 import { localHour } from "@/lib/dates";
+import type { Moment } from "./schemas";
 
 export type RoutineMoment = "matin" | "soir";
 
@@ -7,4 +9,79 @@ export function routineMoment(instant: Date, timeZone: string): RoutineMoment | 
   const hour = localHour(instant, timeZone);
   if (hour >= 18) return "soir";
   return hour >= 5 && hour < 12 ? "matin" : null;
+}
+
+export const MOMENT_LABELS: Record<Moment, string> = {
+  matin: "Matin",
+  soir: "Soir",
+  sport: "Sport",
+  skincare: "Skincare",
+  sunday_reset: "Sunday Reset",
+  autre: "Autre",
+};
+
+export const MOMENT_ILLUSTRATIONS: Record<Moment, IllustrationName> = {
+  matin: "routine-matin",
+  soir: "routine-soir",
+  sport: "routine-sport",
+  skincare: "routine-skincare",
+  sunday_reset: "routine-sunday-reset",
+  autre: "jardin-fleurs",
+};
+
+/** Durée totale des étapes chronométrées. */
+export function totalMinutes(steps: { durationMinutes: number | null }[]): number {
+  return steps.reduce((sum, { durationMinutes }) => sum + (durationMinutes ?? 0), 0);
+}
+
+const NBSP = "\u00a0";
+
+/** « 5 min », « 1 h », « 1 h 05 », avec des espaces insécables : une durée ne se coupe pas. */
+export function formatMinutes(minutes: number): string {
+  if (minutes < 60) return `${minutes}${NBSP}min`;
+  const rest = minutes % 60;
+  return `${Math.floor(minutes / 60)}${NBSP}h${rest ? `${NBSP}${String(rest).padStart(2, "0")}` : ""}`;
+}
+
+export const WEEKDAYS = [
+  { day: 1, short: "L", name: "lundi" },
+  { day: 2, short: "M", name: "mardi" },
+  { day: 3, short: "M", name: "mercredi" },
+  { day: 4, short: "J", name: "jeudi" },
+  { day: 5, short: "V", name: "vendredi" },
+  { day: 6, short: "S", name: "samedi" },
+  { day: 7, short: "D", name: "dimanche" },
+] as const;
+
+/** Jours d'une routine, en clair. Vide ou complet : tous les jours. */
+export function formatDays(days: number[]): string {
+  const set = new Set(days);
+  if (set.size === 0 || set.size === 7) return "Tous les jours";
+  const key = [...set].sort((a, b) => a - b).join();
+  if (key === "1,2,3,4,5") return "En semaine";
+  if (key === "6,7") return "Le week-end";
+  const names = WEEKDAYS.filter(({ day }) => set.has(day)).map(({ name }) => name);
+  if (names.length === 1) return `Chaque ${names[0]}`;
+  const text = names.map((name) => `${name.slice(0, 3)}.`).join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** « 6 étapes · 20 min · Chaque dimanche » : la durée et les jours seulement s'ils disent quelque chose. */
+export function routineDetail(steps: number, minutes: number, days: number[]): string {
+  const parts = [`${steps}${NBSP}étape${steps > 1 ? "s" : ""}`];
+  if (minutes > 0) parts.push(formatMinutes(minutes));
+  const when = formatDays(days);
+  if (when !== "Tous les jours") parts.push(when);
+  return parts.join(" · ");
+}
+
+const sameName = (a: string, b: string) =>
+  a.trim().localeCompare(b.trim(), "fr", { sensitivity: "base" }) === 0;
+
+/** Modèles dont aucune routine ne porte déjà le nom. */
+export function templatesToDiscover<T extends { name: string }>(
+  templates: T[],
+  names: string[],
+): T[] {
+  return templates.filter((template) => !names.some((name) => sameName(name, template.name)));
 }

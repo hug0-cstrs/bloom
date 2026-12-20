@@ -106,3 +106,9 @@
 - **Pourquoi Open-Meteo** : ni clé ni compte, gratuit jusqu'à 10 000 appels par jour pour un usage **non commercial**, sans garantie de disponibilité. Source à citer (CC BY 4.0). Si Bloom devient payante, il faudra un abonnement.
 - **Vie privée** : ville facultative choisie à la main, jamais de GPS. L'appel part du serveur avec une position arrondie : le service ne voit ni l'adresse IP ni le compte.
 - **Réalisation** : la base impose l'arrondi à 0,1° (environ 11 km). Cache partagé par position (`use cache: remote`), 30 min, ou 1 min après une panne. La recherche de ville part au clic, jamais pendant la frappe. Appels par `node:https` et non `fetch`, qui abandonne une connexion après 250 ms : le serveur de recherche est parfois plus lent.
+
+### D26 — Routines enregistrées d'un bloc, modèles proposés une fois · 2026-12
+- **Décision** : `save_routine` enregistre la routine et toutes ses étapes en une transaction ; les étapes sont remplacées en bloc, dans l'ordre du formulaire. Le rangement se fait dans le formulaire et part avec l'enregistrement.
+- **Pourquoi** : une coupure réseau ne laisse jamais une routine à moitié modifiée. Rien ne pointe vers une étape : la progression du jour ne compte que des étapes faites, plafonnée au nouveau nombre d'étapes.
+- **Modèles de départ** : `seed_defaults` s'exécute à la première connexion et à la confirmation de l'e-mail (l'onboarding n'arrive qu'en M5.3 et reprendra la même fonction). `profiles.defaults_seeded_at` retient le passage : un compte qui a tout supprimé ne revoit pas les modèles, et un compte déjà rempli n'en reçoit aucun. Un échec n'empêche pas d'entrer ; le passage suivant réessaie.
+- **Écran** : Next garde la page quittée (Activity, Cache Components). Le formulaire de création revient donc à zéro après une création, et celui de modification se recrée quand la routine enregistrée change.

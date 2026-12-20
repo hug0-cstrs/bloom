@@ -87,14 +87,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "birth_date": string | null,"city": string | null,"city_lat": number | null,"city_lon": number | null,"created_at": string,"display_name": string | null,"id": string,"theme": string,"timezone": string,"updated_at": string
+                    "birth_date": string | null,"city": string | null,"city_lat": number | null,"city_lon": number | null,"created_at": string,"defaults_seeded_at": string | null,"display_name": string | null,"id": string,"theme": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "birth_date"?: string | null,"city"?: string | null,"city_lat"?: number | null,"city_lon"?: number | null,"created_at"?: string,"display_name"?: string | null,"id": string,"theme"?: string,"timezone"?: string,"updated_at"?: string
+                    "birth_date"?: string | null,"city"?: string | null,"city_lat"?: number | null,"city_lon"?: number | null,"created_at"?: string,"defaults_seeded_at"?: string | null,"display_name"?: string | null,"id": string,"theme"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "birth_date"?: string | null,"city"?: string | null,"city_lat"?: number | null,"city_lon"?: number | null,"created_at"?: string,"display_name"?: string | null,"id"?: string,"theme"?: string,"timezone"?: string,"updated_at"?: string
+                    "birth_date"?: string | null,"city"?: string | null,"city_lat"?: number | null,"city_lon"?: number | null,"created_at"?: string,"defaults_seeded_at"?: string | null,"display_name"?: string | null,"id"?: string,"theme"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -235,6 +235,12 @@ isOneToOne: false
                            },
 "reorder_tasks":
 { Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"save_routine":
+{ Args: { "p_days": (number)[],"p_id"?: string,"p_moment": string,"p_name": string,"p_scheduled_time"?: string,"p_steps": Json }; Returns: string
+                           },
+"seed_defaults":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            }
           }
           Enums: {

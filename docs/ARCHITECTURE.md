@@ -172,7 +172,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 - **Inscription dans l'app** (D11) : e-mail confirmé obligatoire, protection anti-robots, limitation des tentatives. Le code d'invitation obligatoire (D16) est vérifié en base par le hook `before_user_created`.
 - **E-mails** : envoyés par Supabase Auth. En local, la boîte de test est sur `http://127.0.0.1:55324` (aucun envoi réel). En production, SMTP d'un fournisseur avec domaine vérifié (M7.2).
 - **Mot de passe oublié** : l'e-mail de réinitialisation ouvre Safari. La page `/mot-de-passe/nouveau` le dit clairement : « Une fois ton mot de passe changé, reviens dans Bloom depuis ton écran d'accueil ».
-- **Création du profil** : un trigger SQL `handle_new_user` crée la ligne `profiles`. Les modèles de routines et d'habitudes sont créés au premier passage dans l'onboarding (action `seedDefaults`, idempotente).
+- **Création du profil** : un trigger SQL `handle_new_user` crée la ligne `profiles`. Les modèles de routines et d'habitudes sont créés à la première connexion ou à la confirmation de l'e-mail (`seedDefaults` → fonction SQL `seed_defaults`, idempotente, D26).
 
 - **Liens reçus par e-mail** (`supabase/templates/`) : ils portent un `token_hash` et ouvrent une page avec un bouton. Rien n'est validé à l'ouverture, car les filtres anti-spam visitent les liens. Cela fonctionne aussi quand le lien s'ouvre dans un autre navigateur.
 - **Aucune fuite sur l'existence d'un compte** : réponses identiques, et envois d'e-mails après la réponse (`after()`).

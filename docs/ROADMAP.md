@@ -220,9 +220,9 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M3.1 · Domaine et écrans — `feat/routines`
 
-- [ ] 🧪 🔒 CRUD des routines et étapes (description, durée), réordonnancement au doigt et au clavier
-- [ ] 🧪 `seedDefaults` idempotente : routines et habitudes de `CONTENT.md` § 5
-- [ ] Écran « Mes routines », modèles à découvrir, création et édition
+- [x] 🧪 🔒 CRUD des routines et étapes (description, durée), réordonnancement au doigt et au clavier
+- [x] 🧪 `seedDefaults` idempotente : routines et habitudes de `CONTENT.md` § 5
+- [x] Écran « Mes routines », modèles à découvrir, création et édition
 
 ### M3.2 · Lecteur — `feat/routine-player`
 
