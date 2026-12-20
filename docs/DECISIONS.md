@@ -85,3 +85,8 @@
 ### D21 — Session illisible par le navigateur · 2026-12
 - **Décision** : cookies Supabase en `httpOnly`, et `lib/supabase/client.ts` supprimé.
 - **Conséquences** : toute lecture ou écriture Supabase passe par le serveur (Server Components, Server Actions, Route Handlers). Un envoi direct de fichier vers Storage utilisera une URL signée créée par le serveur.
+
+### D22 — Protection des formulaires de compte · 2026-12
+- **Décision** : pas de captcha. Le code d'invitation obligatoire (60 bits, D18) bloque déjà les robots à l'inscription, et un captcha ajouterait un service tiers. `lib/rate-limit.ts` limite les tentatives par quart d'heure : 10 par compte et par IP, 30 connexions, 10 inscriptions et 5 e-mails par IP.
+- **Pourquoi** : les appels partent de notre serveur, donc Supabase voit son IP et non celle de la visiteuse. Ses propres limites par IP sont ainsi communes à tout le monde, et absentes en local.
+- **Limite** : les compteurs sont en mémoire, propres à chaque instance et remis à zéro à chaque déploiement. À renforcer avant la production (M7.2) : compteurs en base, ou transmission de l'IP à Supabase avec `Sb-Forwarded-For`, qui exige la clé secrète.

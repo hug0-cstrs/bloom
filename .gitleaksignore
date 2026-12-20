@@ -1,0 +1,4 @@
+# Faux positifs vérifiés : mots de passe inventés dans les tests des formulaires de compte.
+359889aa37672b4c19e46681d4188986be6fa670:src/features/auth/__tests__/auth.test.ts:generic-api-key:55
+359889aa37672b4c19e46681d4188986be6fa670:src/features/auth/__tests__/auth.test.ts:generic-api-key:96
+359889aa37672b4c19e46681d4188986be6fa670:src/features/auth/__tests__/auth.test.ts:generic-api-key:97

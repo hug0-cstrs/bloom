@@ -9,6 +9,13 @@ export function logError(context: string, error: unknown): void {
   console.error(`[Bloom] ${context}`, {
     name: error instanceof Error ? error.name : typeof error,
     code: isObject && "code" in error ? String(error.code) : undefined,
-    status: isObject && "statusCode" in error ? Number(error.statusCode) : undefined,
+    status: isObject ? httpStatus(error) : undefined,
   });
+}
+
+/** `status` chez Supabase Auth, `statusCode` chez web-push. */
+function httpStatus(error: object): number | undefined {
+  if ("statusCode" in error) return Number(error.statusCode);
+  if ("status" in error) return Number(error.status);
+  return undefined;
 }

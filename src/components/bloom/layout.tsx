@@ -13,7 +13,7 @@ export function PageBackdrop() {
 }
 
 // Le bas se fond dans la page ; dès que la colonne est centrée, les côtés aussi.
-const FADE =
+export const HEADER_FADE =
   "mask-b-from-45% mask-b-to-100% min-[481px]:mask-x-from-85% min-[481px]:mask-x-to-100%";
 
 /**
@@ -43,12 +43,15 @@ export function ScreenHeader({
           aria-hidden="true"
           className={cn(
             "absolute -inset-x-5 top-0 -bottom-10 -z-10 bg-(image:--header-image) bg-cover bg-bottom opacity-(--header-opacity)",
-            FADE,
+            HEADER_FADE,
           )}
         />
       )}
       {illustration && illustration !== "theme" && (
-        <div aria-hidden="true" className={cn("absolute -inset-x-5 top-0 -bottom-10 -z-10", FADE)}>
+        <div
+          aria-hidden="true"
+          className={cn("absolute -inset-x-5 top-0 -bottom-10 -z-10", HEADER_FADE)}
+        >
           <Illustration
             name={illustration}
             priority
