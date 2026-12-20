@@ -43,6 +43,7 @@ Il n'y a aucune policy ni aucun droit pour `anon`. Une nouvelle fonction n'est e
 | birth_date | date | facultatif (astrologie) |
 | city | text (1–80) | facultatif, choisi à la main (météo du ciel, D25) |
 | city_lat, city_lon | numeric(3,1), numeric(4,1) | position arrondie à 0,1° (≈ 11 km) ; remplies avec `city` ou vides toutes les trois |
+| defaults_seeded_at | timestamptz | modèles de départ déjà proposés par `seed_defaults()` (D26) : ils ne reviennent jamais |
 | created_at, updated_at | timestamptz | |
 
 RLS : select et update sur sa propre ligne (pas d'insert ni de delete côté client).
@@ -88,6 +89,8 @@ RLS : select et update sur sa propre ligne (pas d'insert ni de delete côté cli
 | routine_completions | Notes |
 |---|---|
 | routine_id, completed_on, steps_done | **unique (routine_id, completed_on)** |
+
+`save_routine(name, moment, days, steps, id?, scheduled_time?)` enregistre une routine et toutes ses étapes en une fois, sous RLS : 1 à 50 étapes, 50 routines au plus, étapes remplacées en bloc dans l'ordre reçu (D26). `seed_defaults()` crée les 5 routines et 4 habitudes de `CONTENT.md` § 5, une seule fois et seulement sur un compte vide.
 
 ### `daily_checkins`
 Une ligne par jour : **unique (user_id, checkin_date)**.

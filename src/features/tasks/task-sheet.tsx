@@ -17,7 +17,7 @@ import type { Task, TaskInput } from "./schemas";
 export type TaskDraft = Pick<TaskInput, "dueDate" | "isPriority"> & Partial<Task>;
 
 /** Champs de date et d'heure d'iOS : même largeur et même alignement que les autres. */
-const PICKER =
+export const PICKER =
   "block appearance-none text-left [&::-webkit-date-and-time-value]:text-left [&::-webkit-date-and-time-value]:leading-10";
 
 /**

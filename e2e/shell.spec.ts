@@ -1,21 +1,5 @@
-import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-
-/** Compte de démonstration de `supabase/seed.sql`, présent en local seulement. */
-const EMAIL = "laethitia@bloom.local";
-const PASSWORD = "Bloom-local-2026";
-
-async function expectAccessible(page: Page) {
-  // Rien ne dépasse en largeur : sur téléphone, toute la page rétrécirait.
-  const overflow = () =>
-    document.documentElement.scrollWidth - document.documentElement.clientWidth;
-  expect(await page.evaluate(overflow)).toBe(0);
-  // Next retire parfois le titre environ 300 ms quand une action met l'écran à jour : il est
-  // vérifié à part, avec une attente. Un titre perdu pour de bon échoue toujours.
-  await expect(page).toHaveTitle(/Bloom/);
-  const { violations } = await new AxeBuilder({ page }).disableRules("document-title").analyze();
-  expect(violations.map(({ id, nodes }) => [id, nodes.map((n) => n.html)])).toEqual([]);
-}
+import { EMAIL, expectAccessible, PASSWORD } from "./helpers";
 
 async function chooseTheme(page: Page, label: string, id: string) {
   await page.getByRole("button", { name: "Mon espace" }).click();

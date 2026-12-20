@@ -2,7 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Task } from "@/features/tasks/schemas";
 import { PlanningBoard } from "../board";
-import { applyPatch, moveId, rankOf, taskItem, type PlanDay } from "../logic";
+import { moveId } from "@/lib/utils";
+import { applyPatch, rankOf, taskItem, type PlanDay } from "../logic";
 import { readPlanningParams } from "../params";
 
 const actions = vi.hoisted(() => ({

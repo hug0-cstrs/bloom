@@ -9,6 +9,7 @@ import { safeNextPath } from "@/lib/auth/paths";
 import { logError } from "@/lib/log";
 import { allowAttempt, clientIp } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
+import { seedDefaults } from "@/features/routines/seed";
 import { setDeviceTheme } from "@/lib/theme-cookie";
 import { toThemeId } from "@/lib/themes";
 import { authErrorMessage, MESSAGES, toFieldErrors, type FormState } from "./logic";
@@ -40,8 +41,12 @@ export async function signIn(_previous: FormState, formData: FormData): Promise<
   }
   if (error) return { error: authErrorMessage(error) };
 
-  const { data: profile } = await supabase.from("profiles").select("theme").maybeSingle();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("theme, defaults_seeded_at")
+    .maybeSingle();
   if (profile) await setDeviceTheme(toThemeId(profile.theme));
+  if (profile && !profile.defaults_seeded_at) await seedDefaults(supabase);
   redirect(safeNextPath(suite));
 }
 
@@ -96,6 +101,7 @@ export async function confirmEmail(_previous: FormState, formData: FormData): Pr
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ type: "email", token_hash: parsed.data.token });
   if (error) return { error: authErrorMessage(error) };
+  await seedDefaults(supabase);
 
   await clearPendingEmail();
   redirect("/");
