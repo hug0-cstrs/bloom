@@ -173,10 +173,10 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M1.4 · Priorités, routine et habitudes — `feat/today-cards`
 
-- [ ] « Mes 3 priorités », cochables avec l'animation du catalogue
-- [ ] Routine du moment : progression et « Reprendre »
-- [ ] 🧪 `HabitChip` : tap = +1 atomique, appui long = détail, alternative au clavier
-- [ ] États vides conformes à `CONTENT.md`
+- [x] « Mes 3 priorités », cochables avec l'animation du catalogue
+- [x] Routine du moment : progression et « Reprendre »
+- [x] 🧪 `HabitChip` : tap = +1 atomique, appui long = détail, alternative au clavier
+- [x] États vides conformes à `CONTENT.md`
 
 ### M1.5 · Desktop — `feat/today-desktop`
 

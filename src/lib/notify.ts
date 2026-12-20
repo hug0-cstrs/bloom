@@ -1,0 +1,15 @@
+import { toast } from "sonner";
+import type { ActionResult } from "@/lib/actions";
+
+const OFFLINE = "Pas de connexion pour le moment. Réessaie dans un instant.";
+
+/**
+ * Attend une Server Action et annonce son échec. À appeler dans la transition d'un
+ * `useOptimistic` : sans succès, l'écran revient de lui-même à l'état enregistré.
+ */
+export async function succeeds(request: Promise<ActionResult<unknown>>): Promise<boolean> {
+  const result = await request.catch(() => null);
+  if (result?.ok) return true;
+  toast.error(result?.error ?? OFFLINE);
+  return false;
+}

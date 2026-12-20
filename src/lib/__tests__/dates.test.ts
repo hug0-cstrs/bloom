@@ -5,6 +5,8 @@ import {
   formatLongFr,
   formatShortFr,
   isoDow,
+  formatTimeFr,
+  isActiveOn,
   partOfDay,
   toLocalDate,
   todayLocal,
@@ -101,6 +103,19 @@ describe("formats français", () => {
   it("écrit la date courte", () => {
     expect(formatShortFr("2026-04-14")).toBe("14 avr.");
   });
+});
+
+it("formatTimeFr : heure en français, espaces insécables", () => {
+  expect(formatTimeFr("10:30:00")).toBe("10\u00A0h\u00A030");
+  expect(formatTimeFr("08:05")).toBe("8\u00A0h\u00A005");
+  expect(formatTimeFr("18:00:00")).toBe("18\u00A0h");
+});
+
+it("isActiveOn : jours choisis, ou tous les jours", () => {
+  const sunday = "2026-12-20";
+  expect(isActiveOn([], sunday)).toBe(true);
+  expect(isActiveOn([1, 7], sunday)).toBe(true);
+  expect(isActiveOn([1, 3, 5], sunday)).toBe(false);
 });
 
 describe("partOfDay", () => {

@@ -42,7 +42,7 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 
 **Réussites**
 - Habitude du jour complète : « Une fleur de plus dans ton jardin 🌸 »
-- Routine terminée : « Routine du soir accomplie. Belle nuit à toi. »
+- Routine terminée : « Accomplie. Belle nuit à toi. » (le matin : « Belle journée à toi. »), sous le nom de la routine
 - Série : « 7 jours d'affilée, ta constellation s'agrandit. »
 
 **Série interrompue** (jamais de reproche)

@@ -1,0 +1,246 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HabitChip } from "@/components/bloom/habit-chip";
+import { incrementHabit } from "@/features/habits/actions";
+import { HabitRow } from "@/features/habits/habit-row";
+import { reachesGoal } from "@/features/habits/logic";
+import { routineMoment } from "@/features/routines/logic";
+import { RoutineCard } from "@/features/routines/routine-card";
+import { toggleTask } from "@/features/tasks/actions";
+import { PrioritiesCard } from "@/features/tasks/priorities-card";
+
+const mocks = vi.hoisted(() => ({
+  claims: vi.fn(),
+  rpc: vi.fn(),
+  update: vi.fn(),
+  eq: vi.fn(),
+  updated: vi.fn(),
+  toastError: vi.fn(),
+  toastSuccess: vi.fn(),
+}));
+vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+vi.mock("sonner", () => ({ toast: { error: mocks.toastError, success: mocks.toastSuccess } }));
+vi.mock("@/lib/supabase/server", () => {
+  const query = {
+    update: (values: unknown) => (mocks.update(values), query),
+    eq: (...filter: unknown[]) => (mocks.eq(...filter), query),
+    select: () => query,
+    maybeSingle: mocks.updated,
+  };
+  return {
+    createClient: async () => ({
+      auth: { getClaims: mocks.claims },
+      from: () => query,
+      rpc: mocks.rpc,
+    }),
+  };
+});
+
+const ID = "3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f60";
+const OTHER_ID = "7a1b2c3d-4e5f-4a6b-9c8d-0e1f2a3b4c5d";
+const DATE = "2026-12-20";
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  mocks.claims.mockResolvedValue({ data: { claims: { sub: "user-1" } } });
+  mocks.rpc.mockResolvedValue({ error: null });
+  mocks.updated.mockResolvedValue({ data: { id: ID }, error: null });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("toggleTask", () => {
+  it("coche et décoche une tâche du compte connecté", async () => {
+    expect((await toggleTask({ id: ID, done: true })).ok).toBe(true);
+    expect(mocks.update).toHaveBeenCalledWith({ completed_at: expect.any(String) });
+    expect(mocks.eq).toHaveBeenCalledWith("user_id", "user-1");
+    expect((await toggleTask({ id: ID, done: false })).ok).toBe(true);
+    expect(mocks.update).toHaveBeenLastCalledWith({ completed_at: null });
+  });
+
+  it("signale une tâche introuvable, refuse sans session", async () => {
+    mocks.updated.mockResolvedValue({ data: null, error: null });
+    expect(await toggleTask({ id: ID, done: true })).toEqual({
+      ok: false,
+      error: "Cette tâche n'existe plus.",
+    });
+    mocks.update.mockClear();
+    mocks.claims.mockResolvedValue({ data: null });
+    expect((await toggleTask({ id: ID, done: true })).ok).toBe(false);
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("incrementHabit", () => {
+  it("laisse la base additionner", async () => {
+    expect((await incrementHabit({ id: ID, date: DATE, delta: 1 })).ok).toBe(true);
+    expect(mocks.rpc).toHaveBeenCalledWith("increment_habit", {
+      p_habit_id: ID,
+      p_date: DATE,
+      p_delta: 1,
+    });
+  });
+
+  it.each([
+    { id: "1", date: DATE, delta: 1 },
+    { id: ID, date: "hier", delta: 1 },
+    { id: ID, date: DATE, delta: 0.5 },
+    { id: ID, date: DATE, delta: 10_001 },
+  ])("refuse %o", async (input) => {
+    expect((await incrementHabit(input)).ok).toBe(false);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("routineMoment", () => {
+  it.each([
+    ["04:59", null],
+    ["05:00", "matin"],
+    ["11:59", "matin"],
+    ["12:00", null],
+    ["17:59", null],
+    ["18:00", "soir"],
+    ["23:59", "soir"],
+    ["00:00", null],
+  ])("à %s : %s", (time, expected) => {
+    expect(routineMoment(new Date(`2026-01-14T${time}:00+01:00`), "Europe/Paris")).toBe(expected);
+  });
+});
+
+it("reachesGoal : seulement au passage de l'objectif", () => {
+  expect(reachesGoal(7, 1, 8)).toBe(true);
+  expect(reachesGoal(6, 1, 8)).toBe(false);
+  expect(reachesGoal(8, 1, 8)).toBe(false);
+  expect(reachesGoal(8, -1, 8)).toBe(false);
+});
+
+describe("PrioritiesCard", () => {
+  const tasks = [
+    { id: ID, title: "Appeler le dentiste", time: "10 h 30", done: false },
+    { id: OTHER_ID, title: "Acheter des fleurs", time: null, done: false },
+  ];
+
+  it("compte, range la tâche cochée en bas, et revient en arrière en cas d'échec", async () => {
+    let answer: (value: { data: null; error: object }) => void = () => undefined;
+    mocks.updated.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    render(<PrioritiesCard tasks={tasks} />);
+    expect(screen.getByText("0/2 accomplie")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /dentiste/ }));
+    await waitFor(() => expect(screen.getByText("1/2 accomplie")).toBeInTheDocument());
+    const names = screen.getAllByRole("listitem").map((row) => row.textContent);
+    expect(names).toEqual(["Acheter des fleurs", "Appeler le dentiste10 h 30"]);
+
+    answer({ data: null, error: { code: "XX000" } });
+    await waitFor(() => expect(screen.getByText("0/2 accomplie")).toBeInTheDocument());
+    expect(mocks.toastError).toHaveBeenCalledOnce();
+  });
+
+  it("invite à choisir une priorité quand il n'y en a pas", () => {
+    render(<PrioritiesCard tasks={[]} />);
+    expect(screen.getByRole("link", { name: "Choisir une priorité" })).toBeInTheDocument();
+  });
+});
+
+describe("HabitChip", () => {
+  function setup() {
+    vi.useFakeTimers();
+    const onAdd = vi.fn();
+    const onDetail = vi.fn();
+    render(
+      <HabitChip
+        name="Hydratation"
+        value={3}
+        target={8}
+        unit="verres"
+        icon={null}
+        onAdd={onAdd}
+        onDetail={onDetail}
+      />,
+    );
+    return { onAdd, onDetail, chip: screen.getByRole("button", { name: /^Hydratation 3\/8/ }) };
+  }
+
+  it("tap : ajoute, sans ouvrir le détail", () => {
+    const { onAdd, onDetail, chip } = setup();
+    fireEvent.pointerDown(chip, { button: 0 });
+    vi.advanceTimersByTime(200);
+    fireEvent.pointerUp(chip);
+    fireEvent.click(chip, { detail: 1 });
+    vi.advanceTimersByTime(1000);
+    expect(onAdd).toHaveBeenCalledOnce();
+    expect(onDetail).not.toHaveBeenCalled();
+  });
+
+  it("appui long : ouvre le détail, sans ajouter", () => {
+    const { onAdd, onDetail, chip } = setup();
+    fireEvent.pointerDown(chip, { button: 0 });
+    vi.advanceTimersByTime(500);
+    fireEvent.pointerUp(chip);
+    // Annulé : le relâcher ne clique pas dans la feuille ouverte sous le doigt.
+    expect(fireEvent.touchEnd(chip)).toBe(false);
+    fireEvent.click(chip, { detail: 1 });
+    expect(onDetail).toHaveBeenCalledOnce();
+    expect(onAdd).not.toHaveBeenCalled();
+    // Le clavier fonctionne toujours ensuite.
+    fireEvent.click(chip, { detail: 0 });
+    expect(onAdd).toHaveBeenCalledOnce();
+  });
+
+  it("défilement : n'ouvre rien", () => {
+    const { onDetail, chip } = setup();
+    fireEvent.pointerDown(chip, { button: 0 });
+    fireEvent.pointerCancel(chip);
+    vi.advanceTimersByTime(1000);
+    expect(onDetail).not.toHaveBeenCalled();
+  });
+
+  it("offre un bouton « Détail » au clavier", () => {
+    const { onDetail } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Détail : Hydratation" }));
+    expect(onDetail).toHaveBeenCalledOnce();
+  });
+});
+
+describe("HabitRow", () => {
+  const habit = { id: ID, icon: null, color: "sky", unit: null };
+
+  it("compte chaque tap et fête l'objectif atteint", async () => {
+    render(<HabitRow date={DATE} habits={[{ ...habit, name: "Lecture", target: 10, value: 9 }]} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Lecture 9\/10/ }));
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledOnce());
+    expect(mocks.rpc).toHaveBeenCalledWith(
+      "increment_habit",
+      expect.objectContaining({ p_delta: 1 }),
+    );
+  });
+
+  it("une habitude unique déjà faite ouvre le détail au lieu de compter double", async () => {
+    render(
+      <HabitRow date={DATE} habits={[{ ...habit, name: "Méditation", target: 1, value: 1 }]} />,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /^Méditation 1\/1/ }));
+    });
+    expect(screen.getByRole("dialog", { name: "Méditation" })).toBeInTheDocument();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("RoutineCard", () => {
+  const routine = { name: "Rituel du soir", moment: "soir" as const, total: 6 };
+
+  it("propose de commencer, de reprendre, puis félicite", () => {
+    const { rerender } = render(<RoutineCard routine={{ ...routine, done: 0, next: "Sérum" }} />);
+    expect(screen.getByRole("link", { name: "Commencer" })).toBeInTheDocument();
+    rerender(<RoutineCard routine={{ ...routine, done: 4, next: "Lecture" }} />);
+    expect(screen.getByRole("link", { name: "Reprendre" })).toBeInTheDocument();
+    expect(screen.getByText("Lecture")).toBeInTheDocument();
+    rerender(<RoutineCard routine={{ ...routine, done: 6, next: undefined }} />);
+    expect(screen.getByText("Accomplie. Belle nuit à toi.")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+});

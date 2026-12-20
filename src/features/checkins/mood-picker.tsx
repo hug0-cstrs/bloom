@@ -5,7 +5,6 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { cn } from "cn";
 import { motion } from "motion/react";
 import { startTransition, useId, useOptimistic, type ComponentType } from "react";
-import { toast } from "sonner";
 import {
   ClearingIcon,
   CloudyIcon,
@@ -16,6 +15,7 @@ import {
 } from "@/components/bloom/icons";
 import type { LocalDate } from "@/lib/dates";
 import { spring } from "@/lib/motion";
+import { succeeds } from "@/lib/notify";
 import { setMood } from "./actions";
 import { MOOD_IDS, MOODS, type MoodId } from "./moods";
 
@@ -44,11 +44,7 @@ export function MoodPicker({
   function choose(next: MoodId) {
     startTransition(async () => {
       setShown(next);
-      const result = await setMood({ date, mood: next }).catch(() => null);
-      // Sans succès, `shown` revient de lui-même à l'humeur enregistrée.
-      if (!result?.ok) {
-        toast.error(result?.error ?? "Pas de connexion pour le moment. Réessaie dans un instant.");
-      }
+      await succeeds(setMood({ date, mood: next }));
     });
   }
 
