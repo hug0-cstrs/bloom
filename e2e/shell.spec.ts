@@ -92,6 +92,12 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     }
   });
 
+  await test.step("le planning du jour s'affiche sur ordinateur seulement", async () => {
+    const plan = page.getByRole("heading", { name: "Planning du jour" });
+    if (isMobile) await expect(plan).toBeHidden();
+    else await expect(plan).toBeVisible();
+  });
+
   await test.step("une priorité se coche et se décoche", async () => {
     const task = page.getByRole("checkbox", { name: /Finir le dossier/ });
     for (const checked of [true, false]) {

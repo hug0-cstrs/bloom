@@ -180,7 +180,7 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M1.5 · Desktop — `feat/today-desktop`
 
-- [ ] Grille bento et planning du jour à droite
+- [x] Grille bento et planning du jour à droite
 
 ### M1.6 · Météo du ciel — `feat/sky-weather` (D25)
 

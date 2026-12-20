@@ -36,7 +36,7 @@ export async function MoodCard() {
 /** Mêmes dimensions que la carte. */
 export function MoodCardSkeleton() {
   return (
-    <SkeletonGroup>
+    <SkeletonGroup className="grid grid-cols-1">
       <BloomCard>
         <div className="@container">
           <Skeleton className="h-7 w-44" />

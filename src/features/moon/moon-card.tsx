@@ -17,13 +17,16 @@ const WORDS: Record<MoonPhaseId, string> = {
   "waning-crescent": "Ralentis un peu, un nouveau cycle approche.",
 };
 
+/** En colonne sur ordinateur, où la carte est étroite et prend la hauteur de sa voisine. */
+const LAYOUT = "flex items-center gap-4 lg:flex-col lg:items-start lg:justify-between";
+
 /** À rendre sous `<Suspense>` : la journée dépend du fuseau du profil. */
 export async function MoonCard() {
   const { timeZone } = await getProfile();
   const moon = moonOn(todayLocal(timeZone), timeZone);
 
   return (
-    <BloomCard className="flex items-center gap-4">
+    <BloomCard className={LAYOUT}>
       <MoonPhase illumination={moon.illumination} waxing={moon.waxing} className="size-16" />
       <div className="min-w-0">
         <p className="type-overline text-muted-foreground">La lune ce soir</p>
@@ -31,7 +34,7 @@ export async function MoonCard() {
         <p className="text-sm font-semibold">
           En {moon.sign} · éclairée à {Math.round(moon.illumination * 100)}&nbsp;%
         </p>
-        <p className="mt-1 min-h-12 text-muted-foreground lg:min-h-0">{WORDS[moon.phase]}</p>
+        <p className="mt-1 min-h-12 text-muted-foreground">{WORDS[moon.phase]}</p>
       </div>
     </BloomCard>
   );
@@ -40,14 +43,14 @@ export async function MoonCard() {
 /** Mêmes lignes que la carte, de la même hauteur. */
 export function MoonCardSkeleton() {
   return (
-    <SkeletonGroup>
-      <BloomCard className="flex items-center gap-4">
+    <SkeletonGroup className="grid grid-cols-1">
+      <BloomCard className={LAYOUT}>
         <Skeleton className="size-16 shrink-0 rounded-full" />
-        <div className="flex-1">
+        <div className="flex-1 lg:w-full lg:flex-none">
           <Skeleton className="h-4 w-28" />
           <Skeleton className="mt-1 h-7 w-44" />
           <Skeleton className="h-5 w-52 max-w-full" />
-          <Skeleton className="mt-1 h-12 lg:h-6" />
+          <Skeleton className="mt-1 h-12" />
         </div>
       </BloomCard>
     </SkeletonGroup>

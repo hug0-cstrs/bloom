@@ -27,19 +27,25 @@ export async function DayCards() {
 
   return (
     <>
-      <PrioritiesCard tasks={tasks} />
-      {routine && <RoutineCard routine={routine} />}
-      {habits === null && <NoHabits />}
-      {habits && habits.length > 0 && <HabitRow key={date} date={date} habits={habits} />}
+      <div className="grid grid-cols-1 lg:col-span-7 lg:self-start lg:last:col-span-12">
+        <PrioritiesCard tasks={tasks} />
+      </div>
+      {(routine || habits?.length !== 0) && (
+        <div className="grid grid-cols-1 content-start gap-4 lg:col-span-5">
+          {routine && <RoutineCard routine={routine} />}
+          {habits === null && <NoHabits />}
+          {habits && habits.length > 0 && <HabitRow key={date} date={date} habits={habits} />}
+        </div>
+      )}
     </>
   );
 }
 
 export function DayCardsSkeleton() {
   return (
-    <SkeletonGroup className="space-y-4 lg:col-span-2">
+    <SkeletonGroup className="grid grid-cols-1 gap-4 lg:col-span-12 lg:grid-cols-[7fr_5fr]">
       <ChecklistSkeleton />
-      <div className="flex gap-3 overflow-hidden pt-9">
+      <div className="flex gap-3 overflow-hidden pt-9 lg:flex-wrap">
         {[0, 1, 2].map((chip) => (
           <Skeleton key={chip} className="h-14 w-40 shrink-0 rounded-full" />
         ))}

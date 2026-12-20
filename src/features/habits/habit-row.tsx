@@ -61,7 +61,7 @@ export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] })
   }
 
   return (
-    <section aria-labelledby={titleId} className="min-w-0 lg:col-span-2">
+    <section aria-labelledby={titleId} className="min-w-0">
       <h2 id={titleId} className="mt-2 font-sans type-overline">
         Mes rituels
       </h2>
@@ -132,7 +132,7 @@ export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] })
 
 export function NoHabits() {
   return (
-    <BloomCard className="lg:col-span-2">
+    <BloomCard>
       <EmptyState
         title="Ton jardin attend ses premières graines."
         illustration="jardin-fleurs"
