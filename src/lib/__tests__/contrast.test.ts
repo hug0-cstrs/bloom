@@ -5,7 +5,7 @@ import { THEMES } from "../themes";
 const css = readFileSync("src/app/globals.css", "utf8");
 
 function tokens(theme: string): Record<string, string> {
-  const block = css.split(`:root[data-theme="${theme}"] {`)[1]?.split("\n}")[0] ?? "";
+  const block = css.split(`[data-theme="${theme}"] {`)[1]?.split("\n}")[0] ?? "";
   return Object.fromEntries(
     [...block.matchAll(/--([\w-]+): (#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]),
   );

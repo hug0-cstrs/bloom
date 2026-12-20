@@ -1,0 +1,34 @@
+import { defineConfig } from "@playwright/test";
+
+const PORT = 3200;
+
+/** Parcours sur le build de production : `pnpm build` d'abord, avec Supabase local démarré. */
+export default defineConfig({
+  testDir: "e2e",
+  // Les deux tailles partagent le compte de démo, donc son thème.
+  workers: 1,
+  forbidOnly: Boolean(process.env.CI),
+  reporter: process.env.CI ? "github" : "list",
+  timeout: 60_000,
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    actionTimeout: 8_000,
+    locale: "fr-FR",
+    timezoneId: "Europe/Paris",
+    // Sans animation, l'audit axe mesure les couleurs finales.
+    contextOptions: { reducedMotion: "reduce" },
+    screenshot: "only-on-failure",
+  },
+  projects: [
+    {
+      name: "mobile",
+      use: { viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true },
+    },
+    { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
+  ],
+  webServer: {
+    command: `pnpm start -p ${PORT}`,
+    url: `http://localhost:${PORT}/connexion`,
+    reuseExistingServer: !process.env.CI,
+  },
+});

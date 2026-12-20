@@ -2,7 +2,6 @@
 
 import { BookOpenIcon, ChevronRightIcon } from "lucide-react";
 import { motion } from "motion/react";
-import { useTheme } from "next-themes";
 import { useState } from "react";
 import { BloomCard } from "@/components/bloom/card";
 import { CheckCircle } from "@/components/bloom/check-circle";
@@ -33,7 +32,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import illustrations from "@/lib/illustrations.json";
 import { fadeUp, stagger } from "@/lib/motion";
-import { THEMES } from "@/lib/themes";
+import { showTheme, THEMES } from "@/lib/themes";
 
 const ICONS = [
   ["Soleil", SunIcon],
@@ -50,7 +49,6 @@ const ICONS = [
 ] as const;
 
 export function Kit() {
-  const { setTheme } = useTheme();
   const [tasks, setTasks] = useState([
     { title: "Préparer ma tisane et respirer 5 min", done: true },
     { title: "Terminer la présentation du studio", done: false },
@@ -82,7 +80,7 @@ export function Kit() {
                   variant="outline"
                   aria-label={t.label}
                   title={t.label}
-                  onClick={() => setTheme(t.id)}
+                  onClick={() => showTheme(t.id)}
                 >
                   <span className="size-4 rounded-full" style={{ background: t.themeColor }} />
                 </Button>

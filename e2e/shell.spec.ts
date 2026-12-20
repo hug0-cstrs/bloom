@@ -1,0 +1,124 @@
+import { AxeBuilder } from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+/** Compte de démonstration de `supabase/seed.sql`, présent en local seulement. */
+const EMAIL = "laethitia@bloom.local";
+const PASSWORD = "Bloom-local-2026";
+
+async function expectAccessible(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id, nodes }) => [id, nodes.map((n) => n.html)])).toEqual([]);
+}
+
+async function chooseTheme(page: Page, label: string, id: string) {
+  await page.getByRole("button", { name: "Mon espace" }).click();
+  const radio = page.getByRole("radio", { name: label });
+  await expect(radio).toBeVisible();
+  if (!(await radio.isChecked())) {
+    const saved = page.waitForResponse((response) => response.request().method() === "POST");
+    await page.getByText(label, { exact: true }).click();
+    await saved;
+  }
+  await expect(page.locator("html")).toHaveAttribute("data-theme", id);
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(radio).toBeHidden();
+}
+
+test("connexion, navigation, thème et déconnexion", async ({ page, isMobile }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => {
+    // Le navigateur signale lui-même la page introuvable, demandée exprès.
+    if (message.type() === "error" && !message.text().includes("404")) {
+      problems.push(message.text());
+    }
+  });
+
+  await test.step("la connexion ramène à la page demandée", async () => {
+    await page.goto("/planning");
+    await expect(page).toHaveURL("/connexion?suite=%2Fplanning");
+    await expectAccessible(page);
+    await page.getByLabel("Adresse e-mail").fill(EMAIL);
+    await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Se connecter" }).click();
+    await expect(page).toHaveURL("/planning");
+  });
+
+  await test.step("chaque section s'ouvre et se signale comme active", async () => {
+    const nav = page.getByRole("navigation", { name: "Navigation principale" });
+    const sections = [
+      ["Journal", "Mon journal"],
+      ["Grimoire", "Grimoire"],
+      ["Planning", "Planning"],
+      ["Aujourd'hui", "Bienvenue, Laëthitia"],
+    ];
+    if (!isMobile) sections.unshift(["Routines", "Mes routines"], ["Paramètres", "Paramètres"]);
+    for (const [link = "", title = ""] of sections) {
+      await nav.getByRole("link", { name: link }).click();
+      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expect(nav.locator("[aria-current=page]")).toHaveText(link);
+      await expect(page).toHaveTitle(link === "Aujourd'hui" ? "Bloom" : `${title} · Bloom`);
+      await expectAccessible(page);
+    }
+  });
+
+  if (isMobile) {
+    await test.step("« Mon espace » mène aux autres sections", async () => {
+      await page.getByRole("button", { name: "Mon espace" }).click();
+      await page.getByRole("link", { name: "Routines" }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Mes routines" })).toBeVisible();
+      await expect(page.getByRole("dialog")).toBeHidden();
+    });
+  }
+
+  await test.step("chaque thème est accessible", async () => {
+    await page.goto("/");
+    await chooseTheme(page, "Jardin enchanté", "jardin-enchante");
+    await expectAccessible(page);
+    await chooseTheme(page, "Nuit étoilée", "nuit-etoilee");
+    await expectAccessible(page);
+  });
+
+  await test.step("le thème est déjà dans la page envoyée par le serveur", async () => {
+    const html = await (await page.request.get("/")).text();
+    expect(html).toContain('data-theme="nuit-etoilee"');
+    expect(html).toMatch(/<meta name="theme-color" content="#141b2d"/);
+    await page.goto("/");
+    await chooseTheme(page, "Clair de lune", "clair-de-lune");
+  });
+
+  await test.step("une adresse inconnue garde la navigation", async () => {
+    await page.goto("/sentier-perdu");
+    await expect(page.getByText("Ce sentier ne mène nulle part")).toBeVisible();
+    await page.getByRole("link", { name: "Revenir à aujourd'hui" }).click();
+    await expect(page).toHaveURL("/");
+  });
+
+  await test.step("la déconnexion referme l'app", async () => {
+    await page.getByRole("button", { name: "Mon espace" }).click();
+    await page.getByRole("button", { name: "Me déconnecter" }).click();
+    const confirmation = page.getByRole("dialog", { name: "Tu nous quittes pour l'instant ?" });
+    await confirmation.getByRole("button", { name: "Me déconnecter" }).click();
+    await expect(page).toHaveURL("/connexion");
+    await page.goto("/journal");
+    await expect(page).toHaveURL("/connexion?suite=%2Fjournal");
+  });
+
+  expect(problems).toEqual([]);
+});
+
+test("hors ligne, la page de secours garde son style", async ({ page, context }) => {
+  await page.goto("/connexion");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await page.goto("/connexion");
+  const retry = page.getByRole("link", { name: "Réessayer" });
+  await expect(page.getByRole("heading", { name: "La magie est en pause" })).toBeVisible();
+  await expect(retry).toHaveCSS("height", "52px");
+  await context.setOffline(false);
+  await retry.click();
+  await expect(page.getByRole("button", { name: "Se connecter" })).toBeVisible();
+});

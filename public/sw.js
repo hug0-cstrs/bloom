@@ -3,7 +3,7 @@
  * - Réception des notifications Web Push (iOS 16.4+ une fois l'app installée)
  * Incrémente CACHE_VERSION à chaque changement de ce fichier.
  */
-const CACHE_VERSION = "bloom-v2";
+const CACHE_VERSION = "bloom-v3";
 const OFFLINE_URL = "/offline";
 
 /* Une notification n'ouvre qu'une page de Bloom, jamais un autre site. */
@@ -19,9 +19,16 @@ function toInternalUrl(url) {
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_VERSION)
-      .then((cache) => cache.add(new Request(OFFLINE_URL, { cache: "reload" }))),
+    (async () => {
+      const page = await fetch(OFFLINE_URL, { cache: "reload" });
+      if (!page.ok) throw new Error("Offline page unavailable");
+      // Styles et polices de la page hors ligne : sans eux, elle s'afficherait nue.
+      const html = await page.clone().text();
+      const assets = new Set(html.match(/\/_next\/static\/[\w./~-]+\.(?:css|woff2)/g));
+      const cache = await caches.open(CACHE_VERSION);
+      await cache.addAll([...assets]);
+      await cache.put(OFFLINE_URL, page);
+    })(),
   );
   self.skipWaiting();
 });
@@ -40,6 +47,15 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  if (event.request.destination === "style" || event.request.destination === "font") {
+    event.respondWith(
+      fetch(event.request).catch(async () => {
+        const cache = await caches.open(CACHE_VERSION);
+        return (await cache.match(event.request)) ?? Response.error();
+      }),
+    );
+    return;
+  }
   if (event.request.mode !== "navigate") return;
   event.respondWith(
     (async () => {
@@ -66,7 +82,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "",
-      icon: "/icon/small",
+      icon: "/icons/icon-192.png",
       tag: data.tag,
       data: { url: toInternalUrl(data.url) },
     }),

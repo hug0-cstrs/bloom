@@ -9,6 +9,8 @@ import { safeNextPath } from "@/lib/auth/paths";
 import { logError } from "@/lib/log";
 import { allowAttempt, clientIp } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
+import { setDeviceTheme } from "@/lib/theme-cookie";
+import { toThemeId } from "@/lib/themes";
 import { authErrorMessage, MESSAGES, toFieldErrors, type FormState } from "./logic";
 import { clearPendingEmail, getPendingEmail, setPendingEmail } from "./pending-email";
 import {
@@ -38,6 +40,8 @@ export async function signIn(_previous: FormState, formData: FormData): Promise<
   }
   if (error) return { error: authErrorMessage(error) };
 
+  const { data: profile } = await supabase.from("profiles").select("theme").maybeSingle();
+  if (profile) await setDeviceTheme(toThemeId(profile.theme));
   redirect(safeNextPath(suite));
 }
 

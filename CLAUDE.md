@@ -33,6 +33,7 @@ pnpm check               # lint + typecheck + tests → doit passer avant chaque
 pnpm build               # build de production → doit passer avant de clore une tâche
 pnpm format              # Prettier (avec tri des classes Tailwind)
 pnpm test:watch          # Vitest en continu
+pnpm test:e2e            # Playwright + axe sur le build (pnpm build et Supabase local d'abord)
 pnpm db:start            # Supabase local (Docker)
 pnpm db:reset            # recrée la base locale depuis les migrations + seed
 pnpm db:test             # tests pgTAP : isolation, invitations, limites
