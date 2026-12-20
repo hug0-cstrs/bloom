@@ -10,7 +10,10 @@ async function expectAccessible(page: Page) {
   const overflow = () =>
     document.documentElement.scrollWidth - document.documentElement.clientWidth;
   expect(await page.evaluate(overflow)).toBe(0);
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  // Next retire parfois le titre environ 300 ms quand une action met l'écran à jour : il est
+  // vérifié à part, avec une attente. Un titre perdu pour de bon échoue toujours.
+  await expect(page).toHaveTitle(/Bloom/);
+  const { violations } = await new AxeBuilder({ page }).disableRules("document-title").analyze();
   expect(violations.map(({ id, nodes }) => [id, nodes.map((n) => n.html)])).toEqual([]);
 }
 
