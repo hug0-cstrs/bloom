@@ -39,14 +39,14 @@ export type Database = {
                   ]
                 },"habit_logs": {
                   Row: {
-                    "created_at": string,"habit_id": string,"id": string,"log_date": string,"user_id": string,"value": number
+                    "created_at": string,"habit_id": string,"id": string,"log_date": string,"target": number,"user_id": string,"value": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"habit_id": string,"id"?: string,"log_date": string,"user_id"?: string,"value"?: number
+                    "created_at"?: string,"habit_id": string,"id"?: string,"log_date": string,"target"?: number,"user_id"?: string,"value"?: number
                   }
                   Update: {
-                    "created_at"?: string,"habit_id"?: string,"id"?: string,"log_date"?: string,"user_id"?: string,"value"?: number
+                    "created_at"?: string,"habit_id"?: string,"id"?: string,"log_date"?: string,"target"?: number,"user_id"?: string,"value"?: number
                   }
                   Relationships: [
                     {

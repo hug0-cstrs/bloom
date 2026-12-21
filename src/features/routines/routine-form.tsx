@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useLayoutEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 import { BloomCard } from "@/components/bloom/card";
+import { CHIP, DaysField } from "@/components/bloom/choice";
 import { SortableList } from "@/components/bloom/sortable-list";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,13 +23,10 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PICKER } from "@/features/tasks/task-sheet";
 import { OFFLINE } from "@/lib/notify";
 import { deleteRoutine, saveRoutine } from "./actions";
-import { MOMENT_LABELS, WEEKDAYS } from "./logic";
+import { MOMENT_LABELS } from "./logic";
 import { MOMENTS, type Moment, type RoutineInput } from "./schemas";
 
 const MAX_STEPS = 50;
-
-const CHIP =
-  "h-11 rounded-full border border-border bg-card px-4 text-[0.9375rem] hover:bg-muted aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:text-primary-foreground";
 
 /** Étape en cours de saisie : la durée reste du texte tant qu'elle n'est pas enregistrée. */
 type DraftStep = {
@@ -187,30 +185,7 @@ export function RoutineForm({ initial }: { initial: RoutineInput }) {
         </ToggleGroup>
       </fieldset>
 
-      <fieldset className="min-w-0">
-        <legend className="mb-3 text-sm font-semibold">Jours</legend>
-        <ToggleGroup
-          multiple
-          value={days}
-          onValueChange={setDays}
-          aria-describedby={`${fieldId}-days`}
-          className="grid w-full grid-cols-7 gap-1"
-        >
-          {WEEKDAYS.map(({ day, short, name: dayName }) => (
-            <ToggleGroupItem
-              key={day}
-              value={String(day)}
-              className={`${CHIP} size-11 justify-self-center px-0`}
-            >
-              <span aria-hidden="true">{short}</span>
-              <span className="sr-only">{dayName}</span>
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-        <p id={`${fieldId}-days`} className="mt-2 text-sm text-muted-foreground">
-          Aucun jour choisi : tous les jours.
-        </p>
-      </fieldset>
+      <DaysField id={`${fieldId}-days`} value={days} onChange={setDays} />
 
       <div className="space-y-2">
         <Label htmlFor={`${fieldId}-time`}>Heure (facultatif)</Label>

@@ -101,3 +101,14 @@ export function partOfDay(instant: Date | string | number, timeZone: string): Pa
   if (hour >= 18 && hour < 23) return "evening";
   return "night";
 }
+
+/** Jours de la semaine, 1 = lundi. */
+export const WEEKDAYS = [
+  { day: 1, short: "L", name: "lundi" },
+  { day: 2, short: "M", name: "mardi" },
+  { day: 3, short: "M", name: "mercredi" },
+  { day: 4, short: "J", name: "jeudi" },
+  { day: 5, short: "V", name: "vendredi" },
+  { day: 6, short: "S", name: "samedi" },
+  { day: 7, short: "D", name: "dimanche" },
+] as const;

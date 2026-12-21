@@ -118,3 +118,10 @@
 - **Minuteur** : il démarre à l'ouverture d'une étape chronométrée, se met en pause, et n'enchaîne jamais seul : à zéro, un message doux s'affiche. Il garde son heure de fin sur l'appareil (`localStorage`, sans donnée personnelle hormis le numéro d'étape) : il reste exact après une mise en veille ou une fermeture de l'app. L'écran reste allumé grâce au Wake Lock quand le navigateur le permet.
 - **Écran** : le lecteur vit dans un groupe de routes `(focus)`, sans barre d'onglets ni menu. Toucher une routine dans « Mes routines » la lance ; on la modifie depuis le crayon du lecteur.
 
+### D28 — Habitudes : séries jugées avec l'objectif du jour · 2026-12
+- **Décision** : chaque saisie garde l'objectif en vigueur ce jour-là (`habit_logs.target`, rempli par la base). Les jours passés sont jugés avec cet objectif, la journée en cours avec l'objectif actuel : passer de 8 à 10 verres n'efface pas une série déjà gagnée.
+- **Série** : jours actifs consécutifs tenus, en remontant depuis aujourd'hui. Les jours non actifs ne cassent rien ; la journée en cours compte si elle est tenue, sinon elle attend. Calcul pur dans `features/habits/logic.ts`, sur au plus 366 jours d'historique. Le suivi commence à la création de l'habitude, ou à sa première saisie si elle est plus ancienne.
+- **Taux** : jours tenus sur jours jugés (actifs, passés, ou aujourd'hui s'il est tenu).
+- **Cycle de vie** : archiver garde l'historique et retire l'habitude de la journée ; une archivée se réactive ou se supprime pour de bon, après confirmation. Au plus 50 habitudes actives par compte, contrôlé par la base.
+- **Écran** : `/suivi` montre « Mes habitudes » dès M4.1 ; M4.2 y ajoute eau, sommeil, énergie, sport et les vues Jour, Semaine, Mois.
+

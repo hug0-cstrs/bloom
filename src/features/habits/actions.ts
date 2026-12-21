@@ -1,8 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { authedAction } from "@/lib/actions";
-import { IncrementHabitSchema } from "./schemas";
+import { ActionError, authedAction, type ActionContext } from "@/lib/actions";
+import { HabitIdSchema, IncrementHabitSchema, SaveHabitSchema } from "./schemas";
 
 /** L'addition est faite par la base : deux taps simultanés comptent pour deux. */
 export const incrementHabit = authedAction(
@@ -17,3 +17,89 @@ export const incrementHabit = authedAction(
     refresh();
   },
 );
+
+const GONE = "Cette habitude n'existe plus.";
+const LIMIT = "Tu as déjà 50 habitudes actives. Archive celles qui ne te servent plus.";
+
+export const saveHabit = authedAction(
+  SaveHabitSchema,
+  async ({ id, name, icon, color, target, unit, days }, { supabase, userId }): Promise<string> => {
+    const values = { name, icon, color, target_per_day: target, unit, days_of_week: days };
+    if (id) {
+      const { data, error } = await supabase
+        .from("habits")
+        .update(values)
+        .eq("id", id)
+        .eq("user_id", userId)
+        .select("id")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new ActionError(GONE);
+      refresh();
+      return data.id;
+    }
+
+    const last = await supabase
+      .from("habits")
+      .select("position")
+      .eq("user_id", userId)
+      .order("position", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (last.error) throw last.error;
+    const { data, error } = await supabase
+      .from("habits")
+      .insert({ ...values, user_id: userId, position: (last.data?.position ?? -1) + 1 })
+      .select("id")
+      .single();
+    if (error?.code === "54000") throw new ActionError(LIMIT);
+    if (error) throw error;
+    refresh();
+    return data.id;
+  },
+);
+
+/** Archiver garde l'historique ; réactiver remet l'habitude dans la journée. */
+async function setArchived(
+  { supabase, userId }: ActionContext,
+  id: string,
+  archived: boolean,
+): Promise<void> {
+  const { data, error } = await supabase
+    .from("habits")
+    .update({ archived_at: archived ? new Date().toISOString() : null })
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select("id")
+    .maybeSingle();
+  if (error?.code === "54000") throw new ActionError(LIMIT);
+  // Index unique : une seule habitude d'hydratation active.
+  if (error?.code === "23505") {
+    throw new ActionError("Une habitude d'hydratation est déjà active. Archive-la d'abord.");
+  }
+  if (error) throw error;
+  if (!data) throw new ActionError(GONE);
+  refresh();
+}
+
+export const archiveHabit = authedAction(HabitIdSchema, ({ id }, context) =>
+  setArchived(context, id, true),
+);
+
+export const restoreHabit = authedAction(HabitIdSchema, ({ id }, context) =>
+  setArchived(context, id, false),
+);
+
+/** Supprime l'habitude et tout son historique. */
+export const deleteHabit = authedAction(HabitIdSchema, async ({ id }, { supabase, userId }) => {
+  const { data, error } = await supabase
+    .from("habits")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select("id")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new ActionError(GONE);
+  refresh();
+});

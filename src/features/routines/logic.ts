@@ -1,5 +1,5 @@
 import type { IllustrationName } from "@/components/bloom/illustration";
-import { localHour } from "@/lib/dates";
+import { localHour, WEEKDAYS } from "@/lib/dates";
 import type { Moment } from "./schemas";
 
 export type RoutineMoment = "matin" | "soir";
@@ -42,16 +42,6 @@ export function formatMinutes(minutes: number): string {
   const rest = minutes % 60;
   return `${Math.floor(minutes / 60)}${NBSP}h${rest ? `${NBSP}${String(rest).padStart(2, "0")}` : ""}`;
 }
-
-export const WEEKDAYS = [
-  { day: 1, short: "L", name: "lundi" },
-  { day: 2, short: "M", name: "mardi" },
-  { day: 3, short: "M", name: "mercredi" },
-  { day: 4, short: "J", name: "jeudi" },
-  { day: 5, short: "V", name: "vendredi" },
-  { day: 6, short: "S", name: "samedi" },
-  { day: 7, short: "D", name: "dimanche" },
-] as const;
 
 /** Jours d'une routine, en clair. Vide ou complet : tous les jours. */
 export function formatDays(days: number[]): string {
