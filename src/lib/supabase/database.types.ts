@@ -101,14 +101,14 @@ isOneToOne: false
                   ]
                 },"push_subscriptions": {
                   Row: {
-                    "auth": string,"created_at": string,"endpoint": string,"id": string,"p256dh": string,"user_agent": string | null,"user_id": string
+                    "auth": string,"created_at": string,"endpoint": string,"failure_count": number,"id": string,"last_success_at": string | null,"p256dh": string,"user_agent": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"p256dh": string,"user_agent"?: string | null,"user_id"?: string
+                    "auth": string,"created_at"?: string,"endpoint": string,"failure_count"?: number,"id"?: string,"last_success_at"?: string | null,"p256dh": string,"user_agent"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"failure_count"?: number,"id"?: string,"last_success_at"?: string | null,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -241,6 +241,9 @@ isOneToOne: false
 "next_occurrence":
 { Args: { "p_after": string,"p_days": (number)[],"p_time": string,"p_tz": string }; Returns: string
                            },
+"record_push_results":
+{ Args: { "p_failed": (string)[],"p_succeeded": (string)[] }; Returns: number
+                           },
 "reminder_next":
 { Args: { "p_after": string,"p_days": (number)[],"p_end": string,"p_every": number,"p_fire_at": string,"p_kind": string,"p_start": string,"p_time": string,"p_tz": string }; Returns: string
                            },
@@ -249,6 +252,9 @@ isOneToOne: false
                            },
 "reorder_tasks":
 { Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"save_push_subscription":
+{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_agent": string }; Returns: undefined
                            },
 "save_routine":
 { Args: { "p_days": (number)[],"p_id"?: string,"p_moment": string,"p_name": string,"p_scheduled_time"?: string,"p_steps": Json }; Returns: string

@@ -137,3 +137,10 @@
 - **Intervalle** : « toutes les N minutes » (30 min à 4 h dans l'écran) dans une plage horaire locale, les jours choisis : couvre « une gorgée toutes les 2 h ». La lune reste en V3 (A6).
 - **Contenu** : le serveur fixe l'écran ouvert (chemin interne) et un corps doux par type, sans donnée intime. Un rappel lié porte le nom actuel de son objet, relu à l'envoi.
 - **Écran** : tuile « Rappel » de l'ajout rapide pour un rappel libre ; section « Me le rappeler » dans la modification d'une routine, d'une habitude ou d'une tâche, enregistrée à chaque geste. Le Planning ne montre que les rappels libres : un rappel lié doublerait sa routine ou sa tâche. La liste complète vient avec Paramètres (M6), l'activation des notifications avec l'onboarding (M5.3).
+
+### D31 — Envoi des notifications : transfert d'appareil, essais immédiats, appareils muets retirés · 2026-12
+- **Appareil partagé** : l'abonnement est enregistré par `save_push_subscription()`. Un `endpoint` déjà connu passe au compte connecté : celui qui détient l'adresse et ses clés détient l'appareil, et les rappels de l'ancien compte n'y arrivent plus. Au plus 10 appareils par compte.
+- **Essais** : sur 429, 5xx ou erreur réseau, 2 nouveaux essais dans le même passage (1 s puis 4 s, ou `Retry-After` borné à 10 s). Pas de file d'attente en base : un rappel arrive à l'heure ou ne vient pas, plutôt qu'une heure en retard.
+- **Appareils morts** : 404/410 supprimés tout de suite ; sinon retirés après 20 échecs d'affilée et 7 jours sans succès. L'app recrée l'abonnement à la prochaine activation.
+- **Contenu** : borné côté serveur (titre 30, corps 80, lien interne ou accueil), quelle que soit la ligne en base. Les journaux ne gardent que le nom, le code et le statut d'une erreur.
+- **Test** : `POST /api/push/test`, authentifiée, 5 par quart d'heure et par compte, texte fixe de `docs/CONTENT.md`. Son bouton arrive avec l'onboarding (M5.3) et Paramètres (M6).

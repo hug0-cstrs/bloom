@@ -192,13 +192,17 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 [Onboarding, app installée]  tap « Activer mes rappels »
    → enablePushNotifications()  (lib/push/client.ts)
    → Notification.requestPermission() → pushManager.subscribe(VAPID)
-   → POST /api/push/subscribe → push_subscriptions (RLS)
+   → POST /api/push/subscribe → rpc save_push_subscription() (transfert sur appareil partagé)
 
 [Création d'un rappel]  Server Action → reminders (trigger calcule next_fire_at)
 
 [pg_cron, chaque minute] → POST /api/reminders/dispatch (Bearer CRON_SECRET)
    → rpc claim_due_reminders()  (verrouillage SKIP LOCKED, avance next_fire_at)
-   → web-push vers chaque abonnement → 404/410 = abonnement supprimé
+   → web-push vers chaque abonnement, 10 à la fois, contenu borné (titre 30, corps 80, chemin interne)
+      429/5xx/réseau = 2 nouveaux essais (1 s, 4 s ou Retry-After ≤ 10 s) · 404/410 = abonnement supprimé
+   → rpc record_push_results() (échecs comptés, appareil muet 7 jours retiré)
+
+[Réglages] POST /api/push/test → notification fixe vers les appareils du compte (5 par quart d'heure)
 
 [iPhone]  sw.js « push » → showNotification → tap → « notificationclick » → ouvre l'URL
 ```

@@ -2,9 +2,12 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCronSecret } from "@/lib/env.server";
 import { logError } from "@/lib/log";
-import { sendPush } from "@/lib/push/server";
+import { deliveryReport, mapLimit, sendPush } from "@/lib/push/server";
 import { notificationTitle } from "@/features/reminders/logic";
 import { createAdminClient } from "@/lib/supabase/admin";
+
+/** Envois simultanés au plus : assez pour tenir la minute, sans rafale vers les services push. */
+const PARALLEL_SENDS = 10;
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest();
 
@@ -28,10 +31,14 @@ export async function POST(request: Request) {
   if (!reminders?.length) return NextResponse.json({ sent: 0 });
 
   const userIds = [...new Set(reminders.map((r) => r.user_id))];
-  const { data: subs } = await supabase
+  const { data: subs, error: subsError } = await supabase
     .from("push_subscriptions")
     .select("id, user_id, endpoint, p256dh, auth")
     .in("user_id", userIds);
+  if (subsError) {
+    logError("Loading push subscriptions failed", subsError);
+    return NextResponse.json({ error: "Erreur interne" }, { status: 500 });
+  }
 
   // Un rappel lié porte le nom actuel de son objet, même renommé depuis.
   const linked = (type: "routine" | "habit" | "task") =>
@@ -48,21 +55,42 @@ export async function POST(request: Request) {
     ]),
   );
 
-  let sent = 0;
-  const gone: string[] = [];
-  for (const r of reminders) {
-    for (const s of subs?.filter((s) => s.user_id === r.user_id) ?? []) {
-      const result = await sendPush(s, {
-        title: notificationTitle((r.source_id && names.get(r.source_id)) || r.title),
-        body: r.body ?? undefined,
-        url: r.url ?? "/",
-        tag: `reminder-${r.id}`,
-      });
-      if (result === "sent") sent++;
-      if (result === "gone") gone.push(s.id);
-    }
-  }
-  if (gone.length) await supabase.from("push_subscriptions").delete().in("id", gone);
+  const deliveries = reminders.flatMap((r) =>
+    subs
+      .filter((s) => s.user_id === r.user_id)
+      .map((s) => ({
+        subscriptionId: s.id,
+        send: () =>
+          sendPush(s, {
+            title: notificationTitle((r.source_id && names.get(r.source_id)) || r.title),
+            body: r.body ?? undefined,
+            url: r.url ?? "/",
+            tag: `reminder-${r.id}`,
+          }),
+      })),
+  );
+  const results = await mapLimit(deliveries, PARALLEL_SENDS, async ({ subscriptionId, send }) => ({
+    subscriptionId,
+    result: await send(),
+  }));
+  const report = deliveryReport(results);
 
-  return NextResponse.json({ sent, cleaned: gone.length });
+  if (report.gone.length) {
+    const { error: goneError } = await supabase
+      .from("push_subscriptions")
+      .delete()
+      .in("id", report.gone);
+    if (goneError) logError("Removing expired subscriptions failed", goneError);
+  }
+  const { data: removed, error: recordError } = await supabase.rpc("record_push_results", {
+    p_succeeded: report.succeeded,
+    p_failed: report.failed,
+  });
+  if (recordError) logError("Recording push results failed", recordError);
+
+  return NextResponse.json({
+    sent: report.sent,
+    failed: report.failed.length,
+    cleaned: report.gone.length + (removed ?? 0),
+  });
 }
