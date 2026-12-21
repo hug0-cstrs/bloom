@@ -52,6 +52,9 @@ test("une habitude se crée, se compte, s'archive et disparaît", async ({ page 
     await chip.click();
     await page.getByRole("button", { name: new RegExp(`^${name} 1/2`) }).click();
     await expect(page.getByRole("button", { name: new RegExp(`^${name} 2/2`) })).toBeVisible();
+    // L'affichage est optimiste : le toast confirme que la base a enregistré l'objectif atteint.
+    // Sans lui, quitter la page couperait le dernier envoi.
+    await waitForToast(page, "Une fleur de plus dans ton jardin 🌸");
 
     await page.goto("/suivi");
     await expect(card).toContainText(/Série de\s*1 jour/);
