@@ -48,6 +48,8 @@ Il n'y a aucune policy ni aucun droit pour `anon`. Une nouvelle fonction n'est e
 
 RLS : select et update sur sa propre ligne (pas d'insert ni de delete côté client).
 
+`profile_stats(p_today date)` → `active_days`, `streak`, `flowers` du compte connecté (« Mon voyage », D33). Lecture seule, security invoker : la RLS s'applique. `p_today` vient de l'app (date locale), jamais de `current_date`.
+
 ### `tasks`
 | Colonne | Type | Notes |
 |---|---|---|

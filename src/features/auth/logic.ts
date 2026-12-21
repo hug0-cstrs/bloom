@@ -6,6 +6,12 @@ export type FormState = {
   error?: string;
   fieldErrors?: FieldErrors;
   done?: boolean;
+  /** Changement d'adresse : le lien de l'autre boîte reste à ouvrir. */
+  waiting?: boolean;
+  /** Adresse qui attend sa confirmation. */
+  email?: string;
+  /** Mot de passe changé, mais cette session n'a pas pu être gardée : il faut se reconnecter. */
+  signedOut?: boolean;
 };
 
 /** Une seule erreur par champ : la première. */

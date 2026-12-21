@@ -165,3 +165,24 @@ export const WEEKDAYS = [
   { day: 6, short: "S", name: "samedi" },
   { day: 7, short: "D", name: "dimanche" },
 ] as const;
+
+/** Fuseaux IANA canoniques du moteur : ceux que propose la recherche. */
+export function timeZoneNames(): string[] {
+  return Intl.supportedValuesOf("timeZone");
+}
+
+const ZONE_NAME = /^[A-Z][A-Za-z0-9_+-]*(\/[A-Za-z0-9_+-]+){0,2}$/;
+
+/**
+ * Nom IANA, alias compris (« America/Montreal ») : un appareil peut en renvoyer un.
+ * Postgres revérifie avec sa propre liste (contrainte `profiles_timezone_valid`).
+ */
+export function isTimeZone(value: string): boolean {
+  if (value.length > 64 || !ZONE_NAME.test(value)) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}

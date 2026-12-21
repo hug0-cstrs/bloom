@@ -8,6 +8,8 @@ const PUBLIC_PATHS = [
   "/inscription/confirmation",
   "/mot-de-passe",
   "/mot-de-passe/nouveau",
+  // Lien du changement d'adresse : il s'ouvre souvent dans Safari, hors de l'app installée.
+  "/nouvelle-adresse",
   "/confidentialite",
   "/offline",
   // Ces routes vérifient elles-mêmes l'auth et répondent 401, pas une redirection.

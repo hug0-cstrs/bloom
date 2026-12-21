@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, type LucideIcon } from "lucide-react";
 import { useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +17,15 @@ import { findCities, updateCity } from "./actions";
 import type { City, CityMatch } from "./schemas";
 
 /** Réglage « Ma ville ». La recherche part au clic, jamais pendant la frappe. */
-export function CitySheet({ city }: { city: string | null }) {
+export function CitySheet({
+  city,
+  triggerClassName = "flex min-h-13 w-full items-center gap-3 rounded-xl text-left text-base",
+  icon: Icon,
+}: {
+  city: string | null;
+  triggerClassName?: string;
+  icon?: LucideIcon;
+}) {
   const [open, setOpen] = useState(false);
   const [matches, setMatches] = useState<CityMatch[]>([]);
   const [message, setMessage] = useState("");
@@ -59,14 +67,14 @@ export function CitySheet({ city }: { city: string | null }) {
 
   return (
     <Drawer showSwipeHandle open={open} onOpenChange={changeOpen}>
-      <DrawerTrigger
-        render={
-          <button
-            type="button"
-            className="flex min-h-13 w-full items-center gap-3 rounded-xl text-left text-base"
+      <DrawerTrigger render={<button type="button" className={triggerClassName} />}>
+        {Icon && (
+          <Icon
+            aria-hidden="true"
+            strokeWidth={1.5}
+            className="size-5 shrink-0 text-muted-foreground"
           />
-        }
-      >
+        )}
         <span className="flex-1">Ma ville</span>
         <span className="max-w-40 truncate text-sm text-muted-foreground">{city ?? "Aucune"}</span>
         <ChevronRightIcon className="size-4 text-muted-foreground" />

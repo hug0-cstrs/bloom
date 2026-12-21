@@ -4,6 +4,7 @@ import {
   resendConfirmation,
   resetPassword,
   confirmEmail,
+  confirmEmailChange,
   signIn,
   signOut,
   signUp,
@@ -288,5 +289,45 @@ describe("confirmEmail", () => {
     mocks.auth.verifyOtp.mockResolvedValue({ error: { status: 403, code: "otp_expired" } });
     expect(await confirmEmail({}, form(values))).toEqual({ error: MESSAGES.link });
     expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("confirmEmailChange", () => {
+  it("annonce l'étape restante tant que l'autre lien n'est pas ouvert", async () => {
+    mocks.auth.verifyOtp.mockResolvedValue({ data: { session: null, user: null }, error: null });
+    await expect(confirmEmailChange({}, form({ token: "hash-1" }))).resolves.toEqual({
+      done: true,
+      waiting: true,
+    });
+    expect(mocks.auth.verifyOtp).toHaveBeenCalledWith({
+      type: "email_change",
+      token_hash: "hash-1",
+    });
+  });
+
+  it("confirme le changement au second lien", async () => {
+    mocks.auth.verifyOtp.mockResolvedValue({
+      data: { session: { access_token: "t" }, user: { id: "user-1" } },
+      error: null,
+    });
+    await expect(confirmEmailChange({}, form({ token: "hash-2" }))).resolves.toEqual({
+      done: true,
+      waiting: false,
+    });
+  });
+
+  it("explique un lien expiré", async () => {
+    mocks.auth.verifyOtp.mockResolvedValue({
+      data: { session: null, user: null },
+      error: { code: "otp_expired", status: 403 },
+    });
+    await expect(confirmEmailChange({}, form({ token: "vieux" }))).resolves.toEqual({
+      error: MESSAGES.link,
+    });
+  });
+
+  it("refuse un formulaire sans jeton", async () => {
+    await expect(confirmEmailChange({}, form({}))).resolves.toEqual({ error: MESSAGES.link });
+    expect(mocks.auth.verifyOtp).not.toHaveBeenCalled();
   });
 });

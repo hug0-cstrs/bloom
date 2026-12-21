@@ -37,6 +37,7 @@ describe("updateSession", () => {
   it.each([
     ["/", "/connexion"],
     ["/planning", "/connexion?suite=%2Fplanning"],
+    ["/profil/rappels", "/connexion?suite=%2Fprofil%2Frappels"],
     ["/page-inconnue?jour=1", "/connexion?suite=%2Fpage-inconnue%3Fjour%3D1"],
   ])("sans session, %s mène à la connexion", async (path, expected) => {
     const response = await visit(path);
@@ -48,7 +49,8 @@ describe("updateSession", () => {
     "/connexion",
     "/inscription",
     "/mot-de-passe/nouveau?token=abc",
-    "/confidentialite",
+    "/nouvelle-adresse?token=abc",
+    "/confidentialite?depuis=profil",
     "/offline",
     "/api/push/subscribe",
     "/api/push/test",

@@ -276,9 +276,9 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M6.1 · Profil et réglages — `feat/settings`
 
-- [ ] Profil, statistiques, prénom, fuseau, horaires des routines, rappels
-- [ ] 🧪 🔒 Changement de mot de passe et d'e-mail avec ré-authentification
-- [ ] Page Confidentialité exacte et en français
+- [x] Profil, statistiques, prénom, fuseau, horaires des routines, rappels
+- [x] 🧪 🔒 Changement de mot de passe et d'e-mail avec ré-authentification
+- [x] Page Confidentialité exacte et en français
 
 ### M6.2 · Droits sur les données — `feat/data-rights`
 

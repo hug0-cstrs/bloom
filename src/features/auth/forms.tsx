@@ -33,12 +33,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   confirmEmail,
+  confirmEmailChange,
   requestPasswordReset,
   resendConfirmation,
   resetPassword,
   signIn,
   signUp,
 } from "./actions";
+import { changeEmail, changePassword } from "./account-actions";
 import {
   MESSAGES,
   PASSWORD_HINT,
@@ -240,14 +242,20 @@ const PASSWORD_RULES = {
   passwordrules: "minlength: 12; maxlength: 64; required: lower; required: upper; required: digit;",
 };
 
-function NewPasswordFields({ errors }: { errors: FormState["fieldErrors"] }) {
+function NewPasswordFields({
+  errors,
+  label = "Mot de passe",
+}: {
+  errors: FormState["fieldErrors"];
+  label?: string;
+}) {
   const [password, setPassword] = useState("");
   const strength = passwordStrength(password);
 
   return (
     <>
       <PasswordField
-        label="Mot de passe"
+        label={label}
         name="password"
         autoComplete="new-password"
         error={errors?.password}
@@ -442,6 +450,52 @@ export function ConfirmEmailForm({ token }: { token: string }) {
   );
 }
 
+/** Un des deux liens du changement d'adresse, ouvert depuis l'ancienne ou la nouvelle boîte. */
+export function ConfirmEmailChangeCard({ token }: { token: string }) {
+  const { state, pending, onSubmit } = useAuthForm(confirmEmailChange);
+
+  if (state.done) {
+    return (
+      <BloomCard className="space-y-5 p-6 text-center">
+        <Medallion>
+          <MailCheckIcon />
+        </Medallion>
+        <div className="space-y-2">
+          <FocusedTitle>{state.waiting ? "Plus qu'une étape" : "C'est fait"}</FocusedTitle>
+          <p className="text-muted-foreground">
+            {state.waiting
+              ? "Ouvre aussi le lien envoyé à ton autre adresse : les deux confirmations sont nécessaires."
+              : "Ta nouvelle adresse est enregistrée. Utilise-la désormais pour te connecter."}
+          </p>
+        </div>
+        <Link href="/profil" className={cn(buttonVariants({ size: "lg" }), "w-full")}>
+          Revenir dans Bloom
+        </Link>
+      </BloomCard>
+    );
+  }
+
+  return (
+    <BloomCard className="space-y-5 p-6 text-center">
+      <div className="space-y-2">
+        <h1 className="type-section">Nouvelle adresse</h1>
+        <p className="text-muted-foreground">Confirme que ce changement vient bien de toi.</p>
+      </div>
+      <AuthForm state={state} onSubmit={onSubmit}>
+        <input type="hidden" name="token" value={token} />
+        <FormError>{state.error}</FormError>
+        {state.error ? (
+          <Link href="/profil" className={cn(buttonVariants({ size: "lg" }), "w-full")}>
+            Revenir dans Bloom
+          </Link>
+        ) : (
+          <SubmitButton pending={pending}>Confirmer le changement</SubmitButton>
+        )}
+      </AuthForm>
+    </BloomCard>
+  );
+}
+
 export function ForgotPasswordCard() {
   const { state, pending, onSubmit } = useAuthForm(requestPasswordReset);
 
@@ -529,5 +583,91 @@ export function NewPasswordCard({ token }: { token: string }) {
         <SubmitButton pending={pending}>Enregistrer</SubmitButton>
       </AuthForm>
     </BloomCard>
+  );
+}
+
+/* ------------------------------------------------- Compte, depuis le profil */
+
+/** Affiché dans une feuille : son titre est celui de la feuille, la réussite est annoncée. */
+function SheetSuccess({ children }: { children: ReactNode }) {
+  return (
+    <div className="space-y-4 text-center">
+      <Medallion>
+        <SparkleIcon />
+      </Medallion>
+      <p role="status" className="text-muted-foreground">
+        {children}
+      </p>
+    </div>
+  );
+}
+
+/** `email` : lu par les gestionnaires de mots de passe, pour mettre à jour la bonne entrée. */
+export function ChangePasswordForm({ email }: { email: string }) {
+  const { state, pending, onSubmit } = useAuthForm(changePassword);
+
+  if (state.done) {
+    return (
+      <SheetSuccess>
+        {state.signedOut
+          ? "Ton nouveau mot de passe est actif. Reconnecte-toi avec lui pour continuer."
+          : "Ton nouveau mot de passe est actif. Tes autres appareils devront se reconnecter."}
+      </SheetSuccess>
+    );
+  }
+
+  return (
+    <AuthForm state={state} onSubmit={onSubmit}>
+      <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
+      <PasswordField
+        label="Mot de passe actuel"
+        name="current"
+        autoComplete="current-password"
+        error={state.fieldErrors?.current}
+      />
+      <NewPasswordFields label="Nouveau mot de passe" errors={state.fieldErrors} />
+      <FormError>{state.error}</FormError>
+      <SubmitButton pending={pending}>Changer mon mot de passe</SubmitButton>
+    </AuthForm>
+  );
+}
+
+export function ChangeEmailForm() {
+  const { state, pending, onSubmit } = useAuthForm(changeEmail);
+
+  if (state.done) {
+    return (
+      <SheetSuccess>
+        Deux liens sont partis : l&apos;un à ton adresse actuelle, l&apos;autre à {state.email}.
+        Ouvre les deux pour terminer le changement.
+      </SheetSuccess>
+    );
+  }
+
+  return (
+    <AuthForm state={state} onSubmit={onSubmit}>
+      <Field
+        label="Nouvelle adresse"
+        icon={MailIcon}
+        error={state.fieldErrors?.email}
+        name="email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        placeholder="toi@exemple.fr"
+      />
+      <PasswordField
+        label="Mot de passe"
+        name="password"
+        autoComplete="current-password"
+        hint="Pour confirmer que c'est bien toi."
+        error={state.fieldErrors?.password}
+      />
+      <FormError>{state.error}</FormError>
+      <SubmitButton pending={pending}>Changer d&apos;adresse</SubmitButton>
+    </AuthForm>
   );
 }
