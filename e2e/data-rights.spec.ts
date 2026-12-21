@@ -102,8 +102,13 @@ test("exporter ses données puis supprimer son compte", async ({ page }, testInf
 
     // La feuille de suppression, dans les trois thèmes.
     for (const theme of THEMES) {
+      // Le thème vient du cookie de l'appareil, copie de profiles.theme.
       sql(`update public.profiles set theme = '${theme}' where id = '${id}';`);
+      await page
+        .context()
+        .addCookies([{ name: "bloom-theme", value: theme, url: new URL(page.url()).origin }]);
       await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await page.getByRole("button", { name: "Supprimer mon compte" }).click();
       await expect(dialog(page).getByText("Supprimer ton compte ?")).toBeVisible();
       await expectAccessible(page);
