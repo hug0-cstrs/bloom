@@ -138,7 +138,8 @@ test("exporter ses données puis supprimer son compte", async ({ page }, testInf
     await screenshot(page, "au-revoir");
 
     expect(rowsLeft(id)).toBe(0);
-    expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+    // L'appareil est vidé à l'arrivée sur la page d'adieu, faute de session.
+    await expect.poll(() => page.evaluate(() => localStorage.length)).toBe(0);
     await page.goto("/profil");
     await expect(page).toHaveURL(/\/connexion/);
   } finally {

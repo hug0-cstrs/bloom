@@ -28,6 +28,9 @@ function form(values: Record<string, string>) {
   Object.entries(values).forEach(([name, value]) => data.set(name, value));
   return data;
 }
+/** Réussite : l'action redirige vers la page d'adieu (exception de Next.js). */
+const FAREWELL = { digest: expect.stringMatching(/^NEXT_REDIRECT;.*;\/au-revoir;/) };
+
 const deleteForm = (overrides: Record<string, string> = {}) =>
   form({ password: CURRENT, confirmation: "SUPPRIMER", ...overrides });
 
@@ -53,8 +56,8 @@ beforeEach(() => {
 });
 
 describe("deleteAccount", () => {
-  it("supprime le compte de la session revérifiée, puis vide les cookies", async () => {
-    await expect(deleteAccount({}, deleteForm())).resolves.toEqual({ done: true });
+  it("supprime le compte de la session revérifiée, puis vide les cookies et mène à l'adieu", async () => {
+    await expect(deleteAccount({}, deleteForm())).rejects.toMatchObject(FAREWELL);
     expect(mocks.fresh.signInWithPassword).toHaveBeenCalledWith({
       email: "camille@exemple.fr",
       password: CURRENT,
@@ -65,7 +68,9 @@ describe("deleteAccount", () => {
   });
 
   it("ignore un identifiant glissé dans le formulaire", async () => {
-    await deleteAccount({}, deleteForm({ userId: "victime", id: "victime" }));
+    await expect(
+      deleteAccount({}, deleteForm({ userId: "victime", id: "victime" })),
+    ).rejects.toMatchObject(FAREWELL);
     expect(mocks.deleteUser).toHaveBeenCalledTimes(1);
     expect(mocks.deleteUser).toHaveBeenCalledWith(userId);
   });
@@ -73,9 +78,9 @@ describe("deleteAccount", () => {
   it.each(["supprimer", " Supprimer "])(
     "accepte « %s » (casse et espaces libres)",
     async (word) => {
-      await expect(deleteAccount({}, deleteForm({ confirmation: word }))).resolves.toEqual({
-        done: true,
-      });
+      await expect(deleteAccount({}, deleteForm({ confirmation: word }))).rejects.toMatchObject(
+        FAREWELL,
+      );
     },
   );
 

@@ -1,10 +1,13 @@
 import { cn } from "cn";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { BloomCard } from "@/components/bloom/card";
 import { buttonVariants } from "@/components/ui/button";
+import { LeaveDevice } from "@/features/account/leave-device";
 import { AuthScreen } from "@/features/auth/screen";
 import { LOGIN_PATH } from "@/lib/auth/paths";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Au revoir" };
 
@@ -24,6 +27,19 @@ export default function FarewellPage() {
           Revenir à l&apos;accueil
         </Link>
       </BloomCard>
+      <Suspense fallback={null}>
+        <DeviceCleanup />
+      </Suspense>
     </AuthScreen>
   );
+}
+
+/**
+ * Vide l'appareil seulement s'il n'y a plus de session : une personne connectée qui
+ * ouvrirait cette adresse ne perd ni ses brouillons ni ses notifications.
+ */
+async function DeviceCleanup() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return data?.claims.sub ? null : <LeaveDevice />;
 }

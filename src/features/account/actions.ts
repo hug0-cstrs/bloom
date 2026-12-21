@@ -1,9 +1,11 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { isFormState, reauthenticate } from "@/features/auth/reauth";
 import { MESSAGES, toFieldErrors, type FormState } from "@/features/auth/logic";
 import { DeleteAccountSchema } from "@/features/auth/schemas";
 import { logError } from "@/lib/log";
+import { FAREWELL_PATH } from "@/lib/auth/paths";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -36,7 +38,8 @@ export async function deleteAccount(_previous: FormState, formData: FormData): P
     return { error: MESSAGES.unexpected };
   }
 
-  // Le compte n'existe plus : cet appareil perd ses cookies de session.
+  // Le compte n'existe plus : cet appareil perd ses cookies de session. La redirection
+  // part du serveur : sans session, rafraîchir le profil mènerait à la connexion.
   await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
-  return { done: true };
+  redirect(FAREWELL_PATH);
 }

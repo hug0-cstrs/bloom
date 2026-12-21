@@ -42,9 +42,7 @@ import {
   signUp,
 } from "./actions";
 import { deleteAccount } from "@/features/account/actions";
-import { FAREWELL_PATH } from "@/lib/auth/paths";
 import { changeEmail, changePassword } from "./account-actions";
-import { clearLocalData } from "./local-data";
 import {
   MESSAGES,
   PASSWORD_HINT,
@@ -686,30 +684,9 @@ export function ChangeEmailForm() {
   );
 }
 
-/** Arrête les notifications et vide l'appareil : le compte n'existe plus. */
-async function leaveDevice() {
-  const registration = await navigator.serviceWorker?.getRegistration().catch(() => undefined);
-  const subscription = await registration?.pushManager?.getSubscription().catch(() => null);
-  await subscription?.unsubscribe().catch(() => false);
-  await clearLocalData().catch(() => undefined);
-}
-
 export function DeleteAccountForm() {
+  // En cas de réussite, l'action redirige vers /au-revoir, qui vide l'appareil.
   const { state, pending, onSubmit } = useAuthForm(deleteAccount);
-
-  useEffect(() => {
-    if (!state.done) return;
-    // Rechargement complet : rien de ce qui était affiché ne reste en mémoire.
-    void leaveDevice().finally(() => window.location.replace(FAREWELL_PATH));
-  }, [state.done]);
-
-  if (state.done) {
-    return (
-      <p role="status" className="py-4 text-center text-muted-foreground">
-        Ton espace se referme…
-      </p>
-    );
-  }
 
   return (
     <AuthForm state={state} onSubmit={onSubmit}>
