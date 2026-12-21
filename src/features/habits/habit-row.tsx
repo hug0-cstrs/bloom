@@ -1,13 +1,5 @@
 "use client";
 
-import {
-  BookOpenIcon,
-  DumbbellIcon,
-  GlassWaterIcon,
-  SparklesIcon,
-  SproutIcon,
-  type LucideIcon,
-} from "lucide-react";
 import Link from "next/link";
 import { startTransition, useId, useOptimistic, useState } from "react";
 import { BloomCard } from "@/components/bloom/card";
@@ -18,15 +10,9 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import type { LocalDate } from "@/lib/dates";
 import { addToHabit } from "./add";
+import { HabitIcon } from "./icons";
 import { clampValue, MAX_VALUE } from "./logic";
 import type { Habit } from "./queries";
-
-const ICONS: Record<string, LucideIcon> = {
-  "glass-water": GlassWaterIcon,
-  "book-open": BookOpenIcon,
-  sparkles: SparklesIcon,
-  dumbbell: DumbbellIcon,
-};
 
 /** Habitudes du jour : un tap ajoute 1, un appui long ouvre le détail. */
 export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] }) {
@@ -62,7 +48,6 @@ export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] })
       </h2>
       <ul className="-mx-5 flex snap-x scroll-px-5 scrollbar-none gap-3 overflow-x-auto px-5 pt-3 pb-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         {shown.map((habit) => {
-          const Icon = ICONS[habit.icon ?? ""] ?? SproutIcon;
           return (
             // `relative` : sinon les textes masqués sortent de la rangée et élargissent la page.
             <li key={habit.id} className="relative flex shrink-0 snap-start items-center gap-2">
@@ -72,7 +57,7 @@ export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] })
                 target={habit.target}
                 unit={habit.unit}
                 color={habit.color}
-                icon={<Icon strokeWidth={1.5} className="size-5" />}
+                icon={<HabitIcon icon={habit.icon} className="size-5" />}
                 // Une habitude à faire une fois ne se compte pas deux fois par mégarde.
                 onAdd={() =>
                   habit.target === 1 && habit.value >= 1 ? open(habit) : change(habit, 1)
@@ -132,7 +117,7 @@ export function NoHabits() {
         title="Ton jardin attend ses premières graines."
         illustration="jardin-fleurs"
         action={
-          <Link href="/suivi" className={buttonVariants()}>
+          <Link href="/suivi/habitudes/nouvelle" className={buttonVariants()}>
             Créer une habitude
           </Link>
         }

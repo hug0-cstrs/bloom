@@ -236,8 +236,8 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M4.1 · Domaine — `feat/habits`
 
-- [ ] 🧪 🔒 CRUD et archivage, formulaire (icône, couleur, objectif, unité, jours)
-- [ ] 🧪 Séries et taux de réussite : jours inactifs, journée en cours, objectif modifié
+- [x] 🧪 🔒 CRUD et archivage, formulaire (icône, couleur, objectif, unité, jours)
+- [x] 🧪 Séries et taux de réussite : jours inactifs, journée en cours, objectif modifié
 
 ### M4.2 · Mon suivi — `feat/tracking`
 

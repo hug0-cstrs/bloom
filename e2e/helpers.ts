@@ -25,3 +25,13 @@ export async function signIn(page: Page, path: string) {
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(path);
 }
+
+/** Next garde les pages quittées, cachées : on ne vise que le formulaire affiché. */
+export const form = (page: Page) => page.locator("form:visible");
+
+/** Le toast couvre le bas de l'écran ; survolé, il resterait affiché. */
+export async function waitForToast(page: Page, text: string) {
+  await expect(page.getByText(text)).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(page.getByText(text)).toBeHidden({ timeout: 10_000 });
+}

@@ -1,19 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, signIn } from "./helpers";
+import { expectAccessible, form, signIn, waitForToast } from "./helpers";
 
-/** Next garde les pages quittées, cachées : on ne vise que le formulaire affiché. */
-const form = (page: Page) => page.locator("form:visible");
 const stepTitles = (page: Page) =>
   form(page)
     .getByLabel(/^Étape \d+$/)
     .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
-
-/** Le toast couvre le bas de l'écran ; survolé, il resterait affiché. */
-async function waitForToast(page: Page, text: string) {
-  await expect(page.getByText(text)).toBeVisible();
-  await page.mouse.move(0, 0);
-  await expect(page.getByText(text)).toBeHidden({ timeout: 10_000 });
-}
 
 test("une routine naît d'un modèle, se range, se modifie et disparaît", async ({ page }) => {
   // Un nom propre à chaque essai : un essai interrompu ne gêne pas le suivant.

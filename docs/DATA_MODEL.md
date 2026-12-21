@@ -68,10 +68,13 @@ RLS : select et update sur sa propre ligne (pas d'insert ni de delete côté cli
 | days_of_week | `smallint[]`, vide = tous les jours |
 | position, archived_at | archivage plutôt que suppression |
 
+Au plus **50 habitudes actives** par compte (déclencheur `habits_enforce_limit`, erreur `54000`) ; les archivées ne comptent pas.
+
 | habit_logs | Notes |
 |---|---|
 | habit_id → habits, log_date | **unique (habit_id, log_date)** → upsert |
 | value | quantité du jour (0–10000) |
+| target | objectif en vigueur ce jour-là, rempli par la base à chaque saisie (déclencheur `habit_logs_set_target`) : changer l'objectif ne réécrit pas le passé |
 
 **Pour un « +1 »**, appelle `increment_habit(p_habit_id, p_date, p_delta)` : l'incrément est atomique, deux taps simultanés comptent pour deux.
 
