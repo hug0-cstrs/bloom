@@ -58,7 +58,7 @@ Chaque constat est rattaché au lot qui le corrige.
 - [x] 🔒 Supabase local : inscription ouverte, mot de passe de 6 caractères, changement sans ré-authentification → M0.3
 - [x] 🔒 Textes sans longueur maximale (notes, journal, corps des rappels), `journal_entries.mood` sans contrainte → M0.3
 - [x] `default current_date` (UTC) sur trois tables → M0.3
-- [ ] Le dispatch avance `next_fire_at` avant l'envoi et ignore l'erreur de lecture des abonnements : un rappel peut être perdu sans trace → M5.2
+- [x] Le dispatch avance `next_fire_at` avant l'envoi et ignore l'erreur de lecture des abonnements : un rappel peut être perdu sans trace → M5.2 (erreur journalisée et réponse 500 ; envois passagers retentés dans le passage)
 
 **Design et accessibilité** (contrastes calculés sur les tokens actuels)
 
@@ -259,10 +259,10 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M5.2 · Envoi fiable — `feat/push-delivery`
 
-- [ ] 🧪 Appareil partagé : l'abonnement push passe au compte connecté (`endpoint` est unique, l'upsert actuel échouerait)
-- [ ] 🧪 Erreurs journalisées, échecs temporaires retentés, abonnements expirés supprimés
-- [ ] 🧪 🔒 Contenu borné et sans donnée intime
-- [ ] 🔒 Notification de test : route authentifiée et limitée
+- [x] 🧪 Appareil partagé : l'abonnement push passe au compte connecté (`endpoint` est unique, l'upsert actuel échouerait)
+- [x] 🧪 Erreurs journalisées, échecs temporaires retentés, abonnements expirés supprimés
+- [x] 🧪 🔒 Contenu borné et sans donnée intime
+- [x] 🔒 Notification de test : route authentifiée et limitée
 
 ### M5.3 · Onboarding — `feat/onboarding`
 

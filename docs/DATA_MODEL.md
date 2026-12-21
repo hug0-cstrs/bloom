@@ -112,7 +112,9 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 | mood, entry_date, is_favorite | `mood` : mêmes valeurs que `daily_checkins` |
 
 ### `push_subscriptions`
-`endpoint` (unique), `p256dh`, `auth`, `user_agent`. Une ligne par appareil abonné.
+`endpoint` (unique), `p256dh`, `auth`, `user_agent`, `failure_count`, `last_success_at`. Une ligne par appareil abonné, 10 au plus par compte (les plus anciens laissent la place).
+- Écriture par `save_push_subscription()` (security definer, `auth.uid()`) : sur un appareil partagé, la ligne passe au compte connecté.
+- `record_push_results()` (serveur seulement) note succès et échecs, et retire un appareil après 20 échecs d'affilée et 7 jours sans succès. 404/410 : supprimé tout de suite.
 
 ### `reminders`
 | Colonne | Notes |

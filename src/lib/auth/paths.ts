@@ -12,6 +12,7 @@ const PUBLIC_PATHS = [
   "/offline",
   // Ces routes vérifient elles-mêmes l'auth et répondent 401, pas une redirection.
   "/api/push/subscribe",
+  "/api/push/test",
   "/api/reminders/dispatch",
 ];
 
