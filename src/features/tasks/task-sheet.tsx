@@ -43,14 +43,12 @@ export function TaskSheet({
           </div>
           <TaskForm draft={draft} onDone={() => onOpenChange(false)} />
           {draft.id && (
-            <Suspense fallback={<RemindersSkeleton />}>
-              <TaskReminders
-                key={draft.id}
-                id={draft.id}
-                date={draft.dueDate}
-                time={draft.dueTime ?? null}
-              />
-            </Suspense>
+            <TaskReminders
+              key={draft.id}
+              id={draft.id}
+              date={draft.dueDate}
+              time={draft.dueTime ?? null}
+            />
           )}
         </div>
       </DrawerContent>
@@ -206,19 +204,23 @@ function TaskReminders({
   date: string | null;
   time: string | null;
 }) {
+  // La promesse vit ici, au-dessus de la frontière Suspense : un composant qui se suspend
+  // avant d'être monté perd son état, et recréerait la requête en boucle.
   const [load] = useState(() => listReminders({ type: "task", id }));
   const [today] = useState(() => todayLocal(Intl.DateTimeFormat().resolvedOptions().timeZone));
   return (
     <div className="pt-2">
-      <RemindersField
-        source={{ type: "task", id }}
-        load={load}
-        defaults={{
-          kind: "once",
-          date: date && date >= today ? date : today,
-          time: time?.slice(0, 5) ?? "09:00",
-        }}
-      />
+      <Suspense fallback={<RemindersSkeleton />}>
+        <RemindersField
+          source={{ type: "task", id }}
+          load={load}
+          defaults={{
+            kind: "once",
+            date: date && date >= today ? date : today,
+            time: time?.slice(0, 5) ?? "09:00",
+          }}
+        />
+      </Suspense>
     </div>
   );
 }
