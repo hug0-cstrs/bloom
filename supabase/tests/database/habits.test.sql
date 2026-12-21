@@ -60,6 +60,18 @@ select lives_ok('update public.habits set name = ''renommée'' where name = ''h3
 select pg_temp.as_user('bbbbbbbb-0000-4000-8000-000000000002');
 select lives_ok('insert into public.habits (name) values (''la mienne'')', 'Bob n''est pas limité par Alice');
 
+-- Marqueur sport : une seule habitude active par compte, comme l'eau
+select pg_temp.as_user('aaaaaaaa-0000-4000-8000-000000000001');
+select lives_ok('update public.habits set metric = ''sport'' where name = ''h4''', 'une habitude devient celle du sport');
+select throws_ok('update public.habits set metric = ''sport'' where name = ''h5''', '23505', null,
+  'une deuxième habitude sport active est refusée');
+select throws_ok('update public.habits set metric = ''yoga'' where name = ''h5''', '23514', null,
+  'marqueur inconnu refusé');
+update public.habits set archived_at = now() where name = 'h4';
+select lives_ok('update public.habits set metric = ''sport'' where name = ''h5''', 'archivée, elle laisse la place');
+select pg_temp.as_user('bbbbbbbb-0000-4000-8000-000000000002');
+select lives_ok('update public.habits set metric = ''sport'' where name = ''la mienne''', 'chaque compte a la sienne');
+
 select throws_ok('select public.habits_enforce_limit()', '42501', null, 'fonction du déclencheur fermée');
 
 select * from finish();

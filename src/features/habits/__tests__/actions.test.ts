@@ -42,6 +42,7 @@ const HABIT: HabitInput = {
   target: 10,
   unit: " min ",
   days: [5, 1, 5],
+  sport: false,
 };
 const ROW = {
   name: "Lecture",
@@ -99,10 +100,13 @@ describe("saveHabit", () => {
   it("modifie seulement une habitude du compte", async () => {
     mocks.answers.push({ data: { id: ID }, error: null });
     expect((await saveHabit({ ...HABIT, id: ID })).ok).toBe(true);
-    expect(argsOf("update")).toEqual([[ROW]]);
-    expect(argsOf("eq")).toEqual([
-      ["id", ID],
-      ["user_id", "user-1"],
+    expect(mocks.queries[0]).toEqual([
+      { method: "from", args: ["habits"] },
+      { method: "update", args: [ROW] },
+      { method: "eq", args: ["id", ID] },
+      { method: "eq", args: ["user_id", "user-1"] },
+      { method: "select", args: ["id"] },
+      { method: "maybeSingle", args: [] },
     ]);
   });
 
@@ -118,6 +122,43 @@ describe("saveHabit", () => {
     mocks.claims.mockResolvedValue({ data: null });
     expect((await saveHabit(HABIT)).ok).toBe(false);
     expect(mocks.queries).toEqual([]);
+  });
+});
+
+describe("habitude du sport", () => {
+  it("prend la place de l'ancienne habitude sport, puis se marque", async () => {
+    mocks.answers.push(
+      { error: null },
+      { data: { position: 0 }, error: null },
+      { data: { id: ID }, error: null },
+    );
+    expect((await saveHabit({ ...HABIT, sport: true })).ok).toBe(true);
+    const [cleared, , inserted] = mocks.queries;
+    expect(cleared).toContainEqual({ method: "update", args: [{ metric: null }] });
+    expect(cleared).toContainEqual({ method: "eq", args: ["metric", "sport"] });
+    expect(cleared).toContainEqual({ method: "eq", args: ["user_id", "user-1"] });
+    expect(inserted).toContainEqual({
+      method: "insert",
+      args: [{ ...ROW, metric: "sport", user_id: "user-1", position: 1 }],
+    });
+  });
+
+  it("modifiée, elle ne retire le marqueur qu'aux autres", async () => {
+    mocks.answers.push({ error: null }, { data: { id: ID }, error: null });
+    expect((await saveHabit({ ...HABIT, id: ID, sport: true })).ok).toBe(true);
+    expect(mocks.queries[0]).toContainEqual({ method: "neq", args: ["id", ID] });
+  });
+
+  it("décochée, elle perd le marqueur sport sans toucher à l'eau", async () => {
+    mocks.answers.push({ data: { id: ID }, error: null }, { error: null });
+    expect((await saveHabit({ ...HABIT, id: ID })).ok).toBe(true);
+    expect(mocks.queries[1]).toEqual([
+      { method: "from", args: ["habits"] },
+      { method: "update", args: [{ metric: null }] },
+      { method: "eq", args: ["id", ID] },
+      { method: "eq", args: ["user_id", "user-1"] },
+      { method: "eq", args: ["metric", "sport"] },
+    ]);
   });
 });
 

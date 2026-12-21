@@ -1,5 +1,13 @@
 import { TZDate } from "@date-fns/tz";
-import { addDays, format, getISODay, startOfISOWeek } from "date-fns";
+import {
+  addDays,
+  addMonths,
+  endOfMonth,
+  format,
+  getISODay,
+  startOfISOWeek,
+  startOfMonth,
+} from "date-fns";
 import { fr } from "date-fns/locale/fr";
 
 /** Une journée dans le fuseau de l'utilisatrice, au format `YYYY-MM-DD`. */
@@ -54,6 +62,28 @@ export function weekDays(date: LocalDate): LocalDate[] {
   return Array.from({ length: 7 }, (_, index) => format(addDays(monday, index), ISO_DATE));
 }
 
+/** Tous les jours du mois de `date`, du 1er au dernier. */
+export function monthDays(date: LocalDate): LocalDate[] {
+  const first = startOfMonth(parseLocalDate(date));
+  const count = endOfMonth(first).getDate();
+  return Array.from({ length: count }, (_, index) => format(addDays(first, index), ISO_DATE));
+}
+
+/** Même jour, `amount` mois plus tard, ramené au dernier jour du mois si besoin. */
+export function addLocalMonths(date: LocalDate, amount: number): LocalDate {
+  return format(addMonths(parseLocalDate(date), amount), ISO_DATE);
+}
+
+/** Vrai pour une date `YYYY-MM-DD` qui existe. */
+export function isLocalDate(value: string): value is LocalDate {
+  try {
+    parseLocalDate(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Jour de la semaine : 1 = lundi, 7 = dimanche. */
 export function isoDow(date: LocalDate): number {
   return getISODay(parseLocalDate(date));
@@ -67,6 +97,11 @@ export function isActiveOn(daysOfWeek: number[], date: LocalDate): boolean {
 /** « mardi 14 avril », « vendredi 1er mai » */
 export function formatLongFr(date: LocalDate): string {
   return format(parseLocalDate(date), "EEEE do MMMM", { locale: fr });
+}
+
+/** « 14 avril », « 1er mai » */
+export function formatDayMonthFr(date: LocalDate): string {
+  return format(parseLocalDate(date), "do MMMM", { locale: fr });
 }
 
 /** « 14 avr. » */

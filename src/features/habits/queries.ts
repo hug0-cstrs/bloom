@@ -136,6 +136,7 @@ export async function getHabitInput(
     target: data.target_per_day,
     unit: data.unit ?? "",
     days: data.days_of_week,
+    sport: data.metric === "sport",
     archived: data.archived_at !== null,
     isWater: data.metric === "water",
   };

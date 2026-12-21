@@ -29,7 +29,7 @@ export async function EditHabit({ params }: Pick<PageProps<"/suivi/habitudes/[id
   const { id } = await params;
   const habit = await getHabitInput(id);
   if (!habit) notFound();
-  const { isWater, ...initial } = habit;
+  const { isWater } = habit;
   return (
     <>
       <EditorHeader
@@ -43,7 +43,7 @@ export async function EditHabit({ params }: Pick<PageProps<"/suivi/habitudes/[id
         }
       />
       {/* Next garde la page quittée : enregistrée ailleurs, l'habitude recrée son formulaire. */}
-      <HabitForm key={JSON.stringify(initial)} initial={initial} />
+      <HabitForm key={JSON.stringify(habit)} initial={habit} />
     </>
   );
 }
@@ -56,6 +56,7 @@ const BLANK: HabitFormInitial = {
   target: 1,
   unit: "",
   days: [],
+  sport: false,
 };
 
 export function NewHabit() {

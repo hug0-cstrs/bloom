@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { ActionResult } from "@/lib/actions";
 import { OFFLINE } from "@/lib/notify";
@@ -29,7 +30,7 @@ import {
 } from "./icons";
 import type { HabitInput } from "./schemas";
 
-export type HabitFormInitial = HabitInput & { archived?: boolean };
+export type HabitFormInitial = HabitInput & { archived?: boolean; isWater?: boolean };
 
 /** Un choix unique parmi des puces : toucher la puce active ne la retire pas. */
 const pick =
@@ -49,6 +50,7 @@ export function HabitForm({ initial }: { initial: HabitFormInitial }) {
   const [target, setTarget] = useState(String(initial.target));
   const [unit, setUnit] = useState(initial.unit ?? "");
   const [days, setDays] = useState(initial.days.map(String));
+  const [sport, setSport] = useState(initial.sport);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -59,6 +61,7 @@ export function HabitForm({ initial }: { initial: HabitFormInitial }) {
     setTarget(String(initial.target));
     setUnit(initial.unit ?? "");
     setDays(initial.days.map(String));
+    setSport(initial.sport);
   }
 
   /** Lance une action, puis revient à la liste avec un message. */
@@ -87,7 +90,16 @@ export function HabitForm({ initial }: { initial: HabitFormInitial }) {
         : "";
     setError(problem);
     if (problem) return;
-    const habit: HabitInput = { id, name, icon, color, target: goal, unit, days: days.map(Number) };
+    const habit: HabitInput = {
+      id,
+      name,
+      icon,
+      color,
+      target: goal,
+      unit,
+      days: days.map(Number),
+      sport,
+    };
     run(() => saveHabit(habit), id ? "Habitude enregistrée." : "Habitude créée.");
   }
 
@@ -174,6 +186,22 @@ export function HabitForm({ initial }: { initial: HabitFormInitial }) {
       </div>
 
       <DaysField id={`${fieldId}-days`} value={days} onChange={setDays} />
+
+      {!initial.isWater && (
+        <div className="space-y-1">
+          <label className="flex min-h-11 items-center justify-between gap-4 font-semibold">
+            Compte dans la carte Sport
+            <Switch
+              checked={sport}
+              onCheckedChange={setSport}
+              aria-describedby={`${fieldId}-sport`}
+            />
+          </label>
+          <p id={`${fieldId}-sport`} className="text-sm text-muted-foreground">
+            Chaque jour tenu devient une séance dans Mon suivi. Une seule habitude à la fois.
+          </p>
+        </div>
+      )}
 
       <p id={`${fieldId}-error`} role="alert" className="text-sm text-destructive empty:hidden">
         {error}
