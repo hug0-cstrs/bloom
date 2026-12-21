@@ -91,7 +91,7 @@ select is((select count(*) from public.routine_steps), 28::bigint, 'vingt-huit �
 select is(pg_temp.steps((select id from public.routines where name = 'Sport')),
   'Échauffement:10 Séance:- Étirements:10 Protéines / collation:- Note de ressenti:-', 'étapes du sport, avec durées');
 select is((select string_agg(name || '/' || target_per_day || '/' || coalesce(metric, '-') || '/' || days_of_week::text, ' ' order by position) from public.habits),
-  'Hydratation/8/water/{} Lecture/10/-/{} Méditation/1/-/{} Sport/1/-/{1,3,5}', 'quatre habitudes');
+  'Hydratation/8/water/{} Lecture/10/-/{} Méditation/1/-/{} Sport/1/sport/{1,3,5}', 'quatre habitudes, Sport marquée pour sa carte');
 select is(public.seed_defaults(), false, 'deuxième appel : rien de plus');
 select is((select count(*) from public.routines), 5::bigint, 'toujours cinq routines');
 delete from public.routines;

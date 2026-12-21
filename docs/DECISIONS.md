@@ -125,3 +125,9 @@
 - **Cycle de vie** : archiver garde l'historique et retire l'habitude de la journée ; une archivée se réactive ou se supprime pour de bon, après confirmation. Au plus 50 habitudes actives par compte, contrôlé par la base.
 - **Écran** : `/suivi` montre « Mes habitudes » dès M4.1 ; M4.2 y ajoute eau, sommeil, énergie, sport et les vues Jour, Semaine, Mois.
 
+### D29 — Mon suivi : périodes navigables, saisie sur le jour affiché · 2026-12
+- **Sport** : la carte Sport lit l'habitude marquée `metric = 'sport'`, une seule active par compte (même index unique que l'eau). Chaque jour tenu compte une séance ; les séances prévues sont les jours actifs de la période. Le modèle « Sport » est marqué à la création du compte ; la migration marque aussi celui des comptes existants. Le marqueur se pose dans le formulaire de l'habitude.
+- **Périodes** : Jour, Semaine (lundi à dimanche) ou Mois, dans l'adresse (`?vue=&jour=`), pour que le bouton retour et un rechargement gardent la vue. Flèches précédent/suivant ; l'avenir ne se consulte pas. La semaine en cours est la vue par défaut.
+- **Saisie** : en vue Jour, on note le jour affiché (eau, nuit, énergie), jusqu'à 366 jours en arrière ; en Semaine ou Mois en cours, l'eau se remplit pour aujourd'hui ; une période passée se lit seulement. Le serveur refuse les dates futures dans le fuseau de l'utilisatrice.
+- **Sommeil** : la nuit est notée sur le jour du réveil (`daily_checkins.sleep_minutes`), en heures et minutes.
+- **Graphiques** : SVG maison, sans dépendance, avec un résumé en texte pour les lecteurs d'écran.

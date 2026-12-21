@@ -23,8 +23,30 @@ const LIMIT = "Tu as déjà 50 habitudes actives. Archive celles qui ne te serve
 
 export const saveHabit = authedAction(
   SaveHabitSchema,
-  async ({ id, name, icon, color, target, unit, days }, { supabase, userId }): Promise<string> => {
-    const values = { name, icon, color, target_per_day: target, unit, days_of_week: days };
+  async (
+    { id, name, icon, color, target, unit, days, sport },
+    { supabase, userId },
+  ): Promise<string> => {
+    const values = {
+      name,
+      icon,
+      color,
+      target_per_day: target,
+      unit,
+      days_of_week: days,
+      ...(sport && { metric: "sport" }),
+    };
+    // Une seule habitude compte pour le sport : la nouvelle prend la place de l'ancienne.
+    if (sport) {
+      let previous = supabase
+        .from("habits")
+        .update({ metric: null })
+        .eq("user_id", userId)
+        .eq("metric", "sport");
+      if (id) previous = previous.neq("id", id);
+      const { error } = await previous;
+      if (error) throw error;
+    }
     if (id) {
       const { data, error } = await supabase
         .from("habits")
@@ -35,6 +57,15 @@ export const saveHabit = authedAction(
         .maybeSingle();
       if (error) throw error;
       if (!data) throw new ActionError(GONE);
+      if (!sport) {
+        const cleared = await supabase
+          .from("habits")
+          .update({ metric: null })
+          .eq("id", id)
+          .eq("user_id", userId)
+          .eq("metric", "sport");
+        if (cleared.error) throw cleared.error;
+      }
       refresh();
       return data.id;
     }

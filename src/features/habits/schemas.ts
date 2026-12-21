@@ -27,6 +27,8 @@ export const SaveHabitSchema = z.object({
     .array(z.int().min(1).max(7))
     .max(7)
     .transform((days) => [...new Set(days)].sort((a, b) => a - b)),
+  /** Compte dans la carte Sport de Mon suivi. */
+  sport: z.boolean(),
 });
 
 export const HabitIdSchema = z.object({ id: z.uuid() });

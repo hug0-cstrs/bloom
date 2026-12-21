@@ -2,16 +2,14 @@ import { cn } from "cn";
 import { ChevronRightIcon, PlusIcon, TrendingUpIcon } from "lucide-react";
 import Link from "next/link";
 import { BloomCard } from "@/components/bloom/card";
-import { EmptyState, ScreenHeader, SectionHeader } from "@/components/bloom/layout";
+import { EmptyState, SectionHeader } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MySpace } from "@/features/profile/my-space";
-import { getProfile } from "@/features/profile/queries";
-import { formatWeekdayFr, todayLocal } from "@/lib/dates";
+import { formatWeekdayFr } from "@/lib/dates";
 import { HabitIcon } from "./icons";
 import type { DayStatus } from "./logic";
-import { getHabitOverview, type ArchivedHabit, type HabitSummary } from "./queries";
+import type { ArchivedHabit, HabitSummary } from "./queries";
 
 const FOCUS =
   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
@@ -32,24 +30,17 @@ const STATUS_LABELS: Record<DayStatus, string> = {
 
 const days = (count: number) => `${count} jour${count > 1 ? "s" : ""}`;
 
-function TrackingHeader() {
-  return (
-    <ScreenHeader
-      title="Mon suivi"
-      subtitle="De petites attentions qui font fleurir"
-      action={<MySpace />}
-    />
-  );
-}
-
-export async function TrackingScreen() {
-  const { timeZone } = await getProfile();
-  const { active, archived } = await getHabitOverview(todayLocal(timeZone), timeZone);
-
+/** « Mes habitudes » : séries et 7 derniers jours, puis les archivées. */
+export function HabitsSection({
+  active,
+  archived,
+}: {
+  active: HabitSummary[];
+  archived: ArchivedHabit[];
+}) {
   return (
     <>
-      <TrackingHeader />
-      <section>
+      <section className="mt-10">
         <SectionHeader title="Mes habitudes" detail={active.length > 0 && "7 derniers jours"} />
         {active.length > 0 ? (
           <ul className="mt-4 grid gap-3 lg:grid-cols-2">
@@ -161,16 +152,13 @@ function Archived({ habits }: { habits: ArchivedHabit[] }) {
   );
 }
 
-export function TrackingSkeleton() {
+export function HabitsSkeleton() {
   return (
-    <>
-      <TrackingHeader />
-      <SkeletonGroup className="space-y-3">
-        <Skeleton className="h-6 w-40" />
-        {[0, 1, 2].map((card) => (
-          <Skeleton key={card} className="h-28 rounded-3xl" />
-        ))}
-      </SkeletonGroup>
-    </>
+    <SkeletonGroup className="mt-10 space-y-3">
+      <Skeleton className="h-6 w-40" />
+      {[0, 1, 2].map((card) => (
+        <Skeleton key={card} className="h-28 rounded-3xl" />
+      ))}
+    </SkeletonGroup>
   );
 }

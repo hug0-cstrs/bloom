@@ -62,7 +62,7 @@ RLS : select et update sur sa propre ligne (pas d'insert ni de delete côté cli
 | habits | Notes |
 |---|---|
 | name (1–80), icon, color | `color` = nom de token (`sky`, `gold`…), jamais un hex |
-| metric | `water` ou null : repère l'habitude d'hydratation (une seule active par compte) |
+| metric | `water`, `sport` ou null : repère l'habitude de la carte Hydratation ou Sport de « Mon suivi » (une seule active de chaque par compte) |
 | target_per_day | ≥ 1 |
 | unit | « verres », « min »… |
 | days_of_week | `smallint[]`, vide = tous les jours |

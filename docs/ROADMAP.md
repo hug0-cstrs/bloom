@@ -241,9 +241,10 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M4.2 · Mon suivi — `feat/tracking`
 
-- [ ] Hydratation (carafe), Sommeil, Énergie ; carte Sport alimentée par l'habitude en V1
-- [ ] Vues Jour, Semaine et Mois, constellation de série
-- [ ] Graphiques SVG maison avec résumé textuel
+- [x] Hydratation (carafe), Sommeil, Énergie ; carte Sport alimentée par l'habitude en V1 (marqueur `metric = 'sport'`)
+- [x] Vues Jour, Semaine et Mois, avec flèches précédent/suivant, constellation de série
+- [x] Graphiques SVG maison avec résumé textuel
+- [x] 🧪 Calculs des périodes et résumés, actions sommeil/énergie (dates refusées), cartes, parcours e2e + axe
 
 **Définition de terminé** : les chiffres affichés correspondent aux données de démo, vérifiés par les tests.
 

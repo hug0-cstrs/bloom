@@ -43,8 +43,8 @@ begin
   values (uid, 'Lecture', 'book-open', 'lavender', 10, 'min', 1) returning id into reading;
   insert into public.habits (user_id, name, icon, color, position)
   values (uid, 'Méditation', 'sparkles', 'orchid', 2) returning id into meditate;
-  insert into public.habits (user_id, name, icon, color, days_of_week, position)
-  values (uid, 'Sport', 'dumbbell', 'gold', '{1,3,5}', 3) returning id into sport;
+  insert into public.habits (user_id, name, icon, color, metric, days_of_week, position)
+  values (uid, 'Sport', 'dumbbell', 'gold', 'sport', '{1,3,5}', 3) returning id into sport;
 
   -- Six jours passés variés, et aujourd'hui commencé
   insert into public.habit_logs (user_id, habit_id, log_date, value)
