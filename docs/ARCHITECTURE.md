@@ -189,7 +189,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 ## 9. Notifications push
 
 ```
-[Onboarding, app installée]  tap « Activer mes rappels »
+[Onboarding, app installée]  « Rappels doux » (features/onboarding) → tap « Activer mes rappels »
    → enablePushNotifications()  (lib/push/client.ts)
    → Notification.requestPermission() → pushManager.subscribe(VAPID)
    → POST /api/push/subscribe → rpc save_push_subscription() (transfert sur appareil partagé)
@@ -207,7 +207,9 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 [iPhone]  sw.js « push » → showNotification → tap → « notificationclick » → ouvre l'URL
 ```
 
-- `getPushSupport()` renvoie `needs-install` sur iOS hors mode installé : on affiche alors l'onboarding d'installation, jamais un bouton qui ne marcherait pas.
+- `getPushSupport()` renvoie `needs-install` sur iOS hors mode installé : on affiche alors l'onboarding d'installation (`InstallGuide`, dans la mise en page racine), jamais un bouton qui ne marcherait pas.
+- `enablePushNotifications()` renvoie `enabled`, `denied`, `unsupported` ou `failed`, et doit être le **premier** `await` du clic. `getPushState()` lit l'état sans rien demander.
+- Les marqueurs d'onboarding (`bloom:*`) vivent dans le `localStorage` de l'appareil ; `clearLocalData()` les efface à la déconnexion.
 - **Adresses autorisées** : `lib/push/endpoint.ts` n'accepte que les services d'Apple, Google, Mozilla et Microsoft, à l'abonnement et à l'envoi. `sw.js` n'ouvre que des pages de Bloom.
 - Le contenu d'une notification ne contient **jamais** de donnée intime (pas d'extrait de journal).
 - En dev, le push fonctionne sur Chrome desktop via `localhost`. Le test sur iPhone se fait sur l'URL de preview Vercel (HTTPS).

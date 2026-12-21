@@ -109,8 +109,11 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     await expectAccessible(page);
     await page.getByRole("button", { name: "Supprimer" }).click();
     await expect(edit).toBeHidden();
+    // Recharger seulement une fois la tâche rétablie côté serveur (`restoreTask`), sinon la course est perdue.
+    const restored = page.waitForResponse((res) => res.request().method() === "POST");
     await page.getByRole("button", { name: "Annuler" }).click();
     await expect(edit).toBeVisible();
+    await restored;
     await page.reload();
     await expect(edit).toBeVisible();
   });

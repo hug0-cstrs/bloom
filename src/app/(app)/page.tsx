@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { Suspense } from "react";
 import { MoodCard, MoodCardSkeleton } from "@/features/checkins/mood-card";
 import { MoonCard, MoonCardSkeleton } from "@/features/moon/moon-card";
+import { RemindersCard } from "@/features/onboarding/reminders-card";
 import { DayPlan, DayPlanSkeleton } from "@/features/planning/day-plan";
 import { DayCards, DayCardsSkeleton } from "@/features/today/day-cards";
 import { TodayHeader, TodayHeaderSkeleton } from "@/features/today/header";
@@ -36,6 +37,9 @@ export default function TodayPage() {
             <Suspense fallback={<DayCardsSkeleton />}>
               <DayCards />
             </Suspense>
+            <div className={cn(CELL, "empty:hidden lg:col-span-12")}>
+              <RemindersCard />
+            </div>
           </div>
           <div className="hidden lg:block">
             <Suspense fallback={<DayPlanSkeleton />}>

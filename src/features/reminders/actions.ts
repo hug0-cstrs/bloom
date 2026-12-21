@@ -3,6 +3,9 @@
 import { refresh } from "next/cache";
 import { ActionError, authedAction, type ActionContext } from "@/lib/actions";
 import {
+  formatClock,
+  formatDays,
+  formatEvery,
   isPast,
   notificationTitle,
   reminderUrl,
@@ -12,11 +15,16 @@ import {
 } from "./logic";
 import {
   ListRemindersSchema,
+  NoInputSchema,
   ReminderIdSchema,
   SaveReminderSchema,
+  StarterChoiceSchema,
   ToggleReminderSchema,
   type Reminder,
   type ReminderSource,
+  type Schedule,
+  type StarterKey,
+  type StarterReminder,
 } from "./schemas";
 
 const GONE = "Ce rappel n'existe plus.";
@@ -172,5 +180,101 @@ export const deleteReminder = authedAction(
     const { error } = await supabase.from("reminders").delete().eq("id", id).eq("user_id", userId);
     if (error) throw error;
     refresh();
+  },
+);
+
+type Starter = StarterReminder & { source: ReminderSource; schedule: Schedule };
+
+/**
+ * Les rappels de départ possibles : la première routine du matin et l'habitude de l'eau,
+ * relues côté serveur. Un objet qui a déjà un rappel n'est pas reproposé.
+ */
+async function starters({ supabase, userId }: ActionContext): Promise<Starter[]> {
+  const [routine, water] = await Promise.all([
+    supabase
+      .from("routines")
+      .select("id, name, scheduled_time, days_of_week")
+      .eq("user_id", userId)
+      .eq("moment", "matin")
+      .order("position")
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("habits")
+      .select("id, name, target_per_day, unit, days_of_week")
+      .eq("user_id", userId)
+      .eq("metric", "water")
+      .is("archived_at", null)
+      .maybeSingle(),
+  ]);
+  if (routine.error) throw routine.error;
+  if (water.error) throw water.error;
+
+  const found: Starter[] = [];
+  if (routine.data) {
+    const time = routine.data.scheduled_time?.slice(0, 5) ?? "07:30";
+    const days = routine.data.days_of_week;
+    found.push({
+      key: "morning",
+      name: routine.data.name,
+      detail: `${formatClock(time)} · ${formatDays(days)}`,
+      source: { type: "routine", id: routine.data.id },
+      schedule: { kind: "recurring", time, days },
+    });
+  }
+  if (water.data) {
+    const days = water.data.days_of_week;
+    found.push({
+      key: "water",
+      name: water.data.name,
+      detail: `Toutes les ${formatEvery(120)} · ${water.data.target_per_day} ${water.data.unit}`,
+      source: { type: "habit", id: water.data.id },
+      schedule: { kind: "interval", every: 120, start: "09:00", end: "19:00", days },
+    });
+  }
+  if (found.length === 0) return found;
+
+  const { data: linked, error } = await supabase
+    .from("reminders")
+    .select("source_id")
+    .eq("user_id", userId)
+    .in(
+      "source_id",
+      found.map((starter) => starter.source.id),
+    );
+  if (error) throw error;
+  const taken = new Set(linked.map((row) => row.source_id));
+  return found.filter((starter) => !taken.has(starter.source.id));
+}
+
+export const listStarterReminders = authedAction(
+  NoInputSchema,
+  async (_input, context): Promise<StarterReminder[]> =>
+    (await starters(context)).map(({ key, name, detail }) => ({ key, name, detail })),
+);
+
+/** Crée les rappels de départ choisis. Rejouer ne crée pas de doublon. */
+export const createStarterReminders = authedAction(
+  StarterChoiceSchema,
+  async ({ keys }, context): Promise<StarterKey[]> => {
+    const wanted = new Set(keys);
+    const chosen = (await starters(context)).filter((starter) => wanted.has(starter.key));
+    if (chosen.length === 0) return [];
+    const timeZone = await timeZoneOf(context);
+    const { error } = await context.supabase.from("reminders").insert(
+      chosen.map(({ name, source, schedule }) => ({
+        ...scheduleColumns(schedule, timeZone),
+        timezone: timeZone,
+        user_id: context.userId,
+        title: notificationTitle(name),
+        body: SOURCE_BODIES[source.type],
+        url: reminderUrl(source),
+        source_type: source.type,
+        source_id: source.id,
+      })),
+    );
+    if (error) explain(error);
+    refresh();
+    return chosen.map((starter) => starter.key);
   },
 );

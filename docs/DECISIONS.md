@@ -144,3 +144,10 @@
 - **Appareils morts** : 404/410 supprimés tout de suite ; sinon retirés après 20 échecs d'affilée et 7 jours sans succès. L'app recrée l'abonnement à la prochaine activation.
 - **Contenu** : borné côté serveur (titre 30, corps 80, lien interne ou accueil), quelle que soit la ligne en base. Les journaux ne gardent que le nom, le code et le statut d'une erreur.
 - **Test** : `POST /api/push/test`, authentifiée, 5 par quart d'heure et par compte, texte fixe de `docs/CONTENT.md`. Son bouton arrive avec l'onboarding (M5.3) et Paramètres (M6).
+
+### D32 — Onboarding : installation par appareil, rappels de départ · 2026-12
+- **Installation** : sur iPhone hors app installée, `InstallGuide` montre 3 étapes adaptées au navigateur (Safari 26 cache Partager sous « ⋯ » ; sa version se lit dans `Version/`, car iOS y est figé à 18_x). « Passer » le cache 3 jours. Jamais sur les pages ouvertes depuis un e-mail (nouveau mot de passe, confirmation) ni sur ordinateur.
+- **Rappels doux** : dans l'app installée seulement, à la première ouverture, puis depuis une carte fermable sur Aujourd'hui tant que les rappels ne sont pas actifs sur l'appareil. La permission est demandée en premier dans le clic. Un refus montre le chemin des Réglages ; rien n'est créé.
+- **Rappels de départ** : interrupteurs activés par défaut pour la première routine du matin (à son heure, sinon 7 h 30) et l'eau (toutes les 2 h, 9 h–19 h). Relus et créés côté serveur ; un objet qui a déjà un rappel n'est pas reproposé. La pleine lune n'est pas proposée (V3).
+- **Stockage** : marqueurs par appareil dans `localStorage` (la permission push est par appareil), aucune colonne en base ; effacés à la déconnexion.
+- **Essai** : « Envoyer un essai » après l'activation, via `POST /api/push/test` (D31).

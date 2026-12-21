@@ -45,9 +45,20 @@ export const ReminderIdSchema = z.object({ id: z.uuid() });
 export const ToggleReminderSchema = z.object({ id: z.uuid(), enabled: z.boolean() });
 export const ListRemindersSchema = source;
 
+/** Rappels proposés à l'onboarding : routine du matin et eau (D32). */
+export const STARTER_KEYS = ["morning", "water"] as const;
+export type StarterKey = (typeof STARTER_KEYS)[number];
+export const StarterChoiceSchema = z.object({
+  keys: z.array(z.enum(STARTER_KEYS)).max(STARTER_KEYS.length),
+});
+export const NoInputSchema = z.object({});
+
 export type Schedule = z.output<typeof ScheduleSchema>;
 export type ReminderSource = z.output<typeof source>;
 export type SaveReminderInput = z.input<typeof SaveReminderSchema>;
 
 /** Un rappel tel que l'écran le montre. */
 export type Reminder = { id: string; title: string; enabled: boolean; schedule: Schedule };
+
+/** Un rappel de départ tel que l'onboarding le propose. */
+export type StarterReminder = { key: StarterKey; name: string; detail: string };
