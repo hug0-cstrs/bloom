@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version 3 du 21 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 4 du 21 décembre 2026</p>
         </>
       }
     >
@@ -88,20 +88,22 @@ export default function PrivacyPage() {
         <Section title="Ta sécurité">
           <p>
             Pour protéger ton compte, Supabase garde un journal technique des connexions, avec leur
-            date et l&apos;adresse IP utilisée. Bloom compte aussi les essais de connexion pendant
-            quelques minutes, pour freiner les tentatives répétées, sans les enregistrer.
+            date et l&apos;adresse IP utilisée, pendant une durée limitée. Bloom compte aussi les
+            essais de connexion pendant quelques minutes, pour freiner les tentatives répétées, sans
+            les enregistrer.
           </p>
           <p>
-            Changer de mot de passe ou d&apos;adresse demande ton mot de passe actuel. Un nouveau
-            mot de passe déconnecte tes autres appareils, et une nouvelle adresse doit être
-            confirmée depuis l&apos;ancienne et depuis la nouvelle.
+            Changer de mot de passe ou d&apos;adresse, ou supprimer ton compte, demande ton mot de
+            passe actuel. Un nouveau mot de passe déconnecte tes autres appareils, et une nouvelle
+            adresse doit être confirmée depuis l&apos;ancienne et depuis la nouvelle.
           </p>
         </Section>
         <Section title="Combien de temps">
           <p>
-            Tes données restent tant que ton compte existe. Quand il est supprimé, elles sont
-            effacées avec lui. Un appareil qui ne reçoit plus les notifications depuis longtemps est
-            retiré de lui-même.
+            Tes données restent tant que ton compte existe. Quand tu le supprimes, elles sont
+            effacées avec lui, tout de suite et sans retour possible. Seul le journal des connexions
+            de Supabase garde encore quelque temps les dates et adresses IP déjà notées. Un appareil
+            qui ne reçoit plus les notifications depuis longtemps est retiré de lui-même.
           </p>
         </Section>
         <Section title="Les cookies">
@@ -114,10 +116,12 @@ export default function PrivacyPage() {
         </Section>
         <Section title="Tes droits">
           <p>
-            Tu peux corriger ton prénom, ton adresse e-mail et tes réglages à tout moment depuis ton
-            profil. Tu peux aussi demander à consulter, récupérer ou supprimer tes données, et
-            t&apos;opposer à leur utilisation, en écrivant à la personne qui t&apos;a invitée. Si la
-            réponse ne te convient pas, tu peux saisir la CNIL sur cnil.fr.
+            Depuis ton profil, tu peux à tout moment corriger ton prénom, ton adresse e-mail et tes
+            réglages, récupérer toutes tes données dans un fichier (« Exporter mes données »), et
+            supprimer ton compte avec tout ce qu&apos;il contient (« Supprimer mon compte »). Pour
+            toute autre demande, ou pour t&apos;opposer à l&apos;utilisation de tes données, écris à
+            la personne qui t&apos;a invitée. Si la réponse ne te convient pas, tu peux saisir la
+            CNIL sur cnil.fr.
           </p>
         </Section>
       </BloomCard>

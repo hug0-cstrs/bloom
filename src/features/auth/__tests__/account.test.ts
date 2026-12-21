@@ -59,7 +59,10 @@ beforeEach(() => {
   mocks.server.updateUser.mockResolvedValue({ data: {}, error: null });
   mocks.server.signOut.mockResolvedValue({ error: null });
   mocks.server.setSession.mockResolvedValue({ data: {}, error: null });
-  mocks.fresh.signInWithPassword.mockResolvedValue({ data: { session: SESSION }, error: null });
+  mocks.fresh.signInWithPassword.mockResolvedValue({
+    data: { session: SESSION, user: { id: userId } },
+    error: null,
+  });
   mocks.fresh.updateUser.mockResolvedValue({ data: {}, error: null });
   mocks.fresh.signOut.mockResolvedValue({ error: null });
 });
@@ -76,6 +79,18 @@ describe("ChangePasswordSchema", () => {
 });
 
 describe("changePassword", () => {
+  it("refuse si la session jetable n'est pas celle du même compte", async () => {
+    mocks.fresh.signInWithPassword.mockResolvedValue({
+      data: { session: SESSION, user: { id: "quelqu-un-d-autre" } },
+      error: null,
+    });
+    await expect(changePassword({}, passwordForm())).resolves.toEqual({
+      error: "Ta session a expiré, reconnecte-toi.",
+    });
+    expect(mocks.fresh.updateUser).not.toHaveBeenCalled();
+    expect(mocks.fresh.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
   it("revérifie le mot de passe sur une session jetable, sans cookies", async () => {
     await expect(changePassword({}, passwordForm())).resolves.toEqual({ done: true });
 

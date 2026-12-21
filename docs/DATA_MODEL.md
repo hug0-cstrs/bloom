@@ -132,6 +132,7 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 Fonctions :
 - `next_occurrence(time, days, tz, after)` : prochaine occurrence dans le fuseau.
 - `reminders_compute_next()` (trigger) : recalcule `next_fire_at` quand la planification change.
+- `reminders_drop_with_source()` (trigger, security definer) : efface les rappels liés quand leur routine, habitude ou tâche est supprimée, même compte seulement. Droits du propriétaire, car la suppression du compte passe par le rôle de Supabase Auth (D34).
 - `claim_due_reminders(limit)` (`service_role` seulement) : réserve les rappels dus (`for update skip locked`) et avance `next_fire_at`.
 
 - `next_interval_occurrence(every, start, end, days, tz, after)` et `reminder_next(…)` : échéance de chaque type, en heure locale.

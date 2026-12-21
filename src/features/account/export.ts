@@ -1,0 +1,120 @@
+import "server-only";
+import type { LocalDate } from "@/lib/dates";
+import type { createClient } from "@/lib/supabase/server";
+
+type Server = Awaited<ReturnType<typeof createClient>>;
+
+/** Le plafond de lignes de l'API (`max_rows`) : au-delà, on lit page par page. */
+export const PAGE_SIZE = 1000;
+
+/**
+ * Colonnes exportées par table. Jamais `user_id` (c'est toujours le compte qui
+ * exporte) ni l'adresse et les clés d'un appareil de notification : elles
+ * permettent d'écrire sur l'appareil et ne disent rien à la personne.
+ */
+export const EXPORTED = {
+  tasks:
+    "id, title, notes, due_date, due_time, is_priority, completed_at, position, created_at, updated_at",
+  habits:
+    "id, name, icon, color, target_per_day, unit, days_of_week, metric, position, archived_at, created_at",
+  habit_logs: "id, habit_id, log_date, value, target, created_at",
+  routines: "id, name, moment, icon, scheduled_time, days_of_week, position, created_at",
+  routine_steps: "id, routine_id, title, description, duration_minutes, position",
+  routine_completions: "id, routine_id, completed_on, steps_done",
+  daily_checkins: "id, checkin_date, mood, energy, sleep_minutes, updated_at",
+  journal_entries:
+    "id, entry_type, entry_date, title, content, mood, is_favorite, created_at, updated_at",
+  reminders:
+    "id, title, body, kind, fire_at, time_of_day, days_of_week, interval_minutes, window_start, window_end, timezone, enabled, source_type, source_id, next_fire_at, last_sent_at, created_at",
+  push_subscriptions: "user_agent, created_at, last_success_at",
+} as const;
+
+export type ExportedTable = keyof typeof EXPORTED;
+type Row = Record<string, unknown>;
+
+/** Lit toutes les lignes du compte (RLS), dans un ordre stable, page par page. */
+async function readAll(supabase: Server, table: ExportedTable): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from(table)
+      .select(EXPORTED[table])
+      .order("id")
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = data as unknown as Row[];
+    rows.push(...page);
+    if (page.length < PAGE_SIZE) return rows;
+  }
+}
+
+export type BloomExport = {
+  format: "bloom-export";
+  version: 1;
+  exportedAt: string;
+  account: { email: string };
+  profile: Row | null;
+  tasks: Row[];
+  habits: Row[];
+  habitLogs: Row[];
+  routines: Row[];
+  routineSteps: Row[];
+  routineCompletions: Row[];
+  dailyCheckins: Row[];
+  journalEntries: Row[];
+  reminders: Row[];
+  notificationDevices: Row[];
+};
+
+/** Tout ce que Bloom garde du compte connecté, lu avec ses propres droits. */
+export async function buildExport(
+  supabase: Server,
+  account: { email: string },
+  now: Date = new Date(),
+): Promise<BloomExport> {
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select(
+      "display_name, theme, timezone, birth_date, city, city_lat, city_lon, created_at, updated_at",
+    )
+    .maybeSingle();
+  if (error) throw error;
+
+  const [
+    tasks,
+    habits,
+    habitLogs,
+    routines,
+    routineSteps,
+    routineCompletions,
+    dailyCheckins,
+    journalEntries,
+    reminders,
+    notificationDevices,
+  ] = await Promise.all(
+    (Object.keys(EXPORTED) as ExportedTable[]).map((table) => readAll(supabase, table)),
+  );
+
+  return {
+    format: "bloom-export",
+    version: 1,
+    exportedAt: now.toISOString(),
+    account: { email: account.email },
+    profile,
+    tasks,
+    habits,
+    habitLogs,
+    routines,
+    routineSteps,
+    routineCompletions,
+    dailyCheckins,
+    journalEntries,
+    reminders,
+    notificationDevices,
+  };
+}
+
+/** `bloom-export-2026-12-21.json`, à la date locale de la personne. */
+export function exportFileName(today: LocalDate): string {
+  return `bloom-export-${today}.json`;
+}

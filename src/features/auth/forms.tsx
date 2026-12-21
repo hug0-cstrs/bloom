@@ -9,6 +9,7 @@ import {
   LockIcon,
   MailCheckIcon,
   MailIcon,
+  PenLineIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
@@ -40,6 +41,7 @@ import {
   signIn,
   signUp,
 } from "./actions";
+import { deleteAccount } from "@/features/account/actions";
 import { changeEmail, changePassword } from "./account-actions";
 import {
   MESSAGES,
@@ -48,6 +50,7 @@ import {
   STRENGTH_LABELS,
   type FormState,
 } from "./logic";
+import { DELETE_WORD } from "./schemas";
 import { Medallion } from "./screen";
 
 /* ------------------------------------------------------------------ Socle */
@@ -123,7 +126,15 @@ const noSubscription = () => () => {};
  * Inactif tant que la page n'est pas prête : envoyé trop tôt, le formulaire rechargerait
  * la page et viderait les champs, sans explication.
  */
-function SubmitButton({ pending, children }: { pending: boolean; children: ReactNode }) {
+function SubmitButton({
+  pending,
+  variant,
+  children,
+}: {
+  pending: boolean;
+  variant?: "destructive";
+  children: ReactNode;
+}) {
   const ready = useSyncExternalStore(
     noSubscription,
     () => true,
@@ -133,6 +144,7 @@ function SubmitButton({ pending, children }: { pending: boolean; children: React
     <Button
       type="submit"
       size="lg"
+      variant={variant}
       disabled={!ready}
       aria-disabled={pending}
       className="w-full disabled:opacity-70 aria-disabled:opacity-70"
@@ -668,6 +680,38 @@ export function ChangeEmailForm() {
       />
       <FormError>{state.error}</FormError>
       <SubmitButton pending={pending}>Changer d&apos;adresse</SubmitButton>
+    </AuthForm>
+  );
+}
+
+export function DeleteAccountForm() {
+  // En cas de réussite, l'action redirige vers /au-revoir, qui vide l'appareil.
+  const { state, pending, onSubmit } = useAuthForm(deleteAccount);
+
+  return (
+    <AuthForm state={state} onSubmit={onSubmit}>
+      <PasswordField
+        label="Mot de passe"
+        name="password"
+        autoComplete="current-password"
+        hint="Pour confirmer que c'est bien toi."
+        error={state.fieldErrors?.password}
+      />
+      <Field
+        label={`Écris ${DELETE_WORD} pour confirmer`}
+        icon={PenLineIcon}
+        error={state.fieldErrors?.confirmation}
+        name="confirmation"
+        autoComplete="off"
+        autoCapitalize="characters"
+        autoCorrect="off"
+        spellCheck={false}
+        enterKeyHint="done"
+      />
+      <FormError>{state.error}</FormError>
+      <SubmitButton pending={pending} variant="destructive">
+        Supprimer définitivement
+      </SubmitButton>
     </AuthForm>
   );
 }

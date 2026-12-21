@@ -282,8 +282,8 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M6.2 · Droits sur les données — `feat/data-rights`
 
-- [ ] 🧪 🔒 Export JSON complet (avancé de la V2 à la V1 : seule copie dont l'utilisatrice dispose)
-- [ ] 🧪 🔒 Suppression du compte : mot de passe revérifié, mot de confirmation, seul usage admin autorisé hors tâches système
+- [x] 🧪 🔒 Export JSON complet (avancé de la V2 à la V1 : seule copie dont l'utilisatrice dispose)
+- [x] 🧪 🔒 Suppression du compte : mot de passe revérifié, mot de confirmation, seul usage admin autorisé hors tâches système
 
 **Définition de terminé** : tous les réglages affichés fonctionnent, export et suppression testés.
 

@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import {
   ClockIcon,
+  DownloadIcon,
   LockIcon,
   MailIcon,
   MapPinIcon,
@@ -22,6 +23,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerTitle,
@@ -29,7 +31,8 @@ import {
 } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ChangeEmailForm, ChangePasswordForm } from "@/features/auth/forms";
+import { ExportPanel } from "@/features/account/export-panel";
+import { ChangeEmailForm, ChangePasswordForm, DeleteAccountForm } from "@/features/auth/forms";
 import { reopenInstallGuide, subscribe } from "@/features/onboarding/store";
 import { CitySheet } from "@/features/weather/city-sheet";
 import { isTimeZone, timeZoneNames } from "@/lib/dates";
@@ -335,5 +338,65 @@ export function InstallRow() {
         <RowContent icon={SmartphoneIcon} label="Installer Bloom sur l'écran d'accueil" />
       </button>
     </li>
+  );
+}
+
+/* ------------------------------------------------------------------ Mes données */
+
+export function ExportSheet() {
+  return (
+    <SettingsSheet
+      row={{
+        icon: DownloadIcon,
+        label: "Exporter mes données",
+        detail: "Un fichier avec tout ton contenu",
+      }}
+      title="Exporter mes données"
+      description="Un fichier JSON avec tout ce que tu as confié à Bloom : routines, habitudes, journal, suivi et rappels. Garde-le où tu veux."
+    >
+      {() => <ExportPanel />}
+    </SettingsSheet>
+  );
+}
+
+/** Lien discret sous la déconnexion : ce geste ne doit pas se faire par mégarde. */
+export function DeleteAccountSheet() {
+  return (
+    <Drawer showSwipeHandle>
+      <DrawerTrigger
+        render={
+          <Button
+            variant="ghost"
+            className="mx-auto flex h-11 text-sm font-normal text-muted-foreground hover:text-destructive"
+          />
+        }
+      >
+        Supprimer mon compte
+      </DrawerTrigger>
+      <DrawerContent className="mx-auto max-w-md data-[swipe-direction=down]:rounded-t-4xl">
+        <div className="max-h-[85dvh] space-y-6 overflow-y-auto overscroll-contain px-6 pt-6 pb-safe-6">
+          <div className="space-y-2">
+            <DrawerTitle>Supprimer ton compte ?</DrawerTitle>
+            <DrawerDescription>
+              Tout ce que tu as confié à Bloom sera effacé pour toujours : routines, habitudes,
+              journal, suivi, rappels. Il n&apos;y aura pas de retour possible.
+            </DrawerDescription>
+          </div>
+          <section
+            aria-labelledby="delete-export"
+            className="space-y-3 rounded-3xl bg-muted/60 p-4"
+          >
+            <h3 id="delete-export" className="text-sm font-medium">
+              Avant de partir, garde une copie
+            </h3>
+            <ExportPanel />
+          </section>
+          <DeleteAccountForm />
+          <DrawerClose render={<Button variant="ghost" size="lg" className="w-full" />}>
+            Garder mon compte
+          </DrawerClose>
+        </div>
+      </DrawerContent>
+    </Drawer>
   );
 }
