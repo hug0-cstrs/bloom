@@ -9,6 +9,7 @@ import {
   toLocalTime,
   type LocalDate,
 } from "@/lib/dates";
+import { formatClock, formatEvery } from "@/features/reminders/logic";
 import { sortPlan, taskItem, type PlanItem } from "./logic";
 
 /** Tâches, routines et rappels des journées demandées, qui se suivent. */
@@ -41,11 +42,15 @@ export async function getPlan(
       .order("created_at"),
     supabase
       .from("reminders")
-      .select("id, title, kind, fire_at, time_of_day, days_of_week")
+      .select(
+        "id, title, kind, fire_at, time_of_day, days_of_week, interval_minutes, window_start, window_end",
+      )
       .eq("user_id", userId)
       .eq("enabled", true)
+      // Un rappel lié double déjà sa routine ou sa tâche dans la journée.
+      .is("source_id", null)
       .or(
-        `kind.eq.recurring,and(fire_at.gte.${atLocalHour(first, 0, timeZone).toISOString()},fire_at.lt.${atLocalHour(addLocalDays(last, 1), 0, timeZone).toISOString()})`,
+        `kind.in.(recurring,interval),and(fire_at.gte.${atLocalHour(first, 0, timeZone).toISOString()},fire_at.lt.${atLocalHour(addLocalDays(last, 1), 0, timeZone).toISOString()})`,
       )
       .order("created_at"),
   ]);
@@ -82,8 +87,16 @@ export async function getPlan(
           id: reminder.id,
           kind: "reminder",
           title: reminder.title,
-          detail: "Rappel",
-          time: kind === "once" && fire_at ? toLocalTime(fire_at, timeZone) : reminder.time_of_day,
+          detail:
+            kind === "interval" && reminder.interval_minutes && reminder.window_end
+              ? `Rappel · toutes les ${formatEvery(reminder.interval_minutes)} jusqu'à ${formatClock(reminder.window_end)}`
+              : "Rappel",
+          time:
+            kind === "once" && fire_at
+              ? toLocalTime(fire_at, timeZone)
+              : kind === "interval"
+                ? reminder.window_start
+                : reminder.time_of_day,
           done: false,
         },
       ];

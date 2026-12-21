@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getCronSecret } from "@/lib/env.server";
 import { logError } from "@/lib/log";
 import { sendPush } from "@/lib/push/server";
+import { notificationTitle } from "@/features/reminders/logic";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest();
@@ -32,12 +33,27 @@ export async function POST(request: Request) {
     .select("id, user_id, endpoint, p256dh, auth")
     .in("user_id", userIds);
 
+  // Un rappel lié porte le nom actuel de son objet, même renommé depuis.
+  const linked = (type: "routine" | "habit" | "task") =>
+    reminders.flatMap((r) => (r.source_type === type && r.source_id ? [r.source_id] : []));
+  const [routines, habits, tasks] = await Promise.all([
+    supabase.from("routines").select("id, name").in("id", linked("routine")),
+    supabase.from("habits").select("id, name").in("id", linked("habit")),
+    supabase.from("tasks").select("id, name:title").in("id", linked("task")),
+  ]);
+  const names = new Map(
+    [...(routines.data ?? []), ...(habits.data ?? []), ...(tasks.data ?? [])].map((row) => [
+      row.id,
+      row.name,
+    ]),
+  );
+
   let sent = 0;
   const gone: string[] = [];
   for (const r of reminders) {
     for (const s of subs?.filter((s) => s.user_id === r.user_id) ?? []) {
       const result = await sendPush(s, {
-        title: r.title,
+        title: notificationTitle((r.source_id && names.get(r.source_id)) || r.title),
         body: r.body ?? undefined,
         url: r.url ?? "/",
         tag: `reminder-${r.id}`,

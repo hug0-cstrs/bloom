@@ -68,8 +68,11 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 | Routine du soir | « Moment cocooning 🌙 » | « Ta routine du soir t'attend. » |
 | Hydratation | « Une gorgée de magie 💧 » | « Tu en es à 3 verres sur 8. » |
 | Pleine lune | « Pleine lune ce soir 🌕 » | « Un beau moment pour poser tes intentions. » |
-| Tâche | « {titre de la tâche} » | « Prévu à {heure}. » |
 | Test | « Bloom est bien connectée ✨ » | « Tes rappels arriveront ici. » |
+| Rappel lié (routine) | nom de la routine | « Ta routine t'attend. » |
+| Rappel lié (habitude) | nom de l'habitude | « Un petit pas pour aujourd'hui. » |
+| Rappel lié (tâche) | titre de la tâche | « C'est le moment d'y penser. » |
+| Rappel libre | titre choisi (≤ 30) | « Un petit mot de toi, pour toi. » |
 
 ## 5. Modèles par défaut (créés à l'onboarding)
 

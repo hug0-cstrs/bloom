@@ -131,3 +131,9 @@
 - **Saisie** : en vue Jour, on note le jour affiché (eau, nuit, énergie), jusqu'à 366 jours en arrière ; en Semaine ou Mois en cours, l'eau se remplit pour aujourd'hui ; une période passée se lit seulement. Le serveur refuse les dates futures dans le fuseau de l'utilisatrice.
 - **Sommeil** : la nuit est notée sur le jour du réveil (`daily_checkins.sleep_minutes`), en heures et minutes.
 - **Graphiques** : SVG maison, sans dépendance, avec un résumé en texte pour les lecteurs d'écran.
+
+### D30 — Rappels liés à leur objet, et par intervalle · 2026-12
+- **Lien** : un rappel peut viser une routine, une habitude ou une tâche (`source_type`, `source_id`), jusqu'à 10 par objet et 100 par compte. La base vérifie que l'objet est du même compte, supprime ses rappels avec lui et les met en pause tant que la tâche est faite ou l'habitude archivée (ils reprennent si on la décoche ou la réactive).
+- **Intervalle** : « toutes les N minutes » (30 min à 4 h dans l'écran) dans une plage horaire locale, les jours choisis : couvre « une gorgée toutes les 2 h ». La lune reste en V3 (A6).
+- **Contenu** : le serveur fixe l'écran ouvert (chemin interne) et un corps doux par type, sans donnée intime. Un rappel lié porte le nom actuel de son objet, relu à l'envoi.
+- **Écran** : tuile « Rappel » de l'ajout rapide pour un rappel libre ; section « Me le rappeler » dans la modification d'une routine, d'une habitude ou d'une tâche, enregistrée à chaque geste. Le Planning ne montre que les rappels libres : un rappel lié doublerait sa routine ou sa tâche. La liste complète vient avec Paramètres (M6), l'activation des notifications avec l'onboarding (M5.3).

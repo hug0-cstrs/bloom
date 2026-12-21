@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   createTask: vi.fn(),
   incrementHabit: vi.fn(),
   setMood: vi.fn(),
+  saveReminder: vi.fn(),
 }));
 const { toast } = vi.hoisted(() => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
@@ -15,6 +16,12 @@ const { toast } = vi.hoisted(() => ({
 vi.mock("@/features/tasks/actions", () => ({ createTask: mocks.createTask }));
 vi.mock("@/features/habits/actions", () => ({ incrementHabit: mocks.incrementHabit }));
 vi.mock("@/features/checkins/actions", () => ({ setMood: mocks.setMood }));
+vi.mock("@/features/reminders/actions", () => ({
+  saveReminder: mocks.saveReminder,
+  listReminders: vi.fn(),
+  setReminderEnabled: vi.fn(),
+  deleteReminder: vi.fn(),
+}));
 vi.mock("sonner", () => ({ toast }));
 
 const DATE = "2026-12-20";
@@ -134,6 +141,27 @@ describe("tuiles", () => {
     setup({ water: null, habits: [] });
     expect(screen.queryByRole("button", { name: /Verre d'eau/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Habitude" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Rappel/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Rappel" })).toBeEnabled();
+  });
+
+  it("crée un rappel libre, puis rend un formulaire vide", async () => {
+    mocks.saveReminder.mockResolvedValue({ ok: true, data: {} });
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Rappel" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Créer le rappel" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Donne un titre à ton rappel.");
+    expect(mocks.saveReminder).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Titre"), { target: { value: " Appeler maman " } });
+    fireEvent.click(screen.getByRole("button", { name: "Créer le rappel" }));
+    await waitFor(() =>
+      expect(mocks.saveReminder).toHaveBeenCalledWith({
+        title: "Appeler maman",
+        source: null,
+        schedule: expect.objectContaining({ kind: "once", date: DATE }),
+      }),
+    );
+    expect(await screen.findByText(/^C'est prévu : le 20 décembre à/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Titre")).toHaveValue("");
   });
 });

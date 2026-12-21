@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { PICKER } from "@/features/tasks/task-sheet";
+import { PICKER } from "@/components/bloom/choice";
 import { OFFLINE } from "@/lib/notify";
 import { deleteRoutine, saveRoutine } from "./actions";
 import { MOMENT_LABELS } from "./logic";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { Suspense, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
@@ -8,6 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { PICKER } from "@/components/bloom/choice";
+import { listReminders } from "@/features/reminders/actions";
+import { RemindersField, RemindersSkeleton } from "@/features/reminders/reminders-field";
+import { todayLocal } from "@/lib/dates";
 import { OFFLINE } from "@/lib/notify";
 import { createTask, updateTask } from "./actions";
 import { removeTask } from "./remove";
@@ -15,10 +19,6 @@ import type { Task, TaskInput } from "./schemas";
 
 /** Tâche à modifier, ou point de départ d'une nouvelle. */
 export type TaskDraft = Pick<TaskInput, "dueDate" | "isPriority"> & Partial<Task>;
-
-/** Champs de date et d'heure d'iOS : même largeur et même alignement que les autres. */
-export const PICKER =
-  "block appearance-none text-left [&::-webkit-date-and-time-value]:text-left [&::-webkit-date-and-time-value]:leading-10";
 
 /**
  * Feuille de création et de modification. `draft` reste rempli pendant la fermeture,
@@ -42,6 +42,16 @@ export function TaskSheet({
             <DrawerDescription>Seul le titre est nécessaire.</DrawerDescription>
           </div>
           <TaskForm draft={draft} onDone={() => onOpenChange(false)} />
+          {draft.id && (
+            <Suspense fallback={<RemindersSkeleton />}>
+              <TaskReminders
+                key={draft.id}
+                id={draft.id}
+                date={draft.dueDate}
+                time={draft.dueTime ?? null}
+              />
+            </Suspense>
+          )}
         </div>
       </DrawerContent>
     </Drawer>
@@ -184,4 +194,31 @@ export function useTaskSheet(initial: TaskDraft) {
     },
     sheet: <TaskSheet open={open} onOpenChange={setOpen} draft={draft} />,
   };
+}
+
+/** Rappels d'une tâche existante, chargés à l'ouverture de la feuille. */
+function TaskReminders({
+  id,
+  date,
+  time,
+}: {
+  id: string;
+  date: string | null;
+  time: string | null;
+}) {
+  const [load] = useState(() => listReminders({ type: "task", id }));
+  const [today] = useState(() => todayLocal(Intl.DateTimeFormat().resolvedOptions().timeZone));
+  return (
+    <div className="pt-2">
+      <RemindersField
+        source={{ type: "task", id }}
+        load={load}
+        defaults={{
+          kind: "once",
+          date: date && date >= today ? date : today,
+          time: time?.slice(0, 5) ?? "09:00",
+        }}
+      />
+    </div>
+  );
 }
