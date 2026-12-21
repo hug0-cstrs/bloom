@@ -84,6 +84,17 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 | Refus | « Pas de souci » | « Bloom ne t'enverra rien. Si tu changes d'avis, ouvre Réglages › Notifications › Bloom et autorise les notifications. » |
 | Carte d'Aujourd'hui | « Active tes rappels doux » / « Tes rappels sont en pause » | « Bloom peut te murmurer tes routines et tes gorgées d'eau au bon moment. » / chemin des Réglages. Bouton « Choisir mes rappels ». |
 
+### Profil et réglages
+
+| Élément | Texte |
+|---|---|
+| Mon voyage | « N jours avec Bloom », « N jours de série », « N fleurs écloses » (singulier sous 2). |
+| Membre depuis | « Membre depuis décembre 2026 » (mois de création, fuseau de l'utilisatrice). |
+| Mot de passe | Feuille « Changer de mot de passe », « Tes autres appareils seront déconnectés. » Réussite : « Ton nouveau mot de passe est actif. Tes autres appareils devront se reconnecter. » Erreur : « Ce mot de passe n'est pas le bon. » |
+| Adresse | Feuille « Changer d'adresse », « Un lien de confirmation partira à ton adresse actuelle et à la nouvelle. » Réussite : « Deux liens sont partis… Ouvre les deux pour terminer le changement. » Page du lien : « Plus qu'une étape » puis « C'est fait ». E-mails : « Confirme ta nouvelle adresse Bloom », « Ton adresse Bloom a changé ». |
+| Fuseau | « Il décide quand commence ta journée et à quelle heure partent tes rappels. » Bouton « Utiliser celui de cet appareil : Ville ». |
+| Rappels de l'appareil | « Activés sur cet appareil » · « Pas encore activés ici » · « En pause sur cet appareil » (chemin des Réglages) · « Installe Bloom d'abord » · « Pas de notifications ici ». Bouton « Envoyer un essai ». |
+
 ## 5. Modèles par défaut (créés à l'onboarding)
 
 **Routines**

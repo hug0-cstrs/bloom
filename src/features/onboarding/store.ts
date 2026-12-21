@@ -5,6 +5,8 @@
  * le guide, l'écran des rappels et la carte d'Aujourd'hui se répondent sans contexte.
  */
 
+import { clearFlag, STORAGE } from "./device";
+
 const listeners = new Set<() => void>();
 let remindersIntroRequested = false;
 let revision = 0;
@@ -40,3 +42,9 @@ export const remindersIntroOpen = () => remindersIntroRequested;
 
 /** Change à chaque notification : de quoi relire un état que le store ne porte pas. */
 export const storeRevision = () => revision;
+
+/** « Installer Bloom » du profil : le guide revient, même après « Passer ». */
+export function reopenInstallGuide(): void {
+  clearFlag(STORAGE.installDismissedAt);
+  notify();
+}

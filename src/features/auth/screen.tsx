@@ -10,12 +10,15 @@ import { buttonVariants } from "@/components/ui/button";
 export function AuthScreen({
   illustration,
   backHref,
+  back,
   header,
   headerClassName,
   children,
 }: {
   illustration?: IllustrationName;
   backHref?: string;
+  /** Bouton retour calculé ailleurs (selon la page d'origine), à la place de `backHref`. */
+  back?: ReactNode;
   header?: ReactNode;
   /** Hauteur laissée à l'image au-dessus du titre. */
   headerClassName?: string;
@@ -45,22 +48,28 @@ export function AuthScreen({
         )}
         {header}
       </header>
-      {backHref && (
+      {(back ?? backHref) && (
         <div className="absolute top-0 left-5 pt-safe-4">
-          <Link
-            href={backHref}
-            aria-label="Retour"
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "icon" }),
-              "bg-glass shadow-soft backdrop-blur-xl",
-            )}
-          >
-            <ChevronLeftIcon />
-          </Link>
+          {back ?? (backHref && <BackButton href={backHref} />)}
         </div>
       )}
       {children}
     </main>
+  );
+}
+
+export function BackButton({ href }: { href: string }) {
+  return (
+    <Link
+      href={href}
+      aria-label="Retour"
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "icon" }),
+        "bg-glass shadow-soft backdrop-blur-xl",
+      )}
+    >
+      <ChevronLeftIcon />
+    </Link>
   );
 }
 

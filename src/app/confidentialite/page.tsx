@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { BloomCard } from "@/components/bloom/card";
-import { AuthScreen } from "@/features/auth/screen";
+import { AuthScreen, BackButton } from "@/features/auth/screen";
+import { PrivacyBack } from "./privacy-back";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
 
@@ -9,12 +10,16 @@ export const metadata: Metadata = { title: "Politique de confidentialité" };
 export default function PrivacyPage() {
   return (
     <AuthScreen
-      backHref="/inscription"
+      back={
+        <Suspense fallback={<BackButton href="/inscription" />}>
+          <PrivacyBack />
+        </Suspense>
+      }
       headerClassName="pt-safe-20"
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version 2 du 20 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 3 du 21 décembre 2026</p>
         </>
       }
     >
@@ -47,8 +52,15 @@ export default function PrivacyPage() {
               ce que tu choisis de noter sur toi : humeur, sommeil, journal. Ces informations sont
               sensibles, et rien ne t&apos;oblige à les remplir ;
             </li>
-            <li>l&apos;identifiant de tes appareils, si tu actives les notifications.</li>
+            <li>
+              si tu actives les notifications, l&apos;adresse d&apos;envoi de chaque appareil et le
+              nom de son navigateur, pour savoir où livrer tes rappels.
+            </li>
           </ul>
+          <p>
+            Les chiffres de « Mon voyage », sur ton profil, sont calculés à partir de ces données à
+            chaque visite. Ils ne sont pas enregistrés à part.
+          </p>
         </Section>
         <Section title="Pourquoi">
           <p>
@@ -73,23 +85,39 @@ export default function PrivacyPage() {
             IP. Effacer ta ville suffit à arrêter la météo.
           </p>
         </Section>
+        <Section title="Ta sécurité">
+          <p>
+            Pour protéger ton compte, Supabase garde un journal technique des connexions, avec leur
+            date et l&apos;adresse IP utilisée. Bloom compte aussi les essais de connexion pendant
+            quelques minutes, pour freiner les tentatives répétées, sans les enregistrer.
+          </p>
+          <p>
+            Changer de mot de passe ou d&apos;adresse demande ton mot de passe actuel. Un nouveau
+            mot de passe déconnecte tes autres appareils, et une nouvelle adresse doit être
+            confirmée depuis l&apos;ancienne et depuis la nouvelle.
+          </p>
+        </Section>
         <Section title="Combien de temps">
           <p>
             Tes données restent tant que ton compte existe. Quand il est supprimé, elles sont
-            effacées avec lui.
+            effacées avec lui. Un appareil qui ne reçoit plus les notifications depuis longtemps est
+            retiré de lui-même.
           </p>
         </Section>
         <Section title="Les cookies">
           <p>
-            Bloom n&apos;utilise que des cookies indispensables, pour te garder connectée et
-            terminer ton inscription. Ton thème est gardé sur ton appareil.
+            Bloom n&apos;utilise que des cookies indispensables, pour te garder connectée, terminer
+            ton inscription et afficher ton thème. Ton appareil garde aussi quelques repères, comme
+            le fait d&apos;avoir déjà vu le guide d&apos;installation. Ils sont effacés quand tu te
+            déconnectes.
           </p>
         </Section>
         <Section title="Tes droits">
           <p>
-            Tu peux demander à consulter, corriger, récupérer ou supprimer tes données, et
-            t&apos;opposer à leur utilisation. Si la réponse ne te convient pas, tu peux saisir la
-            CNIL sur cnil.fr.
+            Tu peux corriger ton prénom, ton adresse e-mail et tes réglages à tout moment depuis ton
+            profil. Tu peux aussi demander à consulter, récupérer ou supprimer tes données, et
+            t&apos;opposer à leur utilisation, en écrivant à la personne qui t&apos;a invitée. Si la
+            réponse ne te convient pas, tu peux saisir la CNIL sur cnil.fr.
           </p>
         </Section>
       </BloomCard>

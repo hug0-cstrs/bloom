@@ -14,7 +14,17 @@ function fadeTo(change: () => void) {
   else document.startViewTransition(() => flushSync(change));
 }
 
-export function ThemePicker({ current }: { current: ThemeId }) {
+export function ThemePicker({
+  current,
+  onChange,
+  hideLegend = false,
+}: {
+  current: ThemeId;
+  /** Appelé une fois le thème enregistré. */
+  onChange?: (theme: ThemeId) => void;
+  /** Dans une feuille, le titre dit déjà « Thème ». */
+  hideLegend?: boolean;
+}) {
   const [selected, setSelected] = useState(current);
 
   function select(theme: ThemeId) {
@@ -28,14 +38,19 @@ export function ThemePicker({ current }: { current: ThemeId }) {
     const previous = selected;
     select(theme);
     const result = await updateTheme({ theme }).catch(() => null);
-    if (result?.ok) return;
+    if (result?.ok) {
+      onChange?.(theme);
+      return;
+    }
     select(previous);
     toast.error(result?.error ?? "Pas de connexion pour le moment. Réessaie dans un instant.");
   }
 
   return (
     <fieldset>
-      <legend className="type-overline text-muted-foreground">Thème</legend>
+      <legend className={hideLegend ? "sr-only" : "type-overline text-muted-foreground"}>
+        Thème
+      </legend>
       <div className="mt-3 grid grid-cols-3 gap-3">
         {THEMES.map(({ id, label }) => (
           <label key={id} className="group cursor-pointer text-center text-xs font-semibold">

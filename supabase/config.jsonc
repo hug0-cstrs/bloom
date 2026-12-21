@@ -263,7 +263,7 @@
       "secure_password_change": true,
       // If enabled, users will need to provide their current password to change their password, unless
       // they signed in with a one-time password, magic link, or recovery link.
-      // "require_current_password": true,
+      "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
       "max_frequency": "60s",
       // Number of characters used in the email OTP.
@@ -292,6 +292,10 @@
           "subject": "Choisis un nouveau mot de passe",
           "content_path": "./supabase/templates/recovery.html",
         },
+        "email_change": {
+          "subject": "Confirme ta nouvelle adresse Bloom",
+          "content_path": "./supabase/templates/email_change.html",
+        },
       },
 
       // Uncomment to customize notification email template
@@ -300,6 +304,11 @@
           "enabled": true,
           "subject": "Ton mot de passe Bloom a changé",
           "content_path": "./supabase/templates/password_changed.html",
+        },
+        "email_changed": {
+          "enabled": true,
+          "subject": "Ton adresse Bloom a changé",
+          "content_path": "./supabase/templates/email_changed.html",
         },
       },
     },

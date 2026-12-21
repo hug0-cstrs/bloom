@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Version de la politique acceptée à l'inscription, à changer avec la page `/confidentialite`. */
-export const PRIVACY_VERSION = "2026-12-20-2";
+export const PRIVACY_VERSION = "2026-12-21-3";
 
 const email = z
   .string()
@@ -65,3 +65,16 @@ export const NewPasswordSchema = z
   .refine(samePassword, samePasswordIssue);
 
 export const TokenSchema = z.object({ token: z.string().min(1).max(512) });
+
+/** Le mot de passe actuel n'est jamais validé sur sa forme : il a pu être choisi avant D17. */
+const currentPassword = z.string().min(1, "Écris ton mot de passe actuel.").max(200);
+
+export const ChangePasswordSchema = z
+  .object({ current: currentPassword, password: newPassword, confirmation: z.string() })
+  .refine(samePassword, samePasswordIssue)
+  .refine((data) => data.current !== data.password, {
+    path: ["password"],
+    error: "Choisis un mot de passe différent de l'actuel.",
+  });
+
+export const ChangeEmailSchema = z.object({ email, password: currentPassword });

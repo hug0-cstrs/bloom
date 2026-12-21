@@ -241,6 +241,11 @@ isOneToOne: false
 "next_occurrence":
 { Args: { "p_after": string,"p_days": (number)[],"p_time": string,"p_tz": string }; Returns: string
                            },
+"profile_stats":
+{ Args: { "p_today": string }; Returns: {
+              "active_days": number,"flowers": number,"streak": number
+            }[]
+                           },
 "record_push_results":
 { Args: { "p_failed": (string)[],"p_succeeded": (string)[] }; Returns: number
                            },

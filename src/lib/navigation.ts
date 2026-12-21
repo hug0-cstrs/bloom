@@ -21,7 +21,11 @@ const JOURNAL = { href: "/journal", label: "Journal", icon: BookOpenIcon };
 const WORLDS = { href: "/univers", label: "Univers", icon: SparkleIcon };
 const INSPIRATION = { href: "/inspiration", label: "Inspiration", icon: ImageIcon };
 const GRIMOIRE = { href: "/grimoire", label: "Grimoire", icon: MoonIcon };
-export const SETTINGS: NavItem = { href: "/parametres", label: "Paramètres", icon: SettingsIcon };
+export const SETTINGS: NavItem = {
+  href: "/profil",
+  label: "Profil et réglages",
+  icon: SettingsIcon,
+};
 
 /** Barre d'onglets : deux de chaque côté du ＋. */
 export const TABS: NavItem[] = [TODAY, PLANNING, JOURNAL, GRIMOIRE];

@@ -1,0 +1,44 @@
+<div style="background: #f8f5ee; padding: 32px 16px; font-family: Georgia, serif; color: #1f2a44">
+  <div
+    style="
+      max-width: 440px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 32px;
+    "
+  >
+    <h1 style="margin: 0 0 16px; font-size: 26px; font-weight: 500">Changer ton adresse</h1>
+    <p style="margin: 0 0 24px; font-family: Arial, sans-serif; font-size: 16px; line-height: 24px">
+      Tu as demandé à remplacer {{ .Email }} par {{ .NewEmail }} pour ton espace Bloom. Le
+      changement se fait quand les deux adresses l'ont confirmé.
+    </p>
+    <a
+      href="{{ .SiteURL }}/nouvelle-adresse?token={{ .TokenHash }}"
+      style="
+        display: inline-block;
+        background: #1f2a44;
+        color: #f8f5ee;
+        text-decoration: none;
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 999px;
+        padding: 14px 28px;
+      "
+      >Confirmer le changement</a
+    >
+    <p
+      style="
+        margin: 24px 0 0;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        line-height: 20px;
+        color: #4f5c7a;
+      "
+    >
+      Ce lien est valable une heure. Si ce n'est pas toi, ne clique pas et change ton mot de passe
+      dans Bloom.
+    </p>
+  </div>
+</div>

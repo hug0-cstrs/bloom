@@ -36,12 +36,6 @@ const SECTIONS: Record<string, Section> = {
     text: "Lune, plantes et pierres : ses pages s'écrivent encore.",
     illustration: "grimoire-livre",
   },
-  parametres: {
-    title: "Paramètres",
-    teaser: "Tes réglages arrivent",
-    text: "En attendant, ton thème se change en touchant ton avatar.",
-    illustration: "bougie-eteinte",
-  },
 };
 
 async function findSection({ params }: PageProps<"/[...section]">): Promise<Section | undefined> {

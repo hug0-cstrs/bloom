@@ -65,7 +65,8 @@ export const INSTALL_STEPS: Record<
  * Pages où le guide ne s'impose pas : un lien reçu par e-mail s'ouvre dans Safari
  * (nouveau mot de passe, confirmation) et doit aboutir sans détour.
  */
-const QUIET_PATHS = /^\/(mot-de-passe|inscription\/|confidentialite|offline|dev\/)/;
+const QUIET_PATHS =
+  /^\/(mot-de-passe|nouvelle-adresse|inscription\/|confidentialite|offline|dev\/)/;
 
 export function installGuideAllowed(pathname: string): boolean {
   return !QUIET_PATHS.test(pathname);
@@ -91,5 +92,13 @@ export function writeFlag(key: string, value: string): void {
     localStorage.setItem(key, value);
   } catch {
     // Navigation privée ou stockage plein : l'écran reviendra, rien de plus.
+  }
+}
+
+export function clearFlag(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Stockage indisponible : rien à effacer.
   }
 }

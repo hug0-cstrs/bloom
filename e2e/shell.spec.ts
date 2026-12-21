@@ -44,10 +44,15 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
       ["Planning", "Planning"],
       ["Aujourd'hui", "Laëthitia"],
     ];
-    if (!isMobile) sections.unshift(["Routines", "Mes routines"], ["Paramètres", "Paramètres"]);
-    for (const [link = "", title = ""] of sections) {
+    if (!isMobile) {
+      sections.unshift(
+        ["Routines", "Mes routines"],
+        ["Profil et réglages", "Laëthitia", "Mon profil"],
+      );
+    }
+    for (const [link = "", heading = "", title = heading] of sections) {
       await nav.getByRole("link", { name: link }).click();
-      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
       await expect(nav.locator("[aria-current=page]")).toHaveText(link);
       await expect(page).toHaveTitle(link === "Aujourd'hui" ? "Bloom" : `${title} · Bloom`);
       await expectAccessible(page);

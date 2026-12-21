@@ -107,6 +107,25 @@ export async function confirmEmail(_previous: FormState, formData: FormData): Pr
   redirect("/");
 }
 
+/** Un des deux liens du changement d'adresse : l'ancienne et la nouvelle boîte en reçoivent un. */
+export async function confirmEmailChange(
+  _previous: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const parsed = TokenSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: MESSAGES.link };
+  if (!(await allowFromIp("link", 20))) return { error: MESSAGES.tooMany };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.verifyOtp({
+    type: "email_change",
+    token_hash: parsed.data.token,
+  });
+  if (error) return { error: authErrorMessage(error) };
+  // Supabase ne rend une session qu'au second lien, quand l'adresse change vraiment.
+  return { done: true, waiting: !data.session };
+}
+
 export async function requestPasswordReset(
   _previous: FormState,
   formData: FormData,
