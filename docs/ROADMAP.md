@@ -22,7 +22,7 @@
 - [x] Analyse de la documentation, du code existant et des maquettes Stitch
 - [x] État initial vérifié : `pnpm check` et `pnpm build` verts, `pnpm audit` sans vulnérabilité connue
 - [x] Export de 26 maquettes sur 27 dans `docs/design/stitch/`, et de 25 aquarelles dans `illustrations/`
-- [ ] Exporter « Mes univers » à la main depuis Stitch (plus de 16 Mo, refusé par l'API) → `univers.webp`
+- [x] Exporter « Mes univers » à la main depuis Stitch (plus de 16 Mo, refusé par l'API) → `univers.webp`
 - [x] Décisions A1, A2, A3 et A10 validées
 - [ ] Valider les autres décisions, au plus tard au lot concerné
 
