@@ -1,9 +1,12 @@
 import { ChevronLeftIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ScreenHeader } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
+import { listReminders } from "@/features/reminders/actions";
+import { RemindersField, RemindersSkeleton } from "@/features/reminders/reminders-field";
 import { getRoutineInput } from "./queries";
 import { RoutineForm } from "./routine-form";
 import type { RoutineInput } from "./schemas";
@@ -36,6 +39,19 @@ export async function EditRoutine({ params }: Pick<PageProps<"/routines/[id]">, 
       <EditorHeader title="Modifier la routine" subtitle={routine.name} />
       {/* Next garde la page quittée : enregistrée ailleurs, la routine recrée son formulaire. */}
       <RoutineForm key={JSON.stringify(routine)} initial={routine} />
+      <div className="mt-10">
+        <Suspense fallback={<RemindersSkeleton />}>
+          <RemindersField
+            source={{ type: "routine", id }}
+            load={listReminders({ type: "routine", id })}
+            defaults={{
+              kind: "recurring",
+              time: routine.scheduledTime?.slice(0, 5) ?? "08:00",
+              days: routine.days,
+            }}
+          />
+        </Suspense>
+      </div>
     </>
   );
 }

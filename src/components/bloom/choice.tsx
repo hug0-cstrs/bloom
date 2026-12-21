@@ -5,6 +5,10 @@ import { WEEKDAYS } from "@/lib/dates";
 export const CHIP =
   "h-11 rounded-full border border-border bg-card px-4 text-[0.9375rem] hover:bg-muted aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:text-primary-foreground";
 
+/** Champs de date et d'heure d'iOS : même largeur et même alignement que les autres. */
+export const PICKER =
+  "block appearance-none text-left [&::-webkit-date-and-time-value]:text-left [&::-webkit-date-and-time-value]:leading-10";
+
 /** Jours actifs, 1 = lundi. Aucun jour choisi : tous les jours. */
 export function DaysField({
   id,

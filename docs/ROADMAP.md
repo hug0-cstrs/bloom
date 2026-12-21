@@ -252,9 +252,10 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M5.1 · Domaine — `feat/reminders` ⚖️ A6
 
-- [ ] Migration : `source_type`, `source_id`, rappels par intervalle dans une plage horaire
-- [ ] 🧪 🔒 CRUD : ponctuel, récurrent, lié à une routine, une habitude ou une tâche, nettoyé avec sa source
-- [ ] 🧪 pgTAP de `next_occurrence` : fuseaux, changements d'heure, intervalles
+- [x] Migration : `source_type`, `source_id`, rappels par intervalle dans une plage horaire
+- [x] 🧪 🔒 CRUD : ponctuel, récurrent, lié à une routine, une habitude ou une tâche, nettoyé avec sa source
+- [x] 🧪 pgTAP de `next_occurrence` : fuseaux, changements d'heure, intervalles
+- [x] Tuile « Rappel » de l'ajout rapide (rappel libre) et section « Me le rappeler » dans les routines, habitudes et tâches ; la liste complète arrive avec Paramètres (M6)
 
 ### M5.2 · Envoi fiable — `feat/push-delivery`
 

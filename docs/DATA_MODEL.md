@@ -118,7 +118,8 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 | Colonne | Notes |
 |---|---|
 | title (1–120), body (≤ 200), url | contenu de la notification + écran à ouvrir. `url` est un **chemin interne** (`/routines/…`) |
-| kind | `once` (avec `fire_at`) ou `recurring` (avec `time_of_day` + `days_of_week`) |
+| kind | `once` (avec `fire_at`), `recurring` (avec `time_of_day` + `days_of_week`) ou `interval` (avec `interval_minutes` 30–720, `window_start` < `window_end`, `days_of_week`) |
+| source_type, source_id | `routine` · `habit` · `task` + son id, ou les deux null (rappel libre). Même compte vérifié par trigger ; supprimés avec l'objet ; en pause tant que la tâche est faite ou l'habitude archivée |
 | timezone | défaut `Europe/Paris` |
 | enabled | |
 | next_fire_at | **calculé par trigger**, ne jamais l'écrire depuis l'app |
@@ -129,7 +130,8 @@ Fonctions :
 - `reminders_compute_next()` (trigger) : recalcule `next_fire_at` quand la planification change.
 - `claim_due_reminders(limit)` (`service_role` seulement) : réserve les rappels dus (`for update skip locked`) et avance `next_fire_at`.
 
-**À ajouter en M5.1** : `source_type` (`routine` · `habit` · `task` · null) + `source_id uuid` pour lier un rappel à un objet.
+- `next_interval_occurrence(every, start, end, days, tz, after)` et `reminder_next(…)` : échéance de chaque type, en heure locale.
+- Limites : 100 rappels par compte, 10 par objet (`54000`).
 
 ### `private.invitations`
 Schéma non exposé par l'API, aucune policy : seule l'admin y accède, depuis le SQL Editor.

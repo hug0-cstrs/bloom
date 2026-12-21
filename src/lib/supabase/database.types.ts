@@ -115,14 +115,14 @@ isOneToOne: false
                   ]
                 },"reminders": {
                   Row: {
-                    "body": string | null,"created_at": string,"days_of_week": (number)[],"enabled": boolean,"fire_at": string | null,"id": string,"kind": string,"last_sent_at": string | null,"next_fire_at": string | null,"time_of_day": string | null,"timezone": string,"title": string,"url": string | null,"user_id": string
+                    "body": string | null,"created_at": string,"days_of_week": (number)[],"enabled": boolean,"fire_at": string | null,"id": string,"interval_minutes": number | null,"kind": string,"last_sent_at": string | null,"next_fire_at": string | null,"source_id": string | null,"source_type": string | null,"time_of_day": string | null,"timezone": string,"title": string,"url": string | null,"user_id": string,"window_end": string | null,"window_start": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: string | null,"created_at"?: string,"days_of_week"?: (number)[],"enabled"?: boolean,"fire_at"?: string | null,"id"?: string,"kind"?: string,"last_sent_at"?: string | null,"next_fire_at"?: string | null,"time_of_day"?: string | null,"timezone"?: string,"title": string,"url"?: string | null,"user_id"?: string
+                    "body"?: string | null,"created_at"?: string,"days_of_week"?: (number)[],"enabled"?: boolean,"fire_at"?: string | null,"id"?: string,"interval_minutes"?: number | null,"kind"?: string,"last_sent_at"?: string | null,"next_fire_at"?: string | null,"source_id"?: string | null,"source_type"?: string | null,"time_of_day"?: string | null,"timezone"?: string,"title": string,"url"?: string | null,"user_id"?: string,"window_end"?: string | null,"window_start"?: string | null
                   }
                   Update: {
-                    "body"?: string | null,"created_at"?: string,"days_of_week"?: (number)[],"enabled"?: boolean,"fire_at"?: string | null,"id"?: string,"kind"?: string,"last_sent_at"?: string | null,"next_fire_at"?: string | null,"time_of_day"?: string | null,"timezone"?: string,"title"?: string,"url"?: string | null,"user_id"?: string
+                    "body"?: string | null,"created_at"?: string,"days_of_week"?: (number)[],"enabled"?: boolean,"fire_at"?: string | null,"id"?: string,"interval_minutes"?: number | null,"kind"?: string,"last_sent_at"?: string | null,"next_fire_at"?: string | null,"source_id"?: string | null,"source_type"?: string | null,"time_of_day"?: string | null,"timezone"?: string,"title"?: string,"url"?: string | null,"user_id"?: string,"window_end"?: string | null,"window_start"?: string | null
                   }
                   Relationships: [
                     
@@ -209,14 +209,19 @@ isOneToOne: false
 "enabled": boolean,
 "fire_at": string | null,
 "id": string,
+"interval_minutes": number | null,
 "kind": string,
 "last_sent_at": string | null,
 "next_fire_at": string | null,
+"source_id": string | null,
+"source_type": string | null,
 "time_of_day": string | null,
 "timezone": string,
 "title": string,
 "url": string | null,
-"user_id": string
+"user_id": string,
+"window_end": string | null,
+"window_start": string | null
             }[]
                           SetofOptions: {
         from: "*"
@@ -230,8 +235,17 @@ isOneToOne: false
 "is_valid_timezone":
 { Args: { "p_tz": string }; Returns: boolean
                            },
+"next_interval_occurrence":
+{ Args: { "p_after": string,"p_days": (number)[],"p_end": string,"p_every": number,"p_start": string,"p_tz": string }; Returns: string
+                           },
 "next_occurrence":
 { Args: { "p_after": string,"p_days": (number)[],"p_time": string,"p_tz": string }; Returns: string
+                           },
+"reminder_next":
+{ Args: { "p_after": string,"p_days": (number)[],"p_end": string,"p_every": number,"p_fire_at": string,"p_kind": string,"p_start": string,"p_time": string,"p_tz": string }; Returns: string
+                           },
+"reminder_source_paused":
+{ Args: { "p_id": string,"p_type": string }; Returns: boolean
                            },
 "reorder_tasks":
 { Args: { "p_ids": (string)[] }; Returns: undefined

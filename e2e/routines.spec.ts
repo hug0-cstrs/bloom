@@ -1,6 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible, form, signIn, waitForToast } from "./helpers";
 
+/** Attend que la Server Action déclenchée par `act` ait répondu : sinon recharger la couperait. */
+async function saved(page: Page, act: () => Promise<void>) {
+  const response = page.waitForResponse(
+    (r) => r.request().method() === "POST" && Boolean(r.request().headers()["next-action"]),
+  );
+  await act();
+  expect((await response).ok()).toBe(true);
+}
+
 const stepTitles = (page: Page) =>
   form(page)
     .getByLabel(/^Étape \d+$/)
@@ -101,6 +110,45 @@ test("une routine naît d'un modèle, se range, se modifie et disparaît", async
     await expect(page).toHaveURL("/routines");
     await waitForToast(page, "Routine enregistrée.");
     await expect(tile).toContainText(/5\sétapes · 22\smin/);
+  });
+
+  await test.step("ses rappels se créent, se mettent en pause, changent et partent", async () => {
+    const section = page.getByRole("region", { name: "Me le rappeler" });
+    await tile.click();
+    await page.getByRole("link", { name: "Modifier la routine" }).click();
+    await expect(section).toBeVisible();
+
+    await section.getByRole("button", { name: "Ajouter un rappel" }).click();
+    await section.getByRole("button", { name: "Intervalle", exact: true }).click();
+    await section.getByRole("button", { name: "1 h 30", exact: true }).click();
+    await section.getByLabel("De").fill("10:00");
+    await section.getByLabel("À", { exact: true }).fill("18:00");
+    await expectAccessible(page);
+    await saved(page, () => section.getByRole("button", { name: "Ajouter", exact: true }).click());
+    const label = /toutes les 1 h 30 de 10 h à 18 h$/;
+    await expect(section.getByText(label)).toBeVisible();
+
+    // En pause, il le reste après un rechargement.
+    await saved(page, () => section.getByRole("switch", { name: label }).click());
+    await page.reload();
+    await expect(section.getByRole("switch", { name: label })).not.toBeChecked();
+
+    await section.getByRole("button", { name: /^Modifier le rappel : .*de 10 h à 18 h$/ }).click();
+    await section.getByRole("button", { name: "Régulier", exact: true }).click();
+    await section.getByLabel("Heure").fill("21:15");
+    await saved(page, () => section.getByRole("button", { name: "Enregistrer" }).click());
+    await expect(section.getByText(/à 21 h 15$/)).toBeVisible();
+
+    await saved(page, () =>
+      section.getByRole("button", { name: /^Supprimer le rappel : .*à 21 h 15$/ }).click(),
+    );
+    await expect(section.getByText(/à 21 h 15$/)).toHaveCount(0);
+
+    // Un dernier rappel reste : il partira avec la routine.
+    await section.getByRole("button", { name: "Ajouter un rappel" }).click();
+    await saved(page, () => section.getByRole("button", { name: "Ajouter", exact: true }).click());
+    await expect(section.getByRole("switch")).toHaveCount(1);
+    await page.goto("/routines");
   });
 
   await test.step("la suppression se confirme", async () => {

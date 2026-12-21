@@ -1,9 +1,12 @@
 import { ChevronLeftIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ScreenHeader } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
+import { listReminders } from "@/features/reminders/actions";
+import { RemindersField, RemindersSkeleton } from "@/features/reminders/reminders-field";
 import { HabitForm, type HabitFormInitial } from "./habit-form";
 import { getHabitInput } from "./queries";
 
@@ -44,6 +47,21 @@ export async function EditHabit({ params }: Pick<PageProps<"/suivi/habitudes/[id
       />
       {/* Next garde la page quittée : enregistrée ailleurs, l'habitude recrée son formulaire. */}
       <HabitForm key={JSON.stringify(habit)} initial={habit} />
+      {!habit.archived && (
+        <div className="mt-10">
+          <Suspense fallback={<RemindersSkeleton />}>
+            <RemindersField
+              source={{ type: "habit", id }}
+              load={listReminders({ type: "habit", id })}
+              defaults={
+                isWater
+                  ? { kind: "interval", every: 120, start: "09:00", end: "19:00", days: habit.days }
+                  : { kind: "recurring", time: "18:00", days: habit.days }
+              }
+            />
+          </Suspense>
+        </div>
+      )}
     </>
   );
 }

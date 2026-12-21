@@ -28,12 +28,15 @@ import { addToHabit } from "@/features/habits/add";
 import { HabitRow } from "@/features/habits/habit-row";
 import { clampValue } from "@/features/habits/logic";
 import type { Habit } from "@/features/habits/queries";
+import { saveReminder } from "@/features/reminders/actions";
+import { describeSchedule } from "@/features/reminders/logic";
+import { ReminderEditor } from "@/features/reminders/reminder-editor";
 import { createTask } from "@/features/tasks/actions";
 import type { LocalDate } from "@/lib/dates";
 import { OFFLINE } from "@/lib/notify";
 import { useOpenTask } from "./quick-add";
 
-type Section = "habits" | "mood";
+type Section = "habits" | "mood" | "reminder";
 
 /** Contenu de l'ajout rapide. Seule la feuille d'une tâche complète s'ouvre par-dessus. */
 export function QuickAddPanel({
@@ -74,12 +77,14 @@ export function QuickAddPanel({
         {water && <WaterTile date={date} water={water} />}
         <Tile icon={SunIcon} label="Humeur" color="bg-gold/25" {...toggle("mood")} />
         <Tile icon={BookOpenIcon} label="Note au journal" color="bg-orchid/30" soon />
-        <Tile icon={BellIcon} label="Rappel" color="bg-sky" soon />
+        <Tile icon={BellIcon} label="Rappel" color="bg-sky" {...toggle("reminder")} />
       </ul>
       {section && (
         <div id={sectionId} className="animate-in duration-300 ease-soft fade-in">
           {section === "mood" ? (
             <MoodPicker date={date} mood={mood} question="Comment te sens-tu ?" />
+          ) : section === "reminder" ? (
+            <FreeReminder date={date} />
           ) : (
             <HabitRow date={date} habits={habits} />
           )}
@@ -157,6 +162,38 @@ function Thought() {
         {message?.text}
       </p>
     </form>
+  );
+}
+
+/** Rappel libre : son titre, son moment. Le formulaire revient vide pour le suivant. */
+function FreeReminder({ date }: { date: LocalDate }) {
+  const [round, setRound] = useState(0);
+  const [saved, setSaved] = useState("");
+  // Proposition : l'heure pleine qui suit, le jour affiché (au plus tard 23 h 59).
+  const [time] = useState(() => {
+    const next = new Date().getHours() + 1;
+    return next > 23 ? "23:59" : `${String(next).padStart(2, "0")}:00`;
+  });
+
+  return (
+    <div className="space-y-3">
+      <ReminderEditor
+        key={round}
+        withTitle
+        initial={{ kind: "once", date, time }}
+        submitLabel="Créer le rappel"
+        onSubmit={async (title, schedule) => {
+          const result = await saveReminder({ title, source: null, schedule }).catch(() => null);
+          if (!result?.ok) return result?.error ?? OFFLINE;
+          setSaved(`C'est prévu : ${describeSchedule(schedule).toLowerCase()}.`);
+          setRound((value) => value + 1);
+          return null;
+        }}
+      />
+      <p role="status" className="px-1 text-sm text-muted-foreground empty:hidden">
+        {saved}
+      </p>
+    </div>
   );
 }
 

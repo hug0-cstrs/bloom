@@ -56,6 +56,24 @@ export function atLocalHour(date: LocalDate, hour: number, timeZone: string): Da
   return new Date(local.getTime());
 }
 
+/** Instant où il est `time` (`HH:mm`), ce jour-là, dans le fuseau donné. */
+export function atLocalTime(date: LocalDate, time: string, timeZone: string): Date {
+  const match = /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(time);
+  if (!match) throw new RangeError("Invalid local time, expected HH:mm");
+  const [hours, minutes] = [Number(match[1]), Number(match[2])];
+  if (hours > 23 || minutes > 59) throw new RangeError("Invalid local time, expected HH:mm");
+  const day = parseLocalDate(date);
+  const local = new TZDate(
+    day.getFullYear(),
+    day.getMonth(),
+    day.getDate(),
+    hours,
+    minutes,
+    timeZone,
+  );
+  return new Date(local.getTime());
+}
+
 /** Les 7 jours de la semaine de `date`, du lundi au dimanche. */
 export function weekDays(date: LocalDate): LocalDate[] {
   const monday = startOfISOWeek(parseLocalDate(date));
