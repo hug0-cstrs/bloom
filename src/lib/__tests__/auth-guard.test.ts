@@ -50,10 +50,12 @@ describe("updateSession", () => {
     "/inscription",
     "/mot-de-passe/nouveau?token=abc",
     "/nouvelle-adresse?token=abc",
+    "/au-revoir",
     "/confidentialite?depuis=profil",
     "/offline",
     "/api/push/subscribe",
     "/api/push/test",
+    "/api/export",
   ])("sans session, %s reste accessible", async (path) => {
     expect((await visit(path)).headers.get("location")).toBeNull();
   });

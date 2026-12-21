@@ -13,7 +13,9 @@ import { version } from "../../../package.json";
 import { remindersSummary, statLabel } from "./logic";
 import {
   CityRow,
+  DeleteAccountSheet,
   EmailSheet,
+  ExportSheet,
   InstallRow,
   NameSheet,
   PasswordSheet,
@@ -101,6 +103,7 @@ export async function ProfileScreen() {
         )}
 
         <SettingsSection id="mes-donnees" title="Mes données">
+          <ExportSheet />
           <LinkRow
             href="/confidentialite?depuis=profil"
             icon={ShieldIcon}
@@ -114,6 +117,7 @@ export async function ProfileScreen() {
         </SettingsSection>
 
         <SignOutSheet />
+        <DeleteAccountSheet />
       </div>
     </div>
   );

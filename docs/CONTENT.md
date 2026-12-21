@@ -94,6 +94,9 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 | Adresse | Feuille « Changer d'adresse », « Un lien de confirmation partira à ton adresse actuelle et à la nouvelle. » Réussite : « Deux liens sont partis… Ouvre les deux pour terminer le changement. » Page du lien : « Plus qu'une étape » puis « C'est fait ». E-mails : « Confirme ta nouvelle adresse Bloom », « Ton adresse Bloom a changé ». |
 | Fuseau | « Il décide quand commence ta journée et à quelle heure partent tes rappels. » Bouton « Utiliser celui de cet appareil : Ville ». |
 | Rappels de l'appareil | « Activés sur cet appareil » · « Pas encore activés ici » · « En pause sur cet appareil » (chemin des Réglages) · « Installe Bloom d'abord » · « Pas de notifications ici ». Bouton « Envoyer un essai ». |
+| Export | Ligne « Exporter mes données » (« Un fichier avec tout ton contenu »). Boutons « Préparer mon fichier » puis « Enregistrer le fichier ». Erreurs : « Le fichier n'a pas pu être préparé. Réessaie dans un instant. », « Tu as déjà préparé plusieurs fichiers. Réessaie dans un quart d'heure. » |
+| Suppression | Lien « Supprimer mon compte ». Feuille « Supprimer ton compte ? » : « Tout ce que tu as confié à Bloom sera effacé pour toujours… Il n'y aura pas de retour possible. » Encadré « Avant de partir, garde une copie ». Champ « Écris SUPPRIMER pour confirmer ». Boutons « Supprimer définitivement », « Garder mon compte ». |
+| Au revoir | « Ton espace est refermé » : « Tout ce que tu avais confié à Bloom a été effacé. Merci d'avoir fait un bout de chemin ensemble. » Bouton « Revenir à l'accueil ». |
 
 ## 5. Modèles par défaut (créés à l'onboarding)
 

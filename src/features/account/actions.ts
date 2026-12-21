@@ -1,0 +1,37 @@
+"use server";
+
+import { isFormState, reauthenticate } from "@/features/auth/reauth";
+import { MESSAGES, toFieldErrors, type FormState } from "@/features/auth/logic";
+import { DeleteAccountSchema } from "@/features/auth/schemas";
+import { logError } from "@/lib/log";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+
+/**
+ * Supprime le compte connecté et tout ce qu'il contient (D34).
+ *
+ * Seul usage de la clé secrète dans un parcours de l'utilisatrice : Supabase ne
+ * laisse pas un compte se supprimer lui-même. Garde-fous : mot de passe revérifié
+ * sur une session jetable (3 essais par quart d'heure), mot à recopier, et
+ * l'identifiant supprimé vient toujours de la session revérifiée, jamais du formulaire.
+ * La base efface ensuite chaque table en cascade (testé dans account_deletion.test.sql).
+ */
+export async function deleteAccount(_previous: FormState, formData: FormData): Promise<FormState> {
+  const parsed = DeleteAccountSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error) };
+
+  const supabase = await createClient();
+  const identity = await reauthenticate(supabase, "password", parsed.data.password, 3);
+  if (isFormState(identity)) return identity;
+  await identity.fresh.auth.signOut({ scope: "local" }).catch(() => undefined);
+
+  const { error } = await createAdminClient().auth.admin.deleteUser(identity.userId);
+  if (error) {
+    logError("Account deletion failed", error);
+    return { error: MESSAGES.unexpected };
+  }
+
+  // Le compte n'existe plus : cet appareil perd ses cookies de session.
+  await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+  return { done: true };
+}

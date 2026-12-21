@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Version de la politique acceptée à l'inscription, à changer avec la page `/confidentialite`. */
-export const PRIVACY_VERSION = "2026-12-21-3";
+export const PRIVACY_VERSION = "2026-12-21-4";
 
 const email = z
   .string()
@@ -78,3 +78,17 @@ export const ChangePasswordSchema = z
   });
 
 export const ChangeEmailSchema = z.object({ email, password: currentPassword });
+
+/** Mot à recopier avant de supprimer le compte (D34). */
+export const DELETE_WORD = "SUPPRIMER";
+
+/** La casse est libre : le clavier de l'iPhone met souvent une majuscule seule. */
+export const DeleteAccountSchema = z.object({
+  password: currentPassword,
+  confirmation: z
+    .string()
+    .max(40)
+    .refine((value) => value.trim().toUpperCase() === DELETE_WORD, {
+      error: `Écris ${DELETE_WORD} pour confirmer.`,
+    }),
+});

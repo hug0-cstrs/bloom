@@ -1,59 +1,10 @@
 "use server";
 
-import { createClient as createStatelessClient, type Session } from "@supabase/supabase-js";
-import { getSupabaseEnv } from "@/lib/env";
 import { logError } from "@/lib/log";
-import { allowAttempt } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
-import { authErrorMessage, MESSAGES, toFieldErrors, type FormState } from "./logic";
+import { authErrorMessage, toFieldErrors, type FormState } from "./logic";
+import { isFormState, reauthenticate } from "./reauth";
 import { ChangeEmailSchema, ChangePasswordSchema } from "./schemas";
-
-const SESSION = "Ta session a expiré, reconnecte-toi.";
-const WRONG_PASSWORD = "Ce mot de passe n'est pas le bon.";
-
-type Server = Awaited<ReturnType<typeof createClient>>;
-
-/** Client sans cookies ni stockage : sa session ne vit que le temps de l'action. */
-function statelessClient() {
-  const { url, publishableKey } = getSupabaseEnv();
-  return createStatelessClient(url, publishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
-}
-type Fresh = ReturnType<typeof statelessClient>;
-
-/**
- * Revérifie le mot de passe en ouvrant une session jetable, sans cookies. Supabase
- * exige une session de moins de 24 h pour changer de mot de passe : celle-ci l'est
- * toujours, alors que l'app installée garde la sienne des semaines.
- */
-async function reauthenticate(
-  supabase: Server,
-  field: string,
-  password: string,
-): Promise<{ fresh: Fresh; session: Session; email: string } | FormState> {
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims.sub;
-  if (!userId) return { error: SESSION };
-  if (!allowAttempt(`reauth:${userId}`, 5)) return { error: MESSAGES.tooMany };
-
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user.email) return { error: SESSION };
-  const email = data.user.email;
-
-  const fresh = statelessClient();
-  const { data: signIn, error: signInError } = await fresh.auth.signInWithPassword({
-    email,
-    password,
-  });
-  if (signInError?.code === "invalid_credentials") {
-    return { fieldErrors: { [field]: WRONG_PASSWORD } };
-  }
-  if (signInError) return { error: authErrorMessage(signInError) };
-  return { fresh, session: signIn.session, email };
-}
-
-const isFormState = (value: object): value is FormState => !("fresh" in value);
 
 export async function changePassword(_previous: FormState, formData: FormData): Promise<FormState> {
   const parsed = ChangePasswordSchema.safeParse(Object.fromEntries(formData));

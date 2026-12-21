@@ -66,7 +66,7 @@ export const INSTALL_STEPS: Record<
  * (nouveau mot de passe, confirmation) et doit aboutir sans détour.
  */
 const QUIET_PATHS =
-  /^\/(mot-de-passe|nouvelle-adresse|inscription\/|confidentialite|offline|dev\/)/;
+  /^\/(mot-de-passe|nouvelle-adresse|au-revoir|inscription\/|confidentialite|offline|dev\/)/;
 
 export function installGuideAllowed(pathname: string): boolean {
   return !QUIET_PATHS.test(pathname);

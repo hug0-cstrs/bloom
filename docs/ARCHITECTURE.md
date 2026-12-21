@@ -161,7 +161,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 | Composant client | aucun : les cookies de session sont `httpOnly` (D21) | — |
 | Server Component, Server Action, Route Handler | `lib/supabase/server.ts` | ✅ |
 | Proxy | `lib/supabase/proxy.ts` (`updateSession`) | ✅ |
-| Tâche système (dispatch des rappels, seed, admin) | `lib/supabase/admin.ts` | ❌ contourne la RLS |
+| Tâche système (dispatch des rappels, seed, admin) et suppression du compte (D34) | `lib/supabase/admin.ts` | ❌ contourne la RLS ; import limité par ESLint à `api/reminders/dispatch` et `features/account/actions.ts` |
 
 - **Types** : `pnpm db:types` après chaque migration. Les clients sont typés avec `Database` dès que le fichier existe.
 - Ne jamais exposer `SUPABASE_SECRET_KEY` côté client. Seules les variables `NEXT_PUBLIC_*` sont publiques.

@@ -1,4 +1,5 @@
 export const LOGIN_PATH = "/connexion";
+export const FAREWELL_PATH = "/au-revoir";
 
 /** Accessibles sans compte. Toute autre page exige une session (refus par défaut). */
 const PUBLIC_PATHS = [
@@ -10,11 +11,14 @@ const PUBLIC_PATHS = [
   "/mot-de-passe/nouveau",
   // Lien du changement d'adresse : il s'ouvre souvent dans Safari, hors de l'app installée.
   "/nouvelle-adresse",
+  // Après la suppression du compte : plus aucune session.
+  "/au-revoir",
   "/confidentialite",
   "/offline",
   // Ces routes vérifient elles-mêmes l'auth et répondent 401, pas une redirection.
   "/api/push/subscribe",
   "/api/push/test",
+  "/api/export",
   "/api/reminders/dispatch",
 ];
 
