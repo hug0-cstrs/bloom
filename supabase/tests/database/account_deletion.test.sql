@@ -28,6 +28,9 @@ begin
   insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
     values (p_user, 'https://push.example/' || p_tag, 'p', 'a');
   insert into public.reminders (user_id, title, time_of_day) values (p_user, 'Rappel', '08:00');
+  -- Un rappel lié à une tâche : sa suppression passe par le trigger de nettoyage.
+  insert into public.reminders (user_id, title, time_of_day, source_type, source_id)
+    select p_user, 'Rappel lié', '09:00', 'task', t.id from public.tasks t where t.user_id = p_user;
 end $$;
 select pg_temp.fill('aaaaaaaa-0000-4000-8000-000000000001', 'alice');
 select pg_temp.fill('bbbbbbbb-0000-4000-8000-000000000002', 'bob');
@@ -76,6 +79,27 @@ select is(
        and k.confdeltype = 'c'
        and (k.confrelid = 'auth.users'::regclass or k.confrelid::regclass::text like 'public.%'))),
   null, 'chaque table s''efface en cascade avec le compte');
+
+-- Le nettoyage des rappels tourne avec les droits de son propriétaire : Supabase Auth
+-- supprime le compte sous un rôle qui n'a aucun droit sur public.reminders.
+select is(
+  (select array_agg(t.tgname::text order by t.tgname) from pg_trigger t
+   where t.tgfoid = 'public.reminders_drop_with_source'::regproc),
+  array['habits_reminders_cleanup', 'routines_reminders_cleanup', 'tasks_reminders_cleanup'],
+  'les trois suppressions passent par reminders_drop_with_source');
+select ok(
+  (select prosecdef and proconfig = array['search_path=""'] from pg_proc
+   where oid = 'public.reminders_drop_with_source'::regproc),
+  'security definer, search_path vide');
+select ok(
+  not has_function_privilege('authenticated', 'public.reminders_drop_with_source()', 'execute'),
+  'personne ne peut l''appeler directement');
+
+-- Supprimer une tâche de Bob efface encore son rappel lié, et rien d'autre.
+delete from public.tasks where user_id = 'bbbbbbbb-0000-4000-8000-000000000002';
+select is(
+  (select count(*)::int from public.reminders where user_id = 'bbbbbbbb-0000-4000-8000-000000000002'),
+  1, 'la tâche supprimée emporte son rappel lié ; le rappel libre reste');
 
 select * from finish();
 rollback;
