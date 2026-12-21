@@ -11,7 +11,14 @@ const actions = vi.hoisted(() => ({
 const { toast } = vi.hoisted(() => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
 }));
+const reminders = vi.hoisted(() => ({
+  listReminders: vi.fn(),
+  saveReminder: vi.fn(),
+  setReminderEnabled: vi.fn(),
+  deleteReminder: vi.fn(),
+}));
 vi.mock("../actions", () => actions);
+vi.mock("@/features/reminders/actions", () => reminders);
 vi.mock("sonner", () => ({ toast }));
 
 const ID = "3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f60";
@@ -28,6 +35,7 @@ const press = (name: string) => fireEvent.click(screen.getByRole("button", { nam
 beforeEach(() => {
   vi.clearAllMocks();
   for (const action of Object.values(actions)) action.mockResolvedValue({ ok: true });
+  reminders.listReminders.mockResolvedValue({ ok: true, data: [] });
 });
 
 describe("TaskSheet", () => {
@@ -86,5 +94,12 @@ describe("TaskSheet", () => {
     expect(options).toMatchObject({ duration: 5000, action: { label: "Annuler" } });
     options.action.onClick();
     expect(actions.restoreTask).toHaveBeenCalledExactlyOnceWith(deleted);
+  });
+
+  it("charge les rappels d'une tâche une seule fois", async () => {
+    open({ ...NEW, id: ID, title: "Lire" });
+    expect(await screen.findByRole("button", { name: "Ajouter un rappel" })).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(reminders.listReminders).toHaveBeenCalledExactlyOnceWith({ type: "task", id: ID });
   });
 });

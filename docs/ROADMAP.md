@@ -266,9 +266,9 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M5.3 · Onboarding — `feat/onboarding`
 
-- [ ] 📱 Installation en 3 étapes selon la version d'iOS, fermable
-- [ ] « Activer mes rappels » dans le clic, refus expliqué avec douceur
-- [ ] 📱 De bout en bout : réception app fermée, tap vers le bon écran
+- [x] 📱 Installation en 3 étapes selon la version d'iOS (Safari 26, Safari 17–18, autres navigateurs), fermable 3 jours
+- [x] « Activer mes rappels » dans le clic, refus expliqué avec douceur ; rappels de départ (routine du matin, eau), carte sur Aujourd'hui et notification d'essai
+- [ ] 📱 De bout en bout : réception app fermée, tap vers le bon écran (à vérifier sur un vrai iPhone, depuis la preview Vercel)
 
 **Définition de terminé** : les rappels arrivent à ± 1 min sur un vrai iPhone, app fermée.
 

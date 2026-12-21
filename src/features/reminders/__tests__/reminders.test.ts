@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { deleteReminder, listReminders, saveReminder, setReminderEnabled } from "../actions";
+import {
+  createStarterReminders,
+  deleteReminder,
+  listReminders,
+  listStarterReminders,
+  saveReminder,
+  setReminderEnabled,
+} from "../actions";
 import {
   describeSchedule,
   formatClock,
@@ -321,5 +328,75 @@ describe("listReminders, setReminderEnabled, deleteReminder", () => {
     for (const calls of mocks.queries) {
       expect(calls).toContainEqual({ method: "eq", args: ["user_id", "user-1"] });
     }
+  });
+});
+
+describe("rappels de départ (onboarding)", () => {
+  const ROUTINE = {
+    data: { id: SOURCE_ID, name: "Matin doux", scheduled_time: null, days_of_week: [] },
+    error: null,
+  };
+  const WATER = {
+    data: { id: ID, name: "Eau", target_per_day: 8, unit: "verres", days_of_week: [] },
+    error: null,
+  };
+
+  it("propose la routine du matin et l'eau, lues côté serveur", async () => {
+    mocks.answers.push(ROUTINE, WATER, { data: [], error: null });
+    const result = await listStarterReminders({});
+    expect(result).toEqual({
+      ok: true,
+      data: [
+        { key: "morning", name: "Matin doux", detail: "7 h 30 · Chaque jour" },
+        { key: "water", name: "Eau", detail: "Toutes les 2 h · 8 verres" },
+      ],
+    });
+    expect(argsOf("eq")).toContainEqual(["moment", "matin"]);
+    expect(argsOf("eq")).toContainEqual(["metric", "water"]);
+    expect(argsOf("is")).toContainEqual(["archived_at", null]);
+  });
+
+  it("ne repropose pas un objet qui a déjà un rappel", async () => {
+    mocks.answers.push(ROUTINE, WATER, { data: [{ source_id: SOURCE_ID }], error: null });
+    const result = await listStarterReminders({});
+    expect(result.ok && result.data.map((s) => s.key)).toEqual(["water"]);
+  });
+
+  it("crée seulement les rappels choisis, au nom de l'objet et sans doublon", async () => {
+    mocks.answers.push(ROUTINE, WATER, { data: [], error: null }, PARIS, { error: null });
+    const result = await createStarterReminders({ keys: ["water"] });
+    expect(result).toEqual({ ok: true, data: ["water"] });
+    const [rows] = argsOf("insert")[0] as [Record<string, unknown>[]];
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      kind: "interval",
+      interval_minutes: 120,
+      title: "Eau",
+      source_type: "habit",
+      source_id: ID,
+      url: "/",
+      user_id: "user-1",
+    });
+  });
+
+  it("ne crée rien quand tout est déjà en place", async () => {
+    mocks.answers.push(
+      ROUTINE,
+      { data: null, error: null },
+      {
+        data: [{ source_id: SOURCE_ID }],
+        error: null,
+      },
+    );
+    expect(await createStarterReminders({ keys: ["morning", "water"] })).toEqual({
+      ok: true,
+      data: [],
+    });
+    expect(argsOf("insert")).toEqual([]);
+  });
+
+  it("refuse une clé inconnue", async () => {
+    const result = await createStarterReminders({ keys: ["lune"] } as never);
+    expect(result.ok).toBe(false);
   });
 });

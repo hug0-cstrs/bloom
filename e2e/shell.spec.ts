@@ -109,8 +109,17 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     await expectAccessible(page);
     await page.getByRole("button", { name: "Supprimer" }).click();
     await expect(edit).toBeHidden();
+    // Recharger seulement après `restoreTask` (la requête qui porte la tâche entière) :
+    // recharger avant couperait la restauration en vol.
+    await expect(page.getByText("Tâche supprimée.")).toBeVisible();
+    const restored = page.waitForResponse(
+      (res) =>
+        res.request().method() === "POST" &&
+        (res.request().postData() ?? "").includes('"title":"Finir le dossier"'),
+    );
     await page.getByRole("button", { name: "Annuler" }).click();
     await expect(edit).toBeVisible();
+    await restored;
     await page.reload();
     await expect(edit).toBeVisible();
   });

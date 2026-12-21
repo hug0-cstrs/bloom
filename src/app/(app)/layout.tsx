@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { Sidebar, TabBar } from "@/components/bloom/app-shell";
 import { PageBackdrop } from "@/components/bloom/layout";
 import { Toaster } from "@/components/ui/sonner";
+import { RemindersIntro } from "@/features/onboarding/reminders-intro";
 import { QuickAddContent, QuickAddSkeleton } from "@/features/quick-add/content";
 import { QuickAdd } from "@/features/quick-add/quick-add";
 import { RefreshOnReturn } from "@/features/today/refresh-on-return";
@@ -41,6 +42,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           }
         />
       </Suspense>
+      <RemindersIntro />
       <Toaster />
     </>
   );

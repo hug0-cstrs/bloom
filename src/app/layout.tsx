@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
 import { Providers } from "@/components/providers/providers";
+import { InstallGuide } from "@/features/onboarding/install-guide";
 import launchScreens from "@/lib/launch-screens.json";
 import { getDeviceTheme } from "@/lib/theme-cookie";
 import { themeColor } from "@/lib/themes";
@@ -82,7 +83,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${fraunces.variable} h-full`}
     >
       <body className="min-h-full">
-        <Providers nonce={nonce}>{children}</Providers>
+        <Providers nonce={nonce}>
+          {children}
+          <InstallGuide />
+        </Providers>
       </body>
     </html>
   );

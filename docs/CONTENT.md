@@ -74,6 +74,16 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 | Rappel lié (tâche) | titre de la tâche | « C'est le moment d'y penser. » |
 | Rappel libre | titre choisi (≤ 30) | « Un petit mot de toi, pour toi. » |
 
+### Onboarding
+
+| Écran | Titre | Texte |
+|---|---|---|
+| Installation (Safari iPhone) | « Bienvenue dans ton univers » | « Installe Bloom sur ton iPhone pour retrouver tes rituels en un geste, même hors ligne. » Étapes : Safari 26 « Touche « ⋯ » puis Partager », sinon « Touche le bouton Partager » ; « Choisis « Sur l'écran d'accueil » » ; « Ouvre Bloom depuis ton écran d'accueil ». Bouton « Passer ». |
+| Rappels doux (app installée) | « Veux-tu que Bloom te rappelle tes rituels ? » | « Reçois des murmures discrets au bon moment de la journée, sans jamais te sentir pressée. Tu pourras les ajuster à tout moment. » Bouton « Activer mes rappels », lien « Plus tard ». |
+| Rappels activés | « C'est prêt » | « Tes rappels arriveront sur cet iPhone, même quand Bloom est fermée. » Boutons « Envoyer un essai », « Continuer ». |
+| Refus | « Pas de souci » | « Bloom ne t'enverra rien. Si tu changes d'avis, ouvre Réglages › Notifications › Bloom et autorise les notifications. » |
+| Carte d'Aujourd'hui | « Active tes rappels doux » / « Tes rappels sont en pause » | « Bloom peut te murmurer tes routines et tes gorgées d'eau au bon moment. » / chemin des Réglages. Bouton « Choisir mes rappels ». |
+
 ## 5. Modèles par défaut (créés à l'onboarding)
 
 **Routines**
