@@ -115,6 +115,14 @@ describe("deleteAccount", () => {
     expect(mocks.fresh.signInWithPassword).toHaveBeenCalledTimes(3);
   });
 
+  it("répond proprement si la clé secrète manque", async () => {
+    mocks.deleteUser.mockRejectedValue(new Error("Invalid or missing environment variables"));
+    await expect(deleteAccount({}, deleteForm())).resolves.toEqual({
+      error: MESSAGES.unexpected,
+    });
+    expect(mocks.server.signOut).not.toHaveBeenCalled();
+  });
+
   it("garde la session si Supabase refuse la suppression", async () => {
     mocks.deleteUser.mockResolvedValue({ data: { user: null }, error: { status: 500 } });
     await expect(deleteAccount({}, deleteForm())).resolves.toEqual({

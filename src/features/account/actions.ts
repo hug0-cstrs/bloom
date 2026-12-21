@@ -25,7 +25,12 @@ export async function deleteAccount(_previous: FormState, formData: FormData): P
   if (isFormState(identity)) return identity;
   await identity.fresh.auth.signOut({ scope: "local" }).catch(() => undefined);
 
-  const { error } = await createAdminClient().auth.admin.deleteUser(identity.userId);
+  let error: unknown;
+  try {
+    ({ error } = await createAdminClient().auth.admin.deleteUser(identity.userId));
+  } catch (thrown) {
+    error = thrown; // Clé secrète absente ou serveur injoignable.
+  }
   if (error) {
     logError("Account deletion failed", error);
     return { error: MESSAGES.unexpected };
