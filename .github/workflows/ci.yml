@@ -68,7 +68,7 @@ jobs:
           pnpm exec supabase db reset --no-seed
           psql "$db" --no-psqlrc --quiet --single-transaction --variable ON_ERROR_STOP=1 \
             --command 'set session_replication_role = replica' --file "$dump" > /dev/null
-          scripts/backup/check-restore.sh "$dump" "$db"
+          scripts/backup/check-restore.sh "$dump" "$db" --show-counts
 
   build:
     name: Build

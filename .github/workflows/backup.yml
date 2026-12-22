@@ -6,7 +6,10 @@ name: Backup
 #      that every table holds the same number of rows as the dump.
 #   3. Encrypt with age for AGE_RECIPIENT (public key; the private key stays offline).
 #   4. Push the encrypted file to the private repository hug0-cstrs/bloom-backups.
-# Plain files only live on this throwaway runner and are never printed.
+# Plain files only live on this throwaway runner and are never printed: this repository
+# is public, so are these logs (no row data, no counts, error codes only).
+# Retention: the backups repository is rewritten to a single commit holding the last
+# 30 backups, so a deleted account leaves the backups within 30 days (D34, D37).
 # Needs: secrets SUPABASE_DB_URL and BACKUP_DEPLOY_KEY, variable AGE_RECIPIENT.
 on:
   schedule:
@@ -25,8 +28,6 @@ jobs:
     name: Back up and test the restore
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      DUMP_DIR: ${{ runner.temp }}/dump
     steps:
       - name: Check the configuration
         env:
@@ -57,24 +58,36 @@ jobs:
           DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           umask 077
-          mkdir -p "$DUMP_DIR"
-          pnpm exec supabase db dump --remote="$DB_URL" -f "$DUMP_DIR/schema.sql" > /dev/null
-          pnpm exec supabase db dump --remote="$DB_URL" --data-only --use-copy \
-            -f "$DUMP_DIR/data.sql" > /dev/null
-          echo "Dumped: $(grep -c '^COPY ' "$DUMP_DIR/data.sql") tables"
+          dump="$RUNNER_TEMP/dump"
+          mkdir -p "$dump"
+          if ! pnpm exec supabase db dump --remote="$DB_URL" -f "$dump/schema.sql" \
+              > /dev/null 2> "$RUNNER_TEMP/dump.log" \
+            || ! pnpm exec supabase db dump --remote="$DB_URL" --data-only --use-copy \
+              -f "$dump/data.sql" > /dev/null 2>> "$RUNNER_TEMP/dump.log"; then
+            echo "::error::Dump failed (details kept off the public log)"
+            exit 1
+          fi
+          echo "Dumped: $(grep -c '^COPY ' "$dump/data.sql") tables"
 
       - name: Restore into a throwaway Supabase
         run: |
-          pnpm exec supabase db start
-          pnpm exec supabase db reset --no-seed
-          psql "postgresql://postgres:postgres@127.0.0.1:55322/postgres" --no-psqlrc --quiet \
-            --single-transaction --variable ON_ERROR_STOP=1 \
-            --command 'set session_replication_role = replica' \
-            --file "$DUMP_DIR/data.sql" > /dev/null
+          umask 077
+          pnpm exec supabase db start > /dev/null
+          pnpm exec supabase db reset --no-seed > /dev/null
+          # VERBOSITY=sqlstate: an error shows its code, never the row that caused it.
+          if ! psql "postgresql://postgres:postgres@127.0.0.1:55322/postgres" --no-psqlrc \
+              --quiet --single-transaction --variable ON_ERROR_STOP=1 \
+              --variable VERBOSITY=sqlstate \
+              --command 'set session_replication_role = replica' \
+              --file "$RUNNER_TEMP/dump/data.sql" > /dev/null 2> "$RUNNER_TEMP/restore.log"; then
+            code="$(grep -oE '[0-9A-Z]{5}' "$RUNNER_TEMP/restore.log" | head -1)"
+            echo "::error::Restore failed (SQLSTATE ${code:-unknown})"
+            exit 1
+          fi
 
       - name: Check that every row is back
         run: |
-          scripts/backup/check-restore.sh "$DUMP_DIR/data.sql" \
+          scripts/backup/check-restore.sh "$RUNNER_TEMP/dump/data.sql" \
             "postgresql://postgres:postgres@127.0.0.1:55322/postgres"
 
       - name: Encrypt and push to bloom-backups
@@ -84,9 +97,9 @@ jobs:
         run: |
           umask 077
           stamp="$(date -u +%Y-%m-%dT%H%MZ)"
-          tar -czf - -C "$DUMP_DIR" schema.sql data.sql \
+          tar -czf - -C "$RUNNER_TEMP/dump" schema.sql data.sql \
             | age --recipient "$AGE_RECIPIENT" --output "$RUNNER_TEMP/bloom-$stamp.tar.gz.age"
-          rm -rf "$DUMP_DIR"
+          rm -rf "$RUNNER_TEMP/dump" "$RUNNER_TEMP"/*.log
 
           key="$RUNNER_TEMP/deploy_key"
           printf '%s\n' "$DEPLOY_KEY" > "$key"
@@ -98,11 +111,13 @@ jobs:
           git clone --quiet --depth 1 git@github.com:hug0-cstrs/bloom-backups.git "$RUNNER_TEMP/backups"
           cd "$RUNNER_TEMP/backups"
           mv "$RUNNER_TEMP/bloom-$stamp.tar.gz.age" .
-          # Keep the last 60 backups in the tree; older ones stay in the history.
-          ls -1 bloom-*.tar.gz.age | sort | head -n -60 | xargs -r git rm --quiet
-          git add "bloom-$stamp.tar.gz.age"
+          # Keep the last 30 backups, and nothing in the history: one orphan commit,
+          # force-pushed, so older backups (and deleted accounts) really go away.
+          ls -1 bloom-*.tar.gz.age | sort | head -n -30 | xargs -r rm -f
+          git checkout --quiet --orphan fresh
+          git add --all
           git -c user.name="bloom-backup" -c user.email="bloom-backup@users.noreply.github.com" \
-            commit --quiet -m "backup $stamp"
-          git push --quiet
+            commit --quiet -m "backups up to $stamp"
+          git push --quiet --force origin fresh:main
           rm -f "$key"
           echo "Pushed bloom-$stamp.tar.gz.age"
