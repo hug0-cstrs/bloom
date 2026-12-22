@@ -90,10 +90,11 @@ export async function signInAs(page: Page, path: string, email: string, password
 }
 
 /**
- * Le thème affiché vient du cookie de l'appareil (copie de `profiles.theme`) :
- * le poser suffit, la base n'est pas touchée.
+ * Thème du compte et de l'appareil : `profiles.theme`, puis le cookie qui en est la
+ * copie (l'app resynchronise le cookie depuis le profil, les deux doivent concorder).
  */
-export async function setDeviceTheme(page: Page, theme: ThemeId) {
+export async function setDeviceTheme(page: Page, userId: string, theme: ThemeId) {
+  sql(`update public.profiles set theme = '${theme}' where id = '${userId}';`);
   const url = page.url().startsWith("http")
     ? new URL(page.url()).origin
     : test.info().project.use.baseURL!;

@@ -74,7 +74,7 @@ test("exporter ses données puis supprimer son compte", async ({ page }, testInf
 
     // La feuille de suppression, dans les trois thèmes.
     for (const theme of THEMES) {
-      await setDeviceTheme(page, theme);
+      await setDeviceTheme(page, id, theme);
       await page.reload();
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await page.getByRole("button", { name: "Supprimer mon compte" }).click();

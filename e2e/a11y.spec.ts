@@ -93,7 +93,7 @@ test("chaque écran, dans chaque thème", async ({ page }, testInfo) => {
     const pages = appPages(id);
 
     for (const theme of THEMES) {
-      await setDeviceTheme(page, theme);
+      await setDeviceTheme(page, id, theme);
       for (const path of pages) {
         await test.step(`${theme} ${path}`, async () => {
           await settle(page, path);
@@ -107,7 +107,7 @@ test("chaque écran, dans chaque thème", async ({ page }, testInfo) => {
     // Zoom à 200 % (WCAG 1.4.10) : 320 px de large, sans défilement horizontal.
     if (testInfo.project.name === "mobile") {
       await page.setViewportSize({ width: 320, height: 640 });
-      await setDeviceTheme(page, "clair-de-lune");
+      await setDeviceTheme(page, id, "clair-de-lune");
       for (const path of pages) {
         await test.step(`320 px ${path}`, async () => {
           await settle(page, path);
@@ -120,7 +120,7 @@ test("chaque écran, dans chaque thème", async ({ page }, testInfo) => {
     // Sans session : les pages publiques.
     await page.context().clearCookies();
     for (const theme of THEMES) {
-      await setDeviceTheme(page, theme);
+      await setDeviceTheme(page, id, theme);
       for (const path of PUBLIC_PAGES) {
         await test.step(`${theme} ${path} (sans compte)`, async () => {
           await settle(page, path);
