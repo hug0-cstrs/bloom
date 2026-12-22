@@ -5,8 +5,8 @@ const mocks = vi.hoisted(() => ({
   result: { data: true as boolean | null, error: null as { code: string } | null },
 }));
 
-vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => ({
+vi.mock("@supabase/supabase-js", () => ({
+  createClient: () => ({
     rpc: async (_name: string, args: { p_key: string; p_max: number }) => {
       mocks.calls.push(args);
       return mocks.result;
@@ -50,6 +50,13 @@ describe("allowAttempt", () => {
   it("suit la réponse de la base", async () => {
     mocks.result = { data: false, error: null };
     expect(await allowAttempt("export:u1", 5)).toBe(false);
+  });
+
+  it("table pleine (réponse nulle) : le frein en mémoire prend le relais", async () => {
+    mocks.result = { data: null, error: null };
+    const results = [];
+    for (let i = 0; i < 3; i++) results.push(await allowAttempt("sign-in:9.9.9.9", 2));
+    expect(results).toEqual([true, true, false]);
   });
 
   it("base en erreur : le frein en mémoire prend le relais", async () => {

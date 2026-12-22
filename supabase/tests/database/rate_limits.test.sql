@@ -33,10 +33,18 @@ reset role;
 insert into private.rate_limits (key_hash)
   select lpad(to_hex(g), 64, '0') from generate_series(1, 50000) g;
 set local role anon;
-select is(public.allow_attempt(repeat('d', 64), 1), true, 'table pleine : le frein s''efface');
+select is(public.allow_attempt(repeat('d', 64), 1), null::boolean,
+  'table pleine : la base ne tranche pas, le serveur applique son frein');
 reset role;
 select is((select count(*) from private.rate_limits where key_hash = repeat('d', 64)), 0::bigint,
   'table pleine : rien n''est ajouté');
+
+
+-- Des lignes expirées ne comptent pas dans le plafond : purgées, la place revient.
+update private.rate_limits set attempted_at = now() - interval '16 minutes';
+set local role anon;
+select is(public.allow_attempt(repeat('e', 64), 1), true, 'lignes expirées purgées : la base tranche de nouveau');
+reset role;
 
 select * from finish();
 rollback;

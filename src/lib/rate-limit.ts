@@ -1,13 +1,29 @@
 import "server-only";
 import { createHmac } from "node:crypto";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getSupabaseEnv } from "@/lib/env";
 import { getRateLimitPepper } from "@/lib/env.server";
 import { logError } from "@/lib/log";
-import { createClient } from "@/lib/supabase/server";
+import type { Database } from "@/lib/supabase/database.types";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_KEYS = 10_000;
 
 const attempts = new Map<string, number[]>();
+
+let client: SupabaseClient<Database> | undefined;
+
+/**
+ * Client sans session ni cookies : la requête de la visiteuse ne peut pas le faire
+ * échouer (jeton forgé ou expiré) pour tomber sur le frein en mémoire, plus faible.
+ */
+function limiterClient(): SupabaseClient<Database> {
+  const { url, publishableKey } = getSupabaseEnv();
+  client ??= createClient<Database>(url, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  return client;
+}
 
 /**
  * Compte une tentative et dit si elle est permise : `max` par quart d'heure et par clé.
@@ -18,15 +34,19 @@ const attempts = new Map<string, number[]>();
 export async function allowAttempt(key: string, max: number): Promise<boolean> {
   try {
     const hash = createHmac("sha256", getRateLimitPepper()).update(key).digest("hex");
-    const supabase = await createClient();
-    const { data, error } = await supabase.rpc("allow_attempt", { p_key: hash, p_max: max });
+    const { data, error } = await limiterClient().rpc("allow_attempt", {
+      p_key: hash,
+      p_max: max,
+    });
     if (error) throw error;
-    return data;
+    // `null` : table pleine (inondation probable), la base ne tranche pas.
+    if (typeof data === "boolean") return data;
+    logError("rate limit", { name: "RateLimitTableFull" });
   } catch (error) {
-    // Base injoignable : le frein en mémoire de l'instance prend le relais.
     logError("rate limit", error);
-    return allowAttemptInMemory(key, max);
   }
+  // Base injoignable ou pleine : le frein en mémoire de l'instance prend le relais.
+  return allowAttemptInMemory(key, max);
 }
 
 /** Repli propre à l'instance, remis à zéro à chaque déploiement. */

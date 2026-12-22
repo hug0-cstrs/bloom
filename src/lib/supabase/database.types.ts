@@ -232,6 +232,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"heartbeat_age_seconds":
+{ Args: { "p_name": string }; Returns: number
+                           },
 "increment_habit":
 { Args: { "p_date": string,"p_delta"?: number,"p_habit_id": string }; Returns: number
                            },
@@ -248,6 +251,9 @@ isOneToOne: false
 { Args: { "p_today": string }; Returns: {
               "active_days": number,"flowers": number,"streak": number
             }[]
+                           },
+"record_heartbeat":
+{ Args: { "p_name": string }; Returns: undefined
                            },
 "record_push_results":
 { Args: { "p_failed": (string)[],"p_succeeded": (string)[] }; Returns: number
