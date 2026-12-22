@@ -1,7 +1,8 @@
 name: Backup
 
 # Daily encrypted backup of the production database, with a real restore test (D37).
-#   1. Dump schema and data (accounts included) from production.
+#   1. Dump schema and data from production: accounts (auth), app data (public) and
+#      invitations (private). Storage is not used, so its internal tables are skipped.
 #   2. Restore the data into a throwaway Supabase built from our migrations, and check
 #      that every table holds the same number of rows as the dump.
 #   3. Encrypt with age for AGE_RECIPIENT (public key; the private key stays offline).
@@ -63,7 +64,7 @@ jobs:
           if ! pnpm exec supabase db dump --remote="$DB_URL" -f "$dump/schema.sql" \
               > /dev/null 2> "$RUNNER_TEMP/dump.log" \
             || ! pnpm exec supabase db dump --remote="$DB_URL" --data-only --use-copy \
-              -f "$dump/data.sql" > /dev/null 2>> "$RUNNER_TEMP/dump.log"; then
+              --schema auth,public,private -f "$dump/data.sql" > /dev/null 2>> "$RUNNER_TEMP/dump.log"; then
             echo "::error::Dump failed (details kept off the public log)"
             exit 1
           fi

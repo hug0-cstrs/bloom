@@ -64,7 +64,8 @@ jobs:
         run: |
           dump="$RUNNER_TEMP/data.sql"
           db="postgresql://postgres:postgres@127.0.0.1:55322/postgres"
-          pnpm exec supabase db dump --data-only --use-copy -f "$dump" > /dev/null
+          pnpm exec supabase db dump --data-only --use-copy --schema auth,public,private \
+            -f "$dump" > /dev/null
           pnpm exec supabase db reset --no-seed
           psql "$db" --no-psqlrc --quiet --single-transaction --variable ON_ERROR_STOP=1 \
             --command 'set session_replication_role = replica' --file "$dump" > /dev/null
