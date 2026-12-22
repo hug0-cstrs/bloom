@@ -1,5 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /** Compte de démonstration de `supabase/seed.sql`, présent en local seulement. */
 export const EMAIL = "laethitia@bloom.local";
@@ -34,4 +36,71 @@ export async function waitForToast(page: Page, text: string) {
   await expect(page.getByText(text)).toBeVisible();
   await page.mouse.move(0, 0);
   await expect(page.getByText(text)).toBeHidden({ timeout: 10_000 });
+}
+
+export const THEMES = ["nuit-etoilee", "clair-de-lune", "jardin-enchante"] as const;
+export type ThemeId = (typeof THEMES)[number];
+
+/** SQL sur la base locale de Bloom (Supabase de développement ou de la CI). */
+export function sql(query: string): string {
+  return execFileSync(
+    "docker",
+    ["exec", "-i", "supabase_db_bloom", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-tA"],
+    { input: query },
+  )
+    .toString()
+    .trim();
+}
+
+/**
+ * Compte jetable créé par SQL, déjà confirmé : la démo garde ses limites de connexion
+ * et n'est jamais modifiée. Un compte du même e-mail resté d'un essai précédent est
+ * d'abord supprimé. Renvoie son identifiant.
+ */
+export function createTestAccount(email: string, password: string): string {
+  const id = randomUUID();
+  sql(`
+    delete from auth.users where email = '${email}';
+    insert into auth.users (
+      instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change, email_change_token_new
+    ) values (
+      '00000000-0000-0000-0000-000000000000', '${id}', 'authenticated', 'authenticated',
+      '${email}', extensions.crypt('${password}', extensions.gen_salt('bf')), now(),
+      '{"provider": "email", "providers": ["email"]}',
+      jsonb_build_object('display_name', 'Camille', 'invitation_code', private.create_invitation('e2e')),
+      now(), now(), '', '', '', ''
+    );
+    insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
+      values ('${id}', '${id}',
+        jsonb_build_object('sub', '${id}', 'email', '${email}', 'email_verified', true),
+        'email', now(), now());
+  `);
+  return id;
+}
+
+/** Comme `signIn`, pour un autre compte que la démo. */
+export async function signInAs(page: Page, path: string, email: string, password: string) {
+  await page.goto(path);
+  await page.getByLabel("Adresse e-mail").fill(email);
+  await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page).toHaveURL(path);
+}
+
+/**
+ * Le thème affiché vient du cookie de l'appareil (copie de `profiles.theme`) :
+ * le poser suffit, la base n'est pas touchée.
+ */
+export async function setDeviceTheme(page: Page, theme: ThemeId) {
+  const url = page.url().startsWith("http")
+    ? new URL(page.url()).origin
+    : test.info().project.use.baseURL!;
+  await page.context().addCookies([{ name: "bloom-theme", value: theme, url }]);
+}
+
+/** Capture gardée en pièce jointe par la CI (`e2e-screenshots`). */
+export async function screenshot(page: Page, name: string) {
+  await page.screenshot({ path: test.info().outputPath(`${name}.png`) });
 }

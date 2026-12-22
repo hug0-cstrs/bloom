@@ -1,8 +1,14 @@
-import { execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible } from "./helpers";
+import {
+  createTestAccount,
+  expectAccessible,
+  screenshot,
+  signInAs,
+  sql,
+  THEMES,
+  setDeviceTheme,
+} from "./helpers";
 
 /**
  * Export et suppression du compte (M6.2, D34), sur un compte jetable créé par SQL :
@@ -10,35 +16,10 @@ import { expectAccessible } from "./helpers";
  */
 const PASSWORD = "Adieu-local-2026";
 const DEVICE_KEY = "cle-appareil-a-ne-jamais-exporter";
-const THEMES = ["nuit-etoilee", "clair-de-lune", "jardin-enchante"] as const;
 
-function sql(query: string): string {
-  return execFileSync(
-    "docker",
-    ["exec", "-i", "supabase_db_bloom", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-tA"],
-    { input: query },
-  )
-    .toString()
-    .trim();
-}
-
-function createAccount(id: string, email: string) {
+/** Contenu propre à ce test : une page de journal et un appareil de notification. */
+function addContent(id: string) {
   sql(`
-    insert into auth.users (
-      instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
-      confirmation_token, recovery_token, email_change, email_change_token_new
-    ) values (
-      '00000000-0000-0000-0000-000000000000', '${id}', 'authenticated', 'authenticated',
-      '${email}', extensions.crypt('${PASSWORD}', extensions.gen_salt('bf')), now(),
-      '{"provider": "email", "providers": ["email"]}',
-      jsonb_build_object('display_name', 'Camille', 'invitation_code', private.create_invitation('e2e')),
-      now(), now(), '', '', '', ''
-    );
-    insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
-      values ('${id}', '${id}',
-        jsonb_build_object('sub', '${id}', 'email', '${email}', 'email_verified', true),
-        'email', now(), now());
     insert into public.journal_entries (user_id, entry_date, content)
       values ('${id}', '2026-12-20', 'Une page rien que pour moi');
     insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
@@ -59,24 +40,15 @@ function rowsLeft(id: string): number {
   );
 }
 
-async function screenshot(page: Page, name: string) {
-  await page.screenshot({ path: test.info().outputPath(`${name}.png`) });
-}
-
 const dialog = (page: Page) => page.getByRole("dialog");
 
 test("exporter ses données puis supprimer son compte", async ({ page }, testInfo) => {
-  const id = randomUUID();
   const email = `adieu-${testInfo.project.name}@bloom.local`;
-  sql(`delete from auth.users where email = '${email}';`);
-  createAccount(id, email);
+  const id = createTestAccount(email, PASSWORD);
+  addContent(id);
 
   try {
-    await page.goto("/profil");
-    await page.getByLabel("Adresse e-mail").fill(email);
-    await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
-    await page.getByRole("button", { name: "Se connecter" }).click();
-    await expect(page).toHaveURL("/profil");
+    await signInAs(page, "/profil", email, PASSWORD);
 
     // Export : un fichier lisible, sans les clés de l'appareil.
     await page.getByRole("button", { name: /Exporter mes données/ }).click();
@@ -102,11 +74,7 @@ test("exporter ses données puis supprimer son compte", async ({ page }, testInf
 
     // La feuille de suppression, dans les trois thèmes.
     for (const theme of THEMES) {
-      // Le thème vient du cookie de l'appareil, copie de profiles.theme.
-      sql(`update public.profiles set theme = '${theme}' where id = '${id}';`);
-      await page
-        .context()
-        .addCookies([{ name: "bloom-theme", value: theme, url: new URL(page.url()).origin }]);
+      await setDeviceTheme(page, theme);
       await page.reload();
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await page.getByRole("button", { name: "Supprimer mon compte" }).click();
