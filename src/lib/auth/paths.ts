@@ -15,6 +15,8 @@ const PUBLIC_PATHS = [
   "/au-revoir",
   "/confidentialite",
   "/offline",
+  // Les robots d'indexation n'ont pas de compte : sans cela, ils seraient redirigés.
+  "/robots.txt",
   // Ces routes vérifient elles-mêmes l'auth et répondent 401, pas une redirection.
   "/api/push/subscribe",
   "/api/push/test",

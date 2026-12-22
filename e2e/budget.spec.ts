@@ -1,0 +1,59 @@
+import { gzipSync } from "node:zlib";
+import { expect, test, type Browser, type BrowserContextOptions } from "@playwright/test";
+import { createTestAccount, signInAs, sql } from "./helpers";
+
+/**
+ * Budget JavaScript par page (M7.1) : le poids compressé des scripts chargés à
+ * l'ouverture. Mesuré en production le 2026-12-22 : de 381 à 399 Ko par page. Le
+ * budget laisse une petite marge ; le dépasser demande d'alléger ou de justifier.
+ */
+const BUDGET_KB = 420;
+const PASSWORD = "Budget-local-2026";
+const PAGES = ["/", "/planning", "/routines", "/suivi", "/profil"];
+
+/** Contexte neuf à chaque page : rien ne vient du cache du navigateur ni du service worker. */
+async function scriptWeight(browser: Browser, path: string, options: BrowserContextOptions) {
+  const context = await browser.newContext({ ...options, serviceWorkers: "block" });
+  const page = await context.newPage();
+  const bodies: Promise<Buffer>[] = [];
+  page.on("response", (response) => {
+    const { pathname } = new URL(response.url());
+    if (pathname.startsWith("/_next/static/") && pathname.endsWith(".js")) {
+      bodies.push(response.body());
+    }
+  });
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+  const sizes = await Promise.all(bodies.map(async (body) => gzipSync(await body).length));
+  await context.close();
+  return Math.round(sizes.reduce((total, size) => total + size, 0) / 1024);
+}
+
+test("chaque page reste sous le budget JavaScript", async ({ browser, page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "Mêmes scripts aux deux tailles.");
+  const { baseURL, viewport } = testInfo.project.use;
+  const options: BrowserContextOptions = { baseURL, viewport };
+
+  const weights: Record<string, number> = {};
+  weights["/connexion"] = await scriptWeight(browser, "/connexion", options);
+
+  const email = `budget-${testInfo.project.name}@bloom.local`;
+  const id = createTestAccount(email, PASSWORD);
+  try {
+    await signInAs(page, "/profil", email, PASSWORD);
+    const storageState = await page.context().storageState();
+    for (const path of PAGES) {
+      weights[path] = await scriptWeight(browser, path, { ...options, storageState });
+    }
+  } finally {
+    sql(`delete from auth.users where id = '${id}';`);
+  }
+
+  await testInfo.attach("budget-js.json", {
+    body: JSON.stringify(weights, null, 2),
+    contentType: "application/json",
+  });
+  for (const [path, kb] of Object.entries(weights)) {
+    expect(kb, `${path} : ${kb} Ko de JavaScript compressé`).toBeLessThanOrEqual(BUDGET_KB);
+  }
+});

@@ -45,7 +45,11 @@ export function QuickAdd({ children }: { children: ReactNode }) {
         >
           <PlusIcon className={cn("transition-transform duration-300", open && "rotate-45")} />
         </DrawerTrigger>
-        <DrawerContent className="mx-auto max-w-md data-[swipe-direction=down]:rounded-t-4xl">
+        {/* Ouverte souvent, d'un geste : elle reste prête, l'ouverture est immédiate. */}
+        <DrawerContent
+          keepMounted
+          className="mx-auto max-w-md data-[swipe-direction=down]:rounded-t-4xl"
+        >
           <div className="space-y-5 overflow-y-auto overscroll-contain px-5 pt-4 pb-safe-6">
             <div className="flex items-center justify-between gap-4">
               <DrawerTitle>Ajouter…</DrawerTitle>

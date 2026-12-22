@@ -293,7 +293,7 @@ Chaque constat est rattaché au lot qui le corrige.
 
 - [ ] Audit d'accessibilité : axe, VoiceOver 📱, zoom 200 %, animations réduites
 - [ ] Performance : LCP < 2,5 s, INP < 200 ms, CLS < 0,05, Lighthouse mobile ≥ 90, budget JS par route
-- [ ] 🔒 Revue de sécurité : actions, routes, RLS, en-têtes, secrets, dépendances
+- [x] 🔒 Revue de sécurité : actions, routes, RLS, en-têtes, secrets, dépendances (`docs/SECURITY.md`)
 
 ### M7.2 · Production — `chore/production` ⚖️ A8, A9
 

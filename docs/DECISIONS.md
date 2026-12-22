@@ -168,3 +168,11 @@
 - **Limite connue** : le jeton d'accès déjà émis reste valable jusqu'à son expiration (1 h au plus) ; il ne donne plus accès à rien, toutes les lignes ayant disparu.
 - **Journal de Supabase** : les dates et adresses IP de connexion restent chez Supabase le temps de sa rétention ; la politique de confidentialité (version 4) le dit.
 
+
+### D35 — Production et qualité de la V1 · 2026-12
+- **Hébergement** : Vercel (fonctions à Paris, `cdg1`, fixé dans `vercel.json`) et Supabase `eu-west-3` (Paris). Fonctions et base dans la même ville : chaque requête évite l'aller-retour transatlantique.
+- **Mesures** : en production, mobile 393 px, Slow 4G, processeur ralenti 4 fois (un Android d'entrée de gamme). LCP de 0,96 à 2,46 s, CLS 0 partout, Lighthouse accessibilité 100.
+- **Budget JavaScript** : 420 Ko compressés par page (`e2e/budget.spec.ts`), pour 381 à 399 Ko mesurés. Pistes d'allègement pour un lot séparé : Motion à la demande (`LazyMotion`), `zod/mini` côté navigateur.
+- **Ajout rapide** : sa feuille reste montée une fois fermée (`keepMounted`), l'ouverture n'a plus rien à construire.
+- **Zod sans eval** : `jitless` réglé avant l'hydratation, sinon la CSP signale une violation à chaque ouverture.
+- **Revue de sécurité** : `docs/SECURITY.md`.

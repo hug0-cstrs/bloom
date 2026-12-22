@@ -384,7 +384,7 @@ export function DeleteAccountSheet() {
           </div>
           <section
             aria-labelledby="delete-export"
-            className="space-y-3 rounded-3xl bg-muted/60 p-4"
+            className="space-y-3 rounded-3xl border border-border bg-muted/60 p-4"
           >
             <h3 id="delete-export" className="text-sm font-medium">
               Avant de partir, garde une copie
