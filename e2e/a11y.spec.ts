@@ -7,6 +7,7 @@ import {
   signInAs,
   sql,
   THEMES,
+  type ThemeId,
 } from "./helpers";
 
 /**
@@ -74,16 +75,51 @@ function shotName(path: string): string {
   );
 }
 
-/** Attend la fin du rendu en flux : plus de squelette, un titre de page affiché. */
+/**
+ * Attend la fin du rendu en flux : titre affiché, plus de squelette, polices chargées.
+ * Pas d'attente de silence réseau : elle coûtait au moins une demi-seconde par page.
+ */
 async function settle(page: Page, path: string) {
   await page.goto(path);
-  await page.waitForLoadState("networkidle");
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 
-test("chaque écran, dans chaque thème", async ({ page }, testInfo) => {
-  test.setTimeout(15 * 60_000);
+/**
+ * Sur une PR, chaque page dans un seul thème, en rotation (décalée entre les deux
+ * tailles) : les trois thèmes restent couverts. Matrice complète chaque semaine et à
+ * la demande (`A11Y_FULL=1`, voir `ci.yml`).
+ */
+const FULL = process.env.A11Y_FULL === "1";
+
+function matrix(paths: string[], offset: number): [ThemeId, string][] {
+  const pairs: [ThemeId, string][] = FULL
+    ? THEMES.flatMap((theme) => paths.map((path): [ThemeId, string] => [theme, path]))
+    : paths.map((path, index) => [THEMES[(index + offset) % THEMES.length], path]);
+  // Regroupées par thème : un seul changement de thème par groupe.
+  return pairs.sort(([a], [b]) => THEMES.indexOf(a) - THEMES.indexOf(b));
+}
+
+async function audit(page: Page, id: string, pairs: [ThemeId, string][], prefix = "") {
+  let current: ThemeId | null = null;
+  for (const [theme, path] of pairs) {
+    if (theme !== current) {
+      await setDeviceTheme(page, id, theme);
+      current = theme;
+    }
+    await test.step(`${theme} ${path}`, async () => {
+      await settle(page, path);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expectAccessible(page);
+      await screenshot(page, `${theme}-${prefix}${shotName(path)}`);
+    });
+  }
+}
+
+test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
+  test.setTimeout((FULL ? 15 : 6) * 60_000);
+  const offset = testInfo.project.name === "mobile" ? 0 : 1;
   const email = `audit-${testInfo.project.name}@bloom.local`;
   const id = createTestAccount(email, PASSWORD);
 
@@ -92,17 +128,7 @@ test("chaque écran, dans chaque thème", async ({ page }, testInfo) => {
     addToday(id);
     const pages = appPages(id);
 
-    for (const theme of THEMES) {
-      await setDeviceTheme(page, id, theme);
-      for (const path of pages) {
-        await test.step(`${theme} ${path}`, async () => {
-          await settle(page, path);
-          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-          await expectAccessible(page);
-          await screenshot(page, `${theme}-${shotName(path)}`);
-        });
-      }
-    }
+    await audit(page, id, matrix(pages, offset));
 
     // Zoom à 200 % (WCAG 1.4.10) : 320 px de large, sans défilement horizontal.
     if (testInfo.project.name === "mobile") {
@@ -119,16 +145,7 @@ test("chaque écran, dans chaque thème", async ({ page }, testInfo) => {
 
     // Sans session : les pages publiques.
     await page.context().clearCookies();
-    for (const theme of THEMES) {
-      await setDeviceTheme(page, id, theme);
-      for (const path of PUBLIC_PAGES) {
-        await test.step(`${theme} ${path} (sans compte)`, async () => {
-          await settle(page, path);
-          await expectAccessible(page);
-          await screenshot(page, `${theme}-public-${shotName(path)}`);
-        });
-      }
-    }
+    await audit(page, id, matrix(PUBLIC_PAGES, offset), "public-");
   } finally {
     sql(`delete from auth.users where id = '${id}';`);
   }

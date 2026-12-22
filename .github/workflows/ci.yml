@@ -4,6 +4,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Full accessibility matrix (3 themes x 2 sizes) weekly and on demand; PRs run a lighter one.
+  schedule:
+    - cron: "47 5 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -100,6 +104,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm build
       - run: pnpm test:e2e
+        env:
+          A11Y_FULL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '1' || '' }}
       # Screenshots of the e2e journeys (test accounts only), for visual review and failures.
       - name: Keep the e2e screenshots
         if: ${{ !cancelled() }}
