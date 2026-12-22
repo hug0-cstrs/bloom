@@ -50,6 +50,8 @@ export async function RoutinesScreen() {
               routine={routine}
               // Seule sur sa ligne, la dernière prend toute la largeur.
               wide={count % 2 === 1 && index === count - 1}
+              // Les premières cartes et la carte large sont visibles dès l'ouverture.
+              priority={index < 4 || (count % 2 === 1 && index === count - 1)}
             />
           ))}
         </ul>
@@ -109,7 +111,15 @@ export async function RoutinesScreen() {
   );
 }
 
-function RoutineTile({ routine, wide }: { routine: RoutineSummary; wide: boolean }) {
+function RoutineTile({
+  routine,
+  wide,
+  priority,
+}: {
+  routine: RoutineSummary;
+  wide: boolean;
+  priority: boolean;
+}) {
   const { id, name, moment, days, steps, minutes, done } = routine;
   return (
     <li className={cn(wide && "col-span-2")}>
@@ -122,6 +132,7 @@ function RoutineTile({ routine, wide }: { routine: RoutineSummary; wide: boolean
       >
         <Illustration
           name={MOMENT_ILLUSTRATIONS[moment]}
+          priority={priority}
           sizes={wide ? "(min-width: 480px) 440px, 100vw" : "(min-width: 480px) 220px, 50vw"}
           className={cn("object-cover", wide ? "aspect-5/2" : "aspect-4/3")}
         />
