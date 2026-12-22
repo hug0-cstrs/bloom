@@ -1,0 +1,67 @@
+# Sécurité de Bloom
+
+Revue de la V1 (M7.1, 2026-12-22). À relire à chaque lot qui touche aux actions, aux
+routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
+`DECISIONS.md` (D22 limites d'essais, D33 compte, D34 droits sur les données).
+
+## Ce qui a été vérifié
+
+### Server Actions (39) et Route Handlers (4)
+
+| Garde | Où | Ce qu'elle fait |
+|---|---|---|
+| `authedAction` | tâches, habitudes, routines, humeur, rappels, profil, météo | Zod d'abord, puis `getClaims()` ; erreur générique, détail seulement dans les journaux |
+| `reauthenticate` | mot de passe, adresse, suppression du compte | Mot de passe revérifié sur une session jetable ; 5 essais / 15 min (3 pour la suppression) ; identifiant comparé à celui de la session |
+| `allowFromIp` / `allowAttempt` | connexion, inscription, mots de passe oubliés, confirmations | Limites par IP et par IP + adresse |
+| `getClaims()` + limite | `/api/export`, `/api/push/subscribe`, `/api/push/test` | 401 sans session, 429 au-delà de la limite |
+| Secret partagé | `/api/reminders/dispatch` | Comparaison en temps constant (`timingSafeEqual` sur des empreintes) |
+
+- L'adresse d'un appareil de notification passe par une liste blanche (FCM, Apple,
+  Mozilla, Windows) : le serveur ne peut pas être utilisé pour appeler une autre
+  machine (SSRF).
+- La clé secrète Supabase n'est importable que dans trois fichiers (règle ESLint) :
+  `admin.ts`, l'envoi des rappels et la suppression du compte.
+
+### Base de données
+
+- 12 tables, toutes sous RLS, 42 policies ; `user_id default auth.uid()`.
+- Toutes les fonctions ont un `search_path` fixé.
+- 345 tests pgTAP : isolation entre comptes, invitations, limites, suppression en cascade.
+- Advisors Supabase en production, deux alertes, voulues :
+  - `private.invitations` sans policy : la table n'est lue que par des fonctions
+    `security definer`, jamais par l'API ;
+  - `save_push_subscription` exécutable par un compte connecté : elle vérifie
+    `auth.uid()` et sert à transférer un appareil d'un compte à l'autre (D31).
+
+### En-têtes (vérifiés en production)
+
+- CSP avec nonce par requête et `strict-dynamic`, `connect-src 'self'`,
+  `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'none'`.
+- HSTS 2 ans, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: same-origin`,
+  `Permissions-Policy` fermée (caméra, micro, géolocalisation, paiement, USB).
+- Zod est réglé en `jitless` (`instrumentation-client.ts`) : il ne teste plus `eval`,
+  la console ne signale plus de violation de la CSP.
+- `robots.txt` interdit l'indexation.
+
+### Secrets et dépendances
+
+- gitleaks sur tout l'historique : rien. gitleaks tourne aussi en CI.
+- `pnpm audit` : aucune vulnérabilité connue.
+- Variables de production saisies dans Vercel, environnement Production seulement.
+
+## Reste à faire
+
+| Point | Lot |
+|---|---|
+| Marquer `SUPABASE_SECRET_KEY`, `VAPID_PRIVATE_KEY` et `CRON_SECRET` comme *Sensitive* dans Vercel | M7.2 (utilisateur) |
+| Limites d'essais communes à toutes les instances, ou IP transmise à Supabase Auth (D22) | M7.2 |
+| SMTP du domaine, URL de redirection limitées au domaine, réglages Auth alignés sur `config.jsonc` | M7.2 |
+| Previews reliées à une base distincte | M7.2 |
+| Sauvegarde chiffrée et restauration testée | M7.2 |
+
+## Règles à garder
+
+- Jamais de secret dans une conversation ni dans une commande dont la sortie est
+  partagée : les clés se génèrent dans un terminal à part et se collent dans Vercel.
+- Toute nouvelle action passe par `authedAction` ou revérifie l'auth elle-même.
+- Toute nouvelle table : RLS, 4 policies, test d'isolation pgTAP.
