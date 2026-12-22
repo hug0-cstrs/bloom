@@ -377,7 +377,7 @@ export function DeleteAccountSheet() {
         <div className="max-h-[85dvh] space-y-6 overflow-y-auto overscroll-contain px-6 pt-6 pb-safe-6">
           <div className="space-y-2">
             <DrawerTitle>Supprimer ton compte ?</DrawerTitle>
-            <DrawerDescription>
+            <DrawerDescription className="text-pretty">
               Tout ce que tu as confié à Bloom sera effacé pour toujours : routines, habitudes,
               journal, suivi, rappels. Il n&apos;y aura pas de retour possible.
             </DrawerDescription>
