@@ -57,6 +57,7 @@ describe("updateSession", () => {
     "/api/push/test",
     "/api/export",
     "/robots.txt",
+    "/api/reminders/health",
   ])("sans session, %s reste accessible", async (path) => {
     expect((await visit(path)).headers.get("location")).toBeNull();
   });
