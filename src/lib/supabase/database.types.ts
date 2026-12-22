@@ -201,7 +201,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "claim_due_reminders":
+            "allow_attempt":
+{ Args: { "p_key": string,"p_max": number }; Returns: boolean
+                           },
+"claim_due_reminders":
 { Args: { "p_limit"?: number }; Returns: {
               "body": string | null,
 "created_at": string,

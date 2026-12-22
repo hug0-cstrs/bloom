@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { getSupabaseEnv, getVapidPublicKey, readEnv } from "./env";
 
@@ -24,6 +25,16 @@ export function getVapidDetails() {
     publicKey: getVapidPublicKey(),
     privateKey: env.VAPID_PRIVATE_KEY,
   };
+}
+
+/**
+ * Secret des empreintes de limites d'essais (D37), dérivé de la clé secrète : il ne sert
+ * qu'à calculer des HMAC, jamais à appeler Supabase. Une rotation de la clé remet
+ * seulement les compteurs à zéro.
+ */
+export function getRateLimitPepper(): Buffer {
+  const { secretKey } = getSupabaseAdminEnv();
+  return createHash("sha256").update(`bloom-rate-limit:${secretKey}`).digest();
 }
 
 /** Secret partagé avec pg_cron : 32 caractères minimum. */

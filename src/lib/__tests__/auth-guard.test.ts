@@ -2,7 +2,7 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { safeNextPath } from "../auth/paths";
-import { allowAttempt, clientIp } from "../rate-limit";
+import { allowAttemptInMemory, clientIp } from "../rate-limit";
 import { updateSession } from "../supabase/proxy";
 
 type CookieWriter = {
@@ -110,11 +110,11 @@ describe("safeNextPath", () => {
   });
 });
 
-describe("allowAttempt", () => {
+describe("allowAttemptInMemory", () => {
   it("bloque au-delà du maximum, puis libère après un quart d'heure", () => {
-    expect([0, 1, 2].map((t) => allowAttempt("a", 2, t))).toEqual([true, true, false]);
-    expect(allowAttempt("b", 2, 2)).toBe(true);
-    expect(allowAttempt("a", 2, 15 * 60 * 1000 + 2)).toBe(true);
+    expect([0, 1, 2].map((t) => allowAttemptInMemory("a", 2, t))).toEqual([true, true, false]);
+    expect(allowAttemptInMemory("b", 2, 2)).toBe(true);
+    expect(allowAttemptInMemory("a", 2, 15 * 60 * 1000 + 2)).toBe(true);
   });
 
   it("identifie le visiteur par la première adresse transmise", () => {
