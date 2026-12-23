@@ -59,7 +59,7 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 
 | Point | Lot |
 |---|---|
-| Table des limites remplissable par un attaquant : clé secrète ou secret partagé avec la base (D37) | à décider |
+| Table des limites remplissable par un attaquant (D37) : accepté le 2026-12-23 (app sur invitation, limites de Supabase Auth en place) ; à reprendre si Bloom s'ouvre plus largement | plus tard |
 | Marquer `SUPABASE_SECRET_KEY`, `VAPID_PRIVATE_KEY` et `CRON_SECRET` comme *Sensitive* dans Vercel | M7.2 (utilisateur) |
 | SMTP du domaine, URL de redirection limitées au domaine, réglages Auth alignés sur `config.jsonc` | M7.2 |
 | Previews reliées à une base distincte | M7.2 |
