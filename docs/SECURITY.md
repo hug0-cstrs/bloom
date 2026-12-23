@@ -27,9 +27,14 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 - 12 tables, toutes sous RLS, 42 policies ; `user_id default auth.uid()`.
 - Toutes les fonctions ont un `search_path` fixé.
 - 345 tests pgTAP : isolation entre comptes, invitations, limites, suppression en cascade.
-- Advisors Supabase en production, deux alertes, voulues :
-  - `private.invitations` sans policy : la table n'est lue que par des fonctions
-    `security definer`, jamais par l'API ;
+- Advisors Supabase en production (revus le 2026-12-23), toutes les alertes voulues :
+  - `private.invitations`, `private.rate_limits` et `private.heartbeats` sans policy :
+    le schéma `private` n'est pas exposé par l'API, ces tables ne sont lues que par des
+    fonctions `security definer` ;
+  - `allow_attempt` exécutable par `anon` et `authenticated` : c'est le compteur des
+    limites d'essais (D37), qui n'accepte que des empreintes HMAC et un maximum borné ;
+  - protection contre les mots de passe divulgués (HaveIBeenPwned) désactivée : réservée
+    au plan Pro de Supabase ;
   - `save_push_subscription` exécutable par un compte connecté : elle vérifie
     `auth.uid()` et sert à transférer un appareil d'un compte à l'autre (D31).
 

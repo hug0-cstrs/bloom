@@ -297,13 +297,13 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M7.2 · Production — `chore/production` ⚖️ A8, A9
 
-- [ ] Supabase en Europe, migrations appliquées, advisors de sécurité sans alerte
+- [x] Supabase en Europe, migrations appliquées, advisors de sécurité sans alerte
 - [x] 🔒 Nom de domaine acheté, SMTP configuré et domaine vérifié, URL de redirection limitées au domaine
 - [x] 🔒 Limitation des tentatives commune à toutes les instances, ou transmission de l'IP à Supabase Auth (D22)
 - [x] 🔒 Politique de confidentialité : nom du responsable, adresse de contact et hébergeurs définitifs
-- [ ] 🔒 Vercel : secrets par environnement, previews protégées et reliées à une base distincte
-- [ ] pg_cron actif, alerte si le dispatch cesse de répondre
-- [ ] 🔒 Sauvegarde chiffrée automatique et **restauration testée**
+- [x] 🔒 Vercel : secrets par environnement, previews protégées et reliées à une base distincte
+- [x] pg_cron actif, alerte si le dispatch cesse de répondre
+- [x] 🔒 Sauvegarde chiffrée automatique et **restauration testée**
 - [ ] 📱 Compte de Laëthitia, installation, une semaine d'usage, retours transformés en tâches
 
 **Définition de terminé** : Laëthitia utilise Bloom chaque jour, les rappels arrivent, une restauration a réussi.
