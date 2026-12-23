@@ -6,6 +6,9 @@ import { PrivacyBack } from "./privacy-back";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
 
+/** Adresse de contact du responsable, choisie par lui pour cette page (M7.2). */
+const CONTACT = "hugo.casteras31@gmail.com";
+
 /** Tout changement de fond impose de changer `PRIVACY_VERSION` (features/auth/schemas.ts). */
 export default function PrivacyPage() {
   return (
@@ -19,7 +22,7 @@ export default function PrivacyPage() {
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version 4 du 21 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 5 du 23 décembre 2026</p>
         </>
       }
     >
@@ -32,8 +35,12 @@ export default function PrivacyPage() {
         </Section>
         <Section title="Qui s'en occupe">
           <p>
-            Bloom est un projet personnel, accessible sur invitation. Pour toute question sur tes
-            données, écris à la personne qui t&apos;a envoyé ton code d&apos;invitation.
+            Bloom est un projet personnel et non commercial, accessible sur invitation. Le
+            responsable est Hugo.C. Pour toute question sur tes données, écris à{" "}
+            <a className="underline underline-offset-4" href={`mailto:${CONTACT}`}>
+              {CONTACT}
+            </a>
+            .
           </p>
         </Section>
         <Section title="Ce que Bloom enregistre">
@@ -76,8 +83,10 @@ export default function PrivacyPage() {
           </p>
           <p>
             Des prestataires techniques interviennent aussi : Supabase pour la base de données et
-            les comptes, l&apos;hébergeur du site, le service d&apos;envoi des e-mails, et Apple,
-            Google, Mozilla ou Microsoft pour acheminer les notifications.
+            les comptes, et Vercel pour le site, tous deux avec des serveurs à Paris ; Resend pour
+            l&apos;envoi des e-mails, depuis l&apos;Irlande ; Apple, Google, Mozilla ou Microsoft
+            pour acheminer les notifications. Vercel et Resend sont des sociétés américaines, tenues
+            aux garanties que le RGPD exige pour les transferts hors d&apos;Europe.
           </p>
           <p>
             Si tu utilises la météo, le serveur de Bloom interroge Open-Meteo. Ce service reçoit le
@@ -89,8 +98,8 @@ export default function PrivacyPage() {
           <p>
             Pour protéger ton compte, Supabase garde un journal technique des connexions, avec leur
             date et l&apos;adresse IP utilisée, pendant une durée limitée. Bloom compte aussi les
-            essais de connexion pendant quelques minutes, pour freiner les tentatives répétées, sans
-            les enregistrer.
+            essais de connexion pendant un quart d&apos;heure, pour freiner les tentatives répétées,
+            sous une forme illisible qui ne contient ni ton adresse ni ton IP.
           </p>
           <p>
             Changer de mot de passe ou d&apos;adresse, ou supprimer ton compte, demande ton mot de
@@ -104,6 +113,11 @@ export default function PrivacyPage() {
             effacées avec lui, tout de suite et sans retour possible. Seul le journal des connexions
             de Supabase garde encore quelque temps les dates et adresses IP déjà notées. Un appareil
             qui ne reçoit plus les notifications depuis longtemps est retiré de lui-même.
+          </p>
+          <p>
+            Pour ne rien perdre en cas de panne, une copie chiffrée de la base est faite chaque nuit
+            et gardée 30 jours. Après la suppression de ton compte, tes données disparaissent donc
+            aussi des sauvegardes en 30 jours au plus.
           </p>
         </Section>
         <Section title="Les cookies">
@@ -119,9 +133,8 @@ export default function PrivacyPage() {
             Depuis ton profil, tu peux à tout moment corriger ton prénom, ton adresse e-mail et tes
             réglages, récupérer toutes tes données dans un fichier (« Exporter mes données »), et
             supprimer ton compte avec tout ce qu&apos;il contient (« Supprimer mon compte »). Pour
-            toute autre demande, ou pour t&apos;opposer à l&apos;utilisation de tes données, écris à
-            la personne qui t&apos;a invitée. Si la réponse ne te convient pas, tu peux saisir la
-            CNIL sur cnil.fr.
+            toute autre demande, ou pour t&apos;opposer à l&apos;utilisation de tes données, écris à{" "}
+            {CONTACT}. Si la réponse ne te convient pas, tu peux saisir la CNIL sur cnil.fr.
           </p>
         </Section>
       </BloomCard>
