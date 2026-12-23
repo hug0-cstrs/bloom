@@ -28,7 +28,10 @@ export async function signIn(_previous: FormState, formData: FormData): Promise<
   if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error) };
   const { email, password, suite } = parsed.data;
   const ip = clientIp(await headers());
-  if (!allowAttempt(`sign-in:${ip}`, 30) || !allowAttempt(`sign-in:${ip}:${email}`, 10)) {
+  if (
+    !(await allowAttempt(`sign-in:${ip}`, 30)) ||
+    !(await allowAttempt(`sign-in:${ip}:${email}`, 10))
+  ) {
     return { error: MESSAGES.tooMany };
   }
 
@@ -196,7 +199,7 @@ export async function signOut(input: z.input<typeof SignOutSchema>): Promise<Act
 }
 
 async function allowFromIp(action: string, max: number): Promise<boolean> {
-  return allowAttempt(`${action}:${clientIp(await headers())}`, max);
+  return await allowAttempt(`${action}:${clientIp(await headers())}`, max);
 }
 
 /**

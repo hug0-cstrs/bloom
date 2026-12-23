@@ -21,7 +21,7 @@ export async function POST() {
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims.sub;
   if (!userId) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
-  if (!allowAttempt(`push-test:${userId}`, 5)) {
+  if (!(await allowAttempt(`push-test:${userId}`, 5))) {
     return NextResponse.json({ error: "Trop d'essais d'affilée" }, { status: 429 });
   }
 

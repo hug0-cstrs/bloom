@@ -20,7 +20,7 @@ export async function GET() {
   if (!userId || typeof email !== "string") {
     return NextResponse.json({ error: "Non authentifié" }, { status: 401, headers: PRIVATE });
   }
-  if (!allowAttempt(`export:${userId}`, 5)) {
+  if (!(await allowAttempt(`export:${userId}`, 5))) {
     return NextResponse.json(
       { error: "Trop d'essais d'affilée" },
       { status: 429, headers: PRIVATE },

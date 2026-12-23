@@ -1,0 +1,29 @@
+name: Monitor
+
+# Every hour: are reminders still being sent? pg_cron calls the dispatch every minute,
+# which records a heartbeat; /api/reminders/health answers 503 after 10 minutes of
+# silence. A failed run makes GitHub send an e-mail (D37).
+# The production URL comes from the APP_URL repository variable (Settings > Variables).
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  reminders:
+    name: Reminders are being sent
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check the dispatch heartbeat
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "::warning::APP_URL is not set: nothing to monitor yet."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 30 --retry 2 --retry-delay 20 \
+            "$APP_URL/api/reminders/health"

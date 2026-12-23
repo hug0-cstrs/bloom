@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     ignores: [
       "src/lib/supabase/admin.ts",
       "src/app/api/reminders/dispatch/route.ts",
+      "src/app/api/reminders/health/route.ts",
       "src/features/account/actions.ts",
     ],
     rules: {

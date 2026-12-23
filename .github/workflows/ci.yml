@@ -59,6 +59,17 @@ jobs:
         run: pnpm db:test
       - name: Check that generated types are up to date
         run: pnpm db:types && git diff --exit-code src/lib/supabase/database.types.ts
+      # Same restore path as the daily backup (backup.yml), on the demo data.
+      - name: Back up, restore and compare the demo database
+        run: |
+          dump="$RUNNER_TEMP/data.sql"
+          db="postgresql://postgres:postgres@127.0.0.1:55322/postgres"
+          pnpm exec supabase db dump --data-only --use-copy --schema auth,public,private \
+            -f "$dump" > /dev/null
+          pnpm exec supabase db reset --no-seed
+          psql "$db" --no-psqlrc --quiet --single-transaction --variable ON_ERROR_STOP=1 \
+            --command 'set session_replication_role = replica' --file "$dump" > /dev/null
+          scripts/backup/check-restore.sh "$dump" "$db" --show-counts
 
   build:
     name: Build

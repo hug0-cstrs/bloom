@@ -39,11 +39,14 @@ select ok(c.relrowsecurity, c.relname || ' : RLS activée')
   from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p');
 select ok(not has_table_privilege('anon', format('public.%I', name), p), format('%s : anon sans droit %s', name, p))
   from owned, unnest(array['select', 'insert', 'update', 'delete', 'truncate']) p;
+-- Seule exception : les limites d'essais, appelées avant toute session (connexion,
+-- inscription). Elles n'acceptent que des empreintes et ne lisent aucune donnée (D37).
 select is(
-  (select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace
+  (select array_agg(p.proname::text order by p.proname) from pg_proc p
+     where p.pronamespace = 'public'::regnamespace
      and has_function_privilege('anon', p.oid, 'execute')
      and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')),
-  0, 'anon ne peut exécuter aucune fonction');
+  array['allow_attempt'], 'anon n''exécute que la fonction des limites d''essais');
 select ok(not has_schema_privilege(r, 'private', 'usage'), r || ' : schéma private fermé')
   from unnest(array['anon', 'authenticated']) r;
 

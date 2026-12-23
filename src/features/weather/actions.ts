@@ -10,7 +10,7 @@ import { CitySearchSchema, UpdateCitySchema } from "./schemas";
 const MAX_SEARCHES = 30;
 
 export const findCities = authedAction(CitySearchSchema, async ({ search }, { userId }) => {
-  if (!allowAttempt(`city:${userId}`, MAX_SEARCHES)) {
+  if (!(await allowAttempt(`city:${userId}`, MAX_SEARCHES))) {
     throw new ActionError("Beaucoup de recherches d'un coup. Réessaie dans quelques minutes.");
   }
   try {

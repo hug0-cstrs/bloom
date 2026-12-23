@@ -23,6 +23,10 @@ export async function POST(request: Request) {
   if (!authorized) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
   const supabase = createAdminClient();
+  // Battement : prouve à `/api/reminders/health` que pg_cron appelle toujours.
+  const { error: beatError } = await supabase.rpc("record_heartbeat", { p_name: "dispatch" });
+  if (beatError) logError("Recording the dispatch heartbeat failed", beatError);
+
   const { data: reminders, error } = await supabase.rpc("claim_due_reminders", { p_limit: 100 });
   if (error) {
     logError("Claiming reminders failed", error);

@@ -16,6 +16,7 @@ Lis le document concerné **avant** de coder une fonctionnalité. Ne les charge 
 | `docs/DATA_MODEL.md` | Schéma de base, conventions, règles de migration |
 | `docs/DESIGN.md` | Design system, thèmes, composants, **motion** |
 | `docs/CONTENT.md` | Ton, textes de l'interface, règles du grimoire |
+| `docs/OPERATIONS.md` | Production : pg_cron, alerte, sauvegarde, restauration |
 | `docs/SECURITY.md` | Revue de sécurité, gardes en place, points restants |
 | `docs/DECISIONS.md` | Décisions déjà prises : ne pas les remettre en cause sans me demander |
 | `docs/design/stitch/` | Maquettes exportées de Stitch : la référence visuelle de chaque écran |

@@ -36,7 +36,7 @@ export async function reauthenticate(
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims.sub;
   if (!userId) return { error: SESSION };
-  if (!allowAttempt(`reauth:${userId}`, max)) return { error: MESSAGES.tooMany };
+  if (!(await allowAttempt(`reauth:${userId}`, max))) return { error: MESSAGES.tooMany };
 
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user.email || data.user.id !== userId) return { error: SESSION };

@@ -176,3 +176,18 @@
 - **Ajout rapide** : sa feuille reste montée une fois fermée (`keepMounted`), l'ouverture n'a plus rien à construire.
 - **Zod sans eval** : `jitless` réglé avant l'hydratation, sinon la CSP signale une violation à chaque ouverture.
 - **Revue de sécurité** : `docs/SECURITY.md`.
+
+### D36 — Dépôt public · 2026-12
+- **Décision** : le dépôt `hug0-cstrs/bloom` est public depuis le 2026-12-22 (minutes GitHub Actions épuisées ; app personnelle, non commerciale).
+- **Vérifié avant** : aucun secret dans l'historique (gitleaks), aucun identifiant de production dans le code, codes d'invitation tirés au hasard et stockés en empreinte, aucun workflow ne lit de secret sur une PR.
+- **Accepté** : l'adresse e-mail des anciens commits et le prénom de la première utilisatrice dans les docs restent visibles. Les nouveaux commits sont signés avec l'adresse `noreply` de GitHub.
+- **Protections** : détection de secrets et blocage des pushes qui en contiennent ; la CI d'une PR venue d'un fork attend une approbation.
+- **Conséquence** : les journaux des workflows sont publics. Aucun workflow n'y écrit de donnée de production, ni même de nombre de lignes (D37).
+
+### D37 — Production : limites partagées, surveillance, sauvegardes · 2026-12
+- **Limites d'essais** (remplace la limite de D22) : compteurs en base (`private.rate_limits`, fenêtre glissante de 15 min), communs à toutes les instances. La clé est une empreinte HMAC calculée par le serveur : ni e-mail ni IP en base, et personne ne peut viser le compteur d'une autre personne. Appel avec la clé publique, par un client sans cookies. Table plafonnée à 50 000 lignes : pleine, la base ne tranche pas et le serveur applique son frein en mémoire.
+- **Limite connue** : un attaquant qui remplit la table ramène le serveur au frein par instance (l'état d'avant). Les limites de Supabase Auth restent. Le corriger demande soit la clé secrète dans la connexion (exception à la règle 5), soit un secret partagé avec la base : **accepté tel quel** le 2026-12-23 (app sur invitation, deux comptes), à reprendre si Bloom s'ouvre plus largement.
+- **Rappels surveillés** : le dispatch note un battement ; `/api/reminders/health` répond 503 après 10 minutes de silence ; le workflow **Monitor** l'interroge chaque heure et envoie un e-mail en cas d'échec.
+- **Sauvegarde** : chaque nuit, export complet (comptes compris), restauration réelle dans une base jetable et comparaison table par table, chiffrement `age` (clé privée hors ligne), envoi dans le dépôt privé `bloom-backups`. Rétention de 30 jours, sans historique : un compte supprimé disparaît des sauvegardes en 30 jours au plus. La CI rejoue la restauration sur les données de démo à chaque PR.
+- **Mode d'emploi** : `docs/OPERATIONS.md`.
+

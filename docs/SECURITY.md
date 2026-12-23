@@ -12,7 +12,7 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 |---|---|---|
 | `authedAction` | tâches, habitudes, routines, humeur, rappels, profil, météo | Zod d'abord, puis `getClaims()` ; erreur générique, détail seulement dans les journaux |
 | `reauthenticate` | mot de passe, adresse, suppression du compte | Mot de passe revérifié sur une session jetable ; 5 essais / 15 min (3 pour la suppression) ; identifiant comparé à celui de la session |
-| `allowFromIp` / `allowAttempt` | connexion, inscription, mots de passe oubliés, confirmations | Limites par IP et par IP + adresse |
+| `allowFromIp` / `allowAttempt` | connexion, inscription, mots de passe oubliés, confirmations | Limites par IP et par IP + adresse, communes à toutes les instances (D37) |
 | `getClaims()` + limite | `/api/export`, `/api/push/subscribe`, `/api/push/test` | 401 sans session, 429 au-delà de la limite |
 | Secret partagé | `/api/reminders/dispatch` | Comparaison en temps constant (`timingSafeEqual` sur des empreintes) |
 
@@ -49,15 +49,20 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 - `pnpm audit` : aucune vulnérabilité connue.
 - Variables de production saisies dans Vercel, environnement Production seulement.
 
+### Production (M7.2)
+
+- Dépôt public (D36) : détection de secrets, blocage des pushes, approbation des PR externes ; aucun journal de workflow ne contient de donnée de production.
+- Sauvegarde chiffrée quotidienne, restauration testée chaque nuit et à chaque PR, 30 jours sans historique (D37, `OPERATIONS.md`).
+- Rappels surveillés : alerte par e-mail après 10 minutes de silence.
+
 ## Reste à faire
 
 | Point | Lot |
 |---|---|
+| Table des limites remplissable par un attaquant (D37) : accepté le 2026-12-23 (app sur invitation, limites de Supabase Auth en place) ; à reprendre si Bloom s'ouvre plus largement | plus tard |
 | Marquer `SUPABASE_SECRET_KEY`, `VAPID_PRIVATE_KEY` et `CRON_SECRET` comme *Sensitive* dans Vercel | M7.2 (utilisateur) |
-| Limites d'essais communes à toutes les instances, ou IP transmise à Supabase Auth (D22) | M7.2 |
 | SMTP du domaine, URL de redirection limitées au domaine, réglages Auth alignés sur `config.jsonc` | M7.2 |
 | Previews reliées à une base distincte | M7.2 |
-| Sauvegarde chiffrée et restauration testée | M7.2 |
 
 ## Règles à garder
 

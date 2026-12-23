@@ -22,6 +22,8 @@ const PUBLIC_PATHS = [
   "/api/push/test",
   "/api/export",
   "/api/reminders/dispatch",
+  // État des rappels pour la surveillance : publique, sans donnée (D37).
+  "/api/reminders/health",
 ];
 
 /** Sans intérêt une fois connectée. */
