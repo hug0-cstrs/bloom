@@ -57,7 +57,27 @@ les données de démo à chaque PR.
 5. Repointer Vercel vers ce projet (URL et clés), redéployer. Les sessions en cours sont
    perdues : chacun se reconnecte.
 
-## 5. Domaine et e-mails (à venir)
+## 5. Base des previews
 
-Domaine `bloom.auction` (Hostinger), envoi par Resend (Europe) : guide pas à pas ajouté
-quand le domaine sera branché.
+Les previews Vercel (une par PR, protégées par Vercel) utilisent le projet Supabase
+`bloom-preview` (Paris), jamais la production. Il contient le compte démo du seed.
+Après chaque migration fusionnée :
+
+```sh
+pnpm exec supabase db push --remote=gijkkowmrboltswqopgq --dry-run
+pnpm exec supabase db push --remote=gijkkowmrboltswqopgq
+```
+
+Le plan gratuit limite le compte à deux projets actifs : la production et celui-ci.
+Un projet gratuit inutilisé se met en pause après une semaine ; le relancer depuis le
+tableau de bord.
+
+## 6. Domaine et e-mails
+
+- **Domaine** `bloom.auction` (Hostinger) : A `@` → `216.198.79.1`, CNAME `www` →
+  `bloom.auction` ; Vercel redirige `www` et `http` vers `https://bloom.auction`.
+- **E-mails** par Resend, région Irlande : DKIM `resend._domainkey`, CNAME `send` et
+  `rsend`. Le DMARC `p=reject` est satisfait par la signature DKIM du domaine.
+- **Supabase Auth** : Site URL `https://bloom.auction`, Redirect URLs limitées à
+  `https://bloom.auction/**`, SMTP `smtp.resend.com:465`, utilisateur `resend`,
+  expéditeur `noreply@bloom.auction`.
