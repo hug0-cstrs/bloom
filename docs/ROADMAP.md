@@ -301,7 +301,7 @@ Chaque constat est rattaché au lot qui le corrige.
 - [x] 🔒 Nom de domaine acheté, SMTP configuré et domaine vérifié, URL de redirection limitées au domaine
 - [x] 🔒 Limitation des tentatives commune à toutes les instances, ou transmission de l'IP à Supabase Auth (D22)
 - [x] 🔒 Politique de confidentialité : nom du responsable, adresse de contact et hébergeurs définitifs
-- [ ] 🔒 Vercel : secrets par environnement, previews protégées et reliées à une base distincte
+- [x] 🔒 Vercel : secrets par environnement, previews protégées et reliées à une base distincte
 - [x] pg_cron actif, alerte si le dispatch cesse de répondre
 - [x] 🔒 Sauvegarde chiffrée automatique et **restauration testée**
 - [ ] 📱 Compte de Laëthitia, installation, une semaine d'usage, retours transformés en tâches
