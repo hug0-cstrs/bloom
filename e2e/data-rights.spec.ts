@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import {
   createTestAccount,
@@ -34,6 +35,8 @@ function rowsLeft(id: string): number {
       select (select count(*) from auth.users where id = '${id}')
         + (select count(*) from public.profiles where id = '${id}')
         + (select count(*) from public.journal_entries where user_id = '${id}')
+        + (select count(*) from public.journal_photos where user_id = '${id}')
+        + (select count(*) from storage.objects where name like '${id}/%')
         + (select count(*) from public.push_subscriptions where user_id = '${id}')
         + (select count(*) from public.habits where user_id = '${id}');
     `),
@@ -50,15 +53,25 @@ test("exporter ses données puis supprimer son compte", async ({ page }, testInf
   try {
     await signInAs(page, "/profil", email, PASSWORD);
 
-    // Export : un fichier lisible, sans les clés de l'appareil.
+    // Une photo posée sur une page neuve, encore blanche : la page se crée avec elle.
+    await page.goto(`/journal/${randomUUID()}`);
+    await page.getByLabel("Choisir des photos").setInputFiles("e2e/fixtures/photo-gps.jpg");
+    await expect(page.getByRole("button", { name: "Agrandir la photo 1" })).toBeVisible();
+    await page.goto("/profil");
+
+    // Export : les données lisibles et les photos, sans les clés de l'appareil.
     await page.getByRole("button", { name: /Exporter mes données/ }).click();
     await dialog(page).getByRole("button", { name: "Préparer mon fichier" }).click();
     const save = dialog(page).getByRole("link", { name: "Enregistrer le fichier" });
     await expect(save).toBeVisible();
     await expectAccessible(page);
     const [download] = await Promise.all([page.waitForEvent("download"), save.click()]);
-    expect(download.suggestedFilename()).toMatch(/^bloom-export-\d{4}-\d{2}-\d{2}\.json$/);
-    const text = await readFile(await download.path(), "utf8");
+    expect(download.suggestedFilename()).toMatch(/^bloom-export-\d{4}-\d{2}-\d{2}\.zip$/);
+    const archive = await download.path();
+    const unzip = (...args: string[]) => execFileSync("unzip", args).toString();
+    const [json, photo] = unzip("-Z1", archive).trim().split("\n") as [string, string];
+    unzip("-tq", archive); // Échoue si un fichier de l'archive est abîmé.
+    const text = unzip("-p", archive, json);
     expect(text).not.toContain(DEVICE_KEY);
     expect(text).not.toContain("push.example");
     const data = JSON.parse(text);
@@ -66,8 +79,13 @@ test("exporter ses données puis supprimer son compte", async ({ page }, testInf
       format: "bloom-export",
       account: { email },
       profile: { display_name: "Camille" },
-      journalEntries: [{ content: "Une page rien que pour moi" }],
     });
+    expect(data.journalEntries.map((entry: { content: string }) => entry.content).sort()).toEqual([
+      "",
+      "Une page rien que pour moi",
+    ]);
+    expect(data.journalPhotos).toHaveLength(1);
+    expect(photo).toBe(`photos/${data.journalPhotos[0].id}.jpg`);
     expect(data.notificationDevices).toHaveLength(1);
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toBeHidden();
@@ -101,7 +119,7 @@ test("exporter ses données puis supprimer son compte", async ({ page }, testInf
     await word.fill("supprimer");
     await submit.click();
     await expect(dialog(page).getByText("Ce mot de passe n'est pas le bon.")).toBeVisible();
-    expect(rowsLeft(id)).toBeGreaterThanOrEqual(4);
+    expect(rowsLeft(id)).toBeGreaterThanOrEqual(8);
 
     await password.fill(PASSWORD);
     await submit.click();

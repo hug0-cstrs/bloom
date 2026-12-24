@@ -38,6 +38,24 @@ function addToday(id: string) {
   `);
 }
 
+/** Illustrations de Bloom posées comme photos sur la page de gratitude. */
+async function addPhotos(page: Page, id: string) {
+  const entry = sql(
+    `select id from public.journal_entries where user_id = '${id}' and entry_type = 'gratitude';`,
+  );
+  await page.goto(`/journal/${entry}`);
+  await page
+    .getByLabel("Choisir des photos")
+    .setInputFiles(
+      ["connexion-ciel", "grimoire-livre", "inspiration-coiffeuse", "amethyste"].map(
+        (name) => `public/illustrations/${name}.webp`,
+      ),
+    );
+  await expect(page.getByRole("button", { name: "Agrandir la photo 4" })).toBeVisible({
+    timeout: 20_000,
+  });
+}
+
 function appPages(id: string): string[] {
   const routine = sql(
     `select id from public.routines where user_id = '${id}' order by position limit 1;`,
@@ -140,6 +158,7 @@ test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
   try {
     await signInAs(page, "/profil", email, PASSWORD);
     addToday(id);
+    await addPhotos(page, id);
     const pages = appPages(id);
 
     await audit(page, id, matrix(pages, offset));
