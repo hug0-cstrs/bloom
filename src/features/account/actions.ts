@@ -17,8 +17,8 @@ import { createClient } from "@/lib/supabase/server";
  * laisse pas un compte se supprimer lui-même. Garde-fous : mot de passe revérifié
  * sur une session jetable (3 essais par quart d'heure), mot à recopier, et
  * l'identifiant supprimé vient toujours de la session revérifiée, jamais du formulaire.
- * Les photos du journal partent d'abord : Supabase refuse de supprimer un compte qui possède
- * des fichiers. La base efface ensuite chaque table en cascade (account_deletion.test.sql).
+ * Les photos du journal partent d'abord, comme le demande la doc de Supabase : aucun fichier ne
+ * reste sans compte. La base efface ensuite chaque table en cascade (account_deletion.test.sql).
  */
 export async function deleteAccount(_previous: FormState, formData: FormData): Promise<FormState> {
   const parsed = DeleteAccountSchema.safeParse(Object.fromEntries(formData));

@@ -45,7 +45,8 @@ export function PhotoViewer({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="flex h-dvh w-full max-w-none flex-col gap-0 rounded-none bg-background p-0 ring-0 sm:max-w-none"
+        // Calé sur les bords : centré, un écran de largeur impaire laisserait voir un liseré.
+        className="top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-background p-0 ring-0 sm:max-w-none"
       >
         <div className="flex items-center gap-2 px-5 pt-safe-4 pb-3">
           <Button variant="outline" size="icon" aria-label="Fermer" onClick={onClose}>

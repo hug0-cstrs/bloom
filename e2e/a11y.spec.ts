@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   createTestAccount,
   expectAccessible,
+  pickPhotos,
   screenshot,
   setDeviceTheme,
   signInAs,
@@ -44,16 +45,36 @@ async function addPhotos(page: Page, id: string) {
     `select id from public.journal_entries where user_id = '${id}' and entry_type = 'gratitude';`,
   );
   await page.goto(`/journal/${entry}`);
-  await page
-    .getByLabel("Choisir des photos")
-    .setInputFiles(
-      ["connexion-ciel", "grimoire-livre", "inspiration-coiffeuse", "amethyste"].map(
-        (name) => `public/illustrations/${name}.webp`,
-      ),
-    );
-  await expect(page.getByRole("button", { name: "Agrandir la photo 4" })).toBeVisible({
-    timeout: 20_000,
-  });
+  await pickPhotos(
+    page,
+    ["connexion-ciel", "grimoire-livre", "inspiration-coiffeuse", "amethyste"].map(
+      (name) => `public/illustrations/${name}.webp`,
+    ),
+  );
+  const last = page.getByRole("button", { name: "Agrandir la photo 4" });
+  await expect(last).toBeVisible({ timeout: 20_000 });
+  await last.scrollIntoViewIfNeeded();
+  await screenshot(page, "journal-photos-grille");
+
+  await last.click();
+  const viewer = page.getByRole("dialog");
+  await expect(viewer.getByText("Photo 4 sur 4")).toBeVisible();
+  await viewer.getByRole("button", { name: "Photo précédente" }).click();
+  await expect(viewer.getByText("Photo 3 sur 4")).toBeVisible();
+  await expectAccessible(page);
+  await screenshot(page, "journal-photos-grand");
+
+  await page.goto("/journal");
+  const strip = page.getByText("4 photos", { exact: true }).locator("..");
+  await strip.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      strip
+        .locator("img")
+        .evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0)),
+    )
+    .toBe(true);
+  await screenshot(page, "journal-photos-liste");
 }
 
 function appPages(id: string): string[] {
@@ -158,6 +179,7 @@ test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
   try {
     await signInAs(page, "/profil", email, PASSWORD);
     addToday(id);
+    await setDeviceTheme(page, id, offset === 0 ? "clair-de-lune" : "nuit-etoilee");
     await addPhotos(page, id);
     const pages = appPages(id);
 

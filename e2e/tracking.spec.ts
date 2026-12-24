@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, screenshot, signIn } from "./helpers";
+import { expectAccessible, pickPhotos, screenshot, signIn } from "./helpers";
 
 /** Attend que la Server Action déclenchée par `act` ait répondu : sinon recharger la couperait. */
 async function saved(page: Page, act: () => Promise<void>) {
@@ -122,7 +122,7 @@ test("Mon suivi et le journal se remplissent jour par jour", async ({
 
   await test.step("une photo s'ajoute sans sa position, reste privée, se retire et revient", async () => {
     const open = page.getByRole("button", { name: "Agrandir la photo 1" });
-    await page.getByLabel("Choisir des photos").setInputFiles("e2e/fixtures/photo-gps.jpg");
+    await pickPhotos(page, "e2e/fixtures/photo-gps.jpg");
     await expect(open).toBeVisible();
     await page.reload();
     await open.click();

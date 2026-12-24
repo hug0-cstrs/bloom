@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   createTestAccount,
   expectAccessible,
+  pickPhotos,
   screenshot,
   signInAs,
   sql,
@@ -55,7 +56,7 @@ test("exporter ses données puis supprimer son compte", async ({ page }, testInf
 
     // Une photo posée sur une page neuve, encore blanche : la page se crée avec elle.
     await page.goto(`/journal/${randomUUID()}`);
-    await page.getByLabel("Choisir des photos").setInputFiles("e2e/fixtures/photo-gps.jpg");
+    await pickPhotos(page, "e2e/fixtures/photo-gps.jpg");
     await expect(page.getByRole("button", { name: "Agrandir la photo 1" })).toBeVisible();
     await page.goto("/profil");
 
