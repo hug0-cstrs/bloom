@@ -25,6 +25,7 @@ import { ENTRY_TYPES, GRATITUDE_HINTS, type EntryType } from "./entry-types";
 import { changeType, isBlank, MAX_ANSWER, MAX_CONTENT, sameText, type EntryText } from "./logic";
 import { PaperField } from "./paper-field";
 import { createEntrySession } from "./session";
+import { Sprig } from "./sprig";
 import { setLastDeleted } from "./trash";
 import { TypeSheet } from "./type-sheet";
 
@@ -144,8 +145,9 @@ function Page({
   const { prompt, placeholder } = ENTRY_TYPES[text.type];
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-5 pb-safe-8 lg:max-w-2xl">
+    <div className="relative mx-auto flex min-h-dvh max-w-[480px] flex-col px-5 pb-safe-24 lg:max-w-2xl">
       <div className="sticky top-0 z-10 -mx-5 flex items-center gap-2 bg-background px-5 pt-safe-4 pb-3">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-grain" />
         <Link
           href="/journal"
           aria-label="Retour au journal"
@@ -223,6 +225,7 @@ function Page({
         // Le trait de marge s'allume pendant l'écriture : c'est le focus visible du champ.
         className="relative mt-6 min-h-64 flex-1 bg-ruled before:absolute before:inset-y-0 before:-left-3 before:w-0.5 before:rounded-full before:bg-ring before:opacity-0 before:transition-opacity focus-within:before:opacity-100"
       />
+      <Sprig />
     </div>
   );
 }

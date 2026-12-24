@@ -203,10 +203,11 @@ function EntryExcerpt({ excerpt: { answers, text } }: { excerpt: Excerpt }) {
   return (
     <div className="space-y-2 font-display text-lg/7 wrap-anywhere italic">
       {answers.length > 0 && (
-        <ol className="list-inside list-decimal space-y-1">
+        <ol className="space-y-1">
           {answers.map((answer, index) => (
-            <li key={index} className="line-clamp-2">
-              {answer}
+            <li key={index} className="flex gap-2">
+              <span aria-hidden="true">{index + 1}.</span>
+              <span className="line-clamp-2 min-w-0">{answer}</span>
             </li>
           ))}
         </ol>
