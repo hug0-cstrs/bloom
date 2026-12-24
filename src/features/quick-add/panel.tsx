@@ -28,6 +28,7 @@ import { addToHabit } from "@/features/habits/add";
 import { HabitRow } from "@/features/habits/habit-row";
 import { clampValue } from "@/features/habits/logic";
 import type { Habit } from "@/features/habits/queries";
+import { TapUndo } from "@/features/habits/tap-undo";
 import { saveReminder } from "@/features/reminders/actions";
 import { describeSchedule } from "@/features/reminders/logic";
 import { ReminderEditor } from "@/features/reminders/reminder-editor";
@@ -55,6 +56,20 @@ export function QuickAddPanel({
   const openTask = useOpenTask();
   const [section, setSection] = useState<Section | null>(null);
 
+  const [glasses, addGlass] = useOptimistic(water?.value ?? 0, (current, delta: number) =>
+    clampValue(current + delta),
+  );
+  const [canUndoGlass, setCanUndoGlass] = useState(false);
+
+  function changeWater(delta: 1 | -1) {
+    if (!water) return;
+    setCanUndoGlass(delta === 1);
+    startTransition(async () => {
+      addGlass(delta);
+      if (!(await addToHabit({ ...water, value: glasses }, date, delta))) setCanUndoGlass(false);
+    });
+  }
+
   const toggle = (id: Section) => ({
     "aria-expanded": section === id,
     "aria-controls": section === id ? sectionId : undefined,
@@ -74,11 +89,22 @@ export function QuickAddPanel({
         {habits.length > 0 && (
           <Tile icon={SparklesIcon} label="Habitude" color="bg-lavender" {...toggle("habits")} />
         )}
-        {water && <WaterTile date={date} water={water} />}
+        {water && (
+          <Tile
+            icon={DropletIcon}
+            label="Verre d'eau"
+            detail={`${glasses}/${water.target}`}
+            color="bg-sky"
+            onClick={() => changeWater(1)}
+          />
+        )}
         <Tile icon={SunIcon} label="Humeur" color="bg-gold/25" {...toggle("mood")} />
         <Tile icon={BookOpenIcon} label="Note au journal" color="bg-orchid/30" soon />
         <Tile icon={BellIcon} label="Rappel" color="bg-sky" {...toggle("reminder")} />
       </ul>
+      {water && canUndoGlass && (
+        <TapUndo habit={{ ...water, value: glasses }} onUndo={() => changeWater(-1)} />
+      )}
       {section && (
         <div id={sectionId} className="animate-in duration-300 ease-soft fade-in">
           {section === "mood" ? (
@@ -194,27 +220,6 @@ function FreeReminder({ date }: { date: LocalDate }) {
         {saved}
       </p>
     </div>
-  );
-}
-
-function WaterTile({ date, water }: { date: LocalDate; water: Habit }) {
-  const [value, add] = useOptimistic(water.value, (current, delta: number) =>
-    clampValue(current + delta),
-  );
-
-  return (
-    <Tile
-      icon={DropletIcon}
-      label="Verre d'eau"
-      detail={`${value}/${water.target}`}
-      color="bg-sky"
-      onClick={() =>
-        startTransition(async () => {
-          add(1);
-          await addToHabit(water, date, 1);
-        })
-      }
-    />
   );
 }
 

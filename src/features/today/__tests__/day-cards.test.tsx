@@ -232,6 +232,40 @@ describe("HabitRow", () => {
     );
   });
 
+  const lecture = (value: number) => (
+    <HabitRow
+      date={DATE}
+      habits={[{ ...habit, name: "Lecture", target: 10, value, unit: "pages" }]}
+    />
+  );
+
+  it("un tap de trop s'annule, même celui qui atteint l'objectif", async () => {
+    const { rerender } = render(lecture(9));
+    expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Lecture/ }));
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledOnce());
+    rerender(lecture(10));
+    expect(screen.getByRole("status")).toHaveTextContent("Lecture : 10/10 pages");
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    });
+    expect(mocks.rpc.mock.calls.map(([, args]) => args)).toEqual([
+      { p_habit_id: ID, p_date: DATE, p_delta: 1 },
+      { p_habit_id: ID, p_date: DATE, p_delta: -1 },
+    ]);
+    expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent(/appuie longtemps pour corriger/);
+  });
+
+  it("un tap refusé n'offre rien à annuler", async () => {
+    mocks.rpc.mockResolvedValue({ error: { code: "XX000" } });
+    render(lecture(3));
+    fireEvent.click(screen.getByRole("button", { name: /^Lecture/ }));
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalledOnce());
+    expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
+  });
+
   it("une habitude unique déjà faite ouvre le détail au lieu de compter double", async () => {
     render(
       <HabitRow date={DATE} habits={[{ ...habit, name: "Méditation", target: 1, value: 1 }]} />,

@@ -110,6 +110,13 @@ describe("tuiles", () => {
       delta: 1,
     });
     await waitFor(() => expect(toast.success).toHaveBeenCalledOnce());
+
+    // Un tap de trop s'annule sur place.
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    expect(mocks.incrementHabit).toHaveBeenLastCalledWith({ id: "h1", date: DATE, delta: -1 });
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Annuler" })).not.toBeInTheDocument(),
+    );
   });
 
   it("enregistre l'humeur sans quitter la feuille", async () => {

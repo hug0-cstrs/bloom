@@ -94,7 +94,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 - **Météo du ciel** *(facultative)* : température et état du ciel en une ligne de texte, pour la ville choisie. Jamais d'icônes, pour ne pas la confondre avec la météo intérieure.
 - **Mes priorités** : jusqu'à 3 tâches du jour marquées prioritaires, cochables directement. Une quatrième est refusée, avec un message doux.
 - **Routine du moment** : la routine du matin de 5 h à 12 h, celle du soir après 18 h, avec progression et bouton « Reprendre ».
-- **Habitudes du jour** : rangée de pastilles avec progression (ex. 3/8 verres). Un tap ajoute +1, un appui long ouvre le détail.
+- **Habitudes du jour** : rangée de pastilles avec progression (ex. 3/8 verres). Un tap ajoute +1 et propose « Annuler », un appui long ouvre le détail pour corriger.
 - Mise à jour **optimiste** : le retour visuel est immédiat, avec rollback et toast en cas d'erreur.
 
 ### F2 — Planning et tâches *(V1)*
