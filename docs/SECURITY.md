@@ -6,7 +6,7 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 
 ## Ce qui a été vérifié
 
-### Server Actions (39) et Route Handlers (4)
+### Server Actions et Route Handlers
 
 | Garde | Où | Ce qu'elle fait |
 |---|---|---|
@@ -14,6 +14,7 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 | `reauthenticate` | mot de passe, adresse, suppression du compte | Mot de passe revérifié sur une session jetable ; 5 essais / 15 min (3 pour la suppression) ; identifiant comparé à celui de la session |
 | `allowFromIp` / `allowAttempt` | connexion, inscription, mots de passe oubliés, confirmations | Limites par IP et par IP + adresse, communes à toutes les instances (D37) |
 | `getClaims()` + limite | `/api/export`, `/api/push/subscribe`, `/api/push/test` | 401 sans session, 429 au-delà de la limite |
+| `getClaims()` + contenu relu | `/api/journal/photos` | Voir « Photos du journal » |
 | Secret partagé | `/api/reminders/dispatch` | Comparaison en temps constant (`timingSafeEqual` sur des empreintes) |
 
 - L'adresse d'un appareil de notification passe par une liste blanche (FCM, Apple,
@@ -24,9 +25,9 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 
 ### Base de données
 
-- 12 tables, toutes sous RLS, 42 policies ; `user_id default auth.uid()`.
+- 12 tables, toutes sous RLS, 46 policies, plus 2 sur le stockage ; `user_id default auth.uid()`.
 - Toutes les fonctions ont un `search_path` fixé.
-- 345 tests pgTAP : isolation entre comptes, invitations, limites, suppression en cascade.
+- 445 tests pgTAP : isolation entre comptes, invitations, limites, suppression en cascade.
 - Advisors Supabase en production (revus le 2026-12-23), toutes les alertes voulues :
   - `private.invitations`, `private.rate_limits` et `private.heartbeats` sans policy :
     le schéma `private` n'est pas exposé par l'API, ces tables ne sont lues que par des
@@ -44,6 +45,17 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 - Brouillon non enregistré en clair sur l'appareil (`localStorage`) : effacé après l'envoi et à
   la déconnexion, rangé par compte, refusé par le serveur s'il vient d'un autre compte.
 - 10 000 pages par compte au plus, 50 000 caractères par page. Aucun contenu dans les logs.
+
+### Photos du journal (D41)
+
+- Bucket privé, JPEG de 2 Mo au plus. Policies : lire et ajouter dans son propre dossier, avec un
+  nom de fichier imposé ; aucun droit de modifier ni d'effacer.
+- `/api/journal/photos` : `getClaims()`, 60 envois / 15 min, corps de 3 Mo au plus, page vérifiée.
+  Le contenu est relu segment par segment (vrai JPEG, dimensions, métadonnées retirées, rien
+  après la fin de l'image) ; le type annoncé par le navigateur n'est jamais utilisé.
+- `/api/journal/photos/<id>` : `getClaims()` et filtre sur le compte avant tout, 304 compris.
+  `nosniff`, `Cross-Origin-Resource-Policy: same-origin`, `Cache-Control: private, no-cache`.
+- La clé secrète n'efface que les fichiers sans photo depuis un jour et ceux d'un compte supprimé.
 
 ### En-têtes (vérifiés en production)
 

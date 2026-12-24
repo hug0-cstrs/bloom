@@ -214,3 +214,14 @@
 - **Pas d'index GIN** : sous RLS, Postgres ne peut pas s'en servir (`@@` n'est pas « leakproof »). Lire les pages du compte prend environ 5 ms pour 9 000 pages.
 - **Un seul filtre à la fois** : un type, les favoris ou une journée. Choisir un jour montre toutes ses pages.
 - **Calendrier** : affiché avec « Tout » et « Humeur ». Les jours sont rangés par jour de la semaine, contrairement à la maquette, et un point signale une page écrite.
+
+### D41 — Journal : photos · 2026-12
+- **Rien ne sort de Bloom** : espace de stockage privé, un dossier par compte. Les images passent par une route de Bloom qui vérifie le compte à chaque lecture. Pas d'URL signée : elle s'ouvrirait sans compte jusqu'à son expiration, et il faudrait élargir la CSP. Remplace ce que prévoyait D21.
+- **Réduites sur l'appareil** : 1 600 px au plus, avec une vignette de 480 px, en JPEG (Safari ne sait pas écrire du WebP). Redessiner l'image retire la position GPS et le modèle du téléphone. Le serveur ne s'y fie pas : il relit le JPEG, retire les métadonnées restantes et mesure lui-même les dimensions.
+- **Cache** : `private, no-cache`. Le navigateur garde l'image mais redemande à chaque fois ; après une déconnexion ou depuis un autre compte, elle ne s'affiche plus.
+- **Limites** : 6 photos par page, 1 000 par compte, 60 envois par quart d'heure.
+- **Une route pour l'envoi**, pas une Server Action : les actions passent une par une, une photo lente bloquerait l'enregistrement du texte.
+- **Retirer, puis annuler** : seule la ligne disparaît. Les fichiers restés seuls plus d'un jour sont effacés une fois par heure par le dispatch. Le même nettoyage couvre une page supprimée et un envoi interrompu.
+- **Compte supprimé** : ses fichiers sont effacés d'abord, puis le compte. S'ils ne peuvent pas l'être, rien n'est supprimé et un message le dit.
+- **Export** : une archive ZIP (données et photos) assemblée sur l'appareil, sans dépendance. Sans photo, le fichier JSON reste seul.
+- **Limites connues** : une photo en attente sans connexion n'est pas gardée si on quitte l'écran. La sauvegarde de la nuit ne contient pas les fichiers (M8.7) ; la politique de confidentialité (version 7) conseille de garder les originaux.

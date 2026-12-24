@@ -42,6 +42,10 @@ Chaque nuit, le workflow exporte la base, **la restaure dans une base jetable et
 chaque table**, puis chiffre et envoie le fichier. La CI rejoue la même restauration sur
 les données de démo à chaque PR.
 
+**Les photos du journal n'y sont pas** : la base ne contient que leurs dimensions, les fichiers
+vivent dans le stockage de Supabase (D41, lot M8.7). Restaurée dans un autre projet, une page
+retrouve son texte, pas ses images.
+
 ## 4. Restaurer une sauvegarde
 
 1. Récupérer le dernier `bloom-*.tar.gz.age` de `bloom-backups`.

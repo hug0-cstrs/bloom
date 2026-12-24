@@ -36,7 +36,7 @@ Les lots sont écrits avec la **recommandation** pour hypothèse. Une fois tranc
 | A2 | Hydratation | Deux sources de vérité : `daily_checkins.water_glasses` et l'habitude « Hydratation » | ✅ **Validé** (D12) : une seule, l'habitude, repérée par `habits.metric = 'water'`. `water_glasses` est supprimée |
 | A3 | Paramètres de la maquette | « Sauvegarde iCloud » est impossible en PWA, « Stockage local chiffré » serait inexact | ✅ **Validé** (D13) : les retirer, export JSON dès la V1 |
 | A4 | Verrouillage du journal (Face ID) | Envisageable avec WebAuthn, absent du PRD | V2, lot M8.5 |
-| A5 | Journal : photos et mots-clés | Présents dans la maquette, absents du schéma et du PRD | V2, lot M8.4 |
+| A5 | Journal : photos et mots-clés | Présents dans la maquette, absents du schéma et du PRD | V2, lots M8.4 (photos) et M8.8 (mots-clés) |
 | A6 | Rappels « toutes les 2 h » et rappels lunaires | Présents dans la maquette, le schéma ne gère que l'horaire fixe | Intervalle en V1 (M5.1), lune en V3 (M16.3) |
 | A7 | Thèmes | V1 = Clair de lune seul, mais les 3 thèmes sont déjà dessinés | Un seul thème livré en V1, composants codés pour les trois |
 | A8 | E-mails (mot de passe oublié) | Le service d'e-mail intégré de Supabase n'est pas prévu pour la production | Boîte de test locale pendant le développement, puis Resend branché en SMTP dans Supabase une fois le domaine acheté. Nodemailer n'est pas nécessaire |
@@ -319,9 +319,11 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 - [x] **M8.1** 🔒 Domaine : types d'entrée, contenu structuré (gratitude en 3 champs), favoris
 - [x] **M8.2** 🧪 Éditeur « page de carnet » : sauvegarde automatique à 800 ms, brouillon conservé hors connexion
 - [x] **M8.3** 🧪 Flux filtrable, calendrier de la météo intérieure, recherche plein texte en français
-- [ ] **M8.4** 🔒 🧪 Mots-clés et photos, bucket privé et policies Storage ⚖️ A5
+- [x] **M8.4** 🔒 🧪 Photos : espace privé, 6 par page, sans métadonnées, visionneuse, annulation, export ⚖️ A5
 - [ ] **M8.5** 🔒 📱 Verrouillage par Face ID (WebAuthn) avec solution de secours ⚖️ A4
 - [x] **M8.6** « Note au journal » dans l'ajout rapide
+- [ ] **M8.7** 🔒 🧪 Sauvegarde chiffrée des photos : la sauvegarde de la nuit ne contient que la base (D41)
+- [ ] **M8.8** 🧪 Mots-clés : 5 par page, suggestions, recherche et export ⚖️ A5
 
 ## M9 · Jardin, bilan et Sunday Reset (F8)
 

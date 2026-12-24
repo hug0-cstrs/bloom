@@ -120,6 +120,18 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 10 000 pages au plus par compte (trigger, code `54000`).
 - `search_journal(p_query, p_limit)` (security invoker, comptes connectés seulement) : les pages qui contiennent tous les mots, le dernier pouvant être incomplet (D40).
 
+### `journal_photos` (D41)
+| Colonne | Type | Notes |
+|---|---|---|
+| id | uuid PK | choisi par l'écran, sert aussi de nom de fichier |
+| entry_id | uuid | FK `(entry_id, user_id)` → `journal_entries`, cascade |
+| width, height | integer | dimensions relues par le serveur |
+| created_at | timestamptz | donne l'ordre d'affichage |
+
+- 6 photos par page et 1 000 par compte (trigger).
+- Les fichiers sont dans le bucket privé `journal-photos` : JPEG, 2 Mo au plus. Un compte lit et ajoute dans son dossier ; il ne modifie ni n'efface aucun fichier.
+- `private.photo_orphans` et `claim_orphan_photos(p_limit)` (`service_role` seulement) : fichiers vus sans photo depuis plus d'un jour, à effacer par l'API de stockage.
+
 ### `push_subscriptions`
 `endpoint` (unique), `p256dh`, `auth`, `user_agent`, `failure_count`, `last_success_at`. Une ligne par appareil abonné, 10 au plus par compte (les plus anciens laissent la place).
 - Écriture par `save_push_subscription()` (security definer, `auth.uid()`) : sur un appareil partagé, la ligne passe au compte connecté.
