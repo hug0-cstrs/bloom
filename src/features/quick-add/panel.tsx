@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MoodPicker } from "@/features/checkins/mood-picker";
 import type { MoodId } from "@/features/checkins/moods";
-import { addToHabit } from "@/features/habits/add";
+import { addOne } from "@/features/habits/add";
 import { HabitRow } from "@/features/habits/habit-row";
 import { clampValue } from "@/features/habits/logic";
 import type { Habit } from "@/features/habits/queries";
@@ -211,7 +211,7 @@ function WaterTile({ date, water }: { date: LocalDate; water: Habit }) {
       onClick={() =>
         startTransition(async () => {
           add(1);
-          await addToHabit(water, date, 1);
+          await addOne({ ...water, value }, date);
         })
       }
     />

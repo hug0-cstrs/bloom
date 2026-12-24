@@ -15,11 +15,14 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   eq: vi.fn(),
   updated: vi.fn(),
+  toast: vi.fn(),
   toastError: vi.fn(),
   toastSuccess: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
-vi.mock("sonner", () => ({ toast: { error: mocks.toastError, success: mocks.toastSuccess } }));
+vi.mock("sonner", () => ({
+  toast: Object.assign(mocks.toast, { error: mocks.toastError, success: mocks.toastSuccess }),
+}));
 vi.mock("@/lib/supabase/server", () => {
   const query = {
     update: (values: unknown) => (mocks.update(values), query),
@@ -230,6 +233,35 @@ describe("HabitRow", () => {
       "increment_habit",
       expect.objectContaining({ p_delta: 1 }),
     );
+  });
+
+  it.each([
+    { value: 3, unit: "verres", shown: () => mocks.toast, text: "Lecture\u00A0: 4/10 verres" },
+    { value: 12, unit: null, shown: () => mocks.toast, text: "Lecture\u00A0: 13/10" },
+    { value: 9, unit: null, shown: () => mocks.toastSuccess, text: /^Une fleur de plus/ },
+  ])("un tap de trop s'annule, depuis $value/10", async ({ value, unit, shown, text }) => {
+    render(
+      <HabitRow date={DATE} habits={[{ ...habit, name: "Lecture", target: 10, value, unit }]} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^Lecture/ }));
+    await waitFor(() => expect(shown()).toHaveBeenCalledOnce());
+    const [message, options] = shown().mock.calls[0]!;
+    expect(message).toEqual(typeof text === "string" ? text : expect.stringMatching(text));
+    expect(options).toMatchObject({ duration: 5000, action: { label: "Annuler" } });
+
+    await act(async () => options.action.onClick());
+    expect(mocks.rpc.mock.calls.map(([, args]) => args)).toEqual([
+      { p_habit_id: ID, p_date: DATE, p_delta: 1 },
+      { p_habit_id: ID, p_date: DATE, p_delta: -1 },
+    ]);
+  });
+
+  it("un tap refusé n'offre rien à annuler", async () => {
+    mocks.rpc.mockResolvedValue({ error: { code: "XX000" } });
+    render(<HabitRow date={DATE} habits={[{ ...habit, name: "Lecture", target: 10, value: 3 }]} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Lecture/ }));
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalledOnce());
+    expect(mocks.toast).not.toHaveBeenCalled();
   });
 
   it("une habitude unique déjà faite ouvre le détail au lieu de compter double", async () => {

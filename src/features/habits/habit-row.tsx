@@ -9,12 +9,12 @@ import { EmptyState } from "@/components/bloom/layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import type { LocalDate } from "@/lib/dates";
-import { addToHabit } from "./add";
+import { addOne, addToHabit } from "./add";
 import { HabitIcon } from "./icons";
 import { clampValue, MAX_VALUE } from "./logic";
 import type { Habit } from "./queries";
 
-/** Habitudes du jour : un tap ajoute 1, un appui long ouvre le détail. */
+/** Habitudes du jour : un tap ajoute 1 et propose d'annuler, un appui long ouvre le détail. */
 export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] }) {
   const titleId = useId();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -36,6 +36,13 @@ export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] })
     });
   }
 
+  function tap(habit: Habit) {
+    startTransition(async () => {
+      add({ id: habit.id, delta: 1 });
+      await addOne(habit, date);
+    });
+  }
+
   function open(habit: Habit) {
     setDetailId(habit.id);
     setOpenId(habit.id);
@@ -46,6 +53,9 @@ export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] })
       <h2 id={titleId} className="mt-2 font-sans type-overline">
         Mes rituels
       </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Touche pour ajouter, appuie longtemps pour corriger.
+      </p>
       <ul className="-mx-5 flex snap-x scroll-px-5 scrollbar-none gap-3 overflow-x-auto px-5 pt-3 pb-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         {shown.map((habit) => {
           return (
@@ -59,9 +69,7 @@ export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] })
                 color={habit.color}
                 icon={<HabitIcon icon={habit.icon} className="size-5" />}
                 // Une habitude à faire une fois ne se compte pas deux fois par mégarde.
-                onAdd={() =>
-                  habit.target === 1 && habit.value >= 1 ? open(habit) : change(habit, 1)
-                }
+                onAdd={() => (habit.target === 1 && habit.value >= 1 ? open(habit) : tap(habit))}
                 onDetail={() => open(habit)}
               />
             </li>

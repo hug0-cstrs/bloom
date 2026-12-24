@@ -139,6 +139,11 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
       await water.click();
       await saved;
       await expect(water).toContainText(`${glasses + 1}/8`);
+      // Un tap de trop s'annule, sans fermer la feuille.
+      const canceled = page.waitForResponse((response) => response.request().method() === "POST");
+      await page.getByRole("button", { name: "Annuler" }).click();
+      await canceled;
+      await expect(water).toContainText(`${glasses}/8`);
       await sheet.getByRole("button", { name: "Humeur" }).click();
       await expect(sheet.getByRole("radio", { name: "Soleil" })).toBeVisible();
       await expectAccessible(page);
@@ -155,12 +160,6 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
       await page.getByRole("button", { name: new RegExp(`Modifier.*${title}`) }).click();
       await page.getByRole("button", { name: "Supprimer" }).click();
       await expect(page.getByText("Tâche supprimée.")).toBeVisible();
-      await page.goto("/");
-      await page.getByRole("button", { name: "Détail : Hydratation" }).press("Enter");
-      const undone = page.waitForResponse((response) => response.request().method() === "POST");
-      await page.getByRole("button", { name: "Retirer 1" }).click();
-      await undone;
-      await page.reload();
     });
   }
 
@@ -233,6 +232,28 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     }
   });
 
+  await test.step("cochée à l'accueil, elle l'est aussi dans un planning déjà ouvert", async () => {
+    const nav = page.getByRole("navigation", { name: "Navigation principale" });
+    const task = page.getByRole("checkbox", { name: /Finir le dossier/ });
+    // Next garde le planning en mémoire : sa coche doit suivre celle de l'accueil.
+    await nav.getByRole("link", { name: "Planning" }).click();
+    await expect(page).toHaveURL(/\/planning/);
+    await expect(task.locator("path")).toHaveCSS("opacity", "0");
+    for (const checked of [true, false]) {
+      await nav.getByRole("link", { name: /^Aujourd/ }).click();
+      await expect(page).toHaveURL("/");
+      const saved = page.waitForResponse((response) => response.request().method() === "POST");
+      await task.click();
+      await saved;
+      await nav.getByRole("link", { name: "Planning" }).click();
+      await expect(page).toHaveURL(/\/planning/);
+      await expect(task).toBeChecked({ checked });
+      await expect(task.locator("path")).toHaveCSS("opacity", checked ? "1" : "0");
+      if (checked) await screenshot(page, "planning-tache-cochee");
+    }
+    await page.goto("/");
+  });
+
   await test.step("un tap ajoute un verre, le détail le retire", async () => {
     const water = page.getByRole("button", { name: /^Hydratation/ });
     const glasses = Number((await water.innerText()).match(/(\d+)\/8/)?.[1]);
@@ -240,6 +261,8 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     await water.click();
     await expect(water).toContainText(`${glasses + 1}/8`);
     await saved;
+    await expect(page.getByRole("button", { name: "Annuler" })).toBeVisible();
+    await screenshot(page, "rituel-annuler");
     await page.getByRole("button", { name: "Détail : Hydratation" }).press("Enter");
     const sheet = page.getByRole("dialog", { name: "Hydratation" });
     await expect(sheet).toBeVisible();
