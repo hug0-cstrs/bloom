@@ -3,11 +3,14 @@
 import { refresh } from "next/cache";
 import { ActionError, authedAction } from "@/lib/actions";
 import { toEntryType } from "./entry-types";
+import { attachPhoto } from "./photo-store";
 import { findEntries } from "./queries";
 import {
   EntryIdSchema,
   FavoriteEntrySchema,
+  PhotoIdSchema,
   RestoreEntrySchema,
+  RestorePhotoSchema,
   SaveEntrySchema,
   SearchSchema,
   type DeletedEntry,
@@ -72,6 +75,13 @@ export const setFavorite = authedAction(
 export const deleteEntry = authedAction(
   EntryIdSchema,
   async ({ id }, { supabase, userId }): Promise<DeletedEntry> => {
+    // Lues avant : elles s'effacent avec la page. Leurs fichiers restent encore un jour (D41).
+    const photos = await supabase
+      .from("journal_photos")
+      .select("id, width, height, created_at")
+      .eq("entry_id", id)
+      .eq("user_id", userId);
+    if (photos.error) throw photos.error;
     const { data, error } = await supabase
       .from("journal_entries")
       .delete()
@@ -91,6 +101,7 @@ export const deleteEntry = authedAction(
       answers: data.answers,
       favorite: data.is_favorite,
       createdAt: data.created_at,
+      photos: photos.data.map(({ created_at, ...photo }) => ({ ...photo, createdAt: created_at })),
     };
   },
 );
@@ -109,7 +120,42 @@ export const restoreEntry = authedAction(
       created_at: entry.createdAt,
       user_id: userId,
     });
-    if (error) throw error;
+    // Déjà revenue : un premier essai s'est arrêté avant ses photos.
+    if (error && error.code !== "23505") throw error;
+    for (const { createdAt, ...photo } of entry.photos) {
+      const problem = await attachPhoto(supabase, {
+        ...photo,
+        entry_id: entry.id,
+        created_at: createdAt,
+        user_id: userId,
+      });
+      if (problem) throw new ActionError(problem);
+    }
+    refresh();
+  },
+);
+
+/** Retire la photo de sa page. Déjà retirée : rien à faire. */
+export const deletePhoto = authedAction(PhotoIdSchema, async ({ id }, { supabase, userId }) => {
+  const { error } = await supabase
+    .from("journal_photos")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId);
+  if (error) throw error;
+  refresh();
+});
+
+export const restorePhoto = authedAction(
+  RestorePhotoSchema,
+  async ({ entry, createdAt, ...photo }, { supabase, userId }) => {
+    const problem = await attachPhoto(supabase, {
+      ...photo,
+      entry_id: entry,
+      created_at: createdAt,
+      user_id: userId,
+    });
+    if (problem) throw new ActionError(problem);
     refresh();
   },
 );

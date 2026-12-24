@@ -9,6 +9,7 @@ import type { EntryPreview } from "./entry-card";
 import { toEntryType } from "./entry-types";
 import type { Filter } from "./list-params";
 import { excerptOf, toEntryText, type EntryText } from "./logic";
+import type { Photo } from "./photos";
 
 export type JournalEntry = {
   id: string;
@@ -16,9 +17,11 @@ export type JournalEntry = {
   createdAt: string;
   favorite: boolean;
   text: EntryText;
+  photos: Photo[];
 };
 
-const COLUMNS = "id, entry_type, title, content, answers, entry_date, is_favorite, created_at";
+const COLUMNS =
+  "id, entry_type, title, content, answers, entry_date, is_favorite, created_at, photos:journal_photos(id, width, height, created_at)";
 
 type Row = {
   id: string;
@@ -29,7 +32,15 @@ type Row = {
   entry_date: LocalDate;
   is_favorite: boolean;
   created_at: string;
+  photos: { id: string; width: number; height: number; created_at: string }[];
 };
+
+/** Dans l'ordre où elles ont été ajoutées. */
+function rowPhotos({ photos }: Row): Photo[] {
+  return photos
+    .map(({ created_at, ...photo }) => ({ ...photo, createdAt: created_at }))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+}
 
 function rowText({ entry_type, title, content, answers }: Row): EntryText {
   return toEntryText(toEntryType(entry_type), { title: title ?? "", content, answers });
@@ -52,6 +63,7 @@ export async function getEntry(id: string): Promise<JournalEntry | null> {
     createdAt: data.created_at,
     favorite: data.is_favorite,
     text: rowText(data),
+    photos: rowPhotos(data),
   };
 }
 
@@ -118,6 +130,7 @@ async function toPage(data: Row[], limit: number): Promise<EntryPage> {
         ),
         moon: { illumination, waxing },
         excerpt: excerptOf(rowText(row)),
+        photos: rowPhotos(row).map(({ id }) => id),
         mood: type === "humeur" ? (moods.get(row.entry_date) ?? null) : null,
       };
     }),

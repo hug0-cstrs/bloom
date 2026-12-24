@@ -41,6 +41,7 @@ export async function EntryScreen({
       saved={entry?.text ?? toEntryText(toEntryType(type))}
       exists={entry !== null}
       favorite={entry?.favorite ?? false}
+      photos={entry?.photos ?? []}
       mood={await getMood(date)}
       day={
         <p className="flex items-center gap-2 text-right type-overline text-muted-foreground">

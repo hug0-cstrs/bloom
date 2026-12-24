@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, signIn } from "./helpers";
+import { expectAccessible, pickPhotos, screenshot, signIn } from "./helpers";
 
 /** Attend que la Server Action déclenchée par `act` ait répondu : sinon recharger la couperait. */
 async function saved(page: Page, act: () => Promise<void>) {
@@ -120,10 +120,41 @@ test("Mon suivi et le journal se remplissent jour par jour", async ({
     await expect(page.getByRole("textbox", { name: "Gratitude 1" })).toHaveValue("Le thé du matin");
   });
 
+  await test.step("une photo s'ajoute sans sa position, reste privée, se retire et revient", async () => {
+    const open = page.getByRole("button", { name: "Agrandir la photo 1" });
+    await pickPhotos(page, "e2e/fixtures/photo-gps.jpg");
+    await expect(open).toBeVisible();
+    await page.reload();
+    await open.click();
+    const viewer = page.getByRole("dialog");
+    await expect(viewer.getByText("Photo 1 sur 1")).toBeVisible();
+    const large = viewer.getByRole("img", { name: "Photo 1 de la page" });
+    // L'original fait 1 800 × 2 438.
+    await expect
+      .poll(() => large.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]))
+      .toEqual([1181, 1600]);
+    await expectAccessible(page);
+    await screenshot(page, "journal-photo");
+
+    const url = new URL((await large.getAttribute("src"))!, page.url()).href;
+    const mine = await page.request.get(url);
+    expect(mine.headers()["cache-control"]).toBe("private, no-cache");
+    expect((await mine.body()).includes("Exif")).toBe(false);
+    expect((await fetch(url, { redirect: "manual" })).status).toBe(401);
+
+    await viewer.getByRole("button", { name: "Retirer cette photo" }).click();
+    await expect(page.getByText("Photo retirée.")).toBeVisible();
+    await expect(open).toHaveCount(0);
+    expect((await page.request.get(url)).status()).toBe(404);
+    await page.getByRole("button", { name: "Annuler" }).click();
+    await expect(open).toBeVisible();
+  });
+
   await test.step("la page se retrouve, se supprime, revient, puis disparaît", async () => {
     await page.getByRole("link", { name: "Retour au journal" }).click();
     await expect(page).toHaveURL("/journal");
     await expect(inList.getByRole("heading", { name: "Mon matin" })).toBeVisible();
+    await expect(inList.getByText("1 photo", { exact: true })).toBeAttached();
 
     // Sans accent ni majuscule, un mot du titre et le début d'un mot du texte.
     const asked: string[] = [];
@@ -168,6 +199,7 @@ test("Mon suivi et le journal se remplissent jour par jour", async ({
     // Rouverte après l'annulation, elle s'écrit encore ; puis la démo redevient comme avant.
     await inList.click();
     await expect(field).toHaveValue(words);
+    await expect(page.getByRole("button", { name: "Agrandir la photo 1" })).toBeVisible();
     await remove.click();
     await expect(page).toHaveURL("/journal");
     await expect(inList).toHaveCount(0);

@@ -60,6 +60,11 @@ export default function PrivacyPage() {
               sensibles, et rien ne t&apos;oblige à les remplir ;
             </li>
             <li>
+              les photos que tu poses dans ton journal. Elles sont réduites sur ton appareil avant
+              l&apos;envoi, et la position ou le modèle de téléphone qu&apos;elles contiennent sont
+              retirés ;
+            </li>
+            <li>
               si tu actives les notifications, l&apos;adresse d&apos;envoi de chaque appareil et le
               nom de son navigateur, pour savoir où livrer tes rappels.
             </li>
@@ -79,14 +84,16 @@ export default function PrivacyPage() {
         <Section title="Qui peut y accéder">
           <p>
             Les autres personnes inscrites ne voient jamais tes données. La personne qui administre
-            Bloom a un accès technique à la base, réservé à la maintenance et à la sécurité.
+            Bloom a un accès technique à la base et aux photos, réservé à la maintenance et à la
+            sécurité.
           </p>
           <p>
-            Des prestataires techniques interviennent aussi : Supabase pour la base de données et
-            les comptes, et Vercel pour le site, tous deux avec des serveurs à Paris ; Resend pour
-            l&apos;envoi des e-mails, depuis l&apos;Irlande ; Apple, Google, Mozilla ou Microsoft
-            pour acheminer les notifications. Vercel et Resend sont des sociétés américaines, tenues
-            aux garanties que le RGPD exige pour les transferts hors d&apos;Europe.
+            Des prestataires techniques interviennent aussi : Supabase pour la base de données, les
+            photos et les comptes, et Vercel pour le site, tous deux avec des serveurs à Paris ;
+            Resend pour l&apos;envoi des e-mails, depuis l&apos;Irlande ; Apple, Google, Mozilla ou
+            Microsoft pour acheminer les notifications. Vercel et Resend sont des sociétés
+            américaines, tenues aux garanties que le RGPD exige pour les transferts hors
+            d&apos;Europe.
           </p>
           <p>
             Si tu utilises la météo, le serveur de Bloom interroge Open-Meteo. Ce service reçoit le
@@ -115,9 +122,14 @@ export default function PrivacyPage() {
             qui ne reçoit plus les notifications depuis longtemps est retiré de lui-même.
           </p>
           <p>
+            Une photo que tu retires disparaît tout de suite de Bloom. Son fichier est effacé un
+            jour ou deux plus tard, pour que tu puisses annuler.
+          </p>
+          <p>
             Pour ne rien perdre en cas de panne, une copie chiffrée de la base est faite chaque nuit
             et gardée 30 jours. Après la suppression de ton compte, tes données disparaissent donc
-            aussi des sauvegardes en 30 jours au plus.
+            aussi des sauvegardes en 30 jours au plus. Les photos ne font pas encore partie de cette
+            copie : garde les originaux dans ton téléphone.
           </p>
         </Section>
         <Section title="Les cookies">
@@ -136,10 +148,11 @@ export default function PrivacyPage() {
         <Section title="Tes droits">
           <p>
             Depuis ton profil, tu peux à tout moment corriger ton prénom, ton adresse e-mail et tes
-            réglages, récupérer toutes tes données dans un fichier (« Exporter mes données »), et
-            supprimer ton compte avec tout ce qu&apos;il contient (« Supprimer mon compte »). Pour
-            toute autre demande, ou pour t&apos;opposer à l&apos;utilisation de tes données, écris à{" "}
-            {CONTACT}. Si la réponse ne te convient pas, tu peux saisir la CNIL sur cnil.fr.
+            réglages, récupérer toutes tes données et tes photos dans un fichier (« Exporter mes
+            données »), et supprimer ton compte avec tout ce qu&apos;il contient (« Supprimer mon
+            compte »). Pour toute autre demande, ou pour t&apos;opposer à l&apos;utilisation de tes
+            données, écris à {CONTACT}. Si la réponse ne te convient pas, tu peux saisir la CNIL sur
+            cnil.fr.
           </p>
         </Section>
       </BloomCard>

@@ -105,7 +105,7 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Start a throwaway Supabase with the demo account
         run: |
-          pnpm exec supabase start -x studio,imgproxy,postgres-meta,storage-api
+          pnpm exec supabase start -x studio,imgproxy,postgres-meta
           eval "$(pnpm exec supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=')"
           # Key of this throwaway local stack, needed by account deletion (D34): masked anyway.
           echo "::add-mask::$SECRET_KEY"

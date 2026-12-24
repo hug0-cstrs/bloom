@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../actions", () => mocks);
 vi.mock("@/features/checkins/actions", () => ({ setMood: vi.fn() }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: mocks.replace, push: vi.fn() }),
+  useRouter: () => ({ replace: mocks.replace, push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
 
@@ -33,6 +33,7 @@ const props = (change: Partial<Props> = {}): Props => ({
   saved: note(""),
   exists: false,
   favorite: false,
+  photos: [],
   mood: null,
   day: null,
   ...change,
@@ -68,7 +69,7 @@ describe("écrire", () => {
     render(<EntryEditor {...props()} />);
     write("Bonjour");
     await online();
-    expect(screen.getByRole("status")).toHaveTextContent("gardée sur cet appareil");
+    expect(screen.getByText(/gardée sur cet appareil/)).toBeInTheDocument();
     expect(readDraft(OWNER, ID)?.text.content).toBe("Bonjour");
     await online();
     expect(screen.getByText("Enregistré")).toBeInTheDocument();
@@ -133,6 +134,7 @@ describe("supprimer", () => {
     date: DATE,
     favorite: true,
     createdAt: "2026-12-24T07:15:00+00:00",
+    photos: [],
     ...saved,
   };
 

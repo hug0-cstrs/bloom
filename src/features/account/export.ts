@@ -24,6 +24,7 @@ export const EXPORTED = {
   daily_checkins: "id, checkin_date, mood, energy, sleep_minutes, updated_at",
   journal_entries:
     "id, entry_type, entry_date, title, content, answers, mood, is_favorite, created_at, updated_at",
+  journal_photos: "id, entry_id, width, height, created_at",
   reminders:
     "id, title, body, kind, fire_at, time_of_day, days_of_week, interval_minutes, window_start, window_end, timezone, enabled, source_type, source_id, next_fire_at, last_sent_at, created_at",
   push_subscriptions: "user_agent, created_at, last_success_at",
@@ -62,6 +63,8 @@ export type BloomExport = {
   routineCompletions: Row[];
   dailyCheckins: Row[];
   journalEntries: Row[];
+  /** Les images elles-mêmes sont ajoutées à l'archive par l'écran (`photos/<id>.jpg`). */
+  journalPhotos: Row[];
   reminders: Row[];
   notificationDevices: Row[];
 };
@@ -89,6 +92,7 @@ export async function buildExport(
     routineCompletions,
     dailyCheckins,
     journalEntries,
+    journalPhotos,
     reminders,
     notificationDevices,
   ] = await Promise.all(
@@ -109,6 +113,7 @@ export async function buildExport(
     routineCompletions,
     dailyCheckins,
     journalEntries,
+    journalPhotos,
     reminders,
     notificationDevices,
   };

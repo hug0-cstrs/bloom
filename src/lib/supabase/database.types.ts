@@ -85,6 +85,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"journal_photos": {
+                  Row: {
+                    "created_at": string,"entry_id": string,"height": number,"id": string,"user_id": string,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"entry_id": string,"height": number,"id": string,"user_id"?: string,"width": number
+                  }
+                  Update: {
+                    "created_at"?: string,"entry_id"?: string,"height"?: number,"id"?: string,"user_id"?: string,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "journal_photos_entry_fkey"
+      columns: ["entry_id","user_id"]
+isOneToOne: false
+      referencedRelation: "journal_entries"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "birth_date": string | null,"city": string | null,"city_lat": number | null,"city_lon": number | null,"created_at": string,"defaults_seeded_at": string | null,"display_name": string | null,"id": string,"theme": string,"timezone": string,"updated_at": string
@@ -232,6 +252,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"claim_orphan_photos":
+{ Args: { "p_limit"?: number }; Returns: string[]
+                           },
 "heartbeat_age_seconds":
 { Args: { "p_name": string }; Returns: number
                            },

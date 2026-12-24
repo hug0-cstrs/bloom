@@ -1,8 +1,19 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const SOURCE = "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 
-const mocks = vi.hoisted(() => ({ due: [] as object[], sendPush: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  due: [] as object[],
+  orphans: [] as string[],
+  sendPush: vi.fn(),
+  remove: vi.fn(),
+  after: [] as (() => Promise<void>)[],
+}));
+
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (task: () => Promise<void>) => void mocks.after.push(task),
+}));
 
 vi.mock("@/lib/env.server", () => ({ getCronSecret: () => "secret-de-test" }));
 vi.mock("@/lib/push/server", async (importOriginal) => ({
@@ -12,9 +23,15 @@ vi.mock("@/lib/push/server", async (importOriginal) => ({
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     rpc: async (name: string) => ({
-      data: name === "claim_due_reminders" ? mocks.due : 0,
+      data:
+        name === "claim_due_reminders"
+          ? mocks.due
+          : name === "claim_orphan_photos"
+            ? mocks.orphans
+            : 0,
       error: null,
     }),
+    storage: { from: () => ({ remove: mocks.remove }) },
     from: (table: string) => ({
       select: () => ({
         in: async () => ({
@@ -53,8 +70,13 @@ const due = (id: string, source_type: string | null) => ({
 });
 
 beforeEach(() => {
+  vi.useFakeTimers({ now: new Date("2026-12-25T08:00:00Z"), toFake: ["Date"] });
+  mocks.after.length = 0;
+  mocks.remove.mockReset().mockResolvedValue({ data: [], error: null });
   mocks.sendPush.mockReset().mockResolvedValue("sent");
 });
+
+afterEach(() => vi.useRealTimers());
 
 describe("POST /api/reminders/dispatch", () => {
   it("chaque notification ouvre son élément, même pour un ancien rappel", async () => {
@@ -67,6 +89,19 @@ describe("POST /api/reminders/dispatch", () => {
       "/suivi",
       `/routines/${SOURCE}/lecture`,
     ]);
+  });
+
+  it("une fois par heure, efface les fichiers restés sans photo", async () => {
+    mocks.due = [];
+    await call("secret-de-test");
+    expect(mocks.after).toEqual([]);
+
+    vi.setSystemTime(new Date("2026-12-25T08:17:00Z"));
+    mocks.orphans = ["compte/photo.jpg"];
+    expect((await call("secret-de-test")).status).toBe(200);
+    expect(mocks.remove).not.toHaveBeenCalled();
+    await mocks.after[0]!();
+    expect(mocks.remove).toHaveBeenCalledExactlyOnceWith(["compte/photo.jpg"]);
   });
 
   it("refuse un mauvais secret, sans rien envoyer", async () => {

@@ -237,7 +237,11 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 ## 13. Images et illustrations
 
 - Les illustrations sont dans `public/illustrations/<theme>/<nom>.webp`, avec des variantes par thème et des tailles adaptées (via `next/image`).
-- Les images de l'utilisatrice (V2) vont dans le bucket privé `inspiration`. Chemin : `<user_id>/<uuid>.webp`. Les policies Storage limitent l'accès à son propre dossier, et l'affichage passe par des URL signées.
+- **Photos du journal** (D41) : bucket privé `journal-photos`, chemins `<user_id>/<uuid>.jpg` et `<user_id>/<uuid>-s.jpg` (vignette). Les policies Storage limitent l'accès à son propre dossier.
+  - Envoi : `prepare-photo.ts` réduit l'image sur l'appareil, puis `POST /api/journal/photos` relit le JPEG (`jpeg.ts`), retire ses métadonnées, range les fichiers et crée la ligne.
+  - Lecture : `GET /api/journal/photos/<id>` (`?taille=vignette`), toujours après vérification du compte. Aucune URL Supabase n'arrive dans le navigateur : la CSP garde `img-src 'self'`.
+  - Fichiers sans photo : retirés par le dispatch, une fois par heure (`removeOrphanPhotos`).
+- Les images d'inspiration (V2, M12) suivront le même chemin, dans leur propre bucket.
 
 ## 14. Erreurs, logs, observabilité
 

@@ -47,7 +47,7 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Routine terminée : « Accomplie. Belle nuit à toi. » (le matin : « Belle journée à toi. »), sous le nom de la routine
 - Série : « 7 jours d'affilée, ta constellation s'agrandit. »
 
-**Journal** (débuts de phrase, un par type, dans `features/journal/entry-types.ts`)
+**Journal** (débuts de phrase, un par type, dans `features/journal/entry-types.ts` ; une photo s'« ajoute » et se « retire », une page se « supprime »)
 - Écrits à la première personne, sans accord de genre : « Cette nuit, j'ai rêvé… », « Une chose que j'ai bien faite… »
 - Titre : « Donne un titre à ta page » (facultatif)
 - État : « Enregistrement… », « Enregistré », « Hors connexion : gardée sur cet appareil. »
