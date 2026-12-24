@@ -9,10 +9,11 @@ import { EmptyState } from "@/components/bloom/layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import type { LocalDate } from "@/lib/dates";
-import { addOne, addToHabit } from "./add";
+import { addToHabit } from "./add";
 import { HabitIcon } from "./icons";
 import { clampValue, MAX_VALUE } from "./logic";
 import type { Habit } from "./queries";
+import { TapUndo } from "./tap-undo";
 
 /** Habitudes du jour : un tap ajoute 1 et propose d'annuler, un appui long ouvre le détail. */
 export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] }) {
@@ -27,23 +28,30 @@ export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] })
         habit.id === id ? { ...habit, value: clampValue(habit.value + delta) } : habit,
       ),
   );
+  /** Habitude du dernier tap, tant qu'il peut s'annuler. */
+  const [tappedId, setTappedId] = useState<string | null>(null);
+  const tapped = shown.find((habit) => habit.id === tappedId);
   const detail = shown.find((habit) => habit.id === detailId);
 
   function change(habit: Habit, delta: number) {
     startTransition(async () => {
       add({ id: habit.id, delta });
-      await addToHabit(habit, date, delta);
+      if (!(await addToHabit(habit, date, delta))) setTappedId(null);
     });
   }
 
   function tap(habit: Habit) {
-    startTransition(async () => {
-      add({ id: habit.id, delta: 1 });
-      await addOne(habit, date);
-    });
+    setTappedId(habit.id);
+    change(habit, 1);
+  }
+
+  function undo() {
+    setTappedId(null);
+    if (tapped) change(tapped, -1);
   }
 
   function open(habit: Habit) {
+    setTappedId(null);
     setDetailId(habit.id);
     setOpenId(habit.id);
   }
@@ -53,10 +61,10 @@ export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] })
       <h2 id={titleId} className="mt-2 font-sans type-overline">
         Mes rituels
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <TapUndo habit={tapped} onUndo={undo}>
         Touche pour ajouter, appuie longtemps pour corriger.
-      </p>
-      <ul className="-mx-5 flex snap-x scroll-px-5 scrollbar-none gap-3 overflow-x-auto px-5 pt-3 pb-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+      </TapUndo>
+      <ul className="-mx-5 flex snap-x scroll-px-5 scrollbar-none gap-3 overflow-x-auto px-5 pt-1 pb-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         {shown.map((habit) => {
           return (
             // `relative` : sinon les textes masqués sortent de la rangée et élargissent la page.

@@ -42,7 +42,7 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 
 **Réussites**
 - Habitude du jour complète : « Une fleur de plus dans ton jardin 🌸 »
-- Tap sur un rituel : « Hydratation : 4/8 verres » + « Annuler » (5 s) ; objectif atteint : la fleur + « Annuler »
+- Tap sur un rituel : la ligne « Touche pour ajouter, appuie longtemps pour corriger. » devient « Hydratation : 4/8 verres » + « Annuler »
 - Routine terminée : « Accomplie. Belle nuit à toi. » (le matin : « Belle journée à toi. »), sous le nom de la routine
 - Série : « 7 jours d'affilée, ta constellation s'agrandit. »
 

@@ -141,7 +141,8 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
       await expect(water).toContainText(`${glasses + 1}/8`);
       // Un tap de trop s'annule, sans fermer la feuille.
       const canceled = page.waitForResponse((response) => response.request().method() === "POST");
-      await page.getByRole("button", { name: "Annuler" }).click();
+      await screenshot(page, "ajout-rapide-annuler");
+      await sheet.getByRole("button", { name: "Annuler" }).click();
       await canceled;
       await expect(water).toContainText(`${glasses}/8`);
       await sheet.getByRole("button", { name: "Humeur" }).click();
@@ -254,15 +255,22 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     await page.goto("/");
   });
 
-  await test.step("un tap ajoute un verre, le détail le retire", async () => {
+  await test.step("un tap ajoute un verre et s'annule, le détail le retire", async () => {
     const water = page.getByRole("button", { name: /^Hydratation/ });
     const glasses = Number((await water.innerText()).match(/(\d+)\/8/)?.[1]);
     let saved = page.waitForResponse((response) => response.request().method() === "POST");
     await water.click();
     await expect(water).toContainText(`${glasses + 1}/8`);
     await saved;
-    await expect(page.getByRole("button", { name: "Annuler" })).toBeVisible();
     await screenshot(page, "rituel-annuler");
+    saved = page.waitForResponse((response) => response.request().method() === "POST");
+    await page.getByRole("button", { name: "Annuler" }).click();
+    await saved;
+    await expect(water).toContainText(`${glasses}/8`);
+    // Rien ne gêne le tap suivant.
+    saved = page.waitForResponse((response) => response.request().method() === "POST");
+    await water.click();
+    await saved;
     await page.getByRole("button", { name: "Détail : Hydratation" }).press("Enter");
     const sheet = page.getByRole("dialog", { name: "Hydratation" });
     await expect(sheet).toBeVisible();
