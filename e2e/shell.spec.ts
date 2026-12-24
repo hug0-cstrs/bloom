@@ -275,10 +275,11 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     const sheet = page.getByRole("dialog", { name: "Hydratation" });
     await expect(sheet).toBeVisible();
     await expectAccessible(page);
+    await screenshot(page, "rituel-detail");
     saved = page.waitForResponse((response) => response.request().method() === "POST");
     await sheet.getByRole("button", { name: "Retirer 1" }).click();
     await saved;
-    await page.keyboard.press("Escape");
+    await sheet.getByRole("button", { name: "Terminé" }).click();
     await expect(sheet).toBeHidden();
     await page.reload();
     await expect(water).toContainText(`${glasses}/8`);

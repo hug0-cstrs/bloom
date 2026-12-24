@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HabitChip } from "@/components/bloom/habit-chip";
 import { incrementHabit } from "@/features/habits/actions";
@@ -264,6 +264,43 @@ describe("HabitRow", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Lecture/ }));
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalledOnce());
     expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
+  });
+
+  const openDetail = async (value: number) => {
+    render(lecture(value));
+    fireEvent.click(screen.getByRole("button", { name: "Détail : Lecture" }));
+    return within(await screen.findByRole("dialog", { name: "Lecture" }));
+  };
+
+  it("le détail se ferme sur une valeur partielle, déjà enregistrée", async () => {
+    const sheet = await openDetail(2);
+    await act(async () => {
+      fireEvent.click(sheet.getByRole("button", { name: "Ajouter 1" }));
+    });
+    expect(mocks.rpc).toHaveBeenCalledOnce();
+    fireEvent.click(sheet.getByRole("button", { name: "Terminé" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    // Fermer n'ajoute rien.
+    expect(mocks.rpc).toHaveBeenCalledOnce();
+  });
+
+  it("le détail complète l'objectif d'un coup, puis ne le propose plus", async () => {
+    const sheet = await openDetail(3);
+    await act(async () => {
+      fireEvent.click(sheet.getByRole("button", { name: "J'ai atteint mon objectif" }));
+    });
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith(
+      "increment_habit",
+      expect.objectContaining({ p_delta: 7 }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("objectif atteint : il ne reste qu'à fermer", async () => {
+    const sheet = await openDetail(10);
+    expect(sheet.queryByRole("button", { name: /objectif/ })).toBeNull();
+    expect(sheet.getByText("Objectif du jour atteint")).toBeInTheDocument();
+    expect(sheet.getByRole("button", { name: "Terminé" })).toBeInTheDocument();
   });
 
   it("une habitude unique déjà faite ouvre le détail au lieu de compter double", async () => {
