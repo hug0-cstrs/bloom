@@ -51,6 +51,8 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Écrits à la première personne, sans accord de genre : « Cette nuit, j'ai rêvé… », « Une chose que j'ai bien faite… »
 - Titre : « Donne un titre à ta page » (facultatif)
 - État : « Enregistrement… », « Enregistré », « Hors connexion : gardée sur cet appareil. »
+- Recherche : « Un mot, un prénom, un rêve… » ; sans résultat : « Rien avec ces mots »
+- Jour sans page : « Aucune page ce jour-là. Certains jours se vivent sans s'écrire. »
 - Suppression : « Page supprimée. » + « Annuler », en tête de liste
 
 **Série interrompue** (jamais de reproche)

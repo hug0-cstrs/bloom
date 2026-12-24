@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ENTRY_TYPE_IDS, GRATITUDE_HINTS } from "./entry-types";
-import { MAX_ANSWER, MAX_CONTENT, MAX_TITLE } from "./logic";
+import { MAX_ANSWER, MAX_CONTENT, MAX_QUERY, MAX_TITLE } from "./logic";
 
 const id = z.uuid();
 
@@ -25,6 +25,7 @@ const answersOnlyForGratitude = (entry: { type: string; answers: string[] }) =>
 
 /** `owner` : le compte qui a écrit. Un brouillon ne part jamais dans un autre compte. */
 export const SaveEntrySchema = fields.extend({ owner: z.uuid() }).refine(answersOnlyForGratitude);
+export const SearchSchema = z.object({ query: text(MAX_QUERY) });
 export const EntryIdSchema = z.object({ id });
 export const FavoriteEntrySchema = z.object({ id, favorite: z.boolean() });
 

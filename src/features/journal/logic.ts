@@ -5,6 +5,9 @@ export const MAX_TITLE = 200;
 export const MAX_CONTENT = 50_000;
 export const MAX_ANSWER = 500;
 
+/** Longueur d'une recherche. */
+export const MAX_QUERY = 100;
+
 /** Pages ajoutées à la liste par « Voir plus ». */
 export const PAGE_SIZE = 30;
 

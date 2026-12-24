@@ -318,7 +318,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 - [x] **M8.1** 🔒 Domaine : types d'entrée, contenu structuré (gratitude en 3 champs), favoris
 - [x] **M8.2** 🧪 Éditeur « page de carnet » : sauvegarde automatique à 800 ms, brouillon conservé hors connexion
-- [ ] **M8.3** 🧪 Flux filtrable, calendrier de la météo intérieure, recherche plein texte en français
+- [x] **M8.3** 🧪 Flux filtrable, calendrier de la météo intérieure, recherche plein texte en français
 - [ ] **M8.4** 🔒 🧪 Mots-clés et photos, bucket privé et policies Storage ⚖️ A5
 - [ ] **M8.5** 🔒 📱 Verrouillage par Face ID (WebAuthn) avec solution de secours ⚖️ A4
 - [x] **M8.6** « Note au journal » dans l'ajout rapide

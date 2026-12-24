@@ -1,9 +1,14 @@
 import "server-only";
 import { toMoodId, type MoodId } from "@/features/checkins/moods";
 import { requireUser } from "@/lib/auth/session";
-import type { LocalDate } from "@/lib/dates";
-import { toEntryType, type EntryType } from "./entry-types";
-import { excerptOf, toEntryText, type EntryText, type Excerpt } from "./logic";
+import { getProfile } from "@/features/profile/queries";
+import { todayLocal, type LocalDate } from "@/lib/dates";
+import { moonOn } from "@/lib/moon";
+import { entryDateLabel } from "./date-label";
+import type { EntryPreview } from "./entry-card";
+import { toEntryType } from "./entry-types";
+import type { Filter } from "./list-params";
+import { excerptOf, toEntryText, type EntryText } from "./logic";
 
 export type JournalEntry = {
   id: string;
@@ -13,27 +18,21 @@ export type JournalEntry = {
   text: EntryText;
 };
 
-export type EntryPreview = {
-  id: string;
-  date: LocalDate;
-  createdAt: string;
-  favorite: boolean;
-  type: EntryType;
-  excerpt: Excerpt;
-  /** Pour une page d'humeur : la météo intérieure de sa journée. */
-  mood: MoodId | null;
-};
-
 const COLUMNS = "id, entry_type, title, content, answers, entry_date, is_favorite, created_at";
 
-function rowText(row: {
+type Row = {
+  id: string;
   entry_type: string;
   title: string | null;
   content: string;
   answers: string[];
-}): EntryText {
-  const { title, content, answers } = row;
-  return toEntryText(toEntryType(row.entry_type), { title: title ?? "", content, answers });
+  entry_date: LocalDate;
+  is_favorite: boolean;
+  created_at: string;
+};
+
+function rowText({ entry_type, title, content, answers }: Row): EntryText {
+  return toEntryText(toEntryType(entry_type), { title: title ?? "", content, answers });
 }
 
 /** Une page du compte, ou `null` : elle n'existe pas encore, ou plus. */
@@ -56,43 +55,96 @@ export async function getEntry(id: string): Promise<JournalEntry | null> {
   };
 }
 
+type EntryPage = { entries: EntryPreview[]; more: boolean };
+
 /** Les dernières pages. Seul un extrait part vers l'écran. */
 export async function getEntries({
   limit,
-  favorites,
+  filter,
+  day,
 }: {
   limit: number;
-  favorites: boolean;
-}): Promise<{ entries: EntryPreview[]; more: boolean }> {
+  filter: Filter;
+  day: LocalDate | null;
+}): Promise<EntryPage> {
   const { supabase, userId } = await requireUser();
   let query = supabase.from("journal_entries").select(COLUMNS).eq("user_id", userId);
-  if (favorites) query = query.eq("is_favorite", true);
+  if (filter === "favoris") query = query.eq("is_favorite", true);
+  else if (filter !== "tout") query = query.eq("entry_type", filter);
+  if (day) query = query.eq("entry_date", day);
   const { data, error } = await query
     .order("entry_date", { ascending: false })
     .order("created_at", { ascending: false })
     // Une de plus, pour savoir s'il en reste.
     .limit(limit + 1);
   if (error) throw error;
+  return toPage(data, limit);
+}
 
+const SEARCH_LIMIT = 50;
+
+/** Les pages qui contiennent tous ces mots, des plus récentes aux plus anciennes. */
+export async function findEntries(words: string): Promise<EntryPage> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase
+    .rpc("search_journal", { p_query: words, p_limit: SEARCH_LIMIT + 1 })
+    .select(COLUMNS)
+    .order("entry_date", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return toPage(data, SEARCH_LIMIT);
+}
+
+async function toPage(data: Row[], limit: number): Promise<EntryPage> {
   const rows = data.slice(0, limit);
-  const moods = await getMoods(
-    rows.filter((row) => row.entry_type === "humeur").map((row) => row.entry_date),
-  );
+  const [{ timeZone }, moods] = await Promise.all([
+    getProfile(),
+    getMoods(rows.filter((row) => row.entry_type === "humeur").map((row) => row.entry_date)),
+  ]);
+  const today = todayLocal(timeZone);
   return {
     more: data.length > limit,
     entries: rows.map((row) => {
       const type = toEntryType(row.entry_type);
+      const { illumination, waxing } = moonOn(row.entry_date, timeZone);
       return {
         id: row.id,
-        date: row.entry_date,
-        createdAt: row.created_at,
-        favorite: row.is_favorite,
         type,
+        favorite: row.is_favorite,
+        dateLabel: entryDateLabel(
+          { date: row.entry_date, createdAt: row.created_at },
+          today,
+          timeZone,
+        ),
+        moon: { illumination, waxing },
         excerpt: excerptOf(rowText(row)),
         mood: type === "humeur" ? (moods.get(row.entry_date) ?? null) : null,
       };
     }),
   };
+}
+
+export type MonthDay = { date: LocalDate; mood: MoodId | null; written: boolean };
+
+/** La météo intérieure de chaque jour, et les jours où une page a été écrite. */
+export async function getMonth(days: LocalDate[]): Promise<MonthDay[]> {
+  const { supabase, userId } = await requireUser();
+  const [moods, pages] = await Promise.all([
+    getMoods(days),
+    supabase
+      .from("journal_entries")
+      .select("entry_date")
+      .eq("user_id", userId)
+      .gte("entry_date", days[0]!)
+      .lte("entry_date", days.at(-1)!),
+  ]);
+  if (pages.error) throw pages.error;
+  const written = new Set(pages.data.map((page) => page.entry_date));
+  return days.map((date) => ({
+    date,
+    mood: moods.get(date) ?? null,
+    written: written.has(date),
+  }));
 }
 
 /** L'humeur vit dans le suivi du jour, jamais en double dans le journal (D39). */

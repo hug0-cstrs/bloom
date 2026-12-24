@@ -1,31 +1,29 @@
 import { cn } from "cn";
-import { StarIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BloomCard } from "@/components/bloom/card";
 import { EmptyState, ScreenHeader } from "@/components/bloom/layout";
-import { MoonPhase } from "@/components/bloom/moon-phase";
 import { CardSkeleton, SkeletonGroup } from "@/components/bloom/skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MOOD_ICONS } from "@/features/checkins/mood-icons";
-import { MOODS, type MoodId } from "@/features/checkins/moods";
 import { MySpace } from "@/features/profile/my-space";
 import { getProfile } from "@/features/profile/queries";
 import { requireUser } from "@/lib/auth/session";
-import { formatMonthFr, todayLocal, type LocalDate } from "@/lib/dates";
-import { moonOn } from "@/lib/moon";
-import { entryDateLabel } from "./date-label";
-import { ENTRY_TYPES } from "./entry-types";
+import { formatLongFr, formatMonthFr, monthDays, todayLocal } from "@/lib/dates";
+import { EntryList, FOCUS } from "./entry-card";
+import { ENTRY_TYPE_IDS, ENTRY_TYPES } from "./entry-types";
+import { JournalSearch } from "./journal-search";
+import { listHref, MAX_PAGES, readListView, type Filter, type ListView } from "./list-params";
 import { NewEntryButton, UndoDelete, UnsentPages } from "./list-parts";
-import { PAGE_SIZE, type Excerpt } from "./logic";
-import { getEntries, type EntryPreview } from "./queries";
+import { PAGE_SIZE } from "./logic";
+import { MoodCalendar } from "./mood-calendar";
+import { getEntries, getMonth } from "./queries";
 
-/** L'API ne rend pas plus de 1 000 lignes à la fois. */
-const MAX_PAGES = Math.floor(999 / PAGE_SIZE);
-
-const FOCUS =
-  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: "tout", label: "Tout" },
+  { id: "favoris", label: "Favoris" },
+  ...ENTRY_TYPE_IDS.map((id) => ({ id, label: ENTRY_TYPES[id].label })),
+];
 
 function JournalHeader({ overline }: { overline?: ReactNode }) {
   return (
@@ -38,30 +36,21 @@ function JournalHeader({ overline }: { overline?: ReactNode }) {
   );
 }
 
-/** « Voir plus » ajoute des pages à la liste. Une valeur inconnue revient au début. */
-function pageCount(value: string | string[] | undefined): number {
-  const count = Number(value);
-  return Number.isInteger(count) ? Math.min(Math.max(count, 1), MAX_PAGES) : 1;
-}
-
-function listPath(favorites: boolean, pages = 1): string {
-  const query = new URLSearchParams();
-  if (favorites) query.set("favoris", "1");
-  if (pages > 1) query.set("pages", String(pages));
-  return query.size > 0 ? `/journal?${query}` : "/journal";
-}
-
 export async function JournalScreen({ searchParams }: Pick<PageProps<"/journal">, "searchParams">) {
   const [params, { timeZone }, { userId }] = await Promise.all([
     searchParams,
     getProfile(),
     requireUser(),
   ]);
-  const favorites = params.favoris === "1";
-  const pages = pageCount(params.pages);
   const today = todayLocal(timeZone);
-  const { entries, more } = await getEntries({ limit: pages * PAGE_SIZE, favorites });
-  const isNew = entries.length === 0 && !favorites;
+  const view = readListView(params, today);
+  // Le calendrier parle de l'humeur : ailleurs, les pages choisies passent en premier.
+  const showCalendar = view.filter === "tout" || view.filter === "humeur";
+  const [{ entries, more }, month] = await Promise.all([
+    getEntries({ limit: view.pages * PAGE_SIZE, filter: view.filter, day: view.day }),
+    showCalendar ? getMonth(monthDays(view.month)) : null,
+  ]);
+  const isNew = entries.length === 0 && view.filter === "tout" && !view.day;
 
   return (
     <>
@@ -79,47 +68,66 @@ export async function JournalScreen({ searchParams }: Pick<PageProps<"/journal">
         </BloomCard>
       ) : (
         <>
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <NewEntryButton />
-            <nav aria-label="Pages affichées" className="flex gap-2">
-              <FilterLink href={listPath(false)} active={!favorites}>
-                Tout
-              </FilterLink>
-              <FilterLink href={listPath(true)} active={favorites}>
-                Favoris
-              </FilterLink>
+          <NewEntryButton
+            type={view.filter === "tout" || view.filter === "favoris" ? "note" : view.filter}
+          />
+          <JournalSearch>
+            <nav aria-label="Pages affichées" className="mt-4">
+              <ul className="-mx-5 flex scroll-px-5 scrollbar-none gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+                {FILTERS.map(({ id, label }) => (
+                  <li key={id} className="shrink-0">
+                    <FilterLink
+                      href={listHref({ filter: id, month: view.month }, today)}
+                      active={id === view.filter && !view.day}
+                    >
+                      {label}
+                    </FilterLink>
+                  </li>
+                ))}
+              </ul>
             </nav>
-          </div>
-          {entries.length > 0 ? (
-            <ul className="mt-6 grid gap-4 lg:grid-cols-2">
-              {entries.map((entry) => (
-                <li key={entry.id}>
-                  <EntryCard entry={entry} today={today} timeZone={timeZone} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <BloomCard className="mt-6">
-              <EmptyState
-                title="Pas encore de favori"
-                description="Touche l'étoile d'une page pour la retrouver ici."
-              />
-            </BloomCard>
-          )}
-          {more && pages < MAX_PAGES && (
-            <div className="mt-6 text-center">
-              <Link
-                href={listPath(favorites, pages + 1)}
-                scroll={false}
-                className={buttonVariants({ variant: "secondary" })}
-              >
-                Voir plus de pages
-              </Link>
-            </div>
-          )}
+            {month && <MoodCalendar view={view} days={month} today={today} />}
+            {view.day && (
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <h2 className="type-section first-letter:uppercase">{formatLongFr(view.day)}</h2>
+                <Link
+                  href={listHref({ month: view.month }, today)}
+                  scroll={false}
+                  className={buttonVariants({ variant: "secondary", size: "sm" })}
+                >
+                  Toutes les pages
+                </Link>
+              </div>
+            )}
+            {entries.length > 0 ? <EntryList entries={entries} /> : <NoEntries view={view} />}
+            {more && view.pages < MAX_PAGES && (
+              <div className="mt-6 text-center">
+                <Link
+                  href={listHref({ ...view, pages: view.pages + 1 }, today)}
+                  scroll={false}
+                  className={buttonVariants({ variant: "secondary" })}
+                >
+                  Voir plus de pages
+                </Link>
+              </div>
+            )}
+          </JournalSearch>
         </>
       )}
     </>
+  );
+}
+
+function NoEntries({ view: { filter, day } }: { view: ListView }) {
+  const [title, description] = day
+    ? ["Aucune page ce jour-là", "Certains jours se vivent sans s'écrire."]
+    : filter === "favoris"
+      ? ["Pas encore de favori", "Touche l'étoile d'une page pour la retrouver ici."]
+      : ["Rien ici pour l'instant", "Ta première page de ce type se retrouvera ici."];
+  return (
+    <BloomCard className="mt-6">
+      <EmptyState title={title!} description={description} />
+    </BloomCard>
   );
 }
 
@@ -135,6 +143,7 @@ function FilterLink({
   return (
     <Link
       href={href}
+      scroll={false}
       aria-current={active ? "true" : undefined}
       className={cn(
         "flex h-11 items-center rounded-full border border-border bg-card px-5 text-[0.9375rem] font-medium transition-colors hover:bg-muted aria-current:border-transparent aria-current:bg-primary aria-current:text-primary-foreground",
@@ -143,82 +152,6 @@ function FilterLink({
     >
       {children}
     </Link>
-  );
-}
-
-function EntryCard({
-  entry,
-  today,
-  timeZone,
-}: {
-  entry: EntryPreview;
-  today: LocalDate;
-  timeZone: string;
-}) {
-  const { icon: Icon, label, tint } = ENTRY_TYPES[entry.type];
-  const moon = moonOn(entry.date, timeZone);
-
-  return (
-    <Link href={`/journal/${entry.id}`} className={cn("block h-full rounded-3xl", FOCUS)}>
-      <BloomCard className="h-full space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <span
-            className={cn(
-              "flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold",
-              tint,
-            )}
-          >
-            <Icon aria-hidden="true" strokeWidth={1.5} className="size-4" />
-            {label}
-          </span>
-          <span className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
-            {entry.favorite && (
-              <StarIcon role="img" aria-label="Favorite" className="size-4 fill-gold" />
-            )}
-            {entryDateLabel(entry, today, timeZone)}
-            <MoonPhase illumination={moon.illumination} waxing={moon.waxing} className="size-4.5" />
-          </span>
-        </div>
-        {entry.excerpt.title && (
-          <h2 className="line-clamp-2 font-display text-xl/7 font-semibold wrap-anywhere">
-            {entry.excerpt.title}
-          </h2>
-        )}
-        {entry.mood && <MoodLine mood={entry.mood} />}
-        <EntryExcerpt excerpt={entry.excerpt} />
-      </BloomCard>
-    </Link>
-  );
-}
-
-function MoodLine({ mood }: { mood: MoodId }) {
-  const Icon = MOOD_ICONS[mood];
-  return (
-    <p className="flex items-center gap-2 text-sm font-semibold">
-      <Icon className="size-6" />
-      {MOODS[mood].label}
-    </p>
-  );
-}
-
-function EntryExcerpt({ excerpt: { title, answers, text } }: { excerpt: Excerpt }) {
-  if (answers.length === 0 && !text) {
-    return title ? null : <p className="text-muted-foreground">Page blanche</p>;
-  }
-  return (
-    <div className="space-y-2 font-display text-lg/7 wrap-anywhere italic">
-      {answers.length > 0 && (
-        <ol className="space-y-1">
-          {answers.map((answer, index) => (
-            <li key={index} className="flex gap-2">
-              <span aria-hidden="true">{index + 1}.</span>
-              <span className="line-clamp-2 min-w-0">{answer}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {text && <p className="line-clamp-3">{text}</p>}
-    </div>
   );
 }
 

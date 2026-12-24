@@ -124,6 +124,34 @@ test("Mon suivi et le journal se remplissent jour par jour", async ({
     await page.getByRole("link", { name: "Retour au journal" }).click();
     await expect(page).toHaveURL("/journal");
     await expect(inList.getByRole("heading", { name: "Mon matin" })).toBeVisible();
+
+    // Sans accent ni majuscule, un mot du titre et le début d'un mot du texte.
+    const asked: string[] = [];
+    page.on("request", (request) => asked.push(request.url()));
+    const search = page.getByRole("searchbox", { name: "Rechercher dans mon journal" });
+    await search.fill("MATIN ros");
+    await expect(page.getByText(/pages? trouvées?$/)).toBeVisible();
+    await expect(inList).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Météo intérieure/ })).toHaveCount(0);
+    await expectAccessible(page);
+    expect(asked.filter((url) => /matin/i.test(url))).toEqual([]);
+    await page.getByRole("button", { name: "Effacer la recherche" }).click();
+
+    await page.getByRole("link", { name: "Rêve", exact: true }).click();
+    await expect(page).toHaveURL("/journal?type=reve");
+    await expect(inList).toHaveCount(0);
+    await page.getByRole("link", { name: "Gratitude", exact: true }).click();
+    await expect(inList).toBeVisible();
+    await page.getByRole("link", { name: "Tout", exact: true }).click();
+    await page.getByRole("link", { name: "Mois précédent" }).click();
+    await expect(page).toHaveURL(/\/journal\?mois=\d{4}-\d{2}$/);
+    await page.getByRole("link", { name: "Mois suivant" }).click();
+    await page.locator('main a[aria-current="date"]').click();
+    await expect(page).toHaveURL(/\/journal\?jour=\d{4}-\d{2}-\d{2}$/);
+    await expect(inList).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole("link", { name: "Toutes les pages" }).click();
+    await expect(page).toHaveURL("/journal");
     await inList.click();
     await page.getByRole("button", { name: "Page favorite" }).click();
     await expect(page.getByRole("button", { name: "Page favorite" })).toHaveAttribute(
