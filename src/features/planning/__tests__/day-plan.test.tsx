@@ -2,9 +2,12 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Task } from "@/features/tasks/schemas";
 import { DayPlanCard } from "../day-plan-card";
-import { sortPlan, type PlanItem } from "../logic";
+import { routineLink, sortPlan, type PlanItem } from "../logic";
 
 vi.mock("@/features/tasks/actions", () => ({}));
+vi.mock("@/features/reminders/actions", () => ({
+  listReminders: async () => ({ ok: true, data: [] }),
+}));
 
 function item(title: string, time: string | null, extra: Partial<PlanItem> = {}): PlanItem {
   return { id: title, kind: "task", title, detail: "Tâche", time, done: false, ...extra };
@@ -40,6 +43,7 @@ describe("DayPlanCard", () => {
             kind: "routine",
             detail: "Routine · 6 étapes",
             done: true,
+            link: routineLink("r1", "2026-12-21", "2026-12-20"),
           }),
           item("Courses", null),
         ]}
@@ -47,12 +51,14 @@ describe("DayPlanCard", () => {
     );
     const rows = screen.getAllByRole("listitem").map((row) => row.textContent);
     expect(rows).toEqual([
-      "7\u00A0h\u00A030Matin douxRoutine · 6 étapes, accomplie",
-      "Sans horaireCoursesTâche",
+      "7\u00A0h\u00A030Modifier : Matin douxRoutine · 6 étapes, accomplie",
+      "Sans horaireModifier : CoursesTâche",
     ]);
+    // Une routine d'un autre jour ne peut pas être suivie : on la prépare.
+    expect(screen.getByRole("link", { name: /Modifier/ })).toHaveAttribute("href", "/routines/r1");
   });
 
-  it("ouvre la feuille d'une tâche, pas celle d'une routine", async () => {
+  it("ouvre la feuille d'une tâche, et l'écran d'une routine", async () => {
     const task: Task = {
       id: "t1",
       title: "Courses",
@@ -65,12 +71,18 @@ describe("DayPlanCard", () => {
     render(
       <DayPlanCard
         items={[
-          item("Matin doux", "07:30:00", { kind: "routine" }),
+          item("Matin doux", "07:30:00", {
+            kind: "routine",
+            link: routineLink("r1", "2026-12-20", "2026-12-20"),
+          }),
           item("Courses", "18:00:00", { task }),
         ]}
       />,
     );
-    expect(screen.queryByRole("button", { name: /Matin doux/ })).toBeNull();
+    expect(screen.getByRole("link", { name: /Ouvrir :\s*Matin doux/ })).toHaveAttribute(
+      "href",
+      "/routines/r1/lecture",
+    );
     fireEvent.click(screen.getByRole("button", { name: /Modifier :\s*Courses/ }));
     expect(await screen.findByLabelText("Titre")).toHaveValue("Courses");
     expect(screen.getByLabelText("Heure")).toHaveValue("18:00");

@@ -1,16 +1,9 @@
 import "server-only";
 import { requireUser } from "@/lib/auth/session";
-import { describeSchedule, scheduleOf } from "./logic";
-import { SOURCE_TYPES, type SourceType } from "./schemas";
+import { REMINDER_COLUMNS, toReminder } from "./logic";
+import { SOURCE_TYPES, type Reminder, type SourceType } from "./schemas";
 
-export type ReminderOverview = {
-  id: string;
-  title: string;
-  enabled: boolean;
-  /** « Chaque jour à 7 h 30 », déjà dans le fuseau de l'utilisatrice. */
-  when: string;
-  sourceType: SourceType | null;
-};
+export type ReminderOverview = Reminder & { sourceType: SourceType | null };
 
 const isSourceType = (value: string | null): value is SourceType =>
   SOURCE_TYPES.some((type) => type === value);
@@ -20,17 +13,26 @@ export async function getAllReminders(timeZone: string): Promise<ReminderOvervie
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("reminders")
-    .select(
-      "id, title, enabled, kind, fire_at, time_of_day, days_of_week, interval_minutes, window_start, window_end, source_type",
-    )
+    .select(`${REMINDER_COLUMNS}, source_type`)
     .eq("user_id", userId)
     .order("created_at");
   if (error) throw error;
   return data.map((row) => ({
-    id: row.id,
-    title: row.title,
-    enabled: row.enabled,
-    when: describeSchedule(scheduleOf(row, timeZone)),
+    ...toReminder(row, timeZone),
     sourceType: isSourceType(row.source_type) ? row.source_type : null,
   }));
+}
+
+/** Un rappel libre, pour l'ouvrir depuis sa notification. `null` : il n'existe plus. */
+export async function getFreeReminder(id: string, timeZone: string): Promise<Reminder | null> {
+  const { supabase, userId } = await requireUser();
+  const { data, error } = await supabase
+    .from("reminders")
+    .select(REMINDER_COLUMNS)
+    .eq("id", id)
+    .eq("user_id", userId)
+    .is("source_id", null)
+    .maybeSingle();
+  if (error) throw error;
+  return data && toReminder(data, timeZone);
 }

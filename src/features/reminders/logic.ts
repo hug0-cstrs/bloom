@@ -1,6 +1,6 @@
 import { atLocalTime, formatDayMonthFr, toLocalDate, toLocalTime, WEEKDAYS } from "@/lib/dates";
 import type { Tables, TablesInsert } from "@/lib/supabase/database.types";
-import type { ReminderSource, Schedule, SourceType } from "./schemas";
+import type { Reminder, Schedule, SourceType } from "./schemas";
 
 export const MAX_REMINDERS_PER_SOURCE = 10;
 
@@ -121,10 +121,35 @@ export function scheduleOf(row: ReminderRow, timeZone: string): Schedule {
   return { kind: "recurring", time: clock(row.time_of_day), days: row.days_of_week };
 }
 
-/** Écran ouvert par la notification : toujours un chemin interne. */
-export function reminderUrl(source: ReminderSource | null): string {
-  if (source?.type === "routine") return `/routines/${source.id}/lecture`;
-  if (source?.type === "task") return "/planning";
+/** Colonnes à lire pour montrer un rappel et ouvrir sa feuille. */
+export const REMINDER_COLUMNS =
+  "id, title, enabled, kind, fire_at, time_of_day, days_of_week, interval_minutes, window_start, window_end";
+
+export function toReminder(
+  row: ReminderRow & Pick<Tables<"reminders">, "id" | "title" | "enabled">,
+  timeZone: string,
+): Reminder {
+  return {
+    id: row.id,
+    title: row.title,
+    enabled: row.enabled,
+    schedule: scheduleOf(row, timeZone),
+  };
+}
+
+/**
+ * Écran ouvert par la notification : toujours un chemin interne. Il est calculé à l'envoi,
+ * pour que les rappels déjà créés suivent aussi.
+ */
+export function reminderUrl({
+  id,
+  source_type: type,
+  source_id: sourceId,
+}: Pick<Tables<"reminders">, "id" | "source_type" | "source_id">): string {
+  if (!sourceId) return `/planning?rappel=${id}`;
+  if (type === "routine") return `/routines/${sourceId}/lecture`;
+  if (type === "task") return `/planning?tache=${sourceId}`;
+  if (type === "habit") return "/suivi";
   return "/";
 }
 

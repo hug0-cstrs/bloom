@@ -2,12 +2,12 @@
 
 import { BloomCard } from "@/components/bloom/card";
 import { SectionHeader } from "@/components/bloom/layout";
-import { useTaskSheet } from "@/features/tasks/task-sheet";
 import type { PlanItem } from "./logic";
 import { PlanList } from "./plan-list";
+import { usePlanSheets } from "./plan-sheets";
 
 export function DayPlanCard({ items }: { items: PlanItem[] }) {
-  const { openSheet, sheet } = useTaskSheet({ dueDate: null, isPriority: false });
+  const { openItem, sheets } = usePlanSheets({ dueDate: null, isPriority: false });
 
   return (
     <BloomCard>
@@ -15,9 +15,9 @@ export function DayPlanCard({ items }: { items: PlanItem[] }) {
       {items.length === 0 ? (
         <p className="mt-1 text-muted-foreground">Journée libre comme l’air.</p>
       ) : (
-        <PlanList items={items} onOpen={openSheet} />
+        <PlanList items={items} onOpen={openItem} />
       )}
-      {sheet}
+      {sheets}
     </BloomCard>
   );
 }
