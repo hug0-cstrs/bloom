@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ENTRY_TYPE_IDS, GRATITUDE_HINTS } from "./entry-types";
-import { MAX_ANSWER, MAX_CONTENT } from "./logic";
+import { MAX_ANSWER, MAX_CONTENT, MAX_TITLE } from "./logic";
 
 const id = z.uuid();
 
@@ -15,6 +15,7 @@ const fields = z.object({
   id,
   date: z.iso.date(),
   type: z.enum(ENTRY_TYPE_IDS),
+  title: text(MAX_TITLE),
   content: text(MAX_CONTENT),
   answers: z.array(text(MAX_ANSWER)).max(GRATITUDE_HINTS.length),
 });

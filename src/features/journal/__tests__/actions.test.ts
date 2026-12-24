@@ -39,10 +39,16 @@ const ENTRY = {
   id: ID,
   date: "2026-12-24",
   type: "gratitude" as const,
+  title: "Merci",
   content: "",
   answers: ["Le thé", "", ""],
 };
-const VALUES = { entry_type: "gratitude", content: "", answers: ["Le thé", "", ""] };
+const VALUES = {
+  entry_type: "gratitude",
+  title: "Merci",
+  content: "",
+  answers: ["Le thé", "", ""],
+};
 const FOUND = { data: { id: ID }, error: null };
 const NOT_FOUND = { data: null, error: null };
 
@@ -100,6 +106,12 @@ describe("saveEntry", () => {
     });
   });
 
+  it("garde une page sans titre", async () => {
+    mocks.answers.push(FOUND);
+    await saveEntry({ ...ENTRY, title: "" });
+    expect(argsOf("update")).toEqual([[{ ...VALUES, title: null }]]);
+  });
+
   it("retire le caractère nul, que Postgres refuse", async () => {
     mocks.answers.push(FOUND);
     await saveEntry({ ...ENTRY, content: "a\0b" });
@@ -108,6 +120,7 @@ describe("saveEntry", () => {
 
   it.each([
     ["un type inconnu", { type: "tirage" as never }],
+    ["un titre trop long", { title: "x".repeat(201) }],
     ["un texte trop long", { content: "x".repeat(50_001) }],
     ["une réponse trop longue", { answers: ["x".repeat(501)] }],
     ["quatre réponses", { answers: ["a", "b", "c", "d"] }],

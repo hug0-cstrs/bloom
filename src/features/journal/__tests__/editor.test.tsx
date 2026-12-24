@@ -23,7 +23,7 @@ vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }))
 const OWNER = "11111111-1111-4111-8111-111111111111";
 const ID = "3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f60";
 const DATE = "2026-12-24";
-const note = (content: string) => toEntryText("note", content);
+const note = (content: string) => toEntryText("note", { content });
 
 type Props = Parameters<typeof EntryEditor>[0];
 const props = (change: Partial<Props> = {}): Props => ({
@@ -86,6 +86,17 @@ describe("écrire", () => {
     );
   });
 
+  it("enregistre une page qui n'a qu'un titre, sur une seule ligne", async () => {
+    render(<EntryEditor {...props()} />);
+    const title = screen.getByRole("textbox", { name: "Titre, facultatif" });
+    expect(fireEvent.keyDown(title, { key: "Enter" })).toBe(false);
+    fireEvent.change(title, { target: { value: "Un ciel\nrose" } });
+    await online();
+    expect(mocks.saveEntry).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ title: "Un ciel rose", content: "" }),
+    );
+  });
+
   it("envoie ce qui reste en quittant la page", () => {
     const { unmount } = render(<EntryEditor {...props()} />);
     write("Vite");
@@ -110,7 +121,7 @@ describe("écrire", () => {
       target: { value: "Un appel" },
     });
     expect(readDraft(OWNER, ID)?.text).toEqual(
-      toEntryText("gratitude", "Merci", ["", "Un appel", ""]),
+      toEntryText("gratitude", { content: "Merci", answers: ["", "Un appel", ""] }),
     );
   });
 });

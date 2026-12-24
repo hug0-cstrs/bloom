@@ -49,6 +49,7 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 
 **Journal** (débuts de phrase, un par type, dans `features/journal/entry-types.ts`)
 - Écrits à la première personne, sans accord de genre : « Cette nuit, j'ai rêvé… », « Une chose que j'ai bien faite… »
+- Titre : « Donne un titre à ta page » (facultatif)
 - État : « Enregistrement… », « Enregistré », « Hors connexion : gardée sur cet appareil. »
 - Suppression : « Page supprimée. » + « Annuler », en tête de liste
 

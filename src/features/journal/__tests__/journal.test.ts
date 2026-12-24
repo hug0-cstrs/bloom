@@ -22,7 +22,7 @@ const OWNER = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
 const ID = "3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f60";
 const DATE = "2026-12-24";
-const note = (content: string) => toEntryText("note", content);
+const note = (content: string) => toEntryText("note", { content });
 
 beforeEach(() => {
   localStorage.clear();
@@ -34,26 +34,44 @@ afterEach(() => {
 
 describe("texte d'une page", () => {
   it("donne trois réponses à la gratitude, aucune aux autres types", () => {
-    expect(toEntryText("gratitude", "", ["thé"]).answers).toEqual(["thé", "", ""]);
-    expect(toEntryText("note", "x", ["thé"]).answers).toEqual([]);
+    expect(toEntryText("gratitude", { answers: ["thé"] }).answers).toEqual(["thé", "", ""]);
+    expect(toEntryText("note", { content: "x", answers: ["thé"] }).answers).toEqual([]);
   });
 
   it("garde tout en changeant de type", () => {
-    const gratitude = toEntryText("gratitude", "Et la suite", ["Le thé", " ", "Un appel"]);
-    expect(changeType(gratitude, "note")).toEqual(note("Le thé\nUn appel\nEt la suite"));
-    expect(changeType(note("Bonjour"), "gratitude")).toEqual(toEntryText("gratitude", "Bonjour"));
+    const gratitude = toEntryText("gratitude", {
+      title: "Mercredi",
+      content: "Et la suite",
+      answers: ["Le thé", " ", "Un appel"],
+    });
+    expect(changeType(gratitude, "note")).toEqual(
+      toEntryText("note", { title: "Mercredi", content: "Le thé\nUn appel\nEt la suite" }),
+    );
+    expect(changeType(note("Bonjour"), "gratitude")).toEqual(
+      toEntryText("gratitude", { content: "Bonjour" }),
+    );
   });
 
   it("refuse un changement de type qui couperait le texte", () => {
-    const full = toEntryText("gratitude", "x".repeat(MAX_CONTENT), ["Le thé"]);
+    const full = toEntryText("gratitude", {
+      content: "x".repeat(MAX_CONTENT),
+      answers: ["Le thé"],
+    });
     expect(changeType(full, "note")).toBeNull();
   });
 
   it("reconnaît une page blanche et deux textes identiques", () => {
-    expect(isBlank(toEntryText("gratitude", " \n", [" "]))).toBe(true);
-    expect(isBlank(toEntryText("gratitude", "", ["", "x"]))).toBe(false);
+    expect(isBlank(toEntryText("gratitude", { title: " ", content: " \n", answers: [" "] }))).toBe(
+      true,
+    );
+    expect(isBlank(toEntryText("note", { title: "Un titre seul" }))).toBe(false);
+    expect(sameText(note("a"), { ...note("a"), title: "b" })).toBe(false);
+    expect(isBlank(toEntryText("gratitude", { answers: ["", "x"] }))).toBe(false);
     expect(
-      sameText(toEntryText("gratitude", "", ["a", "b"]), toEntryText("gratitude", "", ["ab"])),
+      sameText(
+        toEntryText("gratitude", { answers: ["a", "b"] }),
+        toEntryText("gratitude", { answers: ["ab"] }),
+      ),
     ).toBe(false);
   });
 
@@ -90,7 +108,11 @@ describe("date d'une page", () => {
 });
 
 describe("brouillons", () => {
-  const draft = { id: ID, date: DATE, text: toEntryText("gratitude", "", ["Le thé"]) };
+  const draft = {
+    id: ID,
+    date: DATE,
+    text: toEntryText("gratitude", { title: "Merci", answers: ["Le thé"] }),
+  };
 
   it("restent séparés par compte", () => {
     writeDraft(OWNER, draft);
@@ -111,6 +133,14 @@ describe("brouillons", () => {
     expect(readDraft(OWNER, ID)?.text.content).toBe("plus récent");
     settleDraft(OWNER, { ...draft, text: note("plus récent") });
     expect(readDraft(OWNER, ID)).toBeNull();
+  });
+
+  it("se relisent quand ils datent d'avant les titres", () => {
+    localStorage.setItem(
+      `bloom:journal:${OWNER}:${ID}`,
+      JSON.stringify({ date: DATE, type: "note", content: "Bonjour", answers: [] }),
+    );
+    expect(readDraft(OWNER, ID)?.text).toEqual(note("Bonjour"));
   });
 
   it("ignorent un contenu abîmé et un stockage interdit", () => {

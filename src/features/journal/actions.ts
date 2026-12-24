@@ -21,9 +21,9 @@ const LIMIT = "Ton journal a atteint 10 000 pages. Supprimes-en une pour continu
  */
 export const saveEntry = authedAction(
   SaveEntrySchema,
-  async ({ owner, id, date, type, content, answers }, { supabase, userId }) => {
+  async ({ owner, id, date, type, title, content, answers }, { supabase, userId }) => {
     if (owner !== userId) throw new ActionError(OTHER_ACCOUNT);
-    const values = { entry_type: type, content, answers };
+    const values = { entry_type: type, title: title || null, content, answers };
     const update = async () => {
       const { data, error } = await supabase
         .from("journal_entries")
@@ -75,7 +75,7 @@ export const deleteEntry = authedAction(
       .delete()
       .eq("id", id)
       .eq("user_id", userId)
-      .select("id, entry_type, content, answers, entry_date, is_favorite, created_at")
+      .select("id, entry_type, title, content, answers, entry_date, is_favorite, created_at")
       .maybeSingle();
     if (error) throw error;
     if (!data) throw new ActionError(GONE);
@@ -84,6 +84,7 @@ export const deleteEntry = authedAction(
       id: data.id,
       date: data.entry_date,
       type: toEntryType(data.entry_type),
+      title: data.title ?? "",
       content: data.content,
       answers: data.answers,
       favorite: data.is_favorite,
@@ -99,6 +100,7 @@ export const restoreEntry = authedAction(
       id: entry.id,
       entry_date: entry.date,
       entry_type: entry.type,
+      title: entry.title || null,
       content: entry.content,
       answers: entry.answers,
       is_favorite: entry.favorite,

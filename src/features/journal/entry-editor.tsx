@@ -22,7 +22,15 @@ import { deleteEntry, setFavorite } from "./actions";
 import type { SaveStatus } from "./autosaver";
 import { readDraft, type Draft } from "./drafts";
 import { ENTRY_TYPES, GRATITUDE_HINTS, type EntryType } from "./entry-types";
-import { changeType, isBlank, MAX_ANSWER, MAX_CONTENT, sameText, type EntryText } from "./logic";
+import {
+  changeType,
+  isBlank,
+  MAX_ANSWER,
+  MAX_CONTENT,
+  MAX_TITLE,
+  sameText,
+  type EntryText,
+} from "./logic";
 import { PaperField } from "./paper-field";
 import { createEntrySession } from "./session";
 import { Sprig } from "./sprig";
@@ -181,6 +189,19 @@ function Page({
       </div>
 
       <h1 className="mt-8 type-title text-balance italic">{prompt}</h1>
+
+      <PaperField
+        label="Titre, facultatif"
+        value={text.title}
+        onChange={(title) => change({ ...text, title })}
+        placeholder="Donne un titre à ta page"
+        maxLength={MAX_TITLE}
+        readOnly={removing}
+        singleLine
+        font="font-display text-[1.375rem]/7 font-medium"
+        inset="py-2"
+        className="mt-4 border-b border-input focus-within:border-ring focus-within:shadow-[0_1px_0_0_var(--ring)]"
+      />
 
       {text.type === "humeur" && (
         <div className="mt-6">

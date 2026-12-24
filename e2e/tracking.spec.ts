@@ -106,6 +106,7 @@ test("Mon suivi et le journal se remplissent jour par jour", async ({
     await expectAccessible(page);
     await page.getByRole("button", { name: /^Gratitude/ }).click();
     await page.getByRole("textbox", { name: "Gratitude 1" }).fill("Le thé du matin");
+    await page.getByRole("textbox", { name: "Titre, facultatif" }).fill("Mon matin");
     await expect(page.getByText("Enregistré", { exact: true })).toBeVisible();
 
     await context.setOffline(true);
@@ -122,6 +123,7 @@ test("Mon suivi et le journal se remplissent jour par jour", async ({
   await test.step("la page se retrouve, se supprime, revient, puis disparaît", async () => {
     await page.getByRole("link", { name: "Retour au journal" }).click();
     await expect(page).toHaveURL("/journal");
+    await expect(inList.getByRole("heading", { name: "Mon matin" })).toBeVisible();
     await inList.click();
     await page.getByRole("button", { name: "Page favorite" }).click();
     await expect(page.getByRole("button", { name: "Page favorite" })).toHaveAttribute(

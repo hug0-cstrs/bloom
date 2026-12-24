@@ -159,6 +159,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 
 **CA**
 - Un **journal unifié** avec des types d'entrée : note, humeur, gratitude, confiance, objectif, rêve, intention, tirage.
+- Un titre facultatif, sur tous les types de page.
 - Chaque type a son modèle d'écriture (par exemple gratitude = 3 champs numérotés).
 - Le flux est filtrable par type, avec un calendrier mensuel de la météo intérieure.
 - L'éditeur reproduit une page de carnet ancien, avec sauvegarde automatique (debounce 800 ms) et indicateur « Enregistré ».
