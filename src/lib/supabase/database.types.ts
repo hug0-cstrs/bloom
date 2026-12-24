@@ -73,14 +73,14 @@ isOneToOne: false
                   ]
                 },"journal_entries": {
                   Row: {
-                    "answers": (string)[],"content": string,"created_at": string,"entry_date": string,"entry_type": string,"id": string,"is_favorite": boolean,"mood": string | null,"title": string | null,"updated_at": string,"user_id": string
+                    "answers": (string)[],"content": string,"created_at": string,"entry_date": string,"entry_type": string,"id": string,"is_favorite": boolean,"mood": string | null,"search": unknown,"title": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "answers"?: (string)[],"content"?: string,"created_at"?: string,"entry_date": string,"entry_type"?: string,"id"?: string,"is_favorite"?: boolean,"mood"?: string | null,"title"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "answers"?: (string)[],"content"?: string,"created_at"?: string,"entry_date": string,"entry_type"?: string,"id"?: string,"is_favorite"?: boolean,"mood"?: string | null,"search"?: never,"title"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "answers"?: (string)[],"content"?: string,"created_at"?: string,"entry_date"?: string,"entry_type"?: string,"id"?: string,"is_favorite"?: boolean,"mood"?: string | null,"title"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "answers"?: (string)[],"content"?: string,"created_at"?: string,"entry_date"?: string,"entry_type"?: string,"id"?: string,"is_favorite"?: boolean,"mood"?: string | null,"search"?: never,"title"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -273,6 +273,27 @@ isOneToOne: false
 "save_routine":
 { Args: { "p_days": (number)[],"p_id"?: string,"p_moment": string,"p_name": string,"p_scheduled_time"?: string,"p_steps": Json }; Returns: string
                            },
+"search_journal":
+{ Args: { "p_limit"?: number,"p_query": string }; Returns: {
+              "answers": (string)[],
+"content": string,
+"created_at": string,
+"entry_date": string,
+"entry_type": string,
+"id": string,
+"is_favorite": boolean,
+"mood": string | null,
+"search": unknown,
+"title": string | null,
+"updated_at": string,
+"user_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "journal_entries"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "seed_defaults":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            }
