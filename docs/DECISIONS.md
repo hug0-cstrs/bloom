@@ -202,6 +202,7 @@
 - **Enregistrement automatique** : 800 ms après la dernière frappe, un seul envoi à la fois, toujours avec la dernière version. Nouvel essai toutes les 10 s et au retour du réseau.
 - **Brouillon sur l'appareil** : le texte pas encore enregistré est gardé en clair dans le `localStorage`, puis effacé dès qu'il est enregistré ou à la déconnexion. Sa clé porte le compte, et le serveur refuse un brouillon écrit par un autre compte.
 - **Deux appareils** : la dernière version envoyée gagne. Un brouillon hors connexion peut donc remplacer une modification faite entre-temps ailleurs. Accepté : une seule personne écrit, rarement sur deux appareils à la fois.
+- **Titre** : facultatif, sur tous les types de page (demande du 2026-12-24, pour distinguer plusieurs notes du même jour). Une page qui n'a qu'un titre est enregistrée.
 - **Humeur** : une page « Humeur » lit et change la météo intérieure de sa journée (`daily_checkins.mood`), la même que sur l'accueil.
 - **Changer de type** ne perd rien : en quittant la gratitude, ses réponses passent au début du texte.
 - **Pas d'étiquette « Privé »** avant le verrouillage (M8.5) : la personne qui administre Bloom a un accès technique à la base, la politique de confidentialité (version 6) le dit.

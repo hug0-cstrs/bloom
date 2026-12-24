@@ -179,6 +179,11 @@ function EntryCard({
             <MoonPhase illumination={moon.illumination} waxing={moon.waxing} className="size-4.5" />
           </span>
         </div>
+        {entry.excerpt.title && (
+          <h2 className="line-clamp-2 font-display text-xl/7 font-semibold wrap-anywhere">
+            {entry.excerpt.title}
+          </h2>
+        )}
         {entry.mood && <MoodLine mood={entry.mood} />}
         <EntryExcerpt excerpt={entry.excerpt} />
       </BloomCard>
@@ -196,9 +201,9 @@ function MoodLine({ mood }: { mood: MoodId }) {
   );
 }
 
-function EntryExcerpt({ excerpt: { answers, text } }: { excerpt: Excerpt }) {
+function EntryExcerpt({ excerpt: { title, answers, text } }: { excerpt: Excerpt }) {
   if (answers.length === 0 && !text) {
-    return <p className="text-muted-foreground">Page blanche</p>;
+    return title ? null : <p className="text-muted-foreground">Page blanche</p>;
   }
   return (
     <div className="space-y-2 font-display text-lg/7 wrap-anywhere italic">

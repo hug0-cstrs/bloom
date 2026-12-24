@@ -30,6 +30,7 @@ select throws_ok(q, '23514', null, 'refusé : ' || left(q, 90)) from unnest(arra
   $q$insert into public.habits (name, metric) values ('x', 'inconnue')$q$,
   $q$insert into public.routines (name, days_of_week) values ('x', '{8}')$q$,
   $q$insert into public.journal_entries (entry_date, content) values ('2026-01-01', repeat('x', 50001))$q$,
+  $q$insert into public.journal_entries (entry_date, title) values ('2026-01-01', repeat('x', 201))$q$,
   $q$insert into public.journal_entries (entry_date, mood) values ('2026-01-01', 'inconnue')$q$,
   $q$insert into public.push_subscriptions (endpoint, p256dh, auth) values ('http://push.example', 'p', 'a')$q$,
   $q$insert into public.reminders (title, time_of_day, body) values ('x', '08:00', repeat('x', 201))$q$,

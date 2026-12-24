@@ -24,7 +24,17 @@ export type EntryPreview = {
   mood: MoodId | null;
 };
 
-const COLUMNS = "id, entry_type, content, answers, entry_date, is_favorite, created_at";
+const COLUMNS = "id, entry_type, title, content, answers, entry_date, is_favorite, created_at";
+
+function rowText(row: {
+  entry_type: string;
+  title: string | null;
+  content: string;
+  answers: string[];
+}): EntryText {
+  const { title, content, answers } = row;
+  return toEntryText(toEntryType(row.entry_type), { title: title ?? "", content, answers });
+}
 
 /** Une page du compte, ou `null` : elle n'existe pas encore, ou plus. */
 export async function getEntry(id: string): Promise<JournalEntry | null> {
@@ -42,7 +52,7 @@ export async function getEntry(id: string): Promise<JournalEntry | null> {
     date: data.entry_date,
     createdAt: data.created_at,
     favorite: data.is_favorite,
-    text: toEntryText(toEntryType(data.entry_type), data.content, data.answers),
+    text: rowText(data),
   };
 }
 
@@ -78,7 +88,7 @@ export async function getEntries({
         createdAt: row.created_at,
         favorite: row.is_favorite,
         type,
-        excerpt: excerptOf(toEntryText(type, row.content, row.answers)),
+        excerpt: excerptOf(rowText(row)),
         mood: type === "humeur" ? (moods.get(row.entry_date) ?? null) : null,
       };
     }),

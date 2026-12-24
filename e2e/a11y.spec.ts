@@ -28,12 +28,12 @@ function addToday(id: string) {
     insert into public.reminders (user_id, title, time_of_day, source_type, source_id)
       select '${id}', name, '07:30', 'routine', id from public.routines
       where user_id = '${id}' order by position limit 1;
-    insert into public.journal_entries (user_id, entry_date, entry_type, content, answers, is_favorite)
+    insert into public.journal_entries (user_id, entry_date, entry_type, title, content, answers, is_favorite)
       values
-        ('${id}', (now() at time zone 'Europe/Paris')::date, 'gratitude', '',
+        ('${id}', (now() at time zone 'Europe/Paris')::date, 'gratitude', 'Un matin tranquille', '',
           array['Le thé devant la fenêtre', 'Un message de ma sœur', ''], true),
-        ('${id}', (now() at time zone 'Europe/Paris')::date, 'humeur', 'Une journée toute douce.', '{}', false),
-        ('${id}', (now() at time zone 'Europe/Paris')::date - 1, 'reve',
+        ('${id}', (now() at time zone 'Europe/Paris')::date, 'humeur', null, 'Une journée toute douce.', '{}', false),
+        ('${id}', (now() at time zone 'Europe/Paris')::date - 1, 'reve', 'La bibliothèque du lac',
           'Une bibliothèque suspendue au-dessus d''un lac, où chaque livre ouvert éclairait l''eau.', '{}', false);
   `);
 }
