@@ -46,8 +46,10 @@ export function MoodCalendar({
         {next <= today ? (
           <MonthLink href={listHref({ filter, month: next }, today)} />
         ) : (
-          // Garde l'alignement : l'avenir ne se consulte pas.
-          <span aria-hidden="true" className="size-11 shrink-0" />
+          // L'avenir ne se consulte pas.
+          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center opacity-30">
+            <ChevronRightIcon className="size-5" />
+          </span>
         )}
       </div>
 
@@ -118,7 +120,9 @@ function DayCell({
   if (date > today) {
     return <div className={cn(cell, "border-transparent text-muted-foreground")}>{content}</div>;
   }
-  const label = [formatLongFr(date), mood && MOODS[mood].label, written && "avec une page"]
+  // « 1 », comme à l'écran, et non « 1er » : la commande vocale cherche le texte affiché.
+  const name = formatLongFr(date).replace("1er", "1");
+  const label = [name, mood && MOODS[mood].label, written && "avec une page"]
     .filter(Boolean)
     .join(", ");
   return (

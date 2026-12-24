@@ -95,7 +95,7 @@ it("MoodCalendar : les jours passés s'ouvrent, l'avenir non", () => {
     />,
   );
   const link = (name: string) => screen.getByRole("link", { name });
-  expect(link("mardi 1er décembre, Soleil, avec une page").getAttribute("href")).toBe(
+  expect(link("mardi 1 décembre, Soleil, avec une page").getAttribute("href")).toBe(
     "/journal?jour=2026-12-01",
   );
   expect(link("mercredi 2 décembre").getAttribute("aria-current")).toBe("true");
