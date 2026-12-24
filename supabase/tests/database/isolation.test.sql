@@ -23,7 +23,10 @@ insert into public.routine_steps (user_id, routine_id, title) values
 insert into public.routine_completions (user_id, routine_id, completed_on) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-2222-4000-8000-000000000001', '2026-01-01');
 insert into public.daily_checkins (user_id, checkin_date) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-01');
-insert into public.journal_entries (user_id, entry_date) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-01');
+insert into public.journal_entries (id, user_id, entry_date) values
+  ('aaaaaaaa-3333-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', '2026-01-01');
+insert into public.journal_photos (id, user_id, entry_id, width, height) values
+  ('aaaaaaaa-4444-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-3333-4000-8000-000000000001', 10, 10);
 insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'https://push.example/alice', 'p', 'a');
 insert into public.reminders (user_id, title, time_of_day) values
@@ -94,6 +97,7 @@ select throws_ok(q, '42501', null, 'refusé : ' || q) from unnest(array[
   $q$insert into public.routine_completions (user_id, routine_id, completed_on) values ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-2222-4000-8000-000000000001', '2026-01-02')$q$,
   $q$insert into public.daily_checkins (user_id, checkin_date) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-02')$q$,
   $q$insert into public.journal_entries (user_id, entry_date) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-02')$q$,
+  $q$insert into public.journal_photos (id, user_id, entry_id, width, height) values ('bbbbbbbb-4444-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-3333-4000-8000-000000000001', 10, 10)$q$,
   $q$insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ('aaaaaaaa-0000-4000-8000-000000000001', 'https://push.example/x', 'p', 'a')$q$,
   $q$insert into public.reminders (user_id, title, time_of_day) values ('aaaaaaaa-0000-4000-8000-000000000001', 'x', '08:00')$q$
 ]) q;
@@ -103,6 +107,7 @@ select throws_ok(q, '23503', null, 'rattachement refusé : ' || q) from unnest(a
   $q$insert into public.habit_logs (habit_id, log_date) values ('aaaaaaaa-1111-4000-8000-000000000001', '2026-01-02')$q$,
   $q$insert into public.routine_steps (routine_id, title) values ('aaaaaaaa-2222-4000-8000-000000000001', 'x')$q$,
   $q$insert into public.routine_completions (routine_id, completed_on) values ('aaaaaaaa-2222-4000-8000-000000000001', '2026-01-02')$q$,
+  $q$insert into public.journal_photos (id, entry_id, width, height) values ('bbbbbbbb-4444-4000-8000-000000000002', 'aaaaaaaa-3333-4000-8000-000000000001', 10, 10)$q$,
   $q$select public.increment_habit('aaaaaaaa-1111-4000-8000-000000000001', '2026-01-02')$q$
 ]) q;
 select throws_ok(

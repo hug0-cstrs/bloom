@@ -16,6 +16,7 @@ create function pg_temp.fill(p_user uuid, p_tag text) returns void language plpg
 declare
   v_habit uuid := gen_random_uuid();
   v_routine uuid := gen_random_uuid();
+  v_entry uuid := gen_random_uuid();
 begin
   insert into public.tasks (user_id, title) values (p_user, 'Tâche');
   insert into public.habits (id, user_id, name) values (v_habit, p_user, 'Habitude');
@@ -24,7 +25,8 @@ begin
   insert into public.routine_steps (user_id, routine_id, title) values (p_user, v_routine, 'Étape');
   insert into public.routine_completions (user_id, routine_id, completed_on) values (p_user, v_routine, '2026-01-01');
   insert into public.daily_checkins (user_id, checkin_date) values (p_user, '2026-01-01');
-  insert into public.journal_entries (user_id, entry_date, content) values (p_user, '2026-01-01', 'Secret');
+  insert into public.journal_entries (id, user_id, entry_date, content) values (v_entry, p_user, '2026-01-01', 'Secret');
+  insert into public.journal_photos (id, user_id, entry_id, width, height) values (gen_random_uuid(), p_user, v_entry, 10, 10);
   insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
     values (p_user, 'https://push.example/' || p_tag, 'p', 'a');
   insert into public.reminders (user_id, title, time_of_day) values (p_user, 'Rappel', '08:00');
