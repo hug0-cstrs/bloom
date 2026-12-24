@@ -9,7 +9,15 @@ import { createTestAccount, signInAs, sql } from "./helpers";
  */
 const BUDGET_KB = 420;
 const PASSWORD = "Budget-local-2026";
-const PAGES = ["/", "/planning", "/routines", "/suivi", "/profil"];
+const PAGES = [
+  "/",
+  "/planning",
+  "/routines",
+  "/suivi",
+  "/profil",
+  "/journal",
+  "/journal/3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f60",
+];
 
 /** Contexte neuf à chaque page : rien ne vient du cache du navigateur ni du service worker. */
 async function scriptWeight(browser: Browser, path: string, options: BrowserContextOptions) {

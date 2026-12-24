@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   setMood: vi.fn(),
   saveReminder: vi.fn(),
 }));
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 const { toast } = vi.hoisted(() => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
 }));
@@ -101,6 +103,20 @@ describe("Qu'as-tu en tête ?", () => {
 });
 
 describe("tuiles", () => {
+  it("ouvre une page neuve du journal et se ferme", async () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Note au journal" }));
+    expect(push).toHaveBeenCalledExactlyOnceWith(
+      expect.stringMatching(/^\/journal\/[0-9a-f-]{36}$/),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Ajouter" })).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      ),
+    );
+  });
+
   it("ajoute un verre d'eau en un tap et fête l'objectif", async () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: /Verre d'eau/ }));

@@ -14,9 +14,13 @@ import {
 import { useTaskSheet, type TaskDraft } from "@/features/tasks/task-sheet";
 
 const OpenTaskContext = createContext<(draft: TaskDraft) => void>(() => undefined);
+const CloseContext = createContext<() => void>(() => undefined);
 
 /** Ferme l'ajout rapide et ouvre la feuille d'une nouvelle tâche. */
 export const useOpenTask = () => use(OpenTaskContext);
+
+/** Ferme l'ajout rapide, avant d'ouvrir une autre page. */
+export const useCloseQuickAdd = () => use(CloseContext);
 
 /**
  * Le ＋ et sa feuille. Le contenu est préparé par le serveur et arrive à part :
@@ -57,7 +61,9 @@ export function QuickAdd({ children }: { children: ReactNode }) {
                 <XIcon />
               </DrawerClose>
             </div>
-            <OpenTaskContext value={openTask}>{children}</OpenTaskContext>
+            <CloseContext value={() => setOpen(false)}>
+              <OpenTaskContext value={openTask}>{children}</OpenTaskContext>
+            </CloseContext>
           </div>
         </DrawerContent>
       </Drawer>

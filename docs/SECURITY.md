@@ -38,6 +38,13 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
   - `save_push_subscription` exécutable par un compte connecté : elle vérifie
     `auth.uid()` et sert à transférer un appareil d'un compte à l'autre (D31).
 
+### Journal (D39)
+
+- Quatre policies « own rows », et chaque action filtre aussi sur le compte connecté.
+- Brouillon non enregistré en clair sur l'appareil (`localStorage`) : effacé après l'envoi et à
+  la déconnexion, rangé par compte, refusé par le serveur s'il vient d'un autre compte.
+- 10 000 pages par compte au plus, 50 000 caractères par page. Aucun contenu dans les logs.
+
 ### En-têtes (vérifiés en production)
 
 - CSP avec nonce par requête et `strict-dynamic`, `connect-src 'self'`,

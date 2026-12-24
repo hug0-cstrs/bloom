@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version 5 du 23 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 6 du 24 décembre 2026</p>
         </>
       }
     >
@@ -126,6 +126,11 @@ export default function PrivacyPage() {
             ton inscription et afficher ton thème. Ton appareil garde aussi quelques repères, comme
             le fait d&apos;avoir déjà vu le guide d&apos;installation. Ils sont effacés quand tu te
             déconnectes.
+          </p>
+          <p>
+            Quand tu écris dans ton journal, le texte pas encore enregistré reste sur ton appareil,
+            pour ne rien perdre sans connexion. Il en est effacé dès qu&apos;il est enregistré, ou
+            quand tu te déconnectes.
           </p>
         </Section>
         <Section title="Tes droits">
