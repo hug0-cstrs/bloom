@@ -1,5 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { deleteEntry, restoreEntry, saveEntry, searchEntries, setFavorite } from "../actions";
+import {
+  deleteEntry,
+  deletePhoto,
+  restoreEntry,
+  restorePhoto,
+  saveEntry,
+  searchEntries,
+  setFavorite,
+} from "../actions";
 
 type Call = { method: string; args: unknown[] };
 type Answer = { data?: unknown; error: object | null };
@@ -36,6 +44,8 @@ vi.mock("@/lib/supabase/server", () => {
 
 const USER = "11111111-1111-4111-8111-111111111111";
 const ID = "3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f60";
+const PHOTO = "9a0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f61";
+const DATE = "2026-12-24T07:15:00.123456+00:00";
 const ENTRY = {
   owner: USER,
   id: ID,
@@ -150,11 +160,13 @@ describe("favori, suppression, annulation", () => {
 
   it("dit qu'une page n'existe plus", async () => {
     const gone = { ok: false, error: "Cette page n'existe plus." };
+    mocks.answers.push(NOT_FOUND);
     expect(await setFavorite({ id: ID, favorite: true })).toEqual(gone);
+    mocks.answers.push({ data: [], error: null }, NOT_FOUND);
     expect(await deleteEntry({ id: ID })).toEqual(gone);
   });
 
-  it("rend la page supprimée, puis la remet telle quelle", async () => {
+  it("rend la page supprimée avec ses photos, puis la remet telle quelle", async () => {
     const row = {
       id: ID,
       ...VALUES,
@@ -162,11 +174,51 @@ describe("favori, suppression, annulation", () => {
       is_favorite: true,
       created_at: "2026-12-24T07:15:00.123456+00:00",
     };
-    mocks.answers.push({ data: row, error: null }, { error: null });
+    const photo = { id: PHOTO, width: 1600, height: 1200, created_at: row.created_at };
+    mocks.answers.push({ data: [photo], error: null }, { data: row, error: null });
     const deleted = await deleteEntry({ id: ID });
     if (!deleted.ok) throw new Error("suppression refusée");
     expect((await restoreEntry(deleted.data)).ok).toBe(true);
-    expect(argsOf("insert")).toEqual([[{ ...row, user_id: USER }]]);
+    expect(argsOf("insert")).toEqual([
+      [{ ...row, user_id: USER }],
+      [{ ...photo, entry_id: ID, user_id: USER }],
+    ]);
+  });
+});
+
+describe("photos", () => {
+  const PHOTO_VALUES = { id: PHOTO, entry: ID, width: 1600, height: 1200, createdAt: DATE };
+
+  it("ne retire qu'une photo de son propre compte", async () => {
+    expect((await deletePhoto({ id: PHOTO })).ok).toBe(true);
+    expect(argsOf("eq")).toEqual([
+      ["id", PHOTO],
+      ["user_id", USER],
+    ]);
+  });
+
+  it("remet une photo retirée, même deux fois", async () => {
+    mocks.answers.push({ error: null }, { error: { code: "23505" } });
+    expect((await restorePhoto(PHOTO_VALUES)).ok).toBe(true);
+    expect((await restorePhoto(PHOTO_VALUES)).ok).toBe(true);
+    expect(argsOf("insert")[0]).toEqual([
+      { id: PHOTO, entry_id: ID, width: 1600, height: 1200, created_at: DATE, user_id: USER },
+    ]);
+  });
+
+  it("dit que la page a disparu", async () => {
+    mocks.answers.push({ error: { code: "23503" } });
+    expect(await restorePhoto(PHOTO_VALUES)).toEqual({
+      ok: false,
+      error: "Cette page n'existe plus.",
+    });
+  });
+
+  it("refuse sans session", async () => {
+    mocks.claims.mockResolvedValue({ data: null });
+    expect((await deletePhoto({ id: PHOTO })).ok).toBe(false);
+    expect((await restorePhoto(PHOTO_VALUES)).ok).toBe(false);
+    expect(mocks.queries).toEqual([]);
   });
 });
 

@@ -1,13 +1,17 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getCronSecret } from "@/lib/env.server";
 import { logError } from "@/lib/log";
 import { deliveryReport, mapLimit, sendPush } from "@/lib/push/server";
+import { removeOrphanPhotos } from "@/features/journal/photo-store";
 import { notificationTitle, reminderUrl } from "@/features/reminders/logic";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Envois simultanés au plus : assez pour tenir la minute, sans rafale vers les services push. */
 const PARALLEL_SENDS = 10;
+
+/** Minute de chaque heure où passe aussi le nettoyage des photos : aucune autre horloge à régler. */
+const CLEANUP_MINUTE = 17;
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest();
 
@@ -26,6 +30,15 @@ export async function POST(request: Request) {
   // Battement : prouve à `/api/reminders/health` que pg_cron appelle toujours.
   const { error: beatError } = await supabase.rpc("record_heartbeat", { p_name: "dispatch" });
   if (beatError) logError("Recording the dispatch heartbeat failed", beatError);
+
+  // Après la réponse : un rappel n'attend jamais le nettoyage.
+  if (new Date().getUTCMinutes() === CLEANUP_MINUTE) {
+    after(() =>
+      removeOrphanPhotos(supabase).catch((cleanupError: unknown) =>
+        logError("Removing orphan photos failed", cleanupError),
+      ),
+    );
+  }
 
   const { data: reminders, error } = await supabase.rpc("claim_due_reminders", { p_limit: 100 });
   if (error) {

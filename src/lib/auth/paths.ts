@@ -21,6 +21,7 @@ const PUBLIC_PATHS = [
   "/api/push/subscribe",
   "/api/push/test",
   "/api/export",
+  "/api/journal/photos",
   "/api/reminders/dispatch",
   // État des rappels pour la surveillance : publique, sans donnée (D37).
   "/api/reminders/health",
@@ -31,7 +32,8 @@ const GUEST_PATHS = [LOGIN_PATH, "/inscription", "/inscription/verification", "/
 
 export function isPublicPath(pathname: string): boolean {
   if (process.env.NODE_ENV === "development" && pathname.startsWith("/dev/")) return true;
-  return PUBLIC_PATHS.includes(pathname);
+  // Une photo du journal vérifie elle-même le compte (401), comme les routes ci-dessus.
+  return PUBLIC_PATHS.includes(pathname) || /^\/api\/journal\/photos\/[^/]+$/.test(pathname);
 }
 
 export function isGuestPath(pathname: string): boolean {

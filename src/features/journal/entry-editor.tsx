@@ -31,7 +31,9 @@ import {
   sameText,
   type EntryText,
 } from "./logic";
+import { PagePhotos } from "./page-photos";
 import { PaperField } from "./paper-field";
+import type { Photo } from "./photos";
 import { createEntrySession } from "./session";
 import { Sprig } from "./sprig";
 import { setLastDeleted } from "./trash";
@@ -45,6 +47,7 @@ type EntryEditorProps = {
   saved: EntryText;
   exists: boolean;
   favorite: boolean;
+  photos: Photo[];
   /** Météo intérieure de la journée de la page. */
   mood: MoodId | null;
   /** Date et lune, préparées par le serveur. */
@@ -74,6 +77,7 @@ function Page({
   saved,
   exists,
   favorite,
+  photos,
   mood,
   day,
   draft,
@@ -91,6 +95,7 @@ function Page({
       id,
       date: draft?.date ?? date,
       exists,
+      initial: draft?.text ?? saved,
       draft: draft?.text ?? null,
       onStatus: setStatus,
       onSaved: setSynced,
@@ -246,6 +251,7 @@ function Page({
         // Le trait de marge s'allume pendant l'écriture : c'est le focus visible du champ.
         className="relative mt-6 min-h-64 flex-1 bg-ruled before:absolute before:inset-y-0 before:-left-3 before:w-0.5 before:rounded-full before:bg-ring before:opacity-0 before:transition-opacity focus-within:before:opacity-100"
       />
+      <PagePhotos entry={id} photos={photos} createPage={session.create} disabled={removing} />
       <Sprig />
     </div>
   );

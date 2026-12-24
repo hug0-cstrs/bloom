@@ -14,6 +14,7 @@ const entry = (title: string): EntryPreview => ({
   dateLabel: "Hier",
   moon: { illumination: 1, waxing: true },
   excerpt: { title, answers: [], text: "" },
+  photos: [],
   mood: null,
 });
 const found = (...titles: string[]) => ({

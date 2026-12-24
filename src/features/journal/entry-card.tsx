@@ -7,6 +7,7 @@ import { MOOD_ICONS } from "@/features/checkins/mood-icons";
 import { MOODS, type MoodId } from "@/features/checkins/moods";
 import { ENTRY_TYPES, type EntryType } from "./entry-types";
 import type { Excerpt } from "./logic";
+import { photoUrl } from "./photos";
 
 export const FOCUS =
   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
@@ -19,6 +20,8 @@ export type EntryPreview = {
   dateLabel: string;
   moon: { illumination: number; waxing: boolean };
   excerpt: Excerpt;
+  /** Identifiants de ses photos. */
+  photos: string[];
   /** Pour une page d'humeur : la météo intérieure de sa journée. */
   mood: MoodId | null;
 };
@@ -65,7 +68,8 @@ function EntryCard({ entry }: { entry: EntryPreview }) {
           </h2>
         )}
         {entry.mood && <MoodLine mood={entry.mood} />}
-        <EntryExcerpt excerpt={entry.excerpt} />
+        <EntryExcerpt excerpt={entry.excerpt} blank={entry.photos.length === 0} />
+        {entry.photos.length > 0 && <PhotoStrip photos={entry.photos} />}
       </BloomCard>
     </Link>
   );
@@ -81,9 +85,51 @@ function MoodLine({ mood }: { mood: MoodId }) {
   );
 }
 
-function EntryExcerpt({ excerpt: { title, answers, text } }: { excerpt: Excerpt }) {
+const STRIP_LENGTH = 3;
+
+/** Les premières photos. La dernière vignette dit combien il en reste. */
+function PhotoStrip({ photos }: { photos: string[] }) {
+  const more = photos.length - STRIP_LENGTH;
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      <span className="sr-only">{photos.length === 1 ? "1 photo" : `${photos.length} photos`}</span>
+      {photos.slice(0, STRIP_LENGTH).map((id, index) => (
+        <span
+          key={id}
+          className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-muted"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- privée, déjà réduite : l'optimiseur n'a pas la session. */}
+          <img
+            src={photoUrl(id, "vignette")}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="size-full object-cover"
+          />
+          {more > 0 && index === STRIP_LENGTH - 1 && (
+            <span
+              aria-hidden="true"
+              className="absolute right-1.5 bottom-1.5 rounded-full bg-card px-2 py-0.5 text-sm font-semibold tabular-nums"
+            >
+              +{more}
+            </span>
+          )}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function EntryExcerpt({
+  excerpt: { title, answers, text },
+  blank,
+}: {
+  excerpt: Excerpt;
+  /** Rien d'autre à montrer que le texte. */
+  blank: boolean;
+}) {
   if (answers.length === 0 && !text) {
-    return title ? null : <p className="text-muted-foreground">Page blanche</p>;
+    return title || !blank ? null : <p className="text-muted-foreground">Page blanche</p>;
   }
   return (
     <div className="space-y-2 font-display text-lg/7 wrap-anywhere italic">

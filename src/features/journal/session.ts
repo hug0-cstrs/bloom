@@ -24,6 +24,7 @@ export function createEntrySession({
   id,
   date,
   exists,
+  initial,
   draft,
   onStatus,
   onSaved,
@@ -34,6 +35,8 @@ export function createEntrySession({
   date: LocalDate;
   /** La page est déjà enregistrée. */
   exists: boolean;
+  /** Ce que l'écran montre à l'ouverture. */
+  initial: EntryText;
   /** Texte retrouvé sur l'appareil, à envoyer à l'ouverture. */
   draft: EntryText | null;
   onStatus: (status: SaveStatus) => void;
@@ -43,6 +46,8 @@ export function createEntrySession({
 }) {
   // Un envoi sans réponse a pu créer la page : la vider doit alors être enregistré aussi.
   let maybeCreated = exists;
+  let created = exists;
+  let latest = initial;
   const unwritten = (text: EntryText) => !maybeCreated && isBlank(text);
 
   const autosaver = createAutosaver<EntryText>(
@@ -52,6 +57,7 @@ export function createEntrySession({
       const result = await sendDraft(owner, { id, date, text });
       onError(result && !result.ok ? result.error : null);
       if (!result?.ok) return false;
+      created = true;
       onSaved(text);
       return true;
     },
@@ -61,9 +67,21 @@ export function createEntrySession({
 
   return {
     change(text: EntryText) {
+      latest = text;
       if (unwritten(text)) clearDraft(owner, id);
       else writeDraft(owner, { id, date, text });
       autosaver.change(text);
+    },
+    /**
+     * Avant une première photo : une page neuve est enregistrée tout de suite, même blanche.
+     * `false` : elle n'a pas pu l'être.
+     */
+    async create(): Promise<boolean> {
+      if (created) return true;
+      maybeCreated = true;
+      autosaver.change(latest);
+      await autosaver.flush();
+      return created;
     },
     flush: autosaver.flush,
     resume: autosaver.resume,

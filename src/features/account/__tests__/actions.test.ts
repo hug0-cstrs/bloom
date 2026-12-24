@@ -6,6 +6,8 @@ const mocks = vi.hoisted(() => ({
   server: { getClaims: vi.fn(), getUser: vi.fn(), signOut: vi.fn() },
   fresh: { signInWithPassword: vi.fn(), signOut: vi.fn() },
   deleteUser: vi.fn(),
+  list: vi.fn(),
+  remove: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -15,7 +17,10 @@ vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({ auth: mocks.fresh }),
 }));
 vi.mock("@/lib/supabase/admin", () => ({
-  createAdminClient: () => ({ auth: { admin: { deleteUser: mocks.deleteUser } } }),
+  createAdminClient: () => ({
+    auth: { admin: { deleteUser: mocks.deleteUser } },
+    storage: { from: () => ({ list: mocks.list, remove: mocks.remove }) },
+  }),
 }));
 vi.mock("@/lib/env", () => ({
   getSupabaseEnv: () => ({ url: "http://supabase.test", publishableKey: "sb_publishable_test" }),
@@ -53,6 +58,7 @@ beforeEach(() => {
   });
   mocks.fresh.signOut.mockResolvedValue({ error: null });
   mocks.deleteUser.mockResolvedValue({ data: { user: { id: userId } }, error: null });
+  mocks.list.mockResolvedValue({ data: [], error: null });
 });
 
 describe("deleteAccount", () => {
@@ -65,6 +71,25 @@ describe("deleteAccount", () => {
     expect(mocks.deleteUser).toHaveBeenCalledWith(userId);
     expect(mocks.fresh.signOut).toHaveBeenCalledWith({ scope: "local" });
     expect(mocks.server.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("efface les photos du compte avant le compte lui-même", async () => {
+    mocks.list.mockResolvedValueOnce({ data: [{ name: "a.jpg" }, { name: "a-s.jpg" }] });
+    mocks.remove.mockResolvedValue({ data: [{}, {}], error: null });
+    await expect(deleteAccount({}, deleteForm())).rejects.toMatchObject(FAREWELL);
+    expect(mocks.remove).toHaveBeenCalledExactlyOnceWith([`${userId}/a.jpg`, `${userId}/a-s.jpg`]);
+    expect(mocks.remove.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.deleteUser.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it("garde le compte si ses photos n'ont pas pu être effacées", async () => {
+    mocks.list.mockResolvedValue({ data: [{ name: "a.jpg" }], error: null });
+    mocks.remove.mockResolvedValue({ data: null, error: { status: 500 } });
+    await expect(deleteAccount({}, deleteForm())).resolves.toEqual({
+      error: MESSAGES.unexpected,
+    });
+    expect(mocks.deleteUser).not.toHaveBeenCalled();
   });
 
   it("ignore un identifiant glissé dans le formulaire", async () => {

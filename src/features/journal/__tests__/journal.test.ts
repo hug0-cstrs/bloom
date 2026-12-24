@@ -247,6 +247,7 @@ describe("page ouverte", () => {
       id: ID,
       date: DATE,
       exists,
+      initial: note(""),
       draft: null,
       onStatus: () => undefined,
       onSaved,
@@ -277,6 +278,28 @@ describe("page ouverte", () => {
     await session.flush();
     expect(saveEntry).not.toHaveBeenCalled();
     expect(listDrafts(OWNER)).toEqual([]);
+  });
+
+  it("crée une page blanche pour sa première photo, une seule fois", async () => {
+    const { session } = open();
+    expect(await session.create()).toBe(true);
+    expect(await session.create()).toBe(true);
+    expect(saveEntry).toHaveBeenCalledOnce();
+    expect(saveEntry).toHaveBeenCalledWith(expect.objectContaining(note("")));
+  });
+
+  it("crée la page avec le texte pas encore envoyé", async () => {
+    const { session } = open();
+    session.change(note("Bonjour"));
+    expect(await session.create()).toBe(true);
+    expect(saveEntry).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(note("Bonjour")));
+  });
+
+  it("dit que la page n'a pas pu être créée", async () => {
+    saveEntry.mockRejectedValue(new TypeError("Failed to fetch"));
+    const { session } = open();
+    expect(await session.create()).toBe(false);
+    await session.cancel();
   });
 
   it("enregistre une page existante que l'on vide", async () => {
