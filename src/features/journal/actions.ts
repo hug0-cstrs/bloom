@@ -3,11 +3,13 @@
 import { refresh } from "next/cache";
 import { ActionError, authedAction } from "@/lib/actions";
 import { toEntryType } from "./entry-types";
+import { findEntries } from "./queries";
 import {
   EntryIdSchema,
   FavoriteEntrySchema,
   RestoreEntrySchema,
   SaveEntrySchema,
+  SearchSchema,
   type DeletedEntry,
 } from "./schemas";
 
@@ -111,3 +113,6 @@ export const restoreEntry = authedAction(
     refresh();
   },
 );
+
+/** Les mots cherchés sont intimes : une action les envoie en POST, hors des adresses et des logs. */
+export const searchEntries = authedAction(SearchSchema, ({ query }) => findEntries(query));

@@ -114,9 +114,11 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 | content (≤ 50000) | Texte brut |
 | answers | `text[]`, 3 réponses de 500 caractères au plus, pour `gratitude` seulement. Une réponse vide garde sa place |
 | entry_date, is_favorite | `entry_date` : journée où la page a été commencée, elle ne change plus |
+| search | `tsvector` calculé par la base (titre, texte, réponses), en français et sans accents. Jamais écrit ni exporté |
 | mood | Pas utilisée. L'humeur vit dans `daily_checkins.mood`, jamais en double (D39) |
 
 10 000 pages au plus par compte (trigger, code `54000`).
+- `search_journal(p_query, p_limit)` (security invoker, comptes connectés seulement) : les pages qui contiennent tous les mots, le dernier pouvant être incomplet (D40).
 
 ### `push_subscriptions`
 `endpoint` (unique), `p256dh`, `auth`, `user_agent`, `failure_count`, `last_success_at`. Une ligne par appareil abonné, 10 au plus par compte (les plus anciens laissent la place).

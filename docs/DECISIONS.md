@@ -207,3 +207,10 @@
 - **Changer de type** ne perd rien : en quittant la gratitude, ses réponses passent au début du texte.
 - **Pas d'étiquette « Privé »** avant le verrouillage (M8.5) : la personne qui administre Bloom a un accès technique à la base, la politique de confidentialité (version 6) le dit.
 - **Tirage** : pas proposé avant le tarot (V3).
+
+### D40 — Journal : retrouver ses pages · 2026-12
+- **Recherche dans la base** : une colonne calculée garde les mots de chaque page, sous leur racine française et tels qu'ils sont écrits, sans accents (extension `unaccent`). « reve » trouve « rêves », et « chevau » trouve déjà « chevaux » pendant la frappe.
+- **Mots cherchés jamais dans une adresse** : ils partent dans le corps d'une Server Action, puis d'un appel POST à la base. Une adresse finit dans l'historique et dans les logs. Contrepartie : recharger la page efface la recherche.
+- **Pas d'index GIN** : sous RLS, Postgres ne peut pas s'en servir (`@@` n'est pas « leakproof »). Lire les pages du compte prend environ 5 ms pour 9 000 pages.
+- **Un seul filtre à la fois** : un type, les favoris ou une journée. Choisir un jour montre toutes ses pages.
+- **Calendrier** : affiché avec « Tout » et « Humeur ». Les jours sont rangés par jour de la semaine, contrairement à la maquette, et un point signale une page écrite.

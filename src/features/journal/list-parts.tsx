@@ -7,18 +7,15 @@ import { Button } from "@/components/ui/button";
 import { succeeds } from "@/lib/notify";
 import { restoreEntry } from "./actions";
 import { listDrafts } from "./drafts";
+import type { EntryType } from "./entry-types";
 import { newEntryPath } from "./logic";
 import { sendDraft } from "./session";
 import { getLastDeleted, setLastDeleted, subscribeToTrash } from "./trash";
 
-export function NewEntryButton() {
+export function NewEntryButton({ type = "note" }: { type?: EntryType }) {
   const router = useRouter();
   return (
-    <Button
-      size="lg"
-      className="w-full lg:w-auto"
-      onClick={() => router.push(newEntryPath("note"))}
-    >
+    <Button size="lg" className="w-full lg:w-auto" onClick={() => router.push(newEntryPath(type))}>
       <PenLineIcon data-icon="inline-start" />
       Écrire une page
     </Button>

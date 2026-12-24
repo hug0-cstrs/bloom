@@ -1,14 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { deleteEntry, restoreEntry, saveEntry, setFavorite } from "../actions";
+import { deleteEntry, restoreEntry, saveEntry, searchEntries, setFavorite } from "../actions";
 
 type Call = { method: string; args: unknown[] };
 type Answer = { data?: unknown; error: object | null };
 
 const mocks = vi.hoisted(() => ({
   claims: vi.fn(),
+  findEntries: vi.fn(),
   queries: [] as Call[][],
   answers: [] as Answer[],
 }));
+vi.mock("../queries", () => ({ findEntries: mocks.findEntries }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => {
   /** Note chaque appel, et répond à chaque requête avec la réponse suivante. */
@@ -165,5 +167,27 @@ describe("favori, suppression, annulation", () => {
     if (!deleted.ok) throw new Error("suppression refusée");
     expect((await restoreEntry(deleted.data)).ok).toBe(true);
     expect(argsOf("insert")).toEqual([[{ ...row, user_id: USER }]]);
+  });
+});
+
+describe("searchEntries", () => {
+  it("cherche les mots, sans caractère nul", async () => {
+    mocks.findEntries.mockResolvedValue({ entries: [], more: false });
+    expect((await searchEntries({ query: "forêt\0" })).ok).toBe(true);
+    expect(mocks.findEntries).toHaveBeenCalledExactlyOnceWith("forêt");
+  });
+
+  it("refuse une recherche trop longue ou sans session", async () => {
+    mocks.findEntries.mockClear();
+    expect((await searchEntries({ query: "x".repeat(101) })).ok).toBe(false);
+    mocks.claims.mockResolvedValue({ data: null });
+    expect((await searchEntries({ query: "forêt" })).ok).toBe(false);
+    expect(mocks.findEntries).not.toHaveBeenCalled();
+  });
+
+  it("ne note jamais les mots cherchés en cas d'erreur", async () => {
+    mocks.findEntries.mockRejectedValue(new Error("échec sur forêt"));
+    expect((await searchEntries({ query: "forêt" })).ok).toBe(false);
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("forêt");
   });
 });
