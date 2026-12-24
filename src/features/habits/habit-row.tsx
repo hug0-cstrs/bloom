@@ -108,16 +108,28 @@ export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] })
                 onValueChange={(next) => change(detail, next - detail.value)}
                 className="mx-auto max-w-64"
               />
-              <Button
-                size="lg"
-                className="w-full"
-                onClick={() => {
-                  if (detail.value < detail.target) change(detail, detail.target - detail.value);
-                  setOpenId(null);
-                }}
-              >
-                {detail.value < detail.target ? "Objectif atteint" : "Fermer"}
-              </Button>
+              {/* Chaque + ou − est déjà enregistré : « Terminé » ne fait que fermer. */}
+              <div className="space-y-2">
+                <Button size="lg" className="w-full" onClick={() => setOpenId(null)}>
+                  Terminé
+                </Button>
+                {/* Même hauteur dans les deux cas : le compteur ne bouge pas sous le doigt. */}
+                <div className="grid min-h-12 place-items-center">
+                  {detail.value < detail.target ? (
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        change(detail, detail.target - detail.value);
+                        setOpenId(null);
+                      }}
+                    >
+                      J&apos;ai atteint mon objectif
+                    </Button>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">Objectif du jour atteint</p>
+                  )}
+                </div>
+              </div>
             </div>
           )}
         </DrawerContent>
