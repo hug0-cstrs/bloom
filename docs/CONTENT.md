@@ -37,7 +37,7 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 **États vides**
 - Priorités : « Aucune priorité pour aujourd'hui. Et si tu en choisissais une ? »
 - Habitudes : « Ton jardin attend ses premières graines. » → « Créer une habitude »
-- Journal : « Ta première page t'attend. »
+- Journal : « Ta première page t'attend. » → « Écrire une page » ; favoris : « Pas encore de favori »
 - Planning : « Journée libre comme l'air. »
 
 **Réussites**
@@ -46,6 +46,11 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Détail d'un rituel : « Terminé » ferme, chaque + ou − étant déjà enregistré ; « J'ai atteint mon objectif » complète d'un coup, puis laisse place à « Objectif du jour atteint »
 - Routine terminée : « Accomplie. Belle nuit à toi. » (le matin : « Belle journée à toi. »), sous le nom de la routine
 - Série : « 7 jours d'affilée, ta constellation s'agrandit. »
+
+**Journal** (débuts de phrase, un par type, dans `features/journal/entry-types.ts`)
+- Écrits à la première personne, sans accord de genre : « Cette nuit, j'ai rêvé… », « Une chose que j'ai bien faite… »
+- État : « Enregistrement… », « Enregistré », « Hors connexion : gardée sur cet appareil. »
+- Suppression : « Page supprimée. » + « Annuler », en tête de liste
 
 **Série interrompue** (jamais de reproche)
 - « Nouveau départ aujourd'hui. Ton jardin garde toutes ses fleurs. »

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import {
   createTestAccount,
@@ -27,6 +28,13 @@ function addToday(id: string) {
     insert into public.reminders (user_id, title, time_of_day, source_type, source_id)
       select '${id}', name, '07:30', 'routine', id from public.routines
       where user_id = '${id}' order by position limit 1;
+    insert into public.journal_entries (user_id, entry_date, entry_type, content, answers, is_favorite)
+      values
+        ('${id}', (now() at time zone 'Europe/Paris')::date, 'gratitude', '',
+          array['Le thé devant la fenêtre', 'Un message de ma sœur', ''], true),
+        ('${id}', (now() at time zone 'Europe/Paris')::date, 'humeur', 'Une journée toute douce.', '{}', false),
+        ('${id}', (now() at time zone 'Europe/Paris')::date - 1, 'reve',
+          'Une bibliothèque suspendue au-dessus d''un lac, où chaque livre ouvert éclairait l''eau.', '{}', false);
   `);
 }
 
@@ -36,6 +44,9 @@ function appPages(id: string): string[] {
   );
   const habit = sql(
     `select id from public.habits where user_id = '${id}' order by position limit 1;`,
+  );
+  const entry = sql(
+    `select id from public.journal_entries where user_id = '${id}' and entry_type = 'gratitude';`,
   );
   return [
     "/",
@@ -50,6 +61,8 @@ function appPages(id: string): string[] {
     "/profil",
     "/profil/rappels",
     "/journal",
+    `/journal/${entry}`,
+    `/journal/${randomUUID()}?type=humeur`,
     "/univers",
     "/inspiration",
     "/grimoire",
@@ -65,11 +78,12 @@ const PUBLIC_PAGES = [
   "/offline",
 ];
 
-/** Nom de capture lisible : `/routines/<id>/lecture` devient `routines-lecture`. */
+/** Nom de capture lisible : `/routines/<id>/lecture` devient `routines-page-lecture`. */
 function shotName(path: string): string {
   return (
     path
-      .replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, "")
+      .replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, "page")
+      .replace(/\?\w+=/, "-")
       .replace(/\/+/g, "-")
       .replace(/^-|-$/g, "") || "aujourdhui"
   );
@@ -158,7 +172,7 @@ test("le focus clavier reste visible", async ({ page }, testInfo) => {
 
   try {
     await signInAs(page, "/profil", email, PASSWORD);
-    for (const path of ["/", "/planning", "/profil", "/suivi"]) {
+    for (const path of ["/", "/planning", "/profil", "/suivi", "/journal"]) {
       await settle(page, path);
       for (let i = 0; i < 12; i++) {
         await page.keyboard.press("Tab");

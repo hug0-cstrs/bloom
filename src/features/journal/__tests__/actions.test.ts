@@ -1,0 +1,156 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { deleteEntry, restoreEntry, saveEntry, setFavorite } from "../actions";
+
+type Call = { method: string; args: unknown[] };
+type Answer = { data?: unknown; error: object | null };
+
+const mocks = vi.hoisted(() => ({
+  claims: vi.fn(),
+  queries: [] as Call[][],
+  answers: [] as Answer[],
+}));
+vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => {
+  /** Note chaque appel, et répond à chaque requête avec la réponse suivante. */
+  function from() {
+    const calls: Call[] = [];
+    mocks.queries.push(calls);
+    const query: object = new Proxy(
+      {},
+      {
+        get: (_, method: string) => {
+          if (method === "then") {
+            const answer = mocks.answers.shift() ?? { data: null, error: null };
+            return (resolve: (value: Answer) => void) => resolve(answer);
+          }
+          return (...args: unknown[]) => (calls.push({ method, args }), query);
+        },
+      },
+    );
+    return query;
+  }
+  return { createClient: async () => ({ auth: { getClaims: mocks.claims }, from }) };
+});
+
+const USER = "11111111-1111-4111-8111-111111111111";
+const ID = "3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f60";
+const ENTRY = {
+  owner: USER,
+  id: ID,
+  date: "2026-12-24",
+  type: "gratitude" as const,
+  content: "",
+  answers: ["Le thé", "", ""],
+};
+const VALUES = { entry_type: "gratitude", content: "", answers: ["Le thé", "", ""] };
+const FOUND = { data: { id: ID }, error: null };
+const NOT_FOUND = { data: null, error: null };
+
+const argsOf = (method: string) =>
+  mocks.queries.flat().flatMap((call) => (call.method === method ? [call.args] : []));
+
+beforeEach(() => {
+  mocks.queries.length = 0;
+  mocks.answers.length = 0;
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  mocks.claims.mockResolvedValue({ data: { claims: { sub: USER } } });
+});
+
+describe("saveEntry", () => {
+  it("crée la page à son premier enregistrement", async () => {
+    mocks.answers.push(NOT_FOUND, { error: null });
+    expect((await saveEntry(ENTRY)).ok).toBe(true);
+    expect(argsOf("insert")).toEqual([
+      [{ ...VALUES, id: ID, entry_date: "2026-12-24", user_id: USER }],
+    ]);
+  });
+
+  it("met à jour une page existante sans toucher à sa journée", async () => {
+    mocks.answers.push(FOUND);
+    expect((await saveEntry(ENTRY)).ok).toBe(true);
+    expect(argsOf("update")).toEqual([[VALUES]]);
+    expect(argsOf("eq")).toEqual([
+      ["id", ID],
+      ["user_id", USER],
+    ]);
+    expect(argsOf("insert")).toEqual([]);
+  });
+
+  it("reprend une page créée entre-temps par le même envoi", async () => {
+    mocks.answers.push(NOT_FOUND, { error: { code: "23505" } }, FOUND);
+    expect((await saveEntry(ENTRY)).ok).toBe(true);
+  });
+
+  it("échoue si l'identifiant appartient à un autre compte", async () => {
+    mocks.answers.push(NOT_FOUND, { error: { code: "23505" } }, NOT_FOUND);
+    expect((await saveEntry(ENTRY)).ok).toBe(false);
+  });
+
+  it("refuse le brouillon d'un autre compte", async () => {
+    const result = await saveEntry({ ...ENTRY, owner: "22222222-2222-4222-8222-222222222222" });
+    expect(result).toEqual({ ok: false, error: "Cette page a été écrite avec un autre compte." });
+    expect(mocks.queries).toEqual([]);
+  });
+
+  it("explique la limite de pages", async () => {
+    mocks.answers.push(NOT_FOUND, { error: { code: "54000" } });
+    expect(await saveEntry(ENTRY)).toMatchObject({
+      ok: false,
+      error: expect.stringContaining("10 000 pages"),
+    });
+  });
+
+  it("retire le caractère nul, que Postgres refuse", async () => {
+    mocks.answers.push(FOUND);
+    await saveEntry({ ...ENTRY, content: "a\0b" });
+    expect(argsOf("update")).toEqual([[{ ...VALUES, content: "ab" }]]);
+  });
+
+  it.each([
+    ["un type inconnu", { type: "tirage" as never }],
+    ["un texte trop long", { content: "x".repeat(50_001) }],
+    ["une réponse trop longue", { answers: ["x".repeat(501)] }],
+    ["quatre réponses", { answers: ["a", "b", "c", "d"] }],
+    ["des réponses hors gratitude", { type: "note" as const }],
+    ["un identifiant invalide", { id: "1" }],
+  ])("refuse %s", async (_, change) => {
+    expect((await saveEntry({ ...ENTRY, ...change })).ok).toBe(false);
+    expect(mocks.queries).toEqual([]);
+  });
+
+  it("refuse sans session", async () => {
+    mocks.claims.mockResolvedValue({ data: null });
+    expect((await saveEntry(ENTRY)).ok).toBe(false);
+    expect(mocks.queries).toEqual([]);
+  });
+});
+
+describe("favori, suppression, annulation", () => {
+  it("ne change que le favori de sa propre page", async () => {
+    mocks.answers.push(FOUND);
+    expect((await setFavorite({ id: ID, favorite: true })).ok).toBe(true);
+    expect(argsOf("update")).toEqual([[{ is_favorite: true }]]);
+    expect(argsOf("eq")).toContainEqual(["user_id", USER]);
+  });
+
+  it("dit qu'une page n'existe plus", async () => {
+    const gone = { ok: false, error: "Cette page n'existe plus." };
+    expect(await setFavorite({ id: ID, favorite: true })).toEqual(gone);
+    expect(await deleteEntry({ id: ID })).toEqual(gone);
+  });
+
+  it("rend la page supprimée, puis la remet telle quelle", async () => {
+    const row = {
+      id: ID,
+      ...VALUES,
+      entry_date: "2026-12-24",
+      is_favorite: true,
+      created_at: "2026-12-24T07:15:00.123456+00:00",
+    };
+    mocks.answers.push({ data: row, error: null }, { error: null });
+    const deleted = await deleteEntry({ id: ID });
+    if (!deleted.ok) throw new Error("suppression refusée");
+    expect((await restoreEntry(deleted.data)).ok).toBe(true);
+    expect(argsOf("insert")).toEqual([[{ ...row, user_id: USER }]]);
+  });
+});

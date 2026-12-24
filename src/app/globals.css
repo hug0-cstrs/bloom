@@ -367,6 +367,16 @@
   opacity: var(--grain-opacity);
 }
 
+/* Papier ligné : une ligne tous les 2rem, sous un texte de même interligne (`leading-8`). */
+@utility bg-ruled {
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(2rem - 1px),
+    var(--border) calc(2rem - 1px)
+  );
+  background-size: 100% 2rem;
+}
+
 @utility pt-safe-* {
   padding-top: calc(env(safe-area-inset-top) + --spacing(--value(integer)));
 }

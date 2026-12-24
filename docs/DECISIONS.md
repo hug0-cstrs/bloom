@@ -197,3 +197,12 @@
 - **Routine dans le Planning** : le jour même, elle ouvre son lecteur ; un autre jour, sa modification, car une routine ne se suit que pour aujourd'hui.
 - **Un rappel ne se coche pas** : pour une chose à faire, c'est une tâche avec « Me le rappeler ».
 
+### D39 — Journal : écrire et relire · 2026-12
+- **Une page = une adresse** : l'identifiant est tiré sur l'appareil au moment d'écrire (`/journal/<id>`). Enregistrer deux fois la même page ne peut pas la créer en double, même après une réponse perdue. Une page restée blanche n'est jamais créée.
+- **Enregistrement automatique** : 800 ms après la dernière frappe, un seul envoi à la fois, toujours avec la dernière version. Nouvel essai toutes les 10 s et au retour du réseau.
+- **Brouillon sur l'appareil** : le texte pas encore enregistré est gardé en clair dans le `localStorage`, puis effacé dès qu'il est enregistré ou à la déconnexion. Sa clé porte le compte, et le serveur refuse un brouillon écrit par un autre compte.
+- **Deux appareils** : la dernière version envoyée gagne. Un brouillon hors connexion peut donc remplacer une modification faite entre-temps ailleurs. Accepté : une seule personne écrit, rarement sur deux appareils à la fois.
+- **Humeur** : une page « Humeur » lit et change la météo intérieure de sa journée (`daily_checkins.mood`), la même que sur l'accueil.
+- **Changer de type** ne perd rien : en quittant la gratitude, ses réponses passent au début du texte.
+- **Pas d'étiquette « Privé »** avant le verrouillage (M8.5) : la personne qui administre Bloom a un accès technique à la base, la politique de confidentialité (version 6) le dit.
+- **Tirage** : pas proposé avant le tarot (V3).

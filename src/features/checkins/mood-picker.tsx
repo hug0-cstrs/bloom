@@ -4,29 +4,13 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { cn } from "cn";
 import { motion } from "motion/react";
-import { startTransition, useId, useOptimistic, type ComponentType } from "react";
-import {
-  ClearingIcon,
-  CloudyIcon,
-  RainbowIcon,
-  RainIcon,
-  StormIcon,
-  SunIcon,
-} from "@/components/bloom/icons";
+import { startTransition, useId, useOptimistic } from "react";
 import type { LocalDate } from "@/lib/dates";
 import { spring } from "@/lib/motion";
 import { succeeds } from "@/lib/notify";
 import { setMood } from "./actions";
+import { MOOD_ICONS } from "./mood-icons";
 import { MOOD_IDS, MOODS, type MoodId } from "./moods";
-
-const ICONS: Record<MoodId, ComponentType<{ className?: string }>> = {
-  soleil: SunIcon,
-  eclaircie: ClearingIcon,
-  nuageux: CloudyIcon,
-  pluie: RainIcon,
-  orage: StormIcon,
-  arc_en_ciel: RainbowIcon,
-};
 
 /** Un tap enregistre. Au clavier : les flèches. */
 export function MoodPicker({
@@ -63,7 +47,7 @@ export function MoodPicker({
         className="mt-4 grid grid-cols-3 gap-2 @md:grid-cols-6"
       >
         {MOOD_IDS.map((id) => {
-          const Icon = ICONS[id];
+          const Icon = MOOD_ICONS[id];
           const active = shown === id;
           return (
             <Radio.Root

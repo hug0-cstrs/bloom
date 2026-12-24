@@ -12,7 +12,10 @@ async function saved(page: Page, act: () => Promise<void>) {
 
 const card = (page: Page, title: string) => page.getByRole("region", { name: title });
 
-test("Mon suivi se parcourt et se remplit jour par jour", async ({ page }) => {
+test("Mon suivi et le journal se remplissent jour par jour", async ({
+  page,
+  context,
+}, testInfo) => {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
 
@@ -84,6 +87,60 @@ test("Mon suivi se parcourt et se remplit jour par jour", async ({ page }) => {
     // Remet l'eau comme avant : les autres parcours comptent sur la démo.
     await saved(page, () => page.getByRole("button", { name: "Retirer un verre" }).click());
     await expect(counter).toHaveText(new RegExp(`^${before} verres sur`));
+  });
+
+  // Propre à ce projet de test : l'autre écrit dans le même journal de démo.
+  const words = `Un ciel rose, vu sur ${testInfo.project.name} ${Date.now()}`;
+  const field = page.getByRole("textbox", { name: "Ta page" });
+  const inList = page.getByRole("link").filter({ hasText: words });
+
+  await test.step("une page de journal s'enregistre seule, même après une coupure", async () => {
+    await page.goto("/journal");
+    await page.getByRole("button", { name: "Écrire une page" }).click();
+    await expect(page).toHaveURL(/\/journal\/[0-9a-f-]{36}$/);
+    await field.fill("Un ciel rose");
+    await expect(page.getByText("Enregistré", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Type de page : Note" }).click();
+    await expect(page.getByRole("heading", { name: "Quelle page veux-tu écrire ?" })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole("button", { name: /^Gratitude/ }).click();
+    await page.getByRole("textbox", { name: "Gratitude 1" }).fill("Le thé du matin");
+    await expect(page.getByText("Enregistré", { exact: true })).toBeVisible();
+
+    await context.setOffline(true);
+    await field.fill(words);
+    await expect(page.getByText(/gardée sur cet appareil/)).toBeVisible();
+    await context.setOffline(false);
+    await expect(page.getByText("Enregistré", { exact: true })).toBeVisible({ timeout: 15_000 });
+
+    await page.reload();
+    await expect(field).toHaveValue(words);
+    await expect(page.getByRole("textbox", { name: "Gratitude 1" })).toHaveValue("Le thé du matin");
+  });
+
+  await test.step("la page se retrouve, se supprime, revient, puis disparaît", async () => {
+    await page.getByRole("link", { name: "Retour au journal" }).click();
+    await expect(page).toHaveURL("/journal");
+    await inList.click();
+    await page.getByRole("button", { name: "Page favorite" }).click();
+    await expect(page.getByRole("button", { name: "Page favorite" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const remove = page.getByRole("button", { name: "Supprimer la page" });
+    await remove.click();
+    await expect(page).toHaveURL("/journal");
+    await expect(inList).toHaveCount(0);
+    await page.getByRole("button", { name: "Annuler" }).click();
+    await expect(inList).toBeVisible();
+
+    // Rouverte après l'annulation, elle s'écrit encore ; puis la démo redevient comme avant.
+    await inList.click();
+    await expect(field).toHaveValue(words);
+    await remove.click();
+    await expect(page).toHaveURL("/journal");
+    await expect(inList).toHaveCount(0);
   });
 
   expect(problems).toEqual([]);

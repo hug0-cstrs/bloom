@@ -11,6 +11,7 @@ import {
   SunIcon,
   type LucideIcon,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import {
   startTransition,
   useId,
@@ -29,13 +30,14 @@ import { HabitRow } from "@/features/habits/habit-row";
 import { clampValue } from "@/features/habits/logic";
 import type { Habit } from "@/features/habits/queries";
 import { TapUndo } from "@/features/habits/tap-undo";
+import { newEntryPath } from "@/features/journal/logic";
 import { saveReminder } from "@/features/reminders/actions";
 import { describeSchedule } from "@/features/reminders/logic";
 import { ReminderEditor } from "@/features/reminders/reminder-editor";
 import { createTask } from "@/features/tasks/actions";
 import type { LocalDate } from "@/lib/dates";
 import { OFFLINE } from "@/lib/notify";
-import { useOpenTask } from "./quick-add";
+import { useCloseQuickAdd, useOpenTask } from "./quick-add";
 
 type Section = "habits" | "mood" | "reminder";
 
@@ -54,6 +56,8 @@ export function QuickAddPanel({
 }) {
   const sectionId = useId();
   const openTask = useOpenTask();
+  const close = useCloseQuickAdd();
+  const router = useRouter();
   const [section, setSection] = useState<Section | null>(null);
 
   const [glasses, addGlass] = useOptimistic(water?.value ?? 0, (current, delta: number) =>
@@ -99,7 +103,15 @@ export function QuickAddPanel({
           />
         )}
         <Tile icon={SunIcon} label="Humeur" color="bg-gold/25" {...toggle("mood")} />
-        <Tile icon={BookOpenIcon} label="Note au journal" color="bg-orchid/30" soon />
+        <Tile
+          icon={BookOpenIcon}
+          label="Note au journal"
+          color="bg-orchid/30"
+          onClick={() => {
+            close();
+            router.push(newEntryPath("note"));
+          }}
+        />
         <Tile icon={BellIcon} label="Rappel" color="bg-sky" {...toggle("reminder")} />
       </ul>
       {water && canUndoGlass && (
@@ -228,15 +240,12 @@ function Tile({
   label,
   detail,
   color,
-  soon = false,
   ...props
 }: {
   icon: LucideIcon;
   label: string;
   detail?: string;
   color: string;
-  /** Prévu dans un prochain lot. */
-  soon?: boolean;
   onClick?: () => void;
   "aria-expanded"?: boolean;
   "aria-controls"?: string;
@@ -245,8 +254,7 @@ function Tile({
     <li className="grid animate-in duration-300 ease-soft fill-mode-both fade-in slide-in-from-bottom-2 nth-2:delay-30 nth-3:delay-60 nth-4:delay-90 nth-5:delay-120 nth-6:delay-150">
       <button
         type="button"
-        disabled={soon}
-        className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-3xl border border-border/60 bg-card px-2 py-3 text-center text-sm font-semibold text-card-foreground shadow-soft transition-[scale,border-color] active:scale-96 disabled:opacity-55 disabled:shadow-none aria-expanded:border-gold"
+        className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-3xl border border-border/60 bg-card px-2 py-3 text-center text-sm font-semibold text-card-foreground shadow-soft transition-[scale,border-color] active:scale-96 aria-expanded:border-gold"
         {...props}
       >
         <span className={cn("flex size-11 items-center justify-center rounded-full", color)}>
@@ -254,9 +262,9 @@ function Tile({
         </span>
         <span>
           {label}
-          {(detail ?? soon) && (
+          {detail && (
             <span className="block text-xs font-medium text-muted-foreground tabular-nums">
-              {detail ?? "Bientôt"}
+              {detail}
             </span>
           )}
         </span>

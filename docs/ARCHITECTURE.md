@@ -35,7 +35,7 @@ src/
 │   │   ├── planning/
 │   │   ├── routines/  routines/[id]/  routines/[id]/lecture/
 │   │   ├── suivi/
-│   │   ├── journal/   journal/[id]/                     (V2)
+│   │   ├── journal/                 # liste ; une page s'ouvre dans (focus)/journal/[id]/
 │   │   ├── univers/   inspiration/                      (V2)
 │   │   ├── grimoire/  grimoire/[rubrique]/[slug]/  grimoire/lune/   (V3)
 │   │   ├── parametres/

@@ -106,12 +106,16 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 | energy | 1–5 |
 | sleep_minutes | 0–1440 |
 
-### `journal_entries` (créée en V1, utilisée en V2)
+### `journal_entries`
 | Colonne | Notes |
 |---|---|
 | entry_type | `note` · `humeur` · `gratitude` · `confiance` · `objectif` · `reve` · `intention` · `tirage` |
-| title (≤ 200), content (≤ 50000) | `content` en texte (Markdown léger) |
-| mood, entry_date, is_favorite | `mood` : mêmes valeurs que `daily_checkins` |
+| content (≤ 50000) | Texte brut |
+| answers | `text[]`, 3 réponses de 500 caractères au plus, pour `gratitude` seulement. Une réponse vide garde sa place |
+| entry_date, is_favorite | `entry_date` : journée où la page a été commencée, elle ne change plus |
+| title, mood | Pas utilisés. L'humeur vit dans `daily_checkins.mood`, jamais en double (D39) |
+
+10 000 pages au plus par compte (trigger, code `54000`).
 
 ### `push_subscriptions`
 `endpoint` (unique), `p256dh`, `auth`, `user_agent`, `failure_count`, `last_success_at`. Une ligne par appareil abonné, 10 au plus par compte (les plus anciens laissent la place).
