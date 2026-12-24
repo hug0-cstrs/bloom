@@ -4,19 +4,25 @@ import { cn } from "cn";
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { startTransition, useOptimistic, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useOptimistic, useState, type ReactNode } from "react";
 import { BloomCard } from "@/components/bloom/card";
 import { MoonPhase } from "@/components/bloom/moon-phase";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { reorderTasks, toggleTask } from "@/features/tasks/actions";
 import { removeTask } from "@/features/tasks/remove";
-import type { Task } from "@/features/tasks/schemas";
-import { useTaskSheet } from "@/features/tasks/task-sheet";
 import type { LocalDate } from "@/lib/dates";
 import { spring } from "@/lib/motion";
 import { reportFailure, succeeds } from "@/lib/notify";
-import { applyPatch, mergePatch, rankOf, type PlanDay, type PlanItem } from "./logic";
-import { PlanList } from "./plan-list";
+import {
+  applyPatch,
+  mergePatch,
+  rankOf,
+  type PlanDay,
+  type PlanItem,
+  type PlanTarget,
+} from "./logic";
+import { PlanList, type OpenItem } from "./plan-list";
+import { usePlanSheets } from "./plan-sheets";
 import { SortableList, TimelineList, type TimelineHandlers } from "./timeline-list";
 import { planningUrl, type PlanningView } from "./url";
 
@@ -32,6 +38,7 @@ export function PlanningBoard({
   view: initialView,
   previous,
   next,
+  target = null,
 }: {
   days: PlanDay[];
   unscheduled: PlanItem[];
@@ -41,11 +48,21 @@ export function PlanningBoard({
   /** Même jour, une semaine avant et après. */
   previous: LocalDate;
   next: LocalDate;
+  /** Élément visé par une notification : sa feuille est ouverte à l’arrivée. */
+  target?: PlanTarget | null;
 }) {
   const [date, setDate] = useState(selected);
   const [view, setView] = useState(initialView);
   const [patch, setPatch] = useOptimistic({}, mergePatch);
-  const { openSheet, sheet } = useTaskSheet({ dueDate: date, isPriority: false });
+  const { openTask, openItem, sheets } = usePlanSheets(
+    { dueDate: date, isPriority: false },
+    target,
+  );
+
+  // L'adresse d'une notification ne sert qu'une fois : recharger ne rouvre pas la feuille.
+  useEffect(() => {
+    if (target) window.history.replaceState(null, "", planningUrl(selected, initialView));
+  }, [target, selected, initialView]);
 
   const day = days.find((candidate) => candidate.date === date) ?? days[0]!;
   const loose = applyPatch(unscheduled, patch);
@@ -57,7 +74,7 @@ export function PlanningBoard({
   }
 
   const handlers: TimelineHandlers = {
-    onOpen: openSheet,
+    onOpen: openItem,
     onToggle(task, done) {
       startTransition(async () => {
         setPatch({ state: { [task.id]: done ? "done" : "todo" } });
@@ -118,7 +135,7 @@ export function PlanningBoard({
           <DaySection
             day={day}
             items={applyPatch(day.items, patch)}
-            onAdd={() => openSheet({ dueDate: day.date, isPriority: false })}
+            onAdd={() => openTask({ dueDate: day.date, isPriority: false })}
             {...handlers}
           />
         ) : (
@@ -129,7 +146,7 @@ export function PlanningBoard({
                 day={candidate}
                 items={applyPatch(candidate.items, patch)}
                 onSelect={() => show(candidate.date, "jour")}
-                onOpen={openSheet}
+                onOpen={openItem}
               />
             ))}
           </section>
@@ -143,7 +160,7 @@ export function PlanningBoard({
               variant="ghost"
               size="icon"
               aria-label="Ajouter une tâche sans date"
-              onClick={() => openSheet({ dueDate: null, isPriority: false })}
+              onClick={() => openTask({ dueDate: null, isPriority: false })}
             >
               <PlusIcon />
             </Button>
@@ -159,7 +176,7 @@ export function PlanningBoard({
           )}
         </section>
       </div>
-      {sheet}
+      {sheets}
     </>
   );
 }
@@ -301,7 +318,7 @@ function WeekDayCard({
   day: PlanDay;
   items: PlanItem[];
   onSelect: () => void;
-  onOpen: (task: Task) => void;
+  onOpen: OpenItem;
 }) {
   return (
     <BloomCard>

@@ -16,13 +16,15 @@ import { moonOn } from "@/lib/moon";
 import { PlanningBoard } from "./board";
 import type { PlanDay } from "./logic";
 import { readPlanningParams } from "./params";
-import { getPlan, getUnscheduled } from "./queries";
+import { getPlan, getPlanTarget, getUnscheduled } from "./queries";
 
 /** À rendre sous `<Suspense>`. */
 export async function Planning({ searchParams }: Pick<PageProps<"/planning">, "searchParams">) {
   const [{ timeZone }, params] = await Promise.all([getProfile(), searchParams]);
   const today = todayLocal(timeZone);
-  const { date, view } = readPlanningParams(params, today);
+  const { date: asked, view, ...ids } = readPlanningParams(params, today);
+  const target = await getPlanTarget(ids, today, timeZone);
+  const date = target?.date ?? asked;
   const dates = weekDays(date);
   const [plan, unscheduled] = await Promise.all([
     getPlan(dates, timeZone),
@@ -52,6 +54,7 @@ export async function Planning({ searchParams }: Pick<PageProps<"/planning">, "s
         view={view}
         previous={addLocalDays(date, -7)}
         next={addLocalDays(date, 7)}
+        target={target}
       />
     </>
   );

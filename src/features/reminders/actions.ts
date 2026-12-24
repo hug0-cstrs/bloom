@@ -8,9 +8,9 @@ import {
   formatEvery,
   isPast,
   notificationTitle,
-  reminderUrl,
+  REMINDER_COLUMNS,
   scheduleColumns,
-  scheduleOf,
+  toReminder,
   SOURCE_BODIES,
 } from "./logic";
 import {
@@ -31,29 +31,6 @@ const GONE = "Ce rappel n'existe plus.";
 const SOURCE_GONE = "Cet élément n'existe plus.";
 const TOO_MANY =
   "Tu as atteint le nombre maximum de rappels. Retires-en un pour en ajouter un autre.";
-
-const COLUMNS =
-  "id, title, enabled, kind, fire_at, time_of_day, days_of_week, interval_minutes, window_start, window_end, source_type, source_id";
-
-type Row = {
-  id: string;
-  title: string;
-  enabled: boolean;
-  kind: string;
-  fire_at: string | null;
-  time_of_day: string | null;
-  days_of_week: number[];
-  interval_minutes: number | null;
-  window_start: string | null;
-  window_end: string | null;
-};
-
-const toReminder = (row: Row, timeZone: string): Reminder => ({
-  id: row.id,
-  title: row.title,
-  enabled: row.enabled,
-  schedule: scheduleOf(row, timeZone),
-});
 
 async function timeZoneOf({ supabase, userId }: ActionContext): Promise<string> {
   const { data, error } = await supabase
@@ -113,7 +90,7 @@ export const saveReminder = authedAction(
         .update({ ...columns, ...(free && { title }) })
         .eq("id", id)
         .eq("user_id", userId)
-        .select(COLUMNS)
+        .select(REMINDER_COLUMNS)
         .maybeSingle();
       if (error) explain(error);
       if (!data) throw new ActionError(GONE);
@@ -130,11 +107,10 @@ export const saveReminder = authedAction(
         user_id: userId,
         title: notificationTitle(name),
         body: SOURCE_BODIES[source?.type ?? "free"],
-        url: reminderUrl(source),
         source_type: source?.type ?? null,
         source_id: source?.id ?? null,
       })
-      .select(COLUMNS)
+      .select(REMINDER_COLUMNS)
       .single();
     if (error) explain(error);
     refresh();
@@ -148,7 +124,7 @@ export const listReminders = authedAction(
     const timeZone = await timeZoneOf(context);
     const { data, error } = await context.supabase
       .from("reminders")
-      .select(COLUMNS)
+      .select(REMINDER_COLUMNS)
       .eq("user_id", context.userId)
       .eq("source_type", source.type)
       .eq("source_id", source.id)
@@ -268,7 +244,6 @@ export const createStarterReminders = authedAction(
         user_id: context.userId,
         title: notificationTitle(name),
         body: SOURCE_BODIES[source.type],
-        url: reminderUrl(source),
         source_type: source.type,
         source_id: source.id,
       })),

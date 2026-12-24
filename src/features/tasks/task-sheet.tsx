@@ -181,9 +181,12 @@ function TaskForm({ draft, onDone }: { draft: TaskDraft; onDone: () => void }) {
   );
 }
 
-/** Une seule feuille par liste : `openSheet(tâche)` l'ouvre, `sheet` se place à côté. */
-export function useTaskSheet(initial: TaskDraft) {
-  const [open, setOpen] = useState(false);
+/**
+ * Une seule feuille par liste : `openSheet(tâche)` l'ouvre, `sheet` se place à côté.
+ * `initiallyOpen` : l'écran arrive avec la feuille ouverte, depuis une notification.
+ */
+export function useTaskSheet(initial: TaskDraft, initiallyOpen = false) {
+  const [open, setOpen] = useState(initiallyOpen);
   const [draft, setDraft] = useState(initial);
   return {
     openSheet(next: TaskDraft) {

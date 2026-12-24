@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { EMAIL, expectAccessible, PASSWORD } from "./helpers";
+import { EMAIL, expectAccessible, PASSWORD, screenshot, sql } from "./helpers";
 
 async function chooseTheme(page: Page, label: string, id: string) {
   await page.getByRole("button", { name: "Mon espace" }).click();
@@ -186,6 +186,38 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     await page.getByRole("button", { name: "Semaine", exact: true }).click();
     await expect(page).toHaveURL(/vue=semaine/);
     await expectAccessible(page);
+    await page.goto("/");
+  });
+
+  await test.step("la notification d'un rappel ouvre sa feuille, qui le modifie et le supprime", async () => {
+    const title = `Appel ${Date.now()}`;
+    const [id] = sql(`
+      insert into public.reminders (user_id, title, kind, time_of_day, timezone)
+      select id, '${title}', 'recurring', '18:00', 'Europe/Paris'
+      from auth.users where email = '${EMAIL}' returning id;
+    `).split("\n");
+    // L'adresse envoyée par le dispatch pour un rappel libre.
+    await page.goto(`/planning?rappel=${id}`);
+    const sheet = page.getByRole("dialog", { name: "Modifier le rappel" });
+    await expect(sheet.getByLabel("Titre")).toHaveValue(title);
+    await expect(page).toHaveURL(/\/planning\?jour=/);
+    await expectAccessible(page);
+    await screenshot(page, "rappel-ouvert");
+    await sheet.getByLabel("Titre").fill(`${title} bis`);
+    await sheet.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(sheet).toBeHidden();
+
+    const row = page.getByRole("button", { name: new RegExp(`Modifier.*${title} bis`) });
+    await expect(row).toBeVisible();
+    await screenshot(page, "planning-rappel");
+    await row.click();
+    await sheet.getByRole("button", { name: "Supprimer" }).click();
+    await expect(page.getByText("Rappel supprimé.")).toBeVisible();
+    await expect(row).toBeHidden();
+    // Une notification restée à l'écran après la suppression mène au planning, sans erreur.
+    await page.goto(`/planning?rappel=${id}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Planning" })).toBeVisible();
+    await expect(sheet).toBeHidden();
     await page.goto("/");
   });
 

@@ -122,10 +122,15 @@ describe("libellés", () => {
   });
 
   it("ouvre l'écran de l'objet rappelé, jamais une adresse externe", () => {
-    expect(reminderUrl({ type: "routine", id: SOURCE_ID })).toBe(`/routines/${SOURCE_ID}/lecture`);
-    expect(reminderUrl({ type: "task", id: SOURCE_ID })).toBe("/planning");
-    expect(reminderUrl({ type: "habit", id: SOURCE_ID })).toBe("/");
-    expect(reminderUrl(null)).toBe("/");
+    const linkedTo = (source_type: string) =>
+      reminderUrl({ id: ID, source_type, source_id: SOURCE_ID });
+    expect(linkedTo("routine")).toBe(`/routines/${SOURCE_ID}/lecture`);
+    expect(linkedTo("task")).toBe(`/planning?tache=${SOURCE_ID}`);
+    expect(linkedTo("habit")).toBe("/suivi");
+    expect(linkedTo("inconnu")).toBe("/");
+    expect(reminderUrl({ id: ID, source_type: null, source_id: null })).toBe(
+      `/planning?rappel=${ID}`,
+    );
   });
 });
 
@@ -188,7 +193,7 @@ describe("planification", () => {
 });
 
 describe("saveReminder", () => {
-  it("crée un rappel lié avec le nom de son objet, son écran et un corps doux", async () => {
+  it("crée un rappel lié avec le nom de son objet et un corps doux", async () => {
     mocks.answers.push(
       PARIS,
       { data: { name: "Matin doux" }, error: null },
@@ -214,7 +219,6 @@ describe("saveReminder", () => {
       user_id: "user-1",
       title: "Matin doux",
       body: "Ta routine t'attend.",
-      url: `/routines/${SOURCE_ID}/lecture`,
       source_type: "routine",
       source_id: SOURCE_ID,
       kind: "recurring",
@@ -283,6 +287,27 @@ describe("saveReminder", () => {
     expect(update).not.toHaveProperty("source_id");
     expect(update).not.toHaveProperty("user_id");
     expect(mocks.queries[2]).toContainEqual({ method: "eq", args: ["user_id", "user-1"] });
+  });
+
+  it("modifie le titre et le moment d'un rappel libre", async () => {
+    mocks.answers.push(
+      PARIS,
+      { data: { source_id: null }, error: null },
+      { data: { ...ROW, title: "Appeler papa" }, error: null },
+    );
+    const result = await saveReminder({
+      id: ID,
+      title: "Appeler papa",
+      source: null,
+      schedule: { kind: "once", date: "2026-12-22", time: "10:00" },
+    });
+    expect(result.ok && result.data.title).toBe("Appeler papa");
+    expect(argsOf("update")[0]?.[0]).toMatchObject({
+      title: "Appeler papa",
+      kind: "once",
+      fire_at: "2026-12-22T09:00:00.000Z",
+      time_of_day: null,
+    });
   });
 
   it("refuse sans session", async () => {
@@ -374,7 +399,6 @@ describe("rappels de départ (onboarding)", () => {
       title: "Eau",
       source_type: "habit",
       source_id: ID,
-      url: "/",
       user_id: "user-1",
     });
   });

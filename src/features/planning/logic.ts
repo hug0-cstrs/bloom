@@ -1,3 +1,4 @@
+import type { Reminder } from "@/features/reminders/schemas";
 import type { Task } from "@/features/tasks/schemas";
 import type { LocalDate } from "@/lib/dates";
 
@@ -11,9 +12,22 @@ export type PlanItem = {
   detail: string;
   time: string | null;
   done: boolean;
-  /** Pour une tâche, de quoi ouvrir sa feuille. */
+  /** Pour une tâche ou un rappel, de quoi ouvrir sa feuille. */
   task?: Task;
+  reminder?: Reminder;
+  /** Pour une routine, l'écran à ouvrir et ce qu'on va y faire. */
+  link?: { href: string; verb: "Ouvrir" | "Modifier" };
 };
+
+/** Élément visé par une notification, avec le jour où le montrer. */
+export type PlanTarget = { date: LocalDate; task?: Task; reminder?: Reminder };
+
+/** Une routine se suit le jour même ; les autres jours, on ne peut que la préparer. */
+export function routineLink(id: string, date: LocalDate, today: LocalDate): PlanItem["link"] {
+  return date === today
+    ? { href: `/routines/${id}/lecture`, verb: "Ouvrir" }
+    : { href: `/routines/${id}`, verb: "Modifier" };
+}
 
 /** Une journée prête à afficher : le navigateur n'a ni date ni lune à calculer. */
 export type PlanDay = {

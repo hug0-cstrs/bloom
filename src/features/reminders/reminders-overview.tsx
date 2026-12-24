@@ -15,6 +15,8 @@ import {
   type PushState,
 } from "@/lib/push/client";
 import { setReminderEnabled } from "./actions";
+import { describeSchedule } from "./logic";
+import { useReminderSheet, type SheetReminder } from "./reminder-sheet";
 
 const DEVICE_TEXT: Record<PushState, { title: string; text: string }> = {
   enabled: {
@@ -117,18 +119,29 @@ export function DeviceNotifications() {
   );
 }
 
-/** Un rappel de la liste : son interrupteur répond tout de suite, puis s'enregistre. */
-export function ReminderSwitchRow({
-  id,
-  title,
-  when,
-  enabled,
-}: {
-  id: string;
-  title: string;
-  when: string;
-  enabled: boolean;
-}) {
+/** Rappels d'une même nature : toucher un nom ouvre sa feuille. */
+export function ReminderList({ items }: { items: SheetReminder[] }) {
+  const { openReminder, sheet } = useReminderSheet();
+  return (
+    <>
+      <ul className="divide-y divide-border">
+        {items.map((reminder) => (
+          <ReminderRow
+            key={reminder.id}
+            reminder={reminder}
+            onOpen={() => openReminder(reminder)}
+          />
+        ))}
+      </ul>
+      {sheet}
+    </>
+  );
+}
+
+/** Son interrupteur répond tout de suite, puis s'enregistre. */
+function ReminderRow({ reminder, onOpen }: { reminder: SheetReminder; onOpen: () => void }) {
+  const { id, title, enabled } = reminder;
+  const when = describeSchedule(reminder.schedule);
   const [on, setOn] = useState(enabled);
 
   async function toggle(next: boolean) {
@@ -142,10 +155,18 @@ export function ReminderSwitchRow({
 
   return (
     <li className="flex min-h-14 items-center gap-3 px-4 py-2">
-      <span className={cn("min-w-0 flex-1", !on && "text-muted-foreground")}>
+      <button
+        type="button"
+        onClick={onOpen}
+        className={cn(
+          "min-h-11 min-w-0 flex-1 rounded-xl text-left",
+          !on && "text-muted-foreground",
+        )}
+      >
+        <span className="sr-only">Modifier : </span>
         <span className="block truncate">{title}</span>
         <span className="block text-sm text-muted-foreground">{when}</span>
-      </span>
+      </button>
       <Switch checked={on} onCheckedChange={toggle} aria-label={`${title}, ${when}`} />
     </li>
   );

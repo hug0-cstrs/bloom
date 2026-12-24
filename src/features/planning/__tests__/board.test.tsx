@@ -1,9 +1,17 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Reminder } from "@/features/reminders/schemas";
 import type { Task } from "@/features/tasks/schemas";
 import { PlanningBoard } from "../board";
 import { moveId } from "@/lib/utils";
-import { applyPatch, rankOf, taskItem, type PlanDay } from "../logic";
+import {
+  applyPatch,
+  rankOf,
+  taskItem,
+  type PlanDay,
+  type PlanItem,
+  type PlanTarget,
+} from "../logic";
 import { readPlanningParams } from "../params";
 
 const actions = vi.hoisted(() => ({
@@ -13,6 +21,13 @@ const actions = vi.hoisted(() => ({
   restoreTask: vi.fn(),
 }));
 const { toast } = vi.hoisted(() => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
+const reminders = vi.hoisted(() => ({
+  listReminders: vi.fn(),
+  saveReminder: vi.fn(),
+  deleteReminder: vi.fn(),
+  setReminderEnabled: vi.fn(),
+}));
+vi.mock("@/features/reminders/actions", () => reminders);
 vi.mock("@/features/tasks/actions", () => actions);
 vi.mock("sonner", () => ({ toast }));
 
@@ -28,16 +43,36 @@ const BREAD: Task = {
 };
 const IDEA: Task = { ...BREAD, id: "t2", title: "Trier les photos", dueDate: null, dueTime: null };
 
+const CALL: Reminder = {
+  id: "m1",
+  title: "Appeler maman",
+  enabled: true,
+  schedule: { kind: "once", date: "2026-12-20", time: "18:00" },
+};
+const CALL_ITEM: PlanItem = {
+  id: CALL.id,
+  kind: "reminder",
+  title: CALL.title,
+  detail: "Rappel",
+  time: "18:00:00",
+  done: false,
+  reminder: CALL,
+};
+
 const days = WEEK.map((day): PlanDay => ({
   date: `2026-12-${day}`,
   label: `jour ${day} décembre`,
   weekday: "j",
   day,
   moon: { name: "Pleine lune", illumination: 1, waxing: true },
-  items: day === 16 ? [taskItem(BREAD)] : [],
+  items: day === 16 ? [taskItem(BREAD)] : day === 20 ? [CALL_ITEM] : [],
 }));
 
-function setup(view: "jour" | "semaine" = "jour", unscheduled = [IDEA]) {
+function setup(
+  view: "jour" | "semaine" = "jour",
+  unscheduled = [IDEA],
+  target: PlanTarget | null = null,
+) {
   render(
     <PlanningBoard
       days={days}
@@ -47,6 +82,7 @@ function setup(view: "jour" | "semaine" = "jour", unscheduled = [IDEA]) {
       view={view}
       previous="2026-12-13"
       next="2026-12-27"
+      target={target}
     />,
   );
 }
@@ -70,6 +106,13 @@ describe("readPlanningParams", () => {
       expect(readPlanningParams({ jour, vue: "x" }, today)).toEqual({ date: today, view: "jour" });
     },
   );
+  it("lit l'élément visé par une notification, et ignore ce qui n'est pas un identifiant", () => {
+    const id = "3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f60";
+    expect(readPlanningParams({ rappel: id }, today).reminderId).toBe(id);
+    expect(readPlanningParams({ tache: id }, today).taskId).toBe(id);
+    const bad = readPlanningParams({ rappel: "1 or 1=1", tache: [id, id] }, today);
+    expect([bad.reminderId, bad.taskId]).toEqual([undefined, undefined]);
+  });
 });
 
 it("applyPatch : coche, retire, et laisse les routines tranquilles", () => {
@@ -138,8 +181,51 @@ describe("PlanningBoard", () => {
     expect(screen.queryByRole("button", { name: /^Déplacer/ })).not.toBeInTheDocument();
   });
 
+  it("un rappel s'ouvre au toucher, se modifie et se supprime", async () => {
+    reminders.saveReminder.mockResolvedValue({ ok: false, error: "Choisis un moment à venir." });
+    reminders.deleteReminder.mockResolvedValue({ ok: true });
+    setup();
+    const open = () =>
+      fireEvent.click(screen.getByRole("button", { name: /Modifier :\s*.*Appeler maman/ }));
+    open();
+    const title = await screen.findByLabelText("Titre");
+    expect(title).toHaveValue("Appeler maman");
+    fireEvent.change(title, { target: { value: "Appeler papa" } });
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    // Un refus reste lisible dans la feuille, sans perdre la saisie.
+    expect(await screen.findByText("Choisis un moment à venir.")).toBeInTheDocument();
+    expect(title).toHaveValue("Appeler papa");
+    expect(reminders.saveReminder).toHaveBeenCalledExactlyOnceWith({
+      id: "m1",
+      title: "Appeler papa",
+      source: null,
+      schedule: CALL.schedule,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Supprimer" }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("Rappel supprimé."));
+    expect(reminders.deleteReminder).toHaveBeenCalledExactlyOnceWith({ id: "m1" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("arrive avec la feuille ouverte depuis une notification, une seule fois", async () => {
+    window.history.replaceState(null, "", "/planning?rappel=m1");
+    setup("jour", [IDEA], { date: "2026-12-20", reminder: CALL });
+    expect(await screen.findByRole("dialog", { name: "Modifier le rappel" })).toBeInTheDocument();
+    expect(screen.getByText("Le 20 décembre à 18 h")).toBeInTheDocument();
+    expect(window.location.search).toBe("?jour=2026-12-20");
+  });
+
+  it("arrive sur la tâche visée par une notification", async () => {
+    reminders.listReminders.mockResolvedValue({ ok: true, data: [] });
+    setup("jour", [IDEA], { date: "2026-12-20", task: IDEA });
+    expect(await screen.findByRole("dialog", { name: "Modifier la tâche" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Titre")).toHaveValue("Trier les photos");
+  });
+
   it("change de jour sans recharger, et garde l'adresse à jour", () => {
     setup();
+    fireEvent.click(screen.getByRole("button", { name: /^jour 15 décembre/ }));
     expect(screen.getByText("Journée libre comme l’air.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^jour 16 décembre/ }));
     expect(screen.getByRole("heading", { name: "jour 16 décembre" })).toBeInTheDocument();

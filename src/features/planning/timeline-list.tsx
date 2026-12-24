@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { ChevronRightIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
 import { BloomCard } from "@/components/bloom/card";
@@ -9,11 +10,13 @@ import { SortableList as BloomSortableList } from "@/components/bloom/sortable-l
 import type { Task } from "@/features/tasks/schemas";
 import { spring } from "@/lib/motion";
 import type { PlanItem } from "./logic";
-import { ACCENT, PlanTime } from "./plan-list";
+import { ACCENT, PlanAction, PlanTime, type OpenItem } from "./plan-list";
 import { SwipeRow } from "./swipe-row";
 
+const ACTION = "min-w-0 flex-1 rounded-xl py-4 text-left";
+
 export type TimelineHandlers = {
-  onOpen: (task: Task) => void;
+  onOpen: OpenItem;
   onToggle: (task: Task, done: boolean) => void;
   onRemove: (task: Task) => void;
   onReorder: (ids: string[]) => void;
@@ -83,10 +86,11 @@ function TimelineItem({
   const { task } = item;
   if (!task) {
     return (
-      <TimelineCard item={item} className="flex-1 py-4">
-        <div className="min-w-0">
+      <TimelineCard item={item} className="flex-1">
+        <PlanAction item={item} onOpen={onOpen} className={ACTION}>
           <TimelineText item={item} />
-        </div>
+        </PlanAction>
+        <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       </TimelineCard>
     );
   }
@@ -98,14 +102,9 @@ function TimelineItem({
       className="flex-1"
     >
       <TimelineCard item={item}>
-        <button
-          type="button"
-          onClick={() => onOpen(task)}
-          className="min-w-0 flex-1 rounded-xl py-4 text-left"
-        >
-          <span className="sr-only">Modifier : </span>
+        <PlanAction item={item} onOpen={onOpen} className={ACTION}>
           <TimelineText item={item} notes={task.notes} />
-        </button>
+        </PlanAction>
         <CheckCircle
           aria-label={item.title}
           checked={item.done}

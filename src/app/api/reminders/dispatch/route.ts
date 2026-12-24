@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getCronSecret } from "@/lib/env.server";
 import { logError } from "@/lib/log";
 import { deliveryReport, mapLimit, sendPush } from "@/lib/push/server";
-import { notificationTitle } from "@/features/reminders/logic";
+import { notificationTitle, reminderUrl } from "@/features/reminders/logic";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Envois simultanés au plus : assez pour tenir la minute, sans rafale vers les services push. */
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
           sendPush(s, {
             title: notificationTitle((r.source_id && names.get(r.source_id)) || r.title),
             body: r.body ?? undefined,
-            url: r.url ?? "/",
+            url: reminderUrl(r),
             tag: `reminder-${r.id}`,
           }),
       })),

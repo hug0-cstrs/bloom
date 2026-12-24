@@ -191,3 +191,9 @@
 - **Sauvegarde** : chaque nuit, export complet (comptes compris), restauration réelle dans une base jetable et comparaison table par table, chiffrement `age` (clé privée hors ligne), envoi dans le dépôt privé `bloom-backups`. Rétention de 30 jours, sans historique : un compte supprimé disparaît des sauvegardes en 30 jours au plus. La CI rejoue la restauration sur les données de démo à chaque PR.
 - **Mode d'emploi** : `docs/OPERATIONS.md`.
 
+### D38 — Rappels et Planning : tout s'ouvre au toucher · 2026-12
+- **Notification** (précise D30) : un rappel libre ouvre le Planning avec sa feuille (`/planning?rappel=<id>`), une tâche le Planning avec la sienne (`?tache=<id>`), une habitude « Mon suivi », une routine son lecteur. L'adresse est calculée **à l'envoi** : les rappels déjà créés suivent, et la colonne `reminders.url` n'est plus ni écrite ni lue. Un élément supprimé entre-temps mène au Planning, sans erreur.
+- **Feuille du rappel** : la même dans le Planning, sur l'accueil (ordinateur) et dans « Rappels et notifications ». Titre et moment pour un rappel libre, moment seul pour un rappel lié, et suppression.
+- **Routine dans le Planning** : le jour même, elle ouvre son lecteur ; un autre jour, sa modification, car une routine ne se suit que pour aujourd'hui.
+- **Un rappel ne se coche pas** : pour une chose à faire, c'est une tâche avec « Me le rappeler ».
+

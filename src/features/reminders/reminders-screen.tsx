@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getProfile } from "@/features/profile/queries";
 import { getAllReminders, type ReminderOverview } from "./queries";
-import { DeviceNotifications, ReminderSwitchRow } from "./reminders-overview";
+import { DeviceNotifications, ReminderList } from "./reminders-overview";
 import type { SourceType } from "./schemas";
 
 const COLUMN = "mx-auto w-full max-w-2xl";
@@ -66,8 +66,7 @@ export async function RemindersScreen() {
               <ReminderGroup key={group.title} title={group.title} items={group.items} />
             ))}
             <p className="px-1 text-sm text-muted-foreground">
-              Pour changer l&apos;heure d&apos;un rappel, ouvre la routine, l&apos;habitude ou la
-              tâche concernée.
+              Touche un rappel pour le modifier ou le supprimer.
             </p>
           </>
         )}
@@ -84,11 +83,12 @@ function ReminderGroup({ title, items }: { title: string; items: ReminderOvervie
         {title}
       </h2>
       <BloomCard className="overflow-hidden p-0">
-        <ul className="divide-y divide-border">
-          {items.map((reminder) => (
-            <ReminderSwitchRow key={reminder.id} {...reminder} />
-          ))}
-        </ul>
+        <ReminderList
+          items={items.map(({ sourceType, ...reminder }) => ({
+            ...reminder,
+            linked: sourceType !== null,
+          }))}
+        />
       </BloomCard>
     </section>
   );
