@@ -36,7 +36,7 @@ Définis dans `src/app/globals.css`. Dans les composants, utilise **uniquement l
 
 **Usages sémantiques**
 - `gold` : réussite, habitude cochée, série, fleur éclose, bouton ＋.
-- `orchid` : tout ce qui touche au grimoire, au rêve, à l'intention.
+- `orchid` : tout ce qui touche au grimoire, au rêve, à l'intention, et les mots-clés du journal (en aplat sur une page, en contour quand ils sont proposés).
 - `sky` et `lavender` : fonds de cartes, dégradés d'en-tête. `foreground` et `muted-foreground` s'y lisent dans les 3 thèmes.
 - `gold`, `orchid`, `mist` et `accent` sont des aplats : le texte posé dessus est en `text-gold-foreground`, `text-orchid-foreground`… Ne les utilise pas comme couleur de texte.
 - Le **rouge n'existe pas** pour l'échec d'une habitude. `destructive` est réservé à la suppression.
