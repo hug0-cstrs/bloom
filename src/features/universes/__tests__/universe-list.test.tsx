@@ -80,6 +80,7 @@ describe("UniverseList", () => {
     press("Supprimer l'univers");
     expect(await screen.findByText("Supprimer « Magie » ?")).toBeInTheDocument();
     expect(screen.getByText(/Tes routines et tes habitudes restent/)).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="dialog-overlay"]')).toBeInTheDocument();
     expect(actions.deleteUniverse).not.toHaveBeenCalled();
     press("Supprimer");
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Univers supprimé."));

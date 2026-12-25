@@ -46,7 +46,8 @@ function DialogContent({
 }) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      {/* Ouvert depuis une feuille, il l'assombrit aussi : sans `forceRender`, il flotterait dessus. */}
+      <DialogOverlay forceRender />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
