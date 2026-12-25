@@ -7,6 +7,7 @@ import { HEADER_FADE } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SignOutSheet } from "@/features/auth/sign-out-sheet";
+import { getPasskeys } from "@/features/journal/passkeys";
 import { formatClock, formatDays } from "@/features/reminders/logic";
 import { formatMonthFr, toLocalDate, todayLocal } from "@/lib/dates";
 import { version } from "../../../package.json";
@@ -36,7 +37,11 @@ import { InfoRow, LinkRow, SettingsSection } from "./settings-list";
 const COLUMN = "mx-auto w-full max-w-2xl";
 
 export async function ProfileScreen() {
-  const [profile, account] = await Promise.all([getProfile(), getAccount()]);
+  const [profile, account, passkeys] = await Promise.all([
+    getProfile(),
+    getAccount(),
+    getPasskeys(),
+  ]);
   const [stats, routines, activeReminders] = await Promise.all([
     getProfileStats(todayLocal(profile.timeZone)),
     getRoutineTimes(),
@@ -104,7 +109,11 @@ export async function ProfileScreen() {
         )}
 
         <SettingsSection id="mes-donnees" title="Mes données">
-          <JournalLockSheet enabled={profile.journalLock} email={account.email} />
+          <JournalLockSheet
+            enabled={profile.journalLock}
+            email={account.email}
+            passkeys={passkeys}
+          />
           <ExportSheet />
           <LinkRow
             href="/confidentialite?depuis=profil"
