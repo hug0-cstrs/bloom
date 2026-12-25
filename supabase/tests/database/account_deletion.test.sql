@@ -20,7 +20,8 @@ declare
 begin
   insert into public.tasks (user_id, title) values (p_user, 'Tâche');
   insert into public.habits (id, user_id, name) values (v_habit, p_user, 'Habitude');
-  insert into public.habit_logs (user_id, habit_id, log_date) values (p_user, v_habit, '2026-01-01');
+  -- Tenue : la base fait éclore la fleur de ce jour-là (garden_blooms).
+  insert into public.habit_logs (user_id, habit_id, log_date, value) values (p_user, v_habit, '2026-01-01', 1);
   insert into public.routines (id, user_id, name) values (v_routine, p_user, 'Routine');
   insert into public.routine_steps (user_id, routine_id, title) values (p_user, v_routine, 'Étape');
   insert into public.routine_completions (user_id, routine_id, completed_on) values (p_user, v_routine, '2026-01-01');

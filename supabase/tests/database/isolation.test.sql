@@ -14,6 +14,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
 insert into public.tasks (user_id, title) values ('aaaaaaaa-0000-4000-8000-000000000001', 'Tâche');
 insert into public.habits (id, user_id, name) values
   ('aaaaaaaa-1111-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Habitude');
+-- Tenue, cette habitude fait éclore la fleur du jour : la ligne de garden_blooms.
 insert into public.habit_logs (user_id, habit_id, log_date) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-1111-4000-8000-000000000001', '2026-01-01');
 insert into public.routines (id, user_id, name) values
@@ -82,15 +83,19 @@ begin
 end $$;
 select is(
   pg_temp.affected(format('update public.%I set %I = %I where %I = %L', name, owner, owner, owner, 'aaaaaaaa-0000-4000-8000-000000000001')),
-  0, name || ' : Bob ne modifie rien d''Alice') from owned where name <> 'journal_passkeys';
+  0, name || ' : Bob ne modifie rien d''Alice') from owned where name not in ('journal_passkeys', 'garden_blooms');
 -- Seul le compteur d'une clé se modifie, et pas celui d'une autre personne.
 select throws_ok('update public.journal_passkeys set user_id = user_id', '42501', null,
   'journal_passkeys : changer de compte est interdit');
 select is(pg_temp.affected('update public.journal_passkeys set counter = 9'), 0,
   'journal_passkeys : Bob ne modifie rien d''Alice');
+-- Le jardin se lit seulement : la base fait éclore les fleurs.
+select throws_ok('update public.garden_blooms set bloomed_on = bloomed_on', '42501', null,
+  'garden_blooms : modification interdite');
+select throws_ok('delete from public.garden_blooms', '42501', null, 'garden_blooms : suppression interdite');
 select is(
   pg_temp.affected(format('delete from public.%I where user_id = %L', name, 'aaaaaaaa-0000-4000-8000-000000000001')),
-  0, name || ' : Bob ne supprime rien d''Alice') from owned where name <> 'profiles';
+  0, name || ' : Bob ne supprime rien d''Alice') from owned where name not in ('profiles', 'garden_blooms');
 select throws_ok('delete from public.profiles', '42501', null, 'profiles : suppression interdite');
 
 -- Bob ne crée rien au nom d'Alice
@@ -105,6 +110,7 @@ select throws_ok(q, '42501', null, 'refusé : ' || q) from unnest(array[
   $q$insert into public.daily_checkins (user_id, checkin_date) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-02')$q$,
   $q$insert into public.journal_entries (user_id, entry_date) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-02')$q$,
   $q$insert into public.journal_photos (id, user_id, entry_id, width, height) values ('bbbbbbbb-4444-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-3333-4000-8000-000000000001', 10, 10)$q$,
+  $q$insert into public.garden_blooms (user_id, bloomed_on) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-02')$q$,
   $q$insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ('aaaaaaaa-0000-4000-8000-000000000001', 'https://push.example/x', 'p', 'a')$q$,
   $q$insert into public.reminders (user_id, title, time_of_day) values ('aaaaaaaa-0000-4000-8000-000000000001', 'x', '08:00')$q$
 ]) q;
