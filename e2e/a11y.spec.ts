@@ -53,6 +53,10 @@ async function addPhotos(page: Page, id: string) {
   );
   const last = page.getByRole("button", { name: "Agrandir la photo 4" });
   await expect(last).toBeVisible({ timeout: 20_000 });
+  // L'appareil photo n'est proposé qu'au tactile.
+  await expect(page.getByRole("button", { name: "Prendre une photo" })).toBeVisible({
+    visible: await page.evaluate(() => matchMedia("(pointer: coarse)").matches),
+  });
   await last.scrollIntoViewIfNeeded();
   await screenshot(page, "journal-photos-grille");
 

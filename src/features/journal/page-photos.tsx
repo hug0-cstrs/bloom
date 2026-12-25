@@ -1,8 +1,8 @@
 "use client";
 
 import { cn } from "cn";
-import { ImagePlusIcon, RotateCwIcon, XIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { CameraIcon, ImagePlusIcon, RotateCwIcon, XIcon } from "lucide-react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { FOCUS } from "./entry-card";
 import type { Photo } from "./photos";
@@ -24,6 +24,7 @@ export function PagePhotos({
   disabled: boolean;
 }) {
   const picker = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
   const [opened, setOpened] = useState<number | null>(null);
   const { tiles, places, removed, pending, add, retry, remove, undo } = usePagePhotos({
     entry,
@@ -31,6 +32,13 @@ export function PagePhotos({
     createPage,
   });
   const sending = tiles.filter(({ status }) => status === "sending").length;
+
+  function onPick({ target }: ChangeEvent<HTMLInputElement>) {
+    const files = [...(target.files ?? [])];
+    // Remis à zéro : la même photo peut être choisie de nouveau.
+    target.value = "";
+    if (files.length > 0) void add(files);
+  }
 
   return (
     <section aria-label="Photos de la page" className="mt-6 space-y-3">
@@ -53,15 +61,29 @@ export function PagePhotos({
 
       <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2">
         {places > 0 && (
-          <Button
-            variant="outline"
-            className="bg-card"
-            disabled={disabled}
-            onClick={() => picker.current?.click()}
-          >
-            <ImagePlusIcon data-icon="inline-start" strokeWidth={1.75} />
-            Ajouter une photo
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              className="bg-card"
+              disabled={disabled}
+              onClick={() => picker.current?.click()}
+            >
+              <ImagePlusIcon data-icon="inline-start" strokeWidth={1.75} />
+              Ajouter une photo
+            </Button>
+            {/* Le sélecteur de photos d'Android ne propose pas l'appareil photo. Sur ordinateur,
+                ce bouton ouvrirait le même choix de fichiers : il n'apparaît qu'au tactile. */}
+            <Button
+              variant="outline"
+              size="icon"
+              className="hidden bg-card pointer-coarse:inline-flex"
+              aria-label="Prendre une photo"
+              disabled={disabled}
+              onClick={() => camera.current?.click()}
+            >
+              <CameraIcon strokeWidth={1.75} />
+            </Button>
+          </>
         )}
         <p role="status" className="text-sm text-muted-foreground empty:hidden">
           {sending > 0
@@ -83,12 +105,16 @@ export function PagePhotos({
         multiple
         hidden
         aria-label="Choisir des photos"
-        onChange={({ target }) => {
-          const files = [...(target.files ?? [])];
-          // Remis à zéro : la même photo peut être choisie de nouveau.
-          target.value = "";
-          if (files.length > 0) void add(files);
-        }}
+        onChange={onPick}
+      />
+      <input
+        ref={camera}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        aria-label="Photo prise avec l'appareil"
+        onChange={onPick}
       />
 
       {opened !== null && photos.length > 0 && (

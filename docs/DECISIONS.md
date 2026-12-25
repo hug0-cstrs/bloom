@@ -220,6 +220,7 @@
 - **Réduites sur l'appareil** : 1 600 px au plus, avec une vignette de 480 px, en JPEG (Safari ne sait pas écrire du WebP). Redessiner l'image retire la position GPS et le modèle du téléphone. Le serveur ne s'y fie pas : il relit le JPEG, retire les métadonnées restantes et mesure lui-même les dimensions.
 - **Cache** : `private, no-cache`. Le navigateur garde l'image mais redemande à chaque fois ; après une déconnexion ou depuis un autre compte, elle ne s'affiche plus.
 - **Limites** : 6 photos par page, 1 000 par compte, 60 envois par quart d'heure.
+- **Deux entrées** : « Ajouter une photo » ouvre la photothèque et, au tactile seulement, un bouton ouvre l'appareil photo (`capture`). Sur les Android récents, le sélecteur du système ne propose pas l'appareil photo.
 - **Une route pour l'envoi**, pas une Server Action : les actions passent une par une, une photo lente bloquerait l'enregistrement du texte.
 - **Retirer, puis annuler** : seule la ligne disparaît. Les fichiers restés seuls plus d'un jour sont effacés une fois par heure par le dispatch. Le même nettoyage couvre une page supprimée et un envoi interrompu.
 - **Compte supprimé** : ses fichiers sont effacés d'abord, puis le compte. S'ils ne peuvent pas l'être, rien n'est supprimé et un message le dit.

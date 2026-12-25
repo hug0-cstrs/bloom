@@ -164,7 +164,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 - Le flux est filtrable par type, avec un calendrier mensuel de la météo intérieure.
 - L'éditeur reproduit une page de carnet ancien, avec sauvegarde automatique (debounce 800 ms) et indicateur « Enregistré ».
 - Favoris et recherche plein texte.
-- Jusqu'à 6 photos par page, privées, réduites sur l'appareil et sans position GPS ; une photo retirée peut revenir.
+- Jusqu'à 6 photos par page, choisies dans la photothèque ou prises sur le moment, privées, réduites sur l'appareil et sans position GPS ; une photo retirée peut revenir.
 
 ### F8 — Jardin Bloom, bilan et Sunday Reset *(V2)*
 

@@ -31,9 +31,10 @@ const send = vi.fn<typeof fetch>();
 const show = (photos: Photo[] = []) => (
   <PagePhotos entry={ENTRY} photos={photos} createPage={createPage} disabled={false} />
 );
-const pick = (...names: string[]) =>
+const pick = (...names: string[]) => pickWith("Choisir des photos", names);
+const pickWith = (label: string, names: string[]) =>
   act(async () => {
-    fireEvent.change(screen.getByLabelText("Choisir des photos"), {
+    fireEvent.change(screen.getByLabelText(label), {
       target: { files: names.map((name) => new File([name], name, { type: "image/jpeg" })) },
     });
   });
@@ -72,6 +73,19 @@ describe("ajouter", () => {
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
+  it("prend une photo sur le moment, par l'appareil photo du téléphone", async () => {
+    send.mockResolvedValue(accepted());
+    render(show());
+    const camera = screen.getByLabelText<HTMLInputElement>("Photo prise avec l'appareil");
+    expect(camera).toHaveAttribute("capture", "environment");
+    expect(camera).toHaveAttribute("accept", "image/*");
+    const open = vi.spyOn(camera, "click");
+    fireEvent.click(screen.getByRole("button", { name: "Prendre une photo" }));
+    expect(open).toHaveBeenCalledOnce();
+    await pickWith("Photo prise avec l'appareil", ["instant.jpg"]);
+    expect(send).toHaveBeenCalledOnce();
+  });
+
   it("ne dépasse pas 6 photos et le dit", async () => {
     send.mockImplementation(async () => accepted());
     render(show([1, 2, 3, 4].map(photo)));
@@ -79,6 +93,7 @@ describe("ajouter", () => {
     await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
     expect(toast.error).toHaveBeenCalledWith("6 photos au plus par page.");
     expect(screen.queryByRole("button", { name: "Ajouter une photo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Prendre une photo" })).toBeNull();
   });
 
   it("après un échec, garde la photo et renvoie la même", async () => {
