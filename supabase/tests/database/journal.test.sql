@@ -63,6 +63,37 @@ select lives_ok(q, 'page extrême enregistrée') from unnest(array[
   $q$insert into public.journal_entries (entry_date, content) values ('2026-02-04', repeat('é', 50000))$q$
 ]) q;
 
+-- Mots-clés
+create function pg_temp.add_keywords(p_day date, p_keywords text[]) returns void language sql as $$
+  insert into public.journal_entries (entry_date, keywords) values (p_day, p_keywords);
+$$;
+create function pg_temp.tagged(p_keyword text) returns text language sql as $$
+  select coalesce(string_agg(extract(day from entry_date)::text, ','), '') from public.journal_by_keyword(p_keyword);
+$$;
+select lives_ok(q, 'accepté : ' || left(q, 80)) from unnest(array[
+  $q$select pg_temp.add_keywords('2026-03-01', array['Sommeil', 'été', 'forêt', 'Zoé', 'thé vert'])$q$,
+  $q$select pg_temp.add_keywords('2026-03-02', array['Été', repeat('é', 30)])$q$,
+  $q$select pg_temp.add_keywords('2026-03-03', array['ete', 'forêt'])$q$
+]) q;
+select throws_ok(q, '23514', null, 'refusé : ' || left(q, 80)) from unnest(array[
+  $q$select pg_temp.add_keywords('2026-03-04', array['a', 'b', 'c', 'd', 'e', 'f'])$q$,
+  $q$select pg_temp.add_keywords('2026-03-04', array['a', repeat('x', 31)])$q$,
+  $q$select pg_temp.add_keywords('2026-03-04', array['a', ' '])$q$,
+  $q$select pg_temp.add_keywords('2026-03-04', array['a', null])$q$,
+  $q$select pg_temp.add_keywords('2026-03-04', '[2:2]={a}'::text[])$q$,
+  $q$select pg_temp.add_keywords('2026-03-04', '{{a,b}}'::text[])$q$
+]) q;
+select is(pg_temp.tagged(q), expected, 'pages du mot-clé : ' || q) from (values
+  ('ÉTÉ', '3,2,1'), (' forêt ', '3,1'), ('zoe', '1'), ('thé vert', '1'), ('thé', ''), ('for', ''), ('', '')
+) as t (q, expected);
+select is(pg_temp.tagged(null), '', 'mot-clé absent');
+select is((select count(*)::int from public.journal_by_keyword('été', 1)), 1, 'nombre de pages borné');
+select is(pg_temp.found('sommeil'), '1', 'la recherche trouve aussi les mots-clés');
+select results_eq(
+  'select keyword, pages from public.journal_keywords() limit 3',
+  $$values ('ete', 3), ('forêt', 2), (repeat('é', 30), 1)$$,
+  'des plus utilisés aux moins utilisés, écrits comme sur la page la plus récente');
+
 -- Limite
 insert into public.journal_entries (entry_date)
   select '2026-01-02' from generate_series(1, 10000 - (select count(*)::int from public.journal_entries));
@@ -79,10 +110,16 @@ select lives_ok(
   $$insert into public.journal_entries (entry_date) values ('2026-01-01')$$,
   'la limite d''Alice ne gêne pas Bob');
 select is(pg_temp.found('jardin'), '', 'Bob ne trouve pas les pages d''Alice');
+select is(pg_temp.tagged('été'), '', 'ni par leurs mots-clés');
+select is((select count(*)::int from public.journal_keywords()), 0, 'Bob ne voit pas les mots-clés d''Alice');
 
 reset role;
 select ok(not has_function_privilege('anon', 'public.search_journal(text, integer)', 'execute'),
   'recherche fermée sans connexion');
+select ok(not has_function_privilege('anon', 'public.journal_keywords(integer)', 'execute'),
+  'mots-clés fermés sans connexion');
+select ok(not has_function_privilege('anon', 'public.journal_by_keyword(text, integer)', 'execute'),
+  'pages d''un mot-clé fermées sans connexion');
 
 select * from finish();
 rollback;

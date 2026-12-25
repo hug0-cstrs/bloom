@@ -73,14 +73,14 @@ isOneToOne: false
                   ]
                 },"journal_entries": {
                   Row: {
-                    "answers": (string)[],"content": string,"created_at": string,"entry_date": string,"entry_type": string,"id": string,"is_favorite": boolean,"mood": string | null,"search": unknown,"title": string | null,"updated_at": string,"user_id": string
+                    "answers": (string)[],"content": string,"created_at": string,"entry_date": string,"entry_type": string,"id": string,"is_favorite": boolean,"keywords": (string)[],"mood": string | null,"search": unknown,"title": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "answers"?: (string)[],"content"?: string,"created_at"?: string,"entry_date": string,"entry_type"?: string,"id"?: string,"is_favorite"?: boolean,"mood"?: string | null,"search"?: never,"title"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "answers"?: (string)[],"content"?: string,"created_at"?: string,"entry_date": string,"entry_type"?: string,"id"?: string,"is_favorite"?: boolean,"keywords"?: (string)[],"mood"?: string | null,"search"?: never,"title"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "answers"?: (string)[],"content"?: string,"created_at"?: string,"entry_date"?: string,"entry_type"?: string,"id"?: string,"is_favorite"?: boolean,"mood"?: string | null,"search"?: never,"title"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "answers"?: (string)[],"content"?: string,"created_at"?: string,"entry_date"?: string,"entry_type"?: string,"id"?: string,"is_favorite"?: boolean,"keywords"?: (string)[],"mood"?: string | null,"search"?: never,"title"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -264,6 +264,33 @@ isOneToOne: false
 "is_valid_timezone":
 { Args: { "p_tz": string }; Returns: boolean
                            },
+"journal_by_keyword":
+{ Args: { "p_keyword": string,"p_limit"?: number }; Returns: {
+              "answers": (string)[],
+"content": string,
+"created_at": string,
+"entry_date": string,
+"entry_type": string,
+"id": string,
+"is_favorite": boolean,
+"keywords": (string)[],
+"mood": string | null,
+"search": unknown,
+"title": string | null,
+"updated_at": string,
+"user_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "journal_entries"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"journal_keywords":
+{ Args: { "p_limit"?: number }; Returns: {
+              "keyword": string,"pages": number
+            }[]
+                           },
 "next_interval_occurrence":
 { Args: { "p_after": string,"p_days": (number)[],"p_end": string,"p_every": number,"p_start": string,"p_tz": string }; Returns: string
                            },
@@ -305,6 +332,7 @@ isOneToOne: false
 "entry_type": string,
 "id": string,
 "is_favorite": boolean,
+"keywords": (string)[],
 "mood": string | null,
 "search": unknown,
 "title": string | null,
