@@ -76,7 +76,7 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 ### Production (M7.2)
 
 - Dépôt public (D36) : détection de secrets, blocage des pushes, approbation des PR externes ; aucun journal de workflow ne contient de donnée de production.
-- Sauvegarde chiffrée quotidienne, restauration testée chaque nuit et à chaque PR, 30 jours sans historique (D37, `OPERATIONS.md`).
+- Sauvegarde chiffrée quotidienne, photos du journal comprises (D42), restauration testée chaque nuit et à chaque PR, 30 jours sans historique (D37, `OPERATIONS.md`).
 - Rappels surveillés : alerte par e-mail après 10 minutes de silence.
 
 ## Reste à faire

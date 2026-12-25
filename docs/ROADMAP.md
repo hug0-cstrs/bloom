@@ -322,7 +322,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 - [x] **M8.4** 🔒 🧪 Photos : espace privé, 6 par page, sans métadonnées, visionneuse, annulation, export ⚖️ A5
 - [ ] **M8.5** 🔒 📱 Verrouillage par Face ID (WebAuthn) avec solution de secours ⚖️ A4
 - [x] **M8.6** « Note au journal » dans l'ajout rapide
-- [ ] **M8.7** 🔒 🧪 Sauvegarde chiffrée des photos : la sauvegarde de la nuit ne contient que la base (D41)
+- [x] **M8.7** 🔒 🧪 Sauvegarde chiffrée des photos chaque nuit, restauration répétée à chaque PR (D42)
 - [ ] **M8.8** 🧪 Mots-clés : 5 par page, suggestions, recherche et export ⚖️ A5
 
 ## M9 · Jardin, bilan et Sunday Reset (F8)
