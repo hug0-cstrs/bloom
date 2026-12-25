@@ -1,9 +1,11 @@
 "use client";
 
-import { TagIcon, XIcon } from "lucide-react";
+import { PlusIcon, TagIcon, XIcon } from "lucide-react";
+import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { KEYWORD_COLORS } from "./keyword-buttons";
 import { addKeywords, MAX_KEYWORD, MAX_KEYWORDS, suggestKeywords } from "./keywords";
 
 /** Mots-clés de la page. Ils s'enregistrent avec le texte. */
@@ -61,7 +63,10 @@ export function PageKeywords({
           {keywords.map((keyword) => (
             <li
               key={keyword}
-              className="flex h-9 max-w-full items-center rounded-full border border-border bg-card pl-3.5 text-sm font-medium"
+              className={cn(
+                KEYWORD_COLORS,
+                "flex h-9 max-w-full items-center rounded-full pl-4 text-sm font-semibold",
+              )}
             >
               <span className="truncate">{keyword}</span>
               <Button
@@ -69,6 +74,7 @@ export function PageKeywords({
                 size="icon-sm"
                 aria-label={`Retirer le mot-clé ${keyword}`}
                 disabled={disabled}
+                className="hover:bg-orchid-foreground/10 hover:text-orchid-foreground dark:hover:bg-orchid-foreground/10"
                 onClick={() => remove(keyword)}
               >
                 <XIcon className="size-4" />
@@ -91,6 +97,8 @@ export function PageKeywords({
                   <Button
                     variant="secondary"
                     size="sm"
+                    // En contour : proposé, pas encore sur la page.
+                    className="border-orchid bg-card text-card-foreground"
                     // Le clavier reste ouvert, et le champ ne valide pas le mot à moitié tapé.
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => {
@@ -98,6 +106,7 @@ export function PageKeywords({
                       add(keyword);
                     }}
                   >
+                    <PlusIcon aria-hidden="true" />
                     {keyword}
                   </Button>
                 </li>

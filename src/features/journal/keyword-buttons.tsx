@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 /** Montre les pages d'un mot-clé. Fourni par `JournalSearch`, jamais par une adresse. */
 export const ShowKeyword = createContext<(keyword: string) => void>(() => undefined);
 
+/** Aplat bien visible sur les cartes et sur la page, dans les trois thèmes. */
+export const KEYWORD_COLORS = "bg-orchid text-orchid-foreground";
+
 export function KeywordButtons({
   keywords,
   label,
@@ -24,7 +27,10 @@ export function KeywordButtons({
           <Button
             variant="secondary"
             size="sm"
-            className="max-w-full"
+            className={cn(
+              KEYWORD_COLORS,
+              "max-w-full hover:bg-[color-mix(in_oklch,var(--orchid),var(--foreground)_8%)]",
+            )}
             onClick={() => show(keyword)}
           >
             <span className="truncate">{keyword}</span>
