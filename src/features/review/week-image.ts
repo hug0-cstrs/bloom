@@ -50,9 +50,8 @@ export async function drawWeek(summary: WeekSummary, page: HTMLElement): Promise
         return icon && copySvg(icon, MOOD_SIZE);
       }),
     ),
-    // Sans cela, un canvas écrit avec la police de secours.
-    document.fonts.load(`500 60px ${display}`),
-    document.fonts.load(`600 26px ${sans}`),
+    loadFont(500, display),
+    loadFont(600, sans),
   ]);
 
   const canvas = document.createElement("canvas");
@@ -217,6 +216,15 @@ function copySvg(svg: SVGSVGElement, height: number): Promise<HTMLImageElement> 
   copy.setAttribute("height", String(height));
   const xml = new XMLSerializer().serializeToString(copy);
   return loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`);
+}
+
+/**
+ * Sans cela, un canvas écrit avec la police de secours. Seule la première famille est demandée :
+ * la suivante est `local(Arial)`, absente d'Android, et son échec ferait tout échouer.
+ */
+export async function loadFont(weight: number, families: string): Promise<void> {
+  const [family] = families.split(",");
+  await document.fonts.load(`${weight} 40px ${family}`).catch(() => undefined);
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {

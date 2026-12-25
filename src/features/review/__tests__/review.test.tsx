@@ -13,7 +13,7 @@ import {
   type ReviewDay,
   type WeekSummary,
 } from "../logic";
-import { transparent } from "../week-image";
+import { loadFont, transparent } from "../week-image";
 
 const mocks = vi.hoisted(() => ({ drawWeek: vi.fn(), toastError: vi.fn() }));
 vi.mock("../week-image", async (load) => ({
@@ -149,6 +149,14 @@ it("transparent : accepte une couleur raccourcie par le build", () => {
   expect(transparent("#1f2a44")).toBe("#1f2a4400");
 });
 
+it("loadFont : n'attend que la vraie police, et dessine même sans elle", async () => {
+  const load = vi.fn().mockRejectedValue(new Error("NetworkError"));
+  Object.defineProperty(document, "fonts", { configurable: true, value: { load } });
+  await loadFont(500, '"fraunces", "fraunces Fallback"');
+  expect(load).toHaveBeenCalledExactlyOnceWith('500 40px "fraunces"');
+  Reflect.deleteProperty(document, "fonts");
+});
+
 describe("KeepImage", () => {
   const summary: WeekSummary = {
     monday: "2026-12-21",
@@ -191,6 +199,7 @@ describe("KeepImage", () => {
   });
 
   it("dit quand l'image n'a pas pu se faire, et laisse réessayer", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     mocks.drawWeek.mockRejectedValue(new Error("No canvas"));
     await keep();
     expect(mocks.toastError).toHaveBeenCalledOnce();

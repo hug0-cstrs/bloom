@@ -90,6 +90,10 @@ async function readReview(page: Page, id: string) {
         lateral generate_series(1, extract(isodow from t.today)::int - 1) i
       on conflict do nothing;
   `);
+  // L'écran n'en dit rien : la cause d'un dessin raté se lit dans le journal de la CI.
+  page.on("console", (message) => {
+    if (message.text().startsWith("[Bloom]")) console.log(message.text());
+  });
   await page.goto("/jardin");
   await page.getByRole("link", { name: "Voir mon bilan de la semaine" }).click();
   await expect(page).toHaveURL("/bilan");

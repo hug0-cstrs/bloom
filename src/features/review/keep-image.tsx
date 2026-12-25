@@ -30,7 +30,8 @@ export function KeepImage({ summary, children }: { summary: WeekSummary; childre
       const { drawWeek } = await import("./week-image");
       setImage(prepareFile(await drawWeek(summary, page.current)));
       setOpen(true);
-    } catch {
+    } catch (error) {
+      console.error("[Bloom] Image du bilan non dessinée", error);
       toast.error("L'image n'a pas pu être préparée. Réessaie dans un instant.");
     }
     setDrawing(false);
