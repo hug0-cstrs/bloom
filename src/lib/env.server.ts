@@ -37,6 +37,15 @@ export function getRateLimitPepper(): Buffer {
   return createHash("sha256").update(`bloom-rate-limit:${secretKey}`).digest();
 }
 
+/**
+ * Secret qui signe l'ouverture du journal sur un appareil (D44), dérivé de la clé secrète.
+ * Une rotation de la clé referme seulement les journaux ouverts.
+ */
+export function getJournalLockKey(): Buffer {
+  const { secretKey } = getSupabaseAdminEnv();
+  return createHash("sha256").update(`bloom-journal-lock:${secretKey}`).digest();
+}
+
 /** Secret partagé avec pg_cron : 32 caractères minimum. */
 export function getCronSecret(): string {
   return readEnv(z.object({ CRON_SECRET: z.string().min(32) }), process.env).CRON_SECRET;

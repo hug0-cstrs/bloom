@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { ActionError, authedAction } from "@/lib/actions";
 import { toEntryType } from "./entry-types";
+import { requireOpenJournal } from "./lock";
 import { attachPhoto } from "./photo-store";
 import { findByKeyword, findEntries } from "./queries";
 import {
@@ -59,6 +60,7 @@ export const saveEntry = authedAction(
 export const setFavorite = authedAction(
   FavoriteEntrySchema,
   async ({ id, favorite }, { supabase, userId }) => {
+    await requireOpenJournal();
     const { data, error } = await supabase
       .from("journal_entries")
       .update({ is_favorite: favorite })
@@ -76,6 +78,7 @@ export const setFavorite = authedAction(
 export const deleteEntry = authedAction(
   EntryIdSchema,
   async ({ id }, { supabase, userId }): Promise<DeletedEntry> => {
+    await requireOpenJournal();
     // Lues avant : elles s'effacent avec la page. Leurs fichiers restent encore un jour (D41).
     const photos = await supabase
       .from("journal_photos")
@@ -142,6 +145,7 @@ export const restoreEntry = authedAction(
 
 /** Retire la photo de sa page. Déjà retirée : rien à faire. */
 export const deletePhoto = authedAction(PhotoIdSchema, async ({ id }, { supabase, userId }) => {
+  await requireOpenJournal();
   const { error } = await supabase
     .from("journal_photos")
     .delete()

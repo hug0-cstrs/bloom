@@ -114,6 +114,12 @@ export default function PrivacyPage() {
             passe actuel. Un nouveau mot de passe déconnecte tes autres appareils, et une nouvelle
             adresse doit être confirmée depuis l&apos;ancienne et depuis la nouvelle.
           </p>
+          <p>
+            Tu peux verrouiller ton journal : il demande alors ton mot de passe, et se referme après
+            quelques minutes hors de Bloom. Ce verrou le protège de quelqu&apos;un qui aurait ton
+            appareil en main. Ce n&apos;est pas un chiffrement : l&apos;accès technique décrit plus
+            haut reste possible.
+          </p>
         </Section>
         <Section title="Combien de temps">
           <p>
@@ -135,9 +141,9 @@ export default function PrivacyPage() {
         <Section title="Les cookies">
           <p>
             Bloom n&apos;utilise que des cookies indispensables, pour te garder connectée, terminer
-            ton inscription et afficher ton thème. Ton appareil garde aussi quelques repères, comme
-            le fait d&apos;avoir déjà vu le guide d&apos;installation. Ils sont effacés quand tu te
-            déconnectes.
+            ton inscription, afficher ton thème et savoir que ton journal est ouvert. Ton appareil
+            garde aussi quelques repères, comme le fait d&apos;avoir déjà vu le guide
+            d&apos;installation. Ils sont effacés quand tu te déconnectes.
           </p>
           <p>
             Quand tu écris dans ton journal, le texte pas encore enregistré reste sur ton appareil,

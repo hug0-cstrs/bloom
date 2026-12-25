@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EntryScreen, EntrySkeleton, PaperBackdrop } from "@/features/journal/entry-screen";
+import { ClosedEntry, JournalLock } from "@/features/journal/lock-screen";
 
 export const metadata: Metadata = { title: "Ma page" };
 
@@ -9,7 +10,9 @@ export default function EntryPage({ params, searchParams }: PageProps<"/journal/
     <>
       <PaperBackdrop />
       <Suspense fallback={<EntrySkeleton />}>
-        <EntryScreen params={params} searchParams={searchParams} />
+        <JournalLock closed={ClosedEntry}>
+          <EntryScreen params={params} searchParams={searchParams} />
+        </JournalLock>
       </Suspense>
     </>
   );

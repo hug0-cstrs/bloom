@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
+import { isJournalReadable } from "@/features/journal/lock";
 import { loadPhoto } from "@/features/journal/photo-store";
 import type { PhotoSize } from "@/features/journal/photos";
 import { logError } from "@/lib/log";
@@ -35,6 +36,8 @@ export async function GET(
     request.nextUrl.searchParams.get("taille") === "vignette" ? "vignette" : "photo";
 
   try {
+    // Même déjà gardée par le navigateur, une photo ne s'affiche plus une fois le journal fermé.
+    if (!(await isJournalReadable(supabase))) return answer(423);
     const { data, error } = await supabase
       .from("journal_photos")
       .select("id")

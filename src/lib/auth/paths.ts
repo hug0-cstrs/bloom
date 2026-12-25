@@ -22,13 +22,17 @@ const PUBLIC_PATHS = [
   "/api/push/test",
   "/api/export",
   "/api/journal/photos",
+  "/api/journal/verrou",
   "/api/reminders/dispatch",
   // État des rappels pour la surveillance : publique, sans donnée (D37).
   "/api/reminders/health",
 ];
 
-/** Sans intérêt une fois connectée. */
-const GUEST_PATHS = [LOGIN_PATH, "/inscription", "/inscription/verification", "/mot-de-passe"];
+/**
+ * Sans intérêt une fois connectée. « Mot de passe oublié » n'en fait pas partie : on y va aussi
+ * depuis le verrou du journal.
+ */
+const GUEST_PATHS = [LOGIN_PATH, "/inscription", "/inscription/verification"];
 
 export function isPublicPath(pathname: string): boolean {
   if (process.env.NODE_ENV === "development" && pathname.startsWith("/dev/")) return true;
