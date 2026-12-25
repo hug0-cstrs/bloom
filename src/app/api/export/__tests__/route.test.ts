@@ -6,7 +6,9 @@ const mocks = vi.hoisted(() => ({
   rows: {} as Record<string, unknown[]>,
   selects: {} as Record<string, string>,
   failOn: null as string | null,
+  readable: true,
 }));
+vi.mock("@/features/journal/lock", () => ({ isJournalReadable: async () => mocks.readable }));
 
 /** Imite PostgREST : `select` puis `order` puis `range`, avec le plafond de lignes. */
 vi.mock("@/lib/supabase/server", () => ({
@@ -43,6 +45,7 @@ beforeEach(() => {
   };
   mocks.selects = {};
   mocks.failOn = null;
+  mocks.readable = true;
 });
 
 describe("GET /api/export", () => {
@@ -50,6 +53,14 @@ describe("GET /api/export", () => {
     mocks.claims = null;
     const response = await GET();
     expect(response.status).toBe(401);
+    expect(mocks.selects).toEqual({});
+  });
+
+  it("ne contourne pas le verrou du journal", async () => {
+    mocks.readable = false;
+    const response = await GET();
+    expect(response.status).toBe(423);
+    expect(await response.json()).toEqual({ error: "Journal fermé" });
     expect(mocks.selects).toEqual({});
   });
 

@@ -25,18 +25,20 @@ export type Identity = { fresh: Fresh; session: Session; email: string; userId: 
  * Revérifie le mot de passe en ouvrant une session jetable, sans cookies. Supabase
  * exige une session de moins de 24 h pour changer de mot de passe : celle-ci l'est
  * toujours, alors que l'app installée garde la sienne des semaines.
- * `max` essais par quart d'heure et par compte, tous gestes sensibles confondus.
+ * `max` essais par quart d'heure et par compte, tous gestes sensibles confondus. Le verrou du
+ * journal a son propre `counter` : l'ouvrir souvent ne bloque pas les autres gestes.
  */
 export async function reauthenticate(
   supabase: Server,
   field: string,
   password: string,
   max = 5,
+  counter = "reauth",
 ): Promise<Identity | FormState> {
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims.sub;
   if (!userId) return { error: SESSION };
-  if (!(await allowAttempt(`reauth:${userId}`, max))) return { error: MESSAGES.tooMany };
+  if (!(await allowAttempt(`${counter}:${userId}`, max))) return { error: MESSAGES.tooMany };
 
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user.email || data.user.id !== userId) return { error: SESSION };

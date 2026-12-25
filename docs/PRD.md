@@ -166,6 +166,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 - Favoris et recherche plein texte.
 - Jusqu'à 5 mots-clés par page, avec des suggestions tirées du journal ; toucher un mot-clé montre toutes ses pages.
 - Jusqu'à 6 photos par page, choisies dans la photothèque ou prises sur le moment, privées, réduites sur l'appareil et sans position GPS ; une photo retirée peut revenir.
+- Un verrou facultatif : le journal demande le mot de passe du compte (puis Face ID), et se referme après 5 minutes hors de l'app.
 
 ### F8 — Jardin Bloom, bilan et Sunday Reset *(V2)*
 

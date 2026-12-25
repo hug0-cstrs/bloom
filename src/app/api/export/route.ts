@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { buildExport, exportFileName } from "@/features/account/export";
+import { isJournalReadable } from "@/features/journal/lock";
 import { DEFAULT_TIMEZONE, todayLocal } from "@/lib/dates";
 import { logError } from "@/lib/log";
 import { allowAttempt } from "@/lib/rate-limit";
@@ -28,6 +29,9 @@ export async function GET() {
   }
 
   try {
+    if (!(await isJournalReadable(supabase))) {
+      return NextResponse.json({ error: "Journal fermé" }, { status: 423, headers: PRIVATE });
+    }
     const data = await buildExport(supabase, { email });
     const timeZone =
       typeof data.profile?.timezone === "string" ? data.profile.timezone : DEFAULT_TIMEZONE;

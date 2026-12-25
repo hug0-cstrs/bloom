@@ -9,7 +9,7 @@ export const getProfile = cache(async () => {
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("profiles")
-    .select("display_name, theme, timezone, city, city_lat, city_lon")
+    .select("display_name, theme, timezone, city, city_lat, city_lon, journal_lock")
     .eq("id", userId)
     .maybeSingle();
   if (error) throw error;
@@ -18,6 +18,8 @@ export const getProfile = cache(async () => {
     name: data?.display_name ?? "",
     theme: toThemeId(data?.theme),
     timeZone: data?.timezone ?? DEFAULT_TIMEZONE,
+    /** Le journal demande le mot de passe avant de s'ouvrir (D44). */
+    journalLock: data?.journal_lock ?? false,
     /** Ville facultative de la météo, avec sa position arrondie. */
     city:
       city && city_lat != null && city_lon != null

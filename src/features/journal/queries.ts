@@ -1,6 +1,5 @@
 import "server-only";
 import { toMoodId, type MoodId } from "@/features/checkins/moods";
-import { requireUser } from "@/lib/auth/session";
 import { getProfile } from "@/features/profile/queries";
 import { todayLocal, type LocalDate } from "@/lib/dates";
 import { moonOn } from "@/lib/moon";
@@ -8,6 +7,7 @@ import { entryDateLabel } from "./date-label";
 import type { EntryPreview } from "./entry-card";
 import { toEntryType } from "./entry-types";
 import type { Filter } from "./list-params";
+import { requireOpenJournal } from "./lock";
 import { excerptOf, toEntryText, type EntryText } from "./logic";
 import type { Photo } from "./photos";
 
@@ -54,7 +54,7 @@ function rowText({ entry_type, title, content, answers, keywords }: Row): EntryT
 
 /** Une page du compte, ou `null` : elle n'existe pas encore, ou plus. */
 export async function getEntry(id: string): Promise<JournalEntry | null> {
-  const { supabase, userId } = await requireUser();
+  const { supabase, userId } = await requireOpenJournal();
   const { data, error } = await supabase
     .from("journal_entries")
     .select(COLUMNS)
@@ -85,7 +85,7 @@ export async function getEntries({
   filter: Filter;
   day: LocalDate | null;
 }): Promise<EntryPage> {
-  const { supabase, userId } = await requireUser();
+  const { supabase, userId } = await requireOpenJournal();
   let query = supabase.from("journal_entries").select(COLUMNS).eq("user_id", userId);
   if (filter === "favoris") query = query.eq("is_favorite", true);
   else if (filter !== "tout") query = query.eq("entry_type", filter);
@@ -103,7 +103,7 @@ const SEARCH_LIMIT = 50;
 
 /** Les pages qui contiennent tous ces mots, des plus récentes aux plus anciennes. */
 export async function findEntries(words: string): Promise<EntryPage> {
-  const { supabase } = await requireUser();
+  const { supabase } = await requireOpenJournal();
   const { data, error } = await supabase
     .rpc("search_journal", { p_query: words, p_limit: SEARCH_LIMIT + 1 })
     .select(COLUMNS)
@@ -115,7 +115,7 @@ export async function findEntries(words: string): Promise<EntryPage> {
 
 /** Les pages qui portent ce mot-clé, sans tenir compte des accents ni des majuscules. */
 export async function findByKeyword(keyword: string): Promise<EntryPage> {
-  const { supabase } = await requireUser();
+  const { supabase } = await requireOpenJournal();
   const { data, error } = await supabase
     .rpc("journal_by_keyword", { p_keyword: keyword, p_limit: SEARCH_LIMIT + 1 })
     .select(COLUMNS)
@@ -127,7 +127,7 @@ export async function findByKeyword(keyword: string): Promise<EntryPage> {
 
 /** Les mots-clés du journal, du plus au moins utilisé. */
 export async function getKeywords(limit = 100): Promise<string[]> {
-  const { supabase } = await requireUser();
+  const { supabase } = await requireOpenJournal();
   const { data, error } = await supabase.rpc("journal_keywords", { p_limit: limit });
   if (error) throw error;
   return data.map(({ keyword }) => keyword);
@@ -168,7 +168,7 @@ export type MonthDay = { date: LocalDate; mood: MoodId | null; written: boolean 
 
 /** La météo intérieure de chaque jour, et les jours où une page a été écrite. */
 export async function getMonth(days: LocalDate[]): Promise<MonthDay[]> {
-  const { supabase, userId } = await requireUser();
+  const { supabase, userId } = await requireOpenJournal();
   const [moods, pages] = await Promise.all([
     getMoods(days),
     supabase
@@ -190,7 +190,7 @@ export async function getMonth(days: LocalDate[]): Promise<MonthDay[]> {
 /** L'humeur vit dans le suivi du jour, jamais en double dans le journal (D39). */
 async function getMoods(dates: LocalDate[]): Promise<Map<LocalDate, MoodId | null>> {
   if (dates.length === 0) return new Map();
-  const { supabase, userId } = await requireUser();
+  const { supabase, userId } = await requireOpenJournal();
   const { data, error } = await supabase
     .from("daily_checkins")
     .select("checkin_date, mood")

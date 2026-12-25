@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   claims: null as { sub: string } | null,
   allowed: true,
+  readable: true,
   /** Ligne trouvée par une lecture (page ou photo). */
   found: null as object | null,
   insertError: null as object | null,
@@ -15,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   downloaded: [] as string[],
   filters: [] as [string, unknown][],
 }));
+vi.mock("@/features/journal/lock", () => ({ isJournalReadable: async () => mocks.readable }));
 vi.mock("@/lib/rate-limit", () => ({ allowAttempt: async () => mocks.allowed }));
 vi.mock("@/lib/supabase/server", () => {
   const query = {
@@ -182,6 +184,16 @@ describe("GET /api/journal/photos/[id]", () => {
       "cache-control": "private, no-cache",
       "x-content-type-options": "nosniff",
     });
+  });
+
+  it("journal fermé, ne rend rien, même une photo déjà connue de l'appareil", async () => {
+    const headers = { "if-none-match": (await read()).headers.get("etag")! };
+    mocks.downloaded = [];
+    mocks.readable = false;
+    expect((await read(ID, "", headers)).status).toBe(423);
+    expect((await read()).status).toBe(423);
+    expect(mocks.downloaded).toEqual([]);
+    mocks.readable = true;
   });
 
   it("rend la vignette", async () => {

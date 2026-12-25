@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   createTestAccount,
   expectAccessible,
+  form,
   pickPhotos,
   screenshot,
   signInAs,
@@ -44,9 +45,26 @@ function rowsLeft(id: string): number {
   );
 }
 
+/** L'app passe `minutes` en arrière-plan, puis revient. */
+async function leaveFor(page: Page, minutes: number) {
+  await page.evaluate((ms) => {
+    const now = Date.now;
+    const turn = (state: string) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+    turn("hidden");
+    Date.now = () => now() + ms;
+    turn("visible");
+  }, minutes * 60_000);
+}
+
 const dialog = (page: Page) => page.getByRole("dialog");
 
-test("exporter ses données puis supprimer son compte", async ({ page }, testInfo) => {
+test("exporter ses données, verrouiller son journal puis supprimer son compte", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
   const email = `adieu-${testInfo.project.name}@bloom.local`;
   const id = createTestAccount(email, PASSWORD);
   addContent(id);
@@ -90,6 +108,58 @@ test("exporter ses données puis supprimer son compte", async ({ page }, testInf
     expect(data.notificationDevices).toHaveLength(1);
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toBeHidden();
+
+    // Verrou du journal (D44). Peu de mots de passe : Supabase limite les connexions par adresse.
+    const secret = page.getByText("Une page rien que pour moi");
+    const closed = page.getByRole("heading", { name: "Ton journal est fermé" });
+    await page.getByRole("button", { name: /Verrou du journal/ }).click();
+    await expectAccessible(page);
+    await screenshot(page, "verrou-reglage");
+    await dialog(page).getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+    await dialog(page).getByRole("button", { name: "Mettre le verrou" }).click();
+    await expect(dialog(page).getByText(/^Ton journal est fermé/)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: /Verrou du journal\s*Activé/ })).toBeVisible();
+
+    // Fermé, le serveur n'envoie rien : ni texte, ni photo, ni export.
+    const photoUrl = `/api/journal/photos/${data.journalPhotos[0].id}`;
+    const pageUrl = `/journal/${data.journalEntries.find((e: { content: string }) => e.content).id}`;
+    expect(await (await page.request.get("/journal")).text()).not.toContain("rien que pour moi");
+    expect(await (await page.request.get(pageUrl)).text()).not.toContain("rien que pour moi");
+    expect((await page.request.get(photoUrl)).status()).toBe(423);
+    expect((await page.request.get("/api/export")).status()).toBe(423);
+    for (const theme of THEMES) {
+      await setDeviceTheme(page, id, theme);
+      for (const [path, name] of [
+        ["/journal", "liste"],
+        [pageUrl, "page"],
+      ] as const) {
+        await page.goto(path);
+        await expect(closed).toBeVisible();
+        await expectAccessible(page);
+        await screenshot(page, `verrou-${name}-${theme}`);
+      }
+    }
+
+    await page.goto("/journal");
+    await form(page).getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
+    await form(page).getByRole("button", { name: "Ouvrir mon journal" }).click();
+    await expect(secret).toBeVisible();
+    expect((await page.request.get(photoUrl)).status()).toBe(200);
+    // La page est prête quand elle prolonge d'elle-même l'ouverture.
+    const kept = page.waitForResponse((response) => response.url().endsWith("/journal/verrou"));
+    await page.reload();
+    expect((await kept).status()).toBe(204);
+    await expect(secret).toBeVisible();
+    await leaveFor(page, 4);
+    await expect(secret).toBeVisible();
+    await leaveFor(page, 5);
+    await expect(closed).toBeVisible();
+    await expect(secret).toHaveCount(0);
+    sql(`update public.profiles set journal_lock = false where id = '${id}';`);
+    await page.goto("/journal");
+    await expect(secret).toBeVisible();
+    await page.goto("/profil");
 
     // La feuille de suppression, dans les trois thèmes.
     for (const theme of THEMES) {

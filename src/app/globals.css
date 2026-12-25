@@ -292,6 +292,12 @@
   animation-duration: 300ms;
 }
 
+/* App en arrière-plan : le journal verrouillé est voilé (lock-keeper.tsx). L'opacité, et non la
+   visibilité, pour que le champ en cours garde le focus. */
+[data-away] [data-journal] {
+  opacity: 0;
+}
+
 /* En-tête d'Aujourd'hui selon le moment. Nuit étoilée garde son ciel : son texte clair
    demande une image sombre. */
 [data-theme="clair-de-lune"] [data-moment="afternoon"] {

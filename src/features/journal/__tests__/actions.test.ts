@@ -15,6 +15,7 @@ type Answer = { data?: unknown; error: object | null };
 
 const mocks = vi.hoisted(() => ({
   claims: vi.fn(),
+  requireOpenJournal: vi.fn(),
   findEntries: vi.fn(),
   findByKeyword: vi.fn(),
   queries: [] as Call[][],
@@ -24,6 +25,7 @@ vi.mock("../queries", () => ({
   findEntries: mocks.findEntries,
   findByKeyword: mocks.findByKeyword,
 }));
+vi.mock("../lock", () => ({ requireOpenJournal: mocks.requireOpenJournal }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => {
   /** Note chaque appel, et répond à chaque requête avec la réponse suivante. */
@@ -268,5 +270,27 @@ describe("keywordEntries", () => {
     mocks.claims.mockResolvedValue({ data: null });
     expect((await keywordEntries({ keyword: "forêt" })).ok).toBe(false);
     expect(mocks.findByKeyword).not.toHaveBeenCalled();
+  });
+});
+
+describe("journal fermé", () => {
+  const CLOSED = "Ton journal est fermé. Ouvre-le pour continuer.";
+
+  it("ne laisse rien sortir ni disparaître", async () => {
+    const { ActionError } = await import("@/lib/actions");
+    mocks.queries.length = 0;
+    mocks.claims.mockResolvedValue({ data: { claims: { sub: USER } } });
+    mocks.requireOpenJournal.mockRejectedValue(new ActionError(CLOSED));
+    const refused = { ok: false, error: CLOSED };
+    expect(await deleteEntry({ id: ID })).toEqual(refused);
+    expect(await deletePhoto({ id: PHOTO })).toEqual(refused);
+    expect(await setFavorite({ id: ID, favorite: true })).toEqual(refused);
+    expect(mocks.queries).toEqual([]);
+  });
+
+  it("enregistre quand même une phrase en cours", async () => {
+    mocks.answers = [FOUND];
+    expect((await saveEntry(ENTRY)).ok).toBe(true);
+    mocks.requireOpenJournal.mockReset();
   });
 });

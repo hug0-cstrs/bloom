@@ -241,3 +241,12 @@
 - **« Été » et « ete » sont le même mot-clé** : l'écran reprend l'écriture déjà utilisée. Un mot-clé disparaît des suggestions quand plus aucune page ne le porte ; il n'y a rien à gérer.
 - **Jamais dans une adresse**, comme la recherche (D40) : toucher un mot-clé passe par une Server Action. Quitter le journal ramène donc à la liste entière.
 - **Dans la liste** : les 12 plus utilisés, avec « Tout » seulement. Les autres se trouvent par la recherche, qui lit aussi les mots-clés.
+
+### D44 — Journal : verrou · 2026-12
+- **Facultatif**, réglé dans le profil et valable sur tous les appareils du compte. Mettre ou retirer le verrou demande le mot de passe.
+- **Secours : le mot de passe du compte.** Rien de nouveau à retenir, et il marche partout. Face ID s'y ajoutera (seconde PR de M8.5).
+- **Refermé après 5 minutes hors de l'app** (choix du 2026-12-25). Tant que Bloom est affichée, le journal reste ouvert ; se refermer tout de suite couperait le choix d'une photo.
+- **Le journal seul** : cocher un verre d'eau reste instantané. L'humeur et le suivi restent visibles.
+- **Le serveur décide** : fermé, aucune page ne part vers l'appareil. L'écran referme aussi de lui-même au retour, et voile les pages en arrière-plan.
+- **L'export est fermé avec le journal** : le fichier le contient.
+- **On ne dit pas « privé »** : la personne qui administre Bloom garde un accès technique à la base.

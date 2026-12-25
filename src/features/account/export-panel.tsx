@@ -2,6 +2,7 @@
 
 import { cn } from "cn";
 import { DownloadIcon, ShareIcon } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { photoUrl } from "@/features/journal/photos";
@@ -9,7 +10,7 @@ import { OFFLINE } from "@/lib/notify";
 import { zip } from "@/lib/zip";
 
 type Prepared = { file: File; url: string };
-type Status = "idle" | "preparing" | "failed" | "tooMany";
+type Status = "idle" | "preparing" | "locked" | "failed" | "tooMany";
 
 const FAILURE: Record<"failed" | "tooMany", string> = {
   failed: "Le fichier n'a pas pu être préparé. Réessaie dans un instant.",
@@ -71,6 +72,7 @@ export function ExportPanel({ className }: { className?: string }) {
     setStatus("preparing");
     try {
       const response = await fetch("/api/export", { cache: "no-store" });
+      if (response.status === 423) return setStatus("locked");
       if (response.status === 429) return setStatus("tooMany");
       if (!response.ok) throw new Error(`Export refused: ${response.status}`);
       const disposition = response.headers.get("content-disposition") ?? "";
@@ -130,6 +132,17 @@ export function ExportPanel({ className }: { className?: string }) {
       )}
       <p role="alert" className="text-center text-sm text-destructive empty:hidden">
         {failure && (offline ? OFFLINE : FAILURE[failure])}
+        {status === "locked" && (
+          <>
+            Ton journal est fermé, et ce fichier le contient.{" "}
+            <Link
+              href="/journal"
+              className="inline-block py-3 font-semibold underline underline-offset-4"
+            >
+              Ouvrir mon journal
+            </Link>
+          </>
+        )}
       </p>
     </div>
   );

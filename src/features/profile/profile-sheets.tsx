@@ -2,6 +2,7 @@
 
 import { cn } from "cn";
 import {
+  BookLockIcon,
   ClockIcon,
   DownloadIcon,
   LockIcon,
@@ -33,6 +34,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ExportPanel } from "@/features/account/export-panel";
 import { ChangeEmailForm, ChangePasswordForm, DeleteAccountForm } from "@/features/auth/forms";
+import { JournalLockForm } from "@/features/journal/lock-forms";
 import { reopenInstallGuide, subscribe } from "@/features/onboarding/store";
 import { CitySheet } from "@/features/weather/city-sheet";
 import { isTimeZone, timeZoneNames } from "@/lib/dates";
@@ -342,6 +344,21 @@ export function InstallRow() {
 }
 
 /* ------------------------------------------------------------------ Mes données */
+
+export function JournalLockSheet({ enabled, email }: { enabled: boolean; email: string }) {
+  return (
+    <SettingsSheet
+      row={{
+        icon: BookLockIcon,
+        label: "Verrou du journal",
+        value: enabled ? "Activé" : "Désactivé",
+      }}
+      title="Verrou du journal"
+    >
+      {() => <JournalLockForm enabled={enabled} email={email} />}
+    </SettingsSheet>
+  );
+}
 
 export function ExportSheet() {
   return (

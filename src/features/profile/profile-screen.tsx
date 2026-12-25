@@ -17,6 +17,7 @@ import {
   EmailSheet,
   ExportSheet,
   InstallRow,
+  JournalLockSheet,
   NameSheet,
   PasswordSheet,
   ThemeSheet,
@@ -103,6 +104,7 @@ export async function ProfileScreen() {
         )}
 
         <SettingsSection id="mes-donnees" title="Mes données">
+          <JournalLockSheet enabled={profile.journalLock} email={account.email} />
           <ExportSheet />
           <LinkRow
             href="/confidentialite?depuis=profil"

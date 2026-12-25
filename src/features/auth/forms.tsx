@@ -1,37 +1,13 @@
 "use client";
 
 import { cn } from "cn";
-import {
-  EyeIcon,
-  EyeOffIcon,
-  InfoIcon,
-  KeyRoundIcon,
-  LockIcon,
-  MailCheckIcon,
-  MailIcon,
-  PenLineIcon,
-} from "lucide-react";
+import { KeyRoundIcon, MailCheckIcon, MailIcon, PenLineIcon } from "lucide-react";
 import Link from "next/link";
-import { unstable_rethrow } from "next/navigation";
-import {
-  startTransition,
-  useActionState,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ComponentProps,
-  type ComponentType,
-  type ReactNode,
-  type SubmitEvent,
-} from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { BloomCard } from "@/components/bloom/card";
 import { SparkleIcon } from "@/components/bloom/icons";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   confirmEmail,
   confirmEmailChange,
@@ -44,6 +20,15 @@ import {
 import { deleteAccount } from "@/features/account/actions";
 import { changeEmail, changePassword } from "./account-actions";
 import {
+  AuthForm,
+  Field,
+  FormError,
+  PasswordField,
+  SheetSuccess,
+  SubmitButton,
+  useAuthForm,
+} from "./form-kit";
+import {
   MESSAGES,
   PASSWORD_HINT,
   passwordStrength,
@@ -52,155 +37,6 @@ import {
 } from "./logic";
 import { DELETE_WORD } from "./schemas";
 import { Medallion } from "./screen";
-
-/* ------------------------------------------------------------------ Socle */
-
-type AuthAction = (previous: FormState, formData: FormData) => Promise<FormState>;
-
-function useAuthForm(action: AuthAction) {
-  const [state, dispatch, pending] = useActionState<FormState, FormData>(
-    async (previous, formData) => {
-      try {
-        return await action(previous, formData);
-      } catch (error) {
-        // redirect() passe par une exception, à laisser à Next.js.
-        unstable_rethrow(error);
-        return { error: navigator.onLine ? MESSAGES.unexpected : MESSAGES.network };
-      }
-    },
-    {},
-  );
-
-  // Pas de prop `action` : React viderait tous les champs après une erreur.
-  function onSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending) return;
-    const formData = new FormData(event.currentTarget);
-    startTransition(() => dispatch(formData));
-  }
-
-  return { state, pending, onSubmit };
-}
-
-function AuthForm({
-  state,
-  onSubmit,
-  children,
-}: {
-  state: FormState;
-  onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    if (state.fieldErrors) {
-      ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-    }
-  }, [state]);
-
-  // `post` : si le JavaScript n'a pas chargé, un mot de passe ne finit jamais dans l'URL.
-  return (
-    <form ref={ref} method="post" onSubmit={onSubmit} noValidate className="space-y-5">
-      {children}
-    </form>
-  );
-}
-
-function FormError({ children }: { children?: string }) {
-  return (
-    <div role="alert" className="empty:hidden">
-      {children && (
-        <p className="flex items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/8 px-4 py-3 text-sm text-destructive">
-          <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          {children}
-        </p>
-      )}
-    </div>
-  );
-}
-
-const noSubscription = () => () => {};
-
-/**
- * Inactif tant que la page n'est pas prête : envoyé trop tôt, le formulaire rechargerait
- * la page et viderait les champs, sans explication.
- */
-function SubmitButton({
-  pending,
-  variant,
-  children,
-}: {
-  pending: boolean;
-  variant?: "destructive";
-  children: ReactNode;
-}) {
-  const ready = useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  );
-  return (
-    <Button
-      type="submit"
-      size="lg"
-      variant={variant}
-      disabled={!ready}
-      aria-disabled={pending}
-      className="w-full disabled:opacity-70 aria-disabled:opacity-70"
-    >
-      {pending ? "Un instant…" : children}
-    </Button>
-  );
-}
-
-function Field({
-  label,
-  icon: Icon,
-  error,
-  hint,
-  trailing,
-  children,
-  className,
-  ...props
-}: Omit<ComponentProps<"input">, "id"> & {
-  label: string;
-  icon: ComponentType<{ className?: string }>;
-  error?: string;
-  hint?: string;
-  trailing?: ReactNode;
-}) {
-  const id = useId();
-  const describedBy = cn(hint && `${id}-hint`, error && `${id}-error`) || undefined;
-
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <div className="relative">
-        <Icon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          id={id}
-          aria-invalid={Boolean(error)}
-          aria-describedby={describedBy}
-          className={cn("pl-12", trailing && "pr-13", className)}
-          {...props}
-        />
-        {trailing}
-      </div>
-      {children}
-      {hint && (
-        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 function EmailField({ error }: { error?: string }) {
   return (
@@ -216,35 +52,6 @@ function EmailField({ error }: { error?: string }) {
       autoCorrect="off"
       spellCheck={false}
       placeholder="toi@exemple.fr"
-    />
-  );
-}
-
-function PasswordField(props: Omit<ComponentProps<typeof Field>, "icon" | "type" | "trailing">) {
-  const [visible, setVisible] = useState(false);
-  const Eye = visible ? EyeOffIcon : EyeIcon;
-
-  return (
-    <Field
-      {...props}
-      icon={LockIcon}
-      type={visible ? "text" : "password"}
-      autoCapitalize="none"
-      autoCorrect="off"
-      spellCheck={false}
-      trailing={
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Afficher le mot de passe"
-          aria-pressed={visible}
-          onClick={() => setVisible(!visible)}
-          className="absolute top-0.5 right-1 text-muted-foreground"
-        >
-          <Eye />
-        </Button>
-      }
     />
   );
 }
@@ -599,20 +406,6 @@ export function NewPasswordCard({ token }: { token: string }) {
 }
 
 /* ------------------------------------------------- Compte, depuis le profil */
-
-/** Affiché dans une feuille : son titre est celui de la feuille, la réussite est annoncée. */
-function SheetSuccess({ children }: { children: ReactNode }) {
-  return (
-    <div className="space-y-4 text-center">
-      <Medallion>
-        <SparkleIcon />
-      </Medallion>
-      <p role="status" className="text-muted-foreground">
-        {children}
-      </p>
-    </div>
-  );
-}
 
 /** `email` : lu par les gestionnaires de mots de passe, pour mettre à jour la bonne entrée. */
 export function ChangePasswordForm({ email }: { email: string }) {

@@ -43,6 +43,7 @@ Il n'y a aucune policy ni aucun droit pour `anon`. Une nouvelle fonction n'est e
 | birth_date | date | facultatif (astrologie) |
 | city | text (1–80) | facultatif, choisi à la main (météo du ciel, D25) |
 | city_lat, city_lon | numeric(3,1), numeric(4,1) | position arrondie à 0,1° (≈ 11 km) ; remplies avec `city` ou vides toutes les trois |
+| journal_lock | boolean | verrou du journal, `false` par défaut (D44) ; l'ouverture n'est pas en base |
 | defaults_seeded_at | timestamptz | modèles de départ déjà proposés par `seed_defaults()` (D26) : ils ne reviennent jamais |
 | created_at, updated_at | timestamptz | |
 
