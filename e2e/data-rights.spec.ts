@@ -156,6 +156,13 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
     const pageUrl = `/journal/${data.journalEntries.find((e: { content: string }) => e.content).id}`;
     expect(await (await page.request.get("/journal")).text()).not.toContain("rien que pour moi");
     expect(await (await page.request.get(pageUrl)).text()).not.toContain("rien que pour moi");
+    const review = "/bilan?semaine=2026-12-20";
+    expect(await (await page.request.get(review)).text()).not.toContain("rien que pour moi");
+    await page.goto(review);
+    await expect(page.getByText("Ton journal est fermé. Ouvre-le")).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole("heading", { name: "Mes moments de la semaine" }).scrollIntoViewIfNeeded();
+    await screenshot(page, "verrou-bilan");
     expect((await page.request.get(photoUrl)).status()).toBe(423);
     expect((await page.request.get("/api/export")).status()).toBe(423);
     for (const theme of THEMES) {
@@ -184,6 +191,7 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
     await form(page).getByRole("button", { name: "Ouvrir mon journal" }).click();
     await expect(secret).toBeVisible();
     expect((await page.request.get(photoUrl)).status()).toBe(200);
+    expect(await (await page.request.get(review)).text()).toContain("rien que pour moi");
     // La page est prête quand elle prolonge d'elle-même l'ouverture.
     const kept = page.waitForResponse((response) => response.url().endsWith("/journal/verrou"));
     await page.reload();

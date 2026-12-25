@@ -78,6 +78,56 @@ async function growGarden(page: Page, id: string) {
   }
 }
 
+/**
+ * Le bilan de la semaine, avec une météo par jour. L'image est dessinée par l'app dans chaque
+ * thème, puis gardée avec les captures.
+ */
+async function readReview(page: Page, id: string) {
+  sql(`
+    insert into public.daily_checkins (user_id, checkin_date, mood, energy, sleep_minutes)
+      select '${id}', t.today - i, (array['eclaircie', 'pluie', 'eclaircie', 'orage', 'arc_en_ciel', 'nuageux'])[i], 3, 420 + i * 10
+      from (select (now() at time zone 'Europe/Paris')::date as today) t,
+        lateral generate_series(1, extract(isodow from t.today)::int - 1) i
+      on conflict do nothing;
+  `);
+  await page.goto("/jardin");
+  await page.getByRole("link", { name: "Voir mon bilan de la semaine" }).click();
+  await expect(page).toHaveURL("/bilan");
+  await expect(page.getByRole("link", { name: /Un matin tranquille/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Semaine suivante" })).toHaveCount(0);
+  for (const theme of THEMES) {
+    await setDeviceTheme(page, id, theme);
+    await settle(page, "/bilan");
+    await expectAccessible(page);
+    await page.screenshot({ path: test.info().outputPath(`bilan-${theme}.png`), fullPage: true });
+
+    const image = page.getByRole("dialog").getByRole("img", { name: /^Semaine du / });
+    await expect(async () => {
+      if (!(await image.isVisible())) {
+        await page.getByRole("button", { name: "Garder en image" }).click({ timeout: 1000 });
+      }
+      await expect(image).toBeVisible({ timeout: 5000 });
+    }).toPass();
+    const size = () =>
+      image.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]);
+    await expect.poll(size).toEqual([1080, 1350]);
+    await expectAccessible(page);
+    await screenshot(page, `bilan-apercu-${theme}`);
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("link", { name: "Enregistrer l'image" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^bloom-semaine-\d{4}-\d{2}-\d{2}\.jpg$/);
+    await download.saveAs(test.info().outputPath(`bilan-image-${theme}.jpg`));
+  }
+  // Une semaine d'avant le compte : rien n'est reproché.
+  await page.goto("/bilan?semaine=2026-01-05");
+  await expect(page.getByText("Une page encore blanche")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Garder en image" })).toHaveCount(0);
+  await expectAccessible(page);
+  await screenshot(page, "bilan-vide");
+}
+
 /** Illustrations de Bloom posées comme photos sur la page de gratitude. */
 async function addPhotos(page: Page, id: string) {
   const entry = sql(
@@ -144,6 +194,7 @@ function appPages(id: string): string[] {
     "/",
     "/planning",
     "/jardin",
+    "/bilan",
     "/routines",
     "/routines/nouvelle",
     `/routines/${routine}`,
@@ -225,7 +276,7 @@ async function audit(page: Page, id: string, pairs: [ThemeId, string][], prefix 
 }
 
 test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
-  test.setTimeout((FULL ? 15 : 6) * 60_000);
+  test.setTimeout((FULL ? 16 : 7) * 60_000);
   const offset = testInfo.project.name === "mobile" ? 0 : 1;
   const email = `audit-${testInfo.project.name}@bloom.local`;
   const id = createTestAccount(email, PASSWORD);
@@ -234,6 +285,7 @@ test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
     await signInAs(page, "/profil", email, PASSWORD);
     addToday(id);
     await growGarden(page, id);
+    await readReview(page, id);
     await setDeviceTheme(page, id, offset === 0 ? "clair-de-lune" : "nuit-etoilee");
     await addPhotos(page, id);
     const pages = appPages(id);

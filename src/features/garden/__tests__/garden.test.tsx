@@ -5,6 +5,7 @@ import { BloomGarden } from "../bloom-garden";
 import { GardenCard } from "../garden-card";
 import {
   bloomsThisWeek,
+  flowerWeek,
   gardenWeek,
   todayLine,
   weekLabel,
@@ -52,6 +53,18 @@ describe("gardenWeek", () => {
     );
     expect(flowers.slice(0, 2).map((flower) => flower.state)).toEqual(["bloom", "bloom"]);
     expect(blooms).toBe(2);
+  });
+
+  it("relit une semaine passée : tout y compte, rien n'est en cours", () => {
+    const days = weekDays("2026-12-15").map((date) => ({
+      date,
+      planned: 4,
+      met: 2,
+      bloomed: false,
+    }));
+    const { flowers, met, planned } = flowerWeek(days, TODAY);
+    expect(flowers.every((flower) => flower.state === "bud" && !flower.isToday)).toBe(true);
+    expect([met, planned]).toEqual([14, 28]);
   });
 
   it("refuse une semaine sans aujourd'hui", () => {

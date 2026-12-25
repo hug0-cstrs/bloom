@@ -1,15 +1,15 @@
 "use client";
 
 import { cn } from "cn";
-import { DownloadIcon, ShareIcon } from "lucide-react";
+import { DownloadIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, type MouseEvent } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import { prepareFile, SaveFileLink, type PreparedFile } from "@/components/bloom/save-file";
+import { Button } from "@/components/ui/button";
 import { photoUrl } from "@/features/journal/photos";
 import { OFFLINE } from "@/lib/notify";
 import { zip } from "@/lib/zip";
 
-type Prepared = { file: File; url: string };
 type Status = "idle" | "preparing" | "locked" | "failed" | "tooMany";
 
 const FAILURE: Record<"failed" | "tooMany", string> = {
@@ -45,23 +45,10 @@ async function withPhotos(data: Blob, name: string): Promise<File> {
   return new File([await zip(files)], name.replace(/\.json$/, ".zip"), { type: "application/zip" });
 }
 
-/** Sur iPhone, la feuille de partage mène à « Enregistrer dans Fichiers ». */
-function canShareFile(file: File): boolean {
-  return (
-    typeof navigator.canShare === "function" &&
-    navigator.canShare({ files: [file] }) &&
-    window.matchMedia("(pointer: coarse)").matches
-  );
-}
-
-/**
- * Deux gestes : préparer, puis enregistrer. Le partage doit partir d'un clic,
- * et iOS l'interdit s'il arrive après un téléchargement de plusieurs secondes.
- */
+/** Deux gestes : préparer, puis enregistrer (voir `SaveFileLink`). */
 export function ExportPanel({ className }: { className?: string }) {
-  const [prepared, setPrepared] = useState<Prepared | null>(null);
+  const [prepared, setPrepared] = useState<PreparedFile | null>(null);
   const [status, setStatus] = useState<Status>("idle");
-  const [share, setShare] = useState(false);
 
   useEffect(() => {
     if (!prepared) return;
@@ -78,23 +65,10 @@ export function ExportPanel({ className }: { className?: string }) {
       const disposition = response.headers.get("content-disposition") ?? "";
       const name = /filename="([\w.-]+)"/.exec(disposition)?.[1] ?? FALLBACK_NAME;
       const file = await withPhotos(await response.blob(), name);
-      setShare(canShareFile(file));
-      setPrepared({ file, url: URL.createObjectURL(file) });
+      setPrepared(prepareFile(file));
       setStatus("idle");
     } catch {
       setStatus("failed");
-    }
-  }
-
-  async function save(event: MouseEvent<HTMLAnchorElement>) {
-    if (!prepared || !share) return; // Le lien télécharge le fichier lui-même.
-    event.preventDefault();
-    try {
-      await navigator.share({ files: [prepared.file], title: "Mes données Bloom" });
-    } catch (error) {
-      // Feuille refermée sans choix : rien à signaler.
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      window.location.assign(prepared.url);
     }
   }
 
@@ -105,15 +79,9 @@ export function ExportPanel({ className }: { className?: string }) {
     <div className={cn("space-y-3", className)}>
       {prepared ? (
         <>
-          <a
-            href={prepared.url}
-            download={prepared.file.name}
-            onClick={save}
-            className={cn(buttonVariants({ size: "lg" }), "w-full")}
-          >
-            {share ? <ShareIcon aria-hidden="true" /> : <DownloadIcon aria-hidden="true" />}
+          <SaveFileLink prepared={prepared} title="Mes données Bloom">
             Enregistrer le fichier
-          </a>
+          </SaveFileLink>
           <p role="status" className="text-center text-sm text-muted-foreground">
             {prepared.file.name} · {sizeLabel(prepared.file.size)}
           </p>

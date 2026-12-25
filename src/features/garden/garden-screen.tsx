@@ -62,9 +62,17 @@ export async function GardenScreen() {
                 )}
               </p>
             </div>
-            <Link href="/suivi" className={cn(buttonVariants({ size: "lg" }), "w-full")}>
-              Voir mon suivi
-            </Link>
+            <div className="space-y-2">
+              <Link href="/bilan" className={cn(buttonVariants({ size: "lg" }), "w-full")}>
+                Voir mon bilan de la semaine
+              </Link>
+              <Link
+                href="/suivi"
+                className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "w-full")}
+              >
+                Voir mon suivi
+              </Link>
+            </div>
           </BloomCard>
         </div>
       )}
@@ -78,7 +86,7 @@ export function GardenSkeleton() {
       <Header />
       <SkeletonGroup className={LAYOUT}>
         <Skeleton className="aspect-[7/8] rounded-3xl" />
-        <Skeleton className="h-56 rounded-3xl" />
+        <Skeleton className="h-72 rounded-3xl" />
       </SkeletonGroup>
     </div>
   );
