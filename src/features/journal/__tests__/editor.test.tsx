@@ -45,6 +45,8 @@ const write = (value: string) => fireEvent.change(page(), { target: { value } })
 const online = () => act(async () => void window.dispatchEvent(new Event("online")));
 
 beforeEach(() => {
+  // Absent de jsdom.
+  Element.prototype.scrollIntoView = vi.fn();
   localStorage.clear();
   setLastDeleted(null);
   vi.clearAllMocks();
@@ -153,6 +155,7 @@ describe("mots-clés", () => {
     render(<EntryEditor {...props()} />);
     expect(screen.queryByRole("list", { name: "Mots-clés déjà utilisés" })).toBeNull();
     fireEvent.focus(input());
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
     typeKeyword("for");
     expect(screen.queryByRole("button", { name: "matin" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Forêt" }));

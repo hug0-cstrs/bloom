@@ -1,7 +1,7 @@
 "use client";
 
 import { TagIcon, XIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { addKeywords, MAX_KEYWORD, MAX_KEYWORDS, suggestKeywords } from "./keywords";
@@ -24,6 +24,11 @@ export function PageKeywords({
   const [typed, setTyped] = useState("");
   const [open, setOpen] = useState(false);
   const suggestions = open ? suggestKeywords(keywords, typed, known) : [];
+
+  // Les suggestions poussent le champ vers le bas : il reste à l'écran.
+  useEffect(() => {
+    if (open) field.current?.scrollIntoView({ block: "nearest" });
+  }, [open]);
 
   function add(words: string) {
     setTyped("");
@@ -127,7 +132,7 @@ export function PageKeywords({
               event.preventDefault();
               add(typed);
             }}
-            className="h-11 rounded-full pl-11"
+            className="h-11 scroll-mb-6 rounded-full pl-11"
           />
         </div>
       )}

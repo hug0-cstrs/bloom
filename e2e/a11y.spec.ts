@@ -53,6 +53,7 @@ async function addPhotos(page: Page, id: string) {
     await expect(known).toBeVisible({ timeout: 1000 });
   }).toPass();
   await expectAccessible(page);
+  await expect(keyword).toBeInViewport({ ratio: 1 });
   await screenshot(page, "journal-mots-cles");
   await pickPhotos(
     page,
