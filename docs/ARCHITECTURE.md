@@ -73,7 +73,7 @@ src/
 │   ├── actions.ts                   # type ActionResult + helper authedAction
 │   ├── navigation.ts                # entrées de la TabBar, de la Sidebar et de « Mon espace »
 │   ├── launch-screens.json          # tailles d'iPhone des écrans de lancement
-│   └── themes.ts  theme-cookie.ts   # thèmes, copie du choix sur l'appareil
+│   └── themes.ts  theme-choice.ts  theme-cookie.ts   # thèmes, nuit automatique, copie sur l'appareil
 ├── proxy.ts
 content/grimoire/<rubrique>/<slug>.mdx   # V3
 public/illustrations/                   # aquarelles, `-nuit` en Nuit étoilée (WebP/AVIF)
@@ -225,6 +225,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 ## 11. Thèmes
 
 - Thèmes `clair-de-lune`, `jardin-enchante` et `nuit-etoilee`, portés par `data-theme` sur `<html>`. L'attribut fonctionne aussi sur un élément, pour les miniatures.
+- **Nuit automatique** (D49) : toute la logique est dans `src/lib/theme-choice.ts`. Le serveur choisit le thème à chaque page (`getDeviceTheme`) ; `NightKeeper`, dans le layout racine, change celui d'un écran resté ouvert à 21 h et à 6 h, et relit l'heure au retour dans l'app.
 - Les tokens sont dans `globals.css` (variables shadcn surchargées par thème + `--sky`, `--lavender`, `--mist`, `--gold`, `--orchid`).
 - **Synchronisation** (D23) : `profiles.theme` fait foi ; le cookie `bloom-theme` en garde une copie que le serveur lit pour envoyer la page déjà au bon thème, `theme-color` compris. Au changement, `showTheme()` applique tout de suite et `updateTheme` enregistre. Si le thème a changé sur un autre appareil, celui du profil l'emporte au chargement.
 
