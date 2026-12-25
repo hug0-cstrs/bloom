@@ -45,6 +45,18 @@ select is((select name || ' ' || scheduled_time || ' ' || days_of_week::text fro
 select is((select steps_done from public.routine_completions where routine_id = (select id from r)), 2::smallint,
   'progression du jour conservée');
 
+-- Une étape garde ce qu'elle ouvre, même renommée et déplacée ; sans rien, elle est ordinaire
+create function pg_temp.opens(p_id uuid) returns text language sql as $$
+  select string_agg(title || ':' || coalesce(opens, '-'), ' ' order by position)
+  from public.routine_steps where routine_id = p_id;
+$$;
+create temp table reset_day on commit drop as
+  select pg_temp.save(null, '[{"title": "Ma semaine", "opens": "review"}, {"title": "Ménage"}]', 'Dimanche', 'sunday_reset') as id;
+select is(pg_temp.opens((select id from reset_day)), 'Ma semaine:review Ménage:-', 'une étape dit ce qu''elle ouvre');
+select pg_temp.save((select id from reset_day), '[{"title": "Ménage", "opens": null}, {"title": "Le bilan", "opens": "review"}]', 'Dimanche', 'sunday_reset');
+select is(pg_temp.opens((select id from reset_day)), 'Ménage:- Le bilan:review', 'renommée et déplacée, elle l''ouvre encore');
+delete from public.routines where id = (select id from reset_day);
+
 -- Refus : rien n'est enregistré
 select throws_ok(format('select pg_temp.save(%L, %L, %L, %L)', (select id from r), s, n, m), e, null, 'refusé : ' || why)
 from (values
@@ -55,6 +67,7 @@ from (values
   ('[{"duration_minutes": 3}]', 'Matin', 'matin', '23502', 'titre absent'),
   ('[{"title": "x", "duration_minutes": 0}]', 'Matin', 'matin', '23514', 'durée nulle'),
   ('[{"title": "x", "duration_minutes": 601}]', 'Matin', 'matin', '23514', 'durée démesurée'),
+  ('[{"title": "x", "opens": "profil"}]', 'Matin', 'matin', '23514', 'étape qui ouvre autre chose'),
   ('[{"title": "x"}]', '', 'matin', '23514', 'nom vide'),
   ('[{"title": "x"}]', 'Matin', 'midi', '23514', 'moment inconnu')
 ) as t (s, n, m, e, why);
@@ -90,6 +103,8 @@ select is((select string_agg(name || '/' || moment || '/' || days_of_week::text,
 select is((select count(*) from public.routine_steps), 28::bigint, 'vingt-huit étapes');
 select is(pg_temp.steps((select id from public.routines where name = 'Sport')),
   'Échauffement:10 Séance:- Étirements:10 Protéines / collation:- Note de ressenti:-', 'étapes du sport, avec durées');
+select is((select string_agg(title || ':' || opens, ' ' order by position) from public.routine_steps where opens is not null),
+  'Bilan de la semaine:review Planifier la semaine:planning Intentions:intention', 'trois étapes guidées, dans le Sunday Reset');
 select is((select string_agg(name || '/' || target_per_day || '/' || coalesce(metric, '-') || '/' || days_of_week::text, ' ' order by position) from public.habits),
   'Hydratation/8/water/{} Lecture/10/-/{} Méditation/1/-/{} Sport/1/sport/{1,3,5}', 'quatre habitudes, Sport marquée pour sa carte');
 select is(public.seed_defaults(), false, 'deuxième appel : rien de plus');
