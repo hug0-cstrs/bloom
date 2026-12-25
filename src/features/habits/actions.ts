@@ -7,7 +7,7 @@ import { HabitIdSchema, IncrementHabitSchema, SaveHabitSchema } from "./schemas"
 /** L'addition est faite par la base : deux taps simultanés comptent pour deux. */
 export const incrementHabit = authedAction(
   IncrementHabitSchema,
-  async ({ id, date, delta }, { supabase }) => {
+  async ({ id, date, delta, goal }, { supabase, userId }): Promise<{ bloomed: boolean }> => {
     const { error } = await supabase.rpc("increment_habit", {
       p_habit_id: id,
       p_date: date,
@@ -15,6 +15,15 @@ export const incrementHabit = authedAction(
     });
     if (error) throw error;
     refresh();
+    if (!goal) return { bloomed: false };
+    // Le geste est déjà enregistré : une lecture ratée ne change que la phrase affichée.
+    const bloom = await supabase
+      .from("garden_blooms")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("bloomed_on", date)
+      .maybeSingle();
+    return { bloomed: Boolean(bloom.data) };
   },
 );
 

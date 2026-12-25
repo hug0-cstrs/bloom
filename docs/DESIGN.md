@@ -109,7 +109,7 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.** Catalogue in
 | `EmptyState` | Illustration + phrase douce + action |
 | `Skeleton*` | Un squelette par carte, à la même forme que la carte finale |
 | `CandleTimer` (V3) | Bougie qui se consume pendant une étape |
-| `BloomGarden` (V2) | Jardin de 7 fleurs |
+| `BloomGarden` (`features/garden`) | Aquarelle de la semaine, 7 fleurs de trois espèces, papillons |
 
 **Icônes** : `lucide-react` avec `strokeWidth={1.5}`, en 20–24 px. Les glyphes propres (lune, bougie, cristal, constellation) sont des SVG maison dans `components/bloom/icons/`.
 
@@ -177,7 +177,7 @@ export const pressable = { whileTap: { scale: 0.96 }, transition: spring.tap };
 | **Progression (anneau)** | `pathLength` animé avec `spring.ui` |
 | **Série / constellation** | Les étoiles s'allument une à une (stagger de 60 ms), avec un léger scintillement à l'arrivée |
 | **Lune** | La partie éclairée glisse depuis le bord au chargement (`animate-moonlight`), 800 ms `ease.soft` |
-| **Jardin Bloom** (V2) | Les fleurs éclosent une à une (`spring.gentle`, scale 0.6 → 1 + rotation 6° → 0), les papillons dérivent lentement (CSS) |
+| **Jardin Bloom** | Chaque bouton s'efface et sa fleur s'ouvre, une à une (`animate-bloom`, scale 0.6 → 1 + rotation 6° → 0) ; les papillons dérivent lentement (`animate-flutter`). En CSS : l'éclosion démarre dès l'affichage |
 | **Pages du grimoire** (V3) | Transition « page qui tourne » : `rotateY` avec perspective + ombre de pli, 450 ms |
 | **Carte de tarot** (V3) | Retournement 3D `rotateY 180°` + reflet qui balaie la carte |
 | **Minuteur bougie** (V3) | La cire descend (`scaleY`) pendant la durée de l'étape, flamme vacillante (CSS) |

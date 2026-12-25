@@ -126,7 +126,7 @@ describe("logique du profil", () => {
     expect(statLabel("activeDays", 1)).toBe("jour avec Bloom");
     expect(statLabel("activeDays", 0)).toBe("jour avec Bloom");
     expect(statLabel("streak", 18)).toBe("jours de série");
-    expect(statLabel("flowers", 214)).toBe("fleurs écloses");
+    expect(statLabel("flowers", 214)).toBe("petits gestes");
   });
 
   it("résume les rappels actifs", () => {

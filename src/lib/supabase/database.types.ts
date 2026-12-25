@@ -37,6 +37,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"garden_blooms": {
+                  Row: {
+                    "bloomed_on": string,"created_at": string,"id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bloomed_on": string,"created_at"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "bloomed_on"?: string,"created_at"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"habit_logs": {
                   Row: {
                     "created_at": string,"habit_id": string,"id": string,"log_date": string,"target": number,"user_id": string,"value": number
@@ -268,6 +282,11 @@ isOneToOne: false
       } },
 "claim_orphan_photos":
 { Args: { "p_limit"?: number }; Returns: string[]
+                           },
+"garden_days":
+{ Args: { "p_from": string,"p_to": string,"p_user": string }; Returns: {
+              "bloomed": boolean,"day": string,"met": number,"planned": number
+            }[]
                            },
 "heartbeat_age_seconds":
 { Args: { "p_name": string }; Returns: number

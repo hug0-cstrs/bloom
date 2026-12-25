@@ -43,7 +43,7 @@ export async function pickPhotos(page: Page, files: string | string[]) {
 export const form = (page: Page) => page.locator("form:visible");
 
 /** Le toast couvre le bas de l'écran ; survolé, il resterait affiché. */
-export async function waitForToast(page: Page, text: string) {
+export async function waitForToast(page: Page, text: string | RegExp) {
   await expect(page.getByText(text)).toBeVisible();
   await page.mouse.move(0, 0);
   await expect(page.getByText(text)).toBeHidden({ timeout: 10_000 });
