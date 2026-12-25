@@ -154,7 +154,8 @@ export function HabitForm({ initial }: { initial: HabitFormInitial }) {
                 aria-hidden="true"
                 className={cn("size-7 rounded-full border border-border/60", item.className)}
               />
-              {item.label}
+              <span className={cn(item.garden && "garden:hidden")}>{item.label}</span>
+              {item.garden && <span className="hidden garden:inline">{item.garden}</span>}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>

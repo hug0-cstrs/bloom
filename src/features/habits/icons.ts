@@ -51,11 +51,14 @@ export function HabitIcon({ icon: name, ...props }: { icon: string | null } & Lu
   return createElement(svg, { "aria-hidden": true, strokeWidth: 1.5, ...props });
 }
 
-/** Couleurs d'habitude : des noms de token, jamais de valeur en dur. */
+/**
+ * Couleurs d'habitude : des noms de token, jamais de valeur en dur. `garden` : le nom de la
+ * teinte en Jardin enchanté, quand elle n'est plus la même.
+ */
 export const HABIT_COLORS = [
-  { name: "sky", label: "Ciel", className: "bg-sky" },
-  { name: "lavender", label: "Lavande", className: "bg-lavender" },
-  { name: "orchid", label: "Orchidée", className: "bg-orchid" },
-  { name: "gold", label: "Or", className: "bg-gold" },
+  { name: "sky", label: "Ciel", garden: "Sable", className: "bg-sky" },
+  { name: "lavender", label: "Lavande", garden: null, className: "bg-lavender" },
+  { name: "orchid", label: "Orchidée", garden: "Rose", className: "bg-orchid" },
+  { name: "gold", label: "Or", garden: null, className: "bg-gold" },
 ] as const;
 export type HabitColor = (typeof HABIT_COLORS)[number]["name"];
