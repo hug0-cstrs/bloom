@@ -243,6 +243,52 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"universe_items": {
+                  Row: {
+                    "created_at": string,"habit_id": string | null,"id": string,"routine_id": string | null,"universe_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"habit_id"?: string | null,"id"?: string,"routine_id"?: string | null,"universe_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"habit_id"?: string | null,"id"?: string,"routine_id"?: string | null,"universe_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "universe_items_habit_fkey"
+      columns: ["habit_id","user_id"]
+isOneToOne: false
+      referencedRelation: "habits"
+      referencedColumns: ["id","user_id"]
+    },{
+      foreignKeyName: "universe_items_routine_fkey"
+      columns: ["routine_id","user_id"]
+isOneToOne: false
+      referencedRelation: "routines"
+      referencedColumns: ["id","user_id"]
+    },{
+      foreignKeyName: "universe_items_universe_fkey"
+      columns: ["universe_id","user_id"]
+isOneToOne: false
+      referencedRelation: "universes"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"universes": {
+                  Row: {
+                    "accent": string,"created_at": string,"id": string,"illustration": string,"name": string,"position": number,"tagline": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accent": string,"created_at"?: string,"id"?: string,"illustration": string,"name": string,"position"?: number,"tagline"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "accent"?: string,"created_at"?: string,"id"?: string,"illustration"?: string,"name"?: string,"position"?: number,"tagline"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -380,6 +426,9 @@ isOneToOne: false
       } },
 "seed_defaults":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"set_universe_items":
+{ Args: { "p_habit_ids": (string)[],"p_routine_ids": (string)[],"p_universe_id": string }; Returns: undefined
                            }
           }
           Enums: {

@@ -107,7 +107,22 @@ Au plus **50 habitudes actives** par compte (déclencheur `habits_enforce_limit`
 |---|---|
 | routine_id, completed_on, steps_done | **unique (routine_id, completed_on)** |
 
-`save_routine(name, moment, days, steps, id?, scheduled_time?)` enregistre une routine et toutes ses étapes en une fois, sous RLS : 1 à 50 étapes, 50 routines au plus, étapes remplacées en bloc dans l'ordre reçu (D26). `seed_defaults()` crée les 5 routines et 4 habitudes de `CONTENT.md` § 5, une seule fois et seulement sur un compte vide.
+`save_routine(name, moment, days, steps, id?, scheduled_time?)` enregistre une routine et toutes ses étapes en une fois, sous RLS : 1 à 50 étapes, 50 routines au plus, étapes remplacées en bloc dans l'ordre reçu (D26). `seed_defaults()` crée les 5 routines et 4 habitudes de `CONTENT.md` § 5, une seule fois et seulement sur un compte vide. Elle crée aussi les 5 univers de départ, même sur un compte déjà rempli.
+
+### `universes`, `universe_items` (D50)
+| universes | Notes |
+|---|---|
+| name, tagline | 40 caractères ; phrase d'ambiance facultative, 80 caractères |
+| accent | `sky` · `lavender` · `orchid` · `gold` |
+| illustration | nom d'une aquarelle ; la liste proposée est dans `features/universes/look.ts` |
+| position | ordre d'affichage |
+
+| universe_items | Notes |
+|---|---|
+| universe_id | l'univers, du même compte (clé étrangère composée) |
+| routine_id **ou** habit_id | un seul des deux, du même compte ; unique par univers |
+
+20 univers au plus par compte. Un lien disparaît avec son univers, sa routine ou son habitude ; supprimer un univers ne touche à rien d'autre. `set_universe_items(universe_id, routine_ids, habit_ids)` remplace tout le contenu en une fois, garde le lien d'une habitude archivée et ignore un identifiant inconnu.
 
 ### `daily_checkins`
 Une ligne par jour : **unique (user_id, checkin_date)**.
@@ -200,9 +215,7 @@ Créer un code : `select private.create_invitation('Prénom');` (affiché une se
 
 | Version | Table | Rôle |
 |---|---|---|
-| V2 | `universes` | name, accent (token), icon, position |
-| V2 | `universe_items` | liens univers ↔ routine, habitude ou collection |
-| V2 | `collections` | collections de l'inspiration |
+| V2 | `collections` | collections de l'inspiration, à relier aux univers (`universe_items`) |
 | V2 | `inspiration_items` | kind (`image` · `quote`), storage_path, quote_text, collection_id, position |
 | V2 | `workouts` | date, type, duration, feeling, notes |
 | V2 | `workout_sets` | workout_id, exercise, set_index, reps, weight_kg |

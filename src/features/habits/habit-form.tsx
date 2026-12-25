@@ -2,18 +2,11 @@
 
 import { cn } from "cn";
 import { useRouter } from "next/navigation";
-import { useId, useLayoutEffect, useState, useTransition, type FormEvent } from "react";
+import { useId, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
-import { CHIP, DaysField } from "@/components/bloom/choice";
+import { CHIP, DaysField, pickOne } from "@/components/bloom/choice";
+import { ConfirmDelete } from "@/components/bloom/confirm-delete";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -21,24 +14,11 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { ActionResult } from "@/lib/actions";
 import { OFFLINE } from "@/lib/notify";
 import { archiveHabit, deleteHabit, restoreHabit, saveHabit } from "./actions";
-import {
-  HABIT_COLORS,
-  HABIT_ICONS,
-  ICON_NAMES,
-  type HabitColor,
-  type HabitIconName,
-} from "./icons";
+import { ColorField } from "./color-field";
+import { HABIT_ICONS, ICON_NAMES, type HabitColor, type HabitIconName } from "./icons";
 import type { HabitInput } from "./schemas";
 
 export type HabitFormInitial = HabitInput & { archived?: boolean; isWater?: boolean };
-
-/** Un choix unique parmi des puces : toucher la puce active ne la retire pas. */
-const pick =
-  <T extends string>(current: T, set: (value: T) => void) =>
-  (value: string[]) => {
-    const next = value.find((item) => item !== current) as T | undefined;
-    if (next) set(next);
-  };
 
 export function HabitForm({ initial }: { initial: HabitFormInitial }) {
   const id = initial.id ?? null;
@@ -122,7 +102,7 @@ export function HabitForm({ initial }: { initial: HabitFormInitial }) {
         <legend className="mb-3 text-sm font-semibold">Icône</legend>
         <ToggleGroup
           value={[icon]}
-          onValueChange={pick(icon, setIcon)}
+          onValueChange={pickOne(icon, setIcon)}
           className="grid w-full grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2"
         >
           {ICON_NAMES.map((item) => {
@@ -141,25 +121,7 @@ export function HabitForm({ initial }: { initial: HabitFormInitial }) {
         </ToggleGroup>
       </fieldset>
 
-      <fieldset className="min-w-0">
-        <legend className="mb-3 text-sm font-semibold">Couleur</legend>
-        <ToggleGroup
-          value={[color]}
-          onValueChange={pick(color, setColor)}
-          className="flex w-full flex-wrap gap-2"
-        >
-          {HABIT_COLORS.map((item) => (
-            <ToggleGroupItem key={item.name} value={item.name} className={cn(CHIP, "gap-2 pl-2")}>
-              <span
-                aria-hidden="true"
-                className={cn("size-7 rounded-full border border-border/60", item.className)}
-              />
-              <span className={cn(item.garden && "garden:hidden")}>{item.label}</span>
-              {item.garden && <span className="hidden garden:inline">{item.garden}</span>}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </fieldset>
+      <ColorField value={color} onChange={setColor} />
 
       <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3">
         <div className="space-y-2">
@@ -235,8 +197,10 @@ export function HabitForm({ initial }: { initial: HabitFormInitial }) {
             >
               Réactiver l&apos;habitude
             </Button>
-            <DeleteHabit
+            <ConfirmDelete
               name={initial.name}
+              label="Supprimer définitivement"
+              consequence="Tout son historique disparaîtra avec elle, séries comprises. Ce n'est pas réversible."
               pending={pending}
               onConfirm={() => run(() => deleteHabit({ id }), "Habitude supprimée.")}
             />
@@ -244,55 +208,5 @@ export function HabitForm({ initial }: { initial: HabitFormInitial }) {
         )}
       </div>
     </form>
-  );
-}
-
-function DeleteHabit({
-  name,
-  pending,
-  onConfirm,
-}: {
-  name: string;
-  pending: boolean;
-  onConfirm: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  // Quitter l'écran referme la question : elle ne doit pas attendre au retour.
-  useLayoutEffect(() => () => setOpen(false), []);
-  return (
-    <>
-      <Button
-        type="button"
-        variant="ghost"
-        size="lg"
-        disabled={pending}
-        onClick={() => setOpen(true)}
-        className="w-full text-destructive"
-      >
-        Supprimer définitivement
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent showCloseButton={false} className="gap-3 rounded-3xl p-6">
-          <DialogTitle className="font-display text-xl">Supprimer « {name} » ?</DialogTitle>
-          <DialogDescription>
-            Tout son historique disparaîtra avec elle, séries comprises. Ce n&apos;est pas
-            réversible.
-          </DialogDescription>
-          <DialogFooter className="-mx-6 mt-3 -mb-6 rounded-b-3xl p-6">
-            <DialogClose render={<Button variant="outline" size="lg" />}>Garder</DialogClose>
-            <Button
-              variant="destructive"
-              size="lg"
-              onClick={() => {
-                setOpen(false);
-                onConfirm();
-              }}
-            >
-              Supprimer
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
   );
 }

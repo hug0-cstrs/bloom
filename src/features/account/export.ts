@@ -23,6 +23,8 @@ export const EXPORTED = {
   routines: "id, name, moment, icon, scheduled_time, days_of_week, position, created_at",
   routine_steps: "id, routine_id, title, description, duration_minutes, opens, position",
   routine_completions: "id, routine_id, completed_on, steps_done",
+  universes: "id, name, tagline, accent, illustration, position, created_at",
+  universe_items: "id, universe_id, routine_id, habit_id, created_at",
   daily_checkins: "id, checkin_date, mood, energy, sleep_minutes, updated_at",
   journal_entries:
     "id, entry_type, entry_date, title, content, answers, keywords, mood, is_favorite, created_at, updated_at",
@@ -66,6 +68,9 @@ export type BloomExport = {
   routines: Row[];
   routineSteps: Row[];
   routineCompletions: Row[];
+  universes: Row[];
+  /** Ce que chaque univers rassemble : une routine ou une habitude par ligne. */
+  universeItems: Row[];
   dailyCheckins: Row[];
   journalEntries: Row[];
   /** Les images elles-mêmes sont ajoutées à l'archive par l'écran (`photos/<id>.jpg`). */
@@ -98,6 +103,8 @@ export async function buildExport(
     routines,
     routineSteps,
     routineCompletions,
+    universes,
+    universeItems,
     dailyCheckins,
     journalEntries,
     journalPhotos,
@@ -121,6 +128,8 @@ export async function buildExport(
     routines,
     routineSteps,
     routineCompletions,
+    universes,
+    universeItems,
     dailyCheckins,
     journalEntries,
     journalPhotos,

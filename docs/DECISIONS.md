@@ -289,3 +289,10 @@
 - **Pas l'heure du soleil** : 21 h et 6 h se retiennent, et ne demandent pas de ville.
 - **Pas le réglage sombre du téléphone** : Nuit étoilée est une ambiance de Bloom, pas un mode d'affichage.
 - **Le cookie `bloom-theme` porte aussi le fuseau** quand l'option est active (complète D23) : le serveur connaît alors le bon thème dès la première ligne de la page, sans lire la base et sans flash. Il reste `httpOnly`.
+
+### D50 — Univers · 2026-12
+- **Un univers range, il ne possède pas** : une routine ou une habitude peut être dans plusieurs univers, et le supprimer n'efface que l'espace.
+- **Accent seulement** : un univers ne change pas le thème de Bloom (confirme Q4 du PRD). Il reprend les quatre couleurs des habitudes, qui changent déjà de nom selon le thème.
+- **Aquarelle choisie dans une liste** de neuf images de Bloom, toutes avec une version de nuit. Les photos personnelles viendront avec l'inspiration (M12).
+- **Cinq univers de départ**, déjà reliés aux routines selon leur moment. Les comptes existants les reçoivent aussi, par la migration ; supprimés, ils ne reviennent pas.
+- **Habitude archivée** : elle ne compte plus dans l'univers, mais y garde sa place.

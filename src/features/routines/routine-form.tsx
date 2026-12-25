@@ -2,25 +2,17 @@
 
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useLayoutEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 import { BloomCard } from "@/components/bloom/card";
-import { CHIP, DaysField } from "@/components/bloom/choice";
+import { CHIP, DaysField, PICKER } from "@/components/bloom/choice";
+import { ConfirmDelete } from "@/components/bloom/confirm-delete";
 import { SortableList } from "@/components/bloom/sortable-list";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { PICKER } from "@/components/bloom/choice";
 import { OFFLINE } from "@/lib/notify";
 import { deleteRoutine, saveRoutine } from "./actions";
 import { GUIDE_HINTS, MOMENT_LABELS } from "./logic";
@@ -316,57 +308,16 @@ export function RoutineForm({ initial }: { initial: RoutineInput }) {
         <Button type="submit" size="lg" disabled={pending} className="w-full">
           {pending ? "Un instant…" : id ? "Enregistrer" : "Créer la routine"}
         </Button>
-        {id && <DeleteRoutine name={initial.name} pending={pending} onConfirm={() => remove(id)} />}
+        {id && (
+          <ConfirmDelete
+            name={initial.name}
+            label="Supprimer la routine"
+            consequence="Ses étapes et sa progression disparaîtront avec elle. Ce n'est pas réversible."
+            pending={pending}
+            onConfirm={() => remove(id)}
+          />
+        )}
       </div>
     </form>
-  );
-}
-
-function DeleteRoutine({
-  name,
-  pending,
-  onConfirm,
-}: {
-  name: string;
-  pending: boolean;
-  onConfirm: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  // Quitter l'écran referme la question : elle ne doit pas attendre au retour.
-  useLayoutEffect(() => () => setOpen(false), []);
-  return (
-    <>
-      <Button
-        type="button"
-        variant="ghost"
-        size="lg"
-        disabled={pending}
-        onClick={() => setOpen(true)}
-        className="w-full text-destructive"
-      >
-        Supprimer la routine
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent showCloseButton={false} className="gap-3 rounded-3xl p-6">
-          <DialogTitle className="font-display text-xl">Supprimer « {name} » ?</DialogTitle>
-          <DialogDescription>
-            Ses étapes et sa progression disparaîtront avec elle. Ce n&apos;est pas réversible.
-          </DialogDescription>
-          <DialogFooter className="-mx-6 mt-3 -mb-6 rounded-b-3xl p-6">
-            <DialogClose render={<Button variant="outline" size="lg" />}>Garder</DialogClose>
-            <Button
-              variant="destructive"
-              size="lg"
-              onClick={() => {
-                setOpen(false);
-                onConfirm();
-              }}
-            >
-              Supprimer
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
   );
 }
