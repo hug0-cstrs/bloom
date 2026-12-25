@@ -57,6 +57,17 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
   `nosniff`, `Cross-Origin-Resource-Policy: same-origin`, `Cache-Control: private, no-cache`.
 - La clé secrète n'efface que les fichiers sans photo depuis un jour et ceux d'un compte supprimé.
 
+### Verrou du journal (D44)
+
+- Protège de quelqu'un qui a l'appareil en main. Ce n'est ni un chiffrement, ni une barrière pour
+  l'administration, ni pour qui a aussi accès à la boîte mail (mot de passe oublié).
+- Fermé, le serveur n'envoie rien : écrans, recherche, mots-clés, photos (`423`) et export (`423`).
+  La garde est à la source, dans chaque lecture de `features/journal/queries.ts`.
+- Ouvrir : mot de passe revérifié sur une session jetable, 10 essais / 15 min. L'ouverture est un
+  cookie `httpOnly`, `SameSite=Strict`, signé (HMAC) avec le compte, la session et l'heure de fin.
+- `/api/journal/verrou` prolonge une ouverture valable de 5 minutes ; il n'ouvre jamais.
+- Écrire reste permis journal fermé : une phrase en cours n'est pas perdue. Rien n'est renvoyé.
+
 ### En-têtes (vérifiés en production)
 
 - CSP avec nonce par requête et `strict-dynamic`, `connect-src 'self'`,
