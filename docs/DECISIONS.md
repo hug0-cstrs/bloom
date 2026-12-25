@@ -274,3 +274,11 @@
 - **L'image ne contient jamais le journal**, même ouvert. Elle est construite à partir de `WeekSummary`, qui n'en a aucun champ, et des fleurs et météos affichées.
 - **Dessinée sur l'appareil** (canvas) : ni service tiers, ni dépendance, ni copie en ligne.
 - **Accessible toute la semaine** depuis le jardin ; la carte d'Aujourd'hui n'apparaît que le dimanche.
+
+### D48 — Sunday Reset guidé · 2026-12
+- **Une routine, pas un écran à part** : ordre, étapes, reprise et rappels existent déjà, et tout reste modifiable. Une colonne sur l'étape (`routine_steps.opens`) dit ce qu'elle montre. Le titre n'y change rien : une étape renommée ou déplacée garde son rôle.
+- **Du jeudi au dimanche**, il raconte la semaine en cours et prépare la suivante. **Du lundi au mercredi**, il est en retard : il raconte la semaine passée et prépare celle-ci.
+- **Une seule carte sur Aujourd'hui** : le Sunday Reset tant qu'il n'est pas fini, puis le bilan le dimanche. La carte suit les jours de la routine.
+- **Les intentions sont une page du journal**, une seule par jour : son identifiant est calculé à partir du compte et de la date.
+- **Journal fermé** : on peut écrire, mais rien de déjà écrit ne revient. Si la page existe, l'étape le dit et mène au journal ; écrire à l'aveugle l'aurait remplacée. L'écran révèle donc qu'elle existe, jamais ce qu'elle contient.
+- **Ménage et repas** restent des étapes simples jusqu'à M13.

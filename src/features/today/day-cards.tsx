@@ -9,6 +9,7 @@ import { getProfile } from "@/features/profile/queries";
 import { ReviewCard } from "@/features/review/review-card";
 import { routineMoment } from "@/features/routines/logic";
 import { getRoutine } from "@/features/routines/queries";
+import { ResetCard } from "@/features/routines/reset-card";
 import { RoutineCard } from "@/features/routines/routine-card";
 import { PrioritiesCard } from "@/features/tasks/priorities-card";
 import { getPriorities } from "@/features/tasks/queries";
@@ -23,9 +24,10 @@ export async function DayCards() {
   const now = new Date();
   const date = todayLocal(timeZone, now);
   const moment = routineMoment(now, timeZone);
-  const [tasks, routine, habits, garden] = await Promise.all([
+  const [tasks, routine, reset, habits, garden] = await Promise.all([
     getPriorities(date),
     moment && getRoutine(moment, date),
+    getRoutine("sunday_reset", date),
     getHabits(date),
     getGarden(date),
   ]);
@@ -48,9 +50,10 @@ export async function DayCards() {
           {habits && habits.length > 0 && <HabitRow key={date} date={date} habits={habits} />}
         </div>
       )}
-      {isoDow(date) === 7 && (
+      {/* Une seule invitation : le Sunday Reset commence par le bilan. */}
+      {(reset?.next || isoDow(date) === 7) && (
         <div className="lg:col-span-12">
-          <ReviewCard />
+          {reset?.next ? <ResetCard routine={reset} /> : <ReviewCard />}
         </div>
       )}
       {/* Sans aucune habitude, la carte du dessus invite déjà à semer la première. */}

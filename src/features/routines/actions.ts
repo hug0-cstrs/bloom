@@ -21,6 +21,7 @@ export const saveRoutine = authedAction(
         title: step.title,
         description: step.description,
         duration_minutes: step.durationMinutes,
+        opens: step.opens,
       })),
     });
     if (error?.code === "P0002") throw new ActionError(GONE);

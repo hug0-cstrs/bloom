@@ -332,7 +332,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 - [x] **M9.1** 🧪 Règle des 80 %, jours sans habitude compris (D46)
 - [x] **M9.2** `BloomGarden` : 7 fleurs, éclosions, jamais fanées
 - [x] **M9.3** 🔒 🧪 Bilan hebdomadaire « page de grimoire », export image sans service tiers (D47)
-- [ ] **M9.4** Sunday Reset guidé
+- [x] **M9.4** 🔒 🧪 Sunday Reset guidé : bilan, semaine à venir et intentions dans le lecteur de routine (D48)
 
 ## M10 · Thèmes (F9)
 

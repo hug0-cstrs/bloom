@@ -8,19 +8,24 @@ let closed = false;
 /** Le serveur a répondu que rien n'est ouvert : inutile de le lui redemander. */
 let idle = false;
 let seenAt: number | null = null;
+/** Nombre d'absences assez longues pour refermer le journal, même s'il l'était déjà. */
+let absences = 0;
 const listeners = new Set<() => void>();
 
 export const isClosed = () => closed;
+export const getAbsences = () => absences;
 
 export function subscribeToLock(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
+const notify = () => listeners.forEach((listener) => listener());
+
 function setClosed(next: boolean) {
   if (next === closed) return;
   closed = next;
-  listeners.forEach((listener) => listener());
+  notify();
 }
 
 /** Le mot de passe vient d'être accepté. */
@@ -36,7 +41,11 @@ export function resumeKeeping(): void {
 
 /** L'app est sous les yeux de la personne. Après une trop longue absence, le journal se referme. */
 export function noteSeen(now: number = Date.now()): void {
-  if (seenAt !== null && now - seenAt >= AWAY_MS) setClosed(true);
+  if (seenAt !== null && now - seenAt >= AWAY_MS) {
+    absences++;
+    closed = true;
+    notify();
+  }
   seenAt = now;
 }
 

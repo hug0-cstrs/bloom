@@ -5,6 +5,7 @@ import { incrementHabit } from "@/features/habits/actions";
 import { HabitRow } from "@/features/habits/habit-row";
 import { reachesGoal } from "@/features/habits/logic";
 import { routineMoment } from "@/features/routines/logic";
+import { ResetCard } from "@/features/routines/reset-card";
 import { RoutineCard } from "@/features/routines/routine-card";
 import { toggleTask } from "@/features/tasks/actions";
 import { PrioritiesCard } from "@/features/tasks/priorities-card";
@@ -337,6 +338,15 @@ describe("HabitRow", () => {
     expect(screen.getByRole("dialog", { name: "Méditation" })).toBeInTheDocument();
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
+});
+
+it("ResetCard : à commencer, puis à reprendre", () => {
+  const routine = { id: "r2", name: "Sunday Reset", moment: "sunday_reset" as const, total: 6 };
+  const { rerender } = render(<ResetCard routine={{ ...routine, done: 0, next: "Bilan" }} />);
+  expect(screen.getByRole("link")).toHaveAttribute("href", "/routines/r2/lecture");
+  expect(screen.getByText("Prépare une semaine toute neuve")).toBeInTheDocument();
+  rerender(<ResetCard routine={{ ...routine, done: 2, next: "Ménage express" }} />);
+  expect(screen.getByText("À reprendre : Ménage express")).toBeInTheDocument();
 });
 
 describe("RoutineCard", () => {

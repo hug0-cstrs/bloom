@@ -197,14 +197,14 @@ isOneToOne: false
                   ]
                 },"routine_steps": {
                   Row: {
-                    "description": string | null,"duration_minutes": number | null,"id": string,"position": number,"routine_id": string,"title": string,"user_id": string
+                    "description": string | null,"duration_minutes": number | null,"id": string,"opens": string | null,"position": number,"routine_id": string,"title": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "description"?: string | null,"duration_minutes"?: number | null,"id"?: string,"position"?: number,"routine_id": string,"title": string,"user_id"?: string
+                    "description"?: string | null,"duration_minutes"?: number | null,"id"?: string,"opens"?: string | null,"position"?: number,"routine_id": string,"title": string,"user_id"?: string
                   }
                   Update: {
-                    "description"?: string | null,"duration_minutes"?: number | null,"id"?: string,"position"?: number,"routine_id"?: string,"title"?: string,"user_id"?: string
+                    "description"?: string | null,"duration_minutes"?: number | null,"id"?: string,"opens"?: string | null,"position"?: number,"routine_id"?: string,"title"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

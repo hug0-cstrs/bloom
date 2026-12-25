@@ -1,4 +1,4 @@
-import type { Moment, StepInput } from "./schemas";
+import type { Moment, StepGuide, StepInput } from "./schemas";
 
 export type RoutineTemplate = {
   slug: string;
@@ -10,11 +10,11 @@ export type RoutineTemplate = {
   steps: StepInput[];
 };
 
-const step = (title: string, durationMinutes: number | null = null): StepInput => ({
-  title,
-  description: null,
-  durationMinutes,
-});
+const step = (
+  title: string,
+  durationMinutes: number | null = null,
+  opens: StepGuide | null = null,
+): StepInput => ({ title, description: null, durationMinutes, opens });
 
 /**
  * Modèles proposés. Les cinq premiers sont aussi créés à l'ouverture du compte, par la
@@ -86,12 +86,12 @@ export const TEMPLATES: RoutineTemplate[] = [
     mood: "Renouveau",
     days: [7],
     steps: [
-      step("Bilan de la semaine"),
+      step("Bilan de la semaine", null, "review"),
       step("Changer les draps"),
       step("Ménage express"),
       step("Préparer les repas"),
-      step("Planifier la semaine"),
-      step("Intentions"),
+      step("Planifier la semaine", null, "planning"),
+      step("Intentions", null, "intention"),
     ],
   },
   {

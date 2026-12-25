@@ -23,8 +23,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PICKER } from "@/components/bloom/choice";
 import { OFFLINE } from "@/lib/notify";
 import { deleteRoutine, saveRoutine } from "./actions";
-import { MOMENT_LABELS } from "./logic";
-import { MOMENTS, type Moment, type RoutineInput } from "./schemas";
+import { GUIDE_HINTS, MOMENT_LABELS } from "./logic";
+import { MOMENTS, type Moment, type RoutineInput, type StepGuide } from "./schemas";
 
 const MAX_STEPS = 50;
 
@@ -35,6 +35,7 @@ type DraftStep = {
   description: string;
   duration: string;
   detail: boolean;
+  opens: StepGuide | null;
 };
 
 // Clés stables entre le serveur et le navigateur : un tirage au hasard les ferait diverger.
@@ -44,6 +45,7 @@ const toDraft = (step: RoutineInput["steps"][number], index: number): DraftStep 
   description: step.description ?? "",
   duration: step.durationMinutes?.toString() ?? "",
   detail: Boolean(step.description),
+  opens: step.opens,
 });
 
 const firstSteps = (routine: RoutineInput): DraftStep[] =>
@@ -55,6 +57,7 @@ const emptyStep = (key: string): DraftStep => ({
   description: "",
   duration: "",
   detail: false,
+  opens: null,
 });
 
 /** Durée saisie : vide = aucune, sinon un nombre entier de minutes, sans quoi `undefined`. */
@@ -124,6 +127,7 @@ export function RoutineForm({ initial }: { initial: RoutineInput }) {
         title: step.title,
         description: step.description,
         durationMinutes: durations[index] ?? null,
+        opens: step.opens,
       })),
     };
     startTransition(async () => {
@@ -231,7 +235,13 @@ export function RoutineForm({ initial }: { initial: RoutineInput }) {
                     maxLength={120}
                     autoComplete="off"
                     enterKeyHint="done"
+                    aria-describedby={step.opens ? `${base}-opens` : undefined}
                   />
+                  {step.opens && (
+                    <p id={`${base}-opens`} className="text-sm text-muted-foreground">
+                      {GUIDE_HINTS[step.opens]}
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-end gap-2">
                   <div className="w-24 space-y-1.5">

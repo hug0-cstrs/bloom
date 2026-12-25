@@ -1,6 +1,6 @@
 import type { IllustrationName } from "@/components/bloom/illustration";
-import { localHour, WEEKDAYS } from "@/lib/dates";
-import type { Moment } from "./schemas";
+import { addLocalDays, localHour, weekDays, WEEKDAYS, type LocalDate } from "@/lib/dates";
+import type { Moment, StepGuide } from "./schemas";
 
 export type RoutineMoment = "matin" | "soir";
 
@@ -28,6 +28,22 @@ export const MOMENT_ILLUSTRATIONS: Record<Moment, IllustrationName> = {
   sunday_reset: "routine-sunday-reset",
   autre: "jardin-fleurs",
 };
+
+/** Dit dans le formulaire ce qu'une étape ouvre, même une fois renommée. */
+export const GUIDE_HINTS: Record<StepGuide, string> = {
+  review: "Cette étape montre le bilan de ta semaine.",
+  planning: "Cette étape montre ta semaine à venir.",
+  intention: "Cette étape garde tes intentions dans ton journal.",
+};
+
+/**
+ * Semaine racontée et jours à préparer. Du jeudi au dimanche : la semaine en cours, puis la
+ * suivante. Du lundi au mercredi, le Sunday Reset est en retard : la semaine passée, puis celle-ci.
+ */
+export function resetWeeks(date: LocalDate): { told: LocalDate[]; ahead: LocalDate[] } {
+  const told = weekDays(addLocalDays(date, -3));
+  return { told, ahead: told.map((day) => addLocalDays(day, 7)).filter((day) => day >= date) };
+}
 
 /** Durée totale des étapes chronométrées. */
 export function totalMinutes(steps: { durationMinutes: number | null }[]): number {

@@ -4,14 +4,7 @@ import { cn } from "cn";
 import { ChevronLeftIcon, StarIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  startTransition,
-  useEffect,
-  useOptimistic,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { startTransition, useOptimistic, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { MoodPicker } from "@/features/checkins/mood-picker";
@@ -19,26 +12,18 @@ import type { MoodId } from "@/features/checkins/moods";
 import type { LocalDate } from "@/lib/dates";
 import { reportFailure, succeeds } from "@/lib/notify";
 import { deleteEntry, setFavorite } from "./actions";
-import type { SaveStatus } from "./autosaver";
-import { readDraft, type Draft } from "./drafts";
+import type { Draft } from "./drafts";
 import { ENTRY_TYPES, GRATITUDE_HINTS, type EntryType } from "./entry-types";
-import {
-  changeType,
-  isBlank,
-  MAX_ANSWER,
-  MAX_CONTENT,
-  MAX_TITLE,
-  sameText,
-  type EntryText,
-} from "./logic";
+import { changeType, isBlank, MAX_ANSWER, MAX_CONTENT, MAX_TITLE, type EntryText } from "./logic";
 import { PageKeywords } from "./page-keywords";
 import { PagePhotos } from "./page-photos";
 import { PaperField } from "./paper-field";
 import type { Photo } from "./photos";
-import { createEntrySession } from "./session";
+import { SaveLine } from "./save-line";
 import { Sprig } from "./sprig";
 import { setLastDeleted } from "./trash";
 import { TypeSheet } from "./type-sheet";
+import { useDraft, useEntry } from "./use-entry";
 
 type EntryEditorProps = {
   owner: string;
@@ -57,19 +42,9 @@ type EntryEditorProps = {
   day: ReactNode;
 };
 
-const noop = () => () => undefined;
-
-/**
- * Le brouillon n'est connu que de l'appareil : lu une seule fois à l'ouverture, il remplace
- * alors ce que le serveur a affiché. Sans brouillon, rien ne bouge.
- */
+/** Un brouillon remplace ce que le serveur a affiché. Sans brouillon, rien ne bouge. */
 export function EntryEditor(props: EntryEditorProps) {
-  const { owner, id } = props;
-  const [readOnce] = useState(() => {
-    let read: { draft: Draft | null } | undefined;
-    return () => (read ??= { draft: readDraft(owner, id) }).draft;
-  });
-  const draft = useSyncExternalStore(noop, readOnce, () => null);
+  const draft = useDraft(props.owner, props.id);
   return <Page key={draft ? "draft" : "saved"} {...props} draft={draft} />;
 }
 
@@ -87,55 +62,15 @@ function Page({
   draft,
 }: EntryEditorProps & { draft: Draft | null }) {
   const router = useRouter();
-  const [text, setText] = useState(draft?.text ?? saved);
-  const [status, setStatus] = useState<SaveStatus>("idle");
-  const [error, setError] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
-  /** Dernier texte que l'on sait enregistré. */
-  const [synced, setSynced] = useState(saved);
-  const [session] = useState(() =>
-    createEntrySession({
-      owner,
-      id,
-      date: draft?.date ?? date,
-      exists,
-      initial: draft?.text ?? saved,
-      draft: draft?.text ?? null,
-      onStatus: setStatus,
-      onSaved: setSynced,
-      onError: setError,
-    }),
-  );
-
-  // Modifiée ailleurs : la page suit, sauf si quelque chose est en train de s'écrire ici.
-  const [seen, setSeen] = useState(saved);
-  if (!sameText(saved, seen)) {
-    setSeen(saved);
-    if (sameText(text, synced)) {
-      setText(saved);
-      setSynced(saved);
-    }
-  }
-
-  useEffect(() => {
-    const flush = () => void session.flush();
-    const flushWhenHidden = () => {
-      if (document.visibilityState === "hidden") flush();
-    };
-    session.resume();
-    window.addEventListener("online", flush);
-    document.addEventListener("visibilitychange", flushWhenHidden);
-    return () => {
-      window.removeEventListener("online", flush);
-      document.removeEventListener("visibilitychange", flushWhenHidden);
-      void session.stop();
-    };
-  }, [session]);
-
-  function change(next: EntryText) {
-    setText(next);
-    session.change(next);
-  }
+  const { text, status, error, session, change } = useEntry({
+    owner,
+    id,
+    date,
+    saved,
+    exists,
+    draft,
+  });
 
   function chooseType(type: EntryType) {
     const next = changeType(text, type);
@@ -263,29 +198,6 @@ function Page({
       />
       <PagePhotos entry={id} photos={photos} createPage={session.create} disabled={removing} />
       <Sprig />
-    </div>
-  );
-}
-
-/** Seul un problème est annoncé : « Enregistré » à chaque pause couperait la lecture d'écran. */
-function SaveLine({
-  status,
-  error,
-  hidden,
-}: {
-  status: SaveStatus;
-  error: string | null;
-  hidden: boolean;
-}) {
-  const waiting = status === "waiting";
-  return (
-    <div className="min-w-0 flex-1 px-1 text-sm text-muted-foreground">
-      <p role="status" className="empty:hidden">
-        {waiting ? (error ?? "Hors connexion : gardée sur cet appareil.") : null}
-      </p>
-      {!waiting && !hidden && status !== "idle" && (
-        <p>{status === "saving" ? "Enregistrement…" : "Enregistré"}</p>
-      )}
     </div>
   );
 }

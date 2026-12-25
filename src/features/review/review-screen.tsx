@@ -8,15 +8,13 @@ import { EmptyState } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MOOD_ICONS } from "@/features/checkins/mood-icons";
-import { MOODS } from "@/features/checkins/moods";
 import { FlowerRow } from "@/features/garden/bloom-garden";
 import { flowerWeek, weekLabel, type FlowerWeek } from "@/features/garden/logic";
 import { getGardenDays } from "@/features/garden/queries";
 import { JournalLock } from "@/features/journal/lock-screen";
 import { getProfile } from "@/features/profile/queries";
 import type { Period } from "@/features/tracking/period";
-import { isoDow, todayLocal, WEEKDAYS, type LocalDate } from "@/lib/dates";
+import { todayLocal, type LocalDate } from "@/lib/dates";
 import { KeepImage } from "./keep-image";
 import {
   hasGarden,
@@ -28,6 +26,7 @@ import {
   type WeekSummary,
 } from "./logic";
 import { ClosedMoments, Moments } from "./moments";
+import { MoodRow } from "./mood-row";
 import { getReviewDays } from "./queries";
 
 const COLUMN = "mx-auto w-full max-w-md lg:max-w-4xl";
@@ -175,36 +174,6 @@ function GrimoirePage({
         className="pointer-events-none absolute inset-2 rounded-2xl border border-gold/70"
       />
     </BloomCard>
-  );
-}
-
-function MoodRow({ days, week }: { days: ReviewDay[]; week: LocalDate[] }) {
-  const moods = new Map(days.map((day) => [day.date, day.mood]));
-  return (
-    <ul data-moods="" className="flex">
-      {week.map((date) => {
-        const mood = moods.get(date);
-        const Icon = mood && MOOD_ICONS[mood];
-        const { name } = WEEKDAYS[isoDow(date) - 1]!;
-        return (
-          <li key={date} className="grid min-w-0 flex-1 place-items-center gap-1">
-            {Icon ? (
-              <Icon className="size-7" />
-            ) : (
-              <span aria-hidden="true" className="grid size-7 place-items-center">
-                <span className="size-1.5 rounded-full bg-foreground/20" />
-              </span>
-            )}
-            <span aria-hidden="true" className="text-xs text-muted-foreground capitalize">
-              {name.slice(0, 3)}
-            </span>
-            <span className="sr-only">
-              {name} : {mood ? MOODS[mood].label : "rien de noté"}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 

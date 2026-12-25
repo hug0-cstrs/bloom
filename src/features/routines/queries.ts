@@ -2,23 +2,21 @@ import "server-only";
 import { requireUser } from "@/lib/auth/session";
 import { isActiveOn, type LocalDate } from "@/lib/dates";
 import { z } from "zod";
-import { totalMinutes, type RoutineMoment } from "./logic";
-import { MOMENTS, type Moment, type RoutineInput } from "./schemas";
+import { totalMinutes } from "./logic";
+import { MOMENTS, STEP_GUIDES, type Moment, type RoutineInput, type StepGuide } from "./schemas";
 
 export type RoutineProgress = {
   id: string;
   name: string;
-  moment: RoutineMoment;
+  moment: Moment;
   done: number;
   total: number;
   /** Prochaine étape, absente une fois la routine terminée. */
   next: string | undefined;
 };
 
-export async function getRoutine(
-  moment: RoutineMoment,
-  date: LocalDate,
-): Promise<RoutineProgress | null> {
+/** Première routine de ce moment prévue ce jour-là. */
+export async function getRoutine(moment: Moment, date: LocalDate): Promise<RoutineProgress | null> {
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("routines")
@@ -98,7 +96,7 @@ export async function getRoutineInput(id: string): Promise<RoutineInput | null> 
   const { data, error } = await supabase
     .from("routines")
     .select(
-      "id, name, moment, scheduled_time, days_of_week, routine_steps(title, description, duration_minutes)",
+      "id, name, moment, scheduled_time, days_of_week, routine_steps(title, description, duration_minutes, opens)",
     )
     .eq("id", id)
     .eq("user_id", userId)
@@ -112,11 +110,7 @@ export async function getRoutineInput(id: string): Promise<RoutineInput | null> 
     moment: toMoment(data.moment),
     scheduledTime: data.scheduled_time?.slice(0, 5) ?? null,
     days: data.days_of_week,
-    steps: data.routine_steps.map((step) => ({
-      title: step.title,
-      description: step.description,
-      durationMinutes: step.duration_minutes,
-    })),
+    steps: data.routine_steps.map(toStep),
   };
 }
 
@@ -124,7 +118,7 @@ export type RoutinePlay = {
   id: string;
   name: string;
   moment: Moment;
-  steps: { title: string; description: string | null; durationMinutes: number | null }[];
+  steps: ReturnType<typeof toStep>[];
   /** Étapes déjà passées aujourd'hui, faites ou sautées. */
   done: number;
 };
@@ -136,7 +130,7 @@ export async function getRoutinePlay(id: string, date: LocalDate): Promise<Routi
   const { data, error } = await supabase
     .from("routines")
     .select(
-      "id, name, moment, routine_steps(title, description, duration_minutes), routine_completions(steps_done)",
+      "id, name, moment, routine_steps(title, description, duration_minutes, opens), routine_completions(steps_done)",
     )
     .eq("id", id)
     .eq("user_id", userId)
@@ -145,17 +139,27 @@ export async function getRoutinePlay(id: string, date: LocalDate): Promise<Routi
     .maybeSingle();
   if (error) throw error;
   if (!data || data.routine_steps.length === 0) return null;
-  const steps = data.routine_steps.map((step) => ({
-    title: step.title,
-    description: step.description,
-    durationMinutes: step.duration_minutes,
-  }));
+  const steps = data.routine_steps.map(toStep);
   return {
     id: data.id,
     name: data.name,
     moment: toMoment(data.moment),
     steps,
     done: Math.min(data.routine_completions[0]?.steps_done ?? 0, steps.length),
+  };
+}
+
+function toStep(row: {
+  title: string;
+  description: string | null;
+  duration_minutes: number | null;
+  opens: string | null;
+}) {
+  return {
+    title: row.title,
+    description: row.description,
+    durationMinutes: row.duration_minutes,
+    opens: STEP_GUIDES.find((guide): guide is StepGuide => guide === row.opens) ?? null,
   };
 }
 

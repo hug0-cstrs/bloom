@@ -163,6 +163,28 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
     await expectAccessible(page);
     await page.getByRole("heading", { name: "Mes moments de la semaine" }).scrollIntoViewIfNeeded();
     await screenshot(page, "verrou-bilan");
+    // Sunday Reset : des intentions s'écrivent journal fermé, mais ne se relisent pas.
+    const reset = sql(
+      `select id from public.routines where user_id = '${id}' and moment = 'sunday_reset';`,
+    );
+    sql(`
+      insert into public.routine_completions (user_id, routine_id, completed_on, steps_done)
+        values ('${id}', '${reset}', (now() at time zone 'Europe/Paris')::date, 5);
+    `);
+    await page.goto(`/routines/${reset}/lecture`);
+    const intentions = page.getByRole("textbox", { name: "Tes intentions pour la semaine" });
+    // Écrit avant l'hydratation, le texte ne serait pas vu : on réessaie.
+    await expect(async () => {
+      await intentions.fill("");
+      await intentions.fill("Un vœu à moi");
+      await expect(page.getByText("Enregistré", { exact: true })).toBeVisible({ timeout: 4000 });
+    }).toPass({ timeout: 30_000 });
+    await page.reload();
+    await expect(page.getByRole("link", { name: "Ouvrir ma page" })).toBeVisible();
+    await expect(intentions).toHaveCount(0);
+    expect(await page.content()).not.toContain("Un vœu à moi");
+    await expectAccessible(page);
+    await screenshot(page, "verrou-intentions");
     expect((await page.request.get(photoUrl)).status()).toBe(423);
     expect((await page.request.get("/api/export")).status()).toBe(423);
     for (const theme of THEMES) {
