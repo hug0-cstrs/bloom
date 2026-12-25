@@ -85,6 +85,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"journal_passkeys": {
+                  Row: {
+                    "counter": number,"created_at": string,"credential_id": string,"device": string,"id": string,"public_key": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "counter"?: number,"created_at"?: string,"credential_id": string,"device": string,"id"?: string,"public_key": string,"user_id"?: string
+                  }
+                  Update: {
+                    "counter"?: number,"created_at"?: string,"credential_id"?: string,"device"?: string,"id"?: string,"public_key"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"journal_photos": {
                   Row: {
                     "created_at": string,"entry_id": string,"height": number,"id": string,"user_id": string,"width": number

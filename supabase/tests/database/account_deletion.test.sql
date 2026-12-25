@@ -27,6 +27,8 @@ begin
   insert into public.daily_checkins (user_id, checkin_date) values (p_user, '2026-01-01');
   insert into public.journal_entries (id, user_id, entry_date, content) values (v_entry, p_user, '2026-01-01', 'Secret');
   insert into public.journal_photos (id, user_id, entry_id, width, height) values (gen_random_uuid(), p_user, v_entry, 10, 10);
+  insert into public.journal_passkeys (user_id, credential_id, public_key, device)
+    values (p_user, repeat('a', 22), repeat('b', 100), 'iphone');
   insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
     values (p_user, 'https://push.example/' || p_tag, 'p', 'a');
   insert into public.reminders (user_id, title, time_of_day) values (p_user, 'Rappel', '08:00');

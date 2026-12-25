@@ -27,6 +27,8 @@ insert into public.journal_entries (id, user_id, entry_date) values
   ('aaaaaaaa-3333-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', '2026-01-01');
 insert into public.journal_photos (id, user_id, entry_id, width, height) values
   ('aaaaaaaa-4444-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-3333-4000-8000-000000000001', 10, 10);
+insert into public.journal_passkeys (user_id, credential_id, public_key, device) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', repeat('a', 22), repeat('b', 100), 'iphone');
 insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'https://push.example/alice', 'p', 'a');
 insert into public.reminders (user_id, title, time_of_day) values
@@ -80,7 +82,12 @@ begin
 end $$;
 select is(
   pg_temp.affected(format('update public.%I set %I = %I where %I = %L', name, owner, owner, owner, 'aaaaaaaa-0000-4000-8000-000000000001')),
-  0, name || ' : Bob ne modifie rien d''Alice') from owned;
+  0, name || ' : Bob ne modifie rien d''Alice') from owned where name <> 'journal_passkeys';
+-- Seul le compteur d'une clé se modifie, et pas celui d'une autre personne.
+select throws_ok('update public.journal_passkeys set user_id = user_id', '42501', null,
+  'journal_passkeys : changer de compte est interdit');
+select is(pg_temp.affected('update public.journal_passkeys set counter = 9'), 0,
+  'journal_passkeys : Bob ne modifie rien d''Alice');
 select is(
   pg_temp.affected(format('delete from public.%I where user_id = %L', name, 'aaaaaaaa-0000-4000-8000-000000000001')),
   0, name || ' : Bob ne supprime rien d''Alice') from owned where name <> 'profiles';
