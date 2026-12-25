@@ -125,6 +125,7 @@ export default function PrivacyPage() {
             reconnaissance se fait sur ton appareil : Bloom ne reçoit ni ton visage, ni ton
             empreinte. Il garde une clé publique, qui ne sert qu&apos;à vérifier que c&apos;est bien
             ton appareil, son type et la date d&apos;ajout. Tu peux le retirer dans ton profil.
+            Changer de mot de passe le retire aussi.
           </p>
         </Section>
         <Section title="Combien de temps">

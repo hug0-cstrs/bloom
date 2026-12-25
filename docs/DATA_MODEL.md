@@ -144,7 +144,7 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 | device | text | `iphone`, `android` ou `other` : sert aux textes |
 | created_at | timestamptz | |
 
-- 10 appareils par compte (trigger). Tout est effacé quand le verrou est retiré.
+- 10 appareils par compte (trigger). Tout est effacé quand le verrou est retiré ou que le mot de passe change (trigger sur `auth.users`).
 
 ### `push_subscriptions`
 `endpoint` (unique), `p256dh`, `auth`, `user_agent`, `failure_count`, `last_success_at`. Une ligne par appareil abonné, 10 au plus par compte (les plus anciens laissent la place).

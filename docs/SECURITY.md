@@ -70,6 +70,7 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 - Face ID et empreinte (D45) : seule la clé publique est en base. La demande à signer est elle-même
   signée (HMAC) avec son usage, le compte, la session et sa fin ; elle vaut 5 minutes et une seule
   fois. Site, domaine, reconnaissance de la personne et compteur sont vérifiés.
+- Un nouveau mot de passe, changé ou oublié, oublie les appareils ajoutés avec l'ancien (trigger).
 - Une demande d'ajout n'est donnée qu'après le mot de passe ; une demande d'ouverture ne permet pas
   d'ajouter. Un certificat d'appareil est refusé avant lecture : sa vérification ferait appeler au
   serveur une adresse choisie par l'expéditeur (SSRF).

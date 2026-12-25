@@ -253,7 +253,7 @@
 
 ### D45 — Journal : Face ID et empreinte · 2026-12
 - **WebAuthn, sur l'appareil lui-même**, avec reconnaissance obligatoire. Le mot de passe reste toujours proposé. iOS et Android peuvent accepter le code de l'appareil à la place du visage : c'est le système qui décide.
-- **Ajouter un appareil demande le mot de passe**, en retirer un non. Retirer le verrou oublie tous les appareils. 10 appareils au plus.
+- **Ajouter un appareil demande le mot de passe**, en retirer un non. Retirer le verrou ou changer de mot de passe oublie tous les appareils. 10 appareils au plus.
 - **Un toucher est nécessaire** : iOS n'affiche pas Face ID sans geste. La demande est préparée avant le toucher.
 - **Clés attachées à `NEXT_PUBLIC_SITE_URL`** : changer de nom de domaine oblige à rajouter les appareils. Pas de Face ID sur les préversions, qui n'ont pas d'adresse fixe.
 - **`@simplewebauthn/server`** (MIT) vérifie les signatures : du code de sécurité qu'on n'écrit pas soi-même. Côté navigateur, quelques lignes suffisent, sans dépendance. Les passkeys de Supabase Auth sont encore expérimentales et serviraient à se connecter, pas à ouvrir le journal.
