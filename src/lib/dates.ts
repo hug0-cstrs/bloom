@@ -142,8 +142,13 @@ export function toLocalTime(instant: Date | string | number, timeZone: string): 
   return format(inTimeZone(instant, timeZone), "HH:mm:ss");
 }
 
+/**
+ * Heure locale, de 0 à 23. Par `Intl` : `TZDate` lit l'horloge en interne, ce que Next.js refuse
+ * dans le layout racine (nuit automatique).
+ */
 export function localHour(instant: Date | string | number, timeZone: string): number {
-  return inTimeZone(instant, timeZone).getHours();
+  const format = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone });
+  return Number(format.format(new Date(instant)));
 }
 
 /** Moment de la journée, selon les tranches de `docs/CONTENT.md` § 3. */

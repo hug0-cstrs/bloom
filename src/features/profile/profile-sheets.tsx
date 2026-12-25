@@ -41,7 +41,8 @@ import { CitySheet } from "@/features/weather/city-sheet";
 import { isTimeZone, timeZoneNames } from "@/lib/dates";
 import { OFFLINE } from "@/lib/notify";
 import { getPushSupport } from "@/lib/push/client";
-import { THEMES, type ThemeId } from "@/lib/themes";
+import type { ThemeChoice } from "@/lib/theme-choice";
+import { themeLabel } from "@/lib/themes";
 import { updateDisplayName, updateTimeZone } from "./actions";
 import { searchTimeZones, zoneCity } from "./logic";
 import { DisplayNameSchema } from "./schemas";
@@ -196,13 +197,16 @@ export function PasswordSheet({ email }: { email: string }) {
 
 /* ------------------------------------------------------------------ Univers */
 
-const themeLabel = (id: ThemeId) => THEMES.find((theme) => theme.id === id)?.label ?? "";
-
-export function ThemeSheet({ theme }: { theme: ThemeId }) {
-  const [current, setCurrent] = useState(theme);
+export function ThemeSheet({ choice }: { choice: ThemeChoice }) {
+  const [current, setCurrent] = useState(choice);
   return (
     <SettingsSheet
-      row={{ icon: PaletteIcon, label: "Thème", value: themeLabel(current) }}
+      row={{
+        icon: PaletteIcon,
+        label: "Thème",
+        detail: current.autoNight && "Nuit étoilée de 21 h à 6 h",
+        value: themeLabel(current.theme),
+      }}
       title="Thème"
       description="L'ambiance de Bloom, sur tous tes appareils."
     >

@@ -38,7 +38,8 @@ Il n'y a aucune policy ni aucun droit pour `anon`. Une nouvelle fonction n'est e
 |---|---|---|
 | id | uuid PK → auth.users | créé par le trigger `handle_new_user` |
 | display_name | text (1–50) | prénom affiché |
-| theme | text | `clair-de-lune` · `jardin-enchante` · `nuit-etoilee` |
+| theme | text | `clair-de-lune` · `jardin-enchante` · `nuit-etoilee` ; avec `auto_night`, le thème de la journée |
+| auto_night | bool | Nuit étoilée de 21 h à 6 h, dans `timezone` ; défaut `false` (D49) |
 | timezone | text | défaut `Europe/Paris`, fuseau valide exigé |
 | birth_date | date | facultatif (astrologie) |
 | city | text (1–80) | facultatif, choisi à la main (météo du ciel, D25) |

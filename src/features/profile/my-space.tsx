@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getDeviceTheme } from "@/lib/theme-cookie";
+import { serializeChoice } from "@/lib/theme-choice";
+import { getDeviceChoice } from "@/lib/theme-cookie";
 import { MySpaceSheet } from "./my-space-sheet";
 import { getProfile } from "./queries";
 
@@ -14,12 +15,15 @@ export function MySpace() {
 }
 
 async function Loaded() {
-  const [{ name, theme, city }, deviceTheme] = await Promise.all([getProfile(), getDeviceTheme()]);
+  const [{ name, themeChoice, city }, device] = await Promise.all([
+    getProfile(),
+    getDeviceChoice(),
+  ]);
   return (
     <MySpaceSheet
       name={name}
-      theme={theme}
-      themeOutdated={theme !== deviceTheme}
+      choice={themeChoice}
+      themeOutdated={serializeChoice(themeChoice) !== serializeChoice(device)}
       city={city?.name ?? null}
     />
   );

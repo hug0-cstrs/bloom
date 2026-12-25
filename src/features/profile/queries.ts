@@ -2,21 +2,21 @@ import "server-only";
 import { cache } from "react";
 import { requireUser } from "@/lib/auth/session";
 import { DEFAULT_TIMEZONE, type LocalDate } from "@/lib/dates";
-import { toThemeId } from "@/lib/themes";
+import { toThemeChoice } from "@/lib/theme-choice";
 import type { ProfileStats } from "./schemas";
 
 export const getProfile = cache(async () => {
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("profiles")
-    .select("display_name, theme, timezone, city, city_lat, city_lon, journal_lock")
+    .select("display_name, theme, auto_night, timezone, city, city_lat, city_lon, journal_lock")
     .eq("id", userId)
     .maybeSingle();
   if (error) throw error;
   const { city, city_lat, city_lon } = data ?? {};
   return {
     name: data?.display_name ?? "",
-    theme: toThemeId(data?.theme),
+    themeChoice: toThemeChoice(data),
     timeZone: data?.timezone ?? DEFAULT_TIMEZONE,
     /** Le journal demande le mot de passe avant de s'ouvrir (D44). */
     journalLock: data?.journal_lock ?? false,

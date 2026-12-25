@@ -338,7 +338,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 - [x] **M10.1** 🧪 Jardin enchanté et Nuit étoilée sur tous les écrans, contrastes vérifiés
 - [x] **M10.2** Illustrations par thème : dix aquarelles de nuit, carte du jardin propre à chaque thème
-- [ ] **M10.3** 🧪 Sélecteur avec aperçus, fondu croisé, nuit automatique de 21 h à 6 h
+- [x] **M10.3** 🧪 Sélecteur avec aperçus, fondu croisé, nuit automatique de 21 h à 6 h
 
 ## M11 · Univers (F10)
 

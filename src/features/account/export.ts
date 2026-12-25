@@ -85,7 +85,7 @@ export async function buildExport(
   const { data: profile, error } = await supabase
     .from("profiles")
     .select(
-      "display_name, theme, timezone, birth_date, city, city_lat, city_lon, journal_lock, created_at, updated_at",
+      "display_name, theme, auto_night, timezone, birth_date, city, city_lat, city_lon, journal_lock, created_at, updated_at",
     )
     .maybeSingle();
   if (error) throw error;

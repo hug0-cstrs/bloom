@@ -282,3 +282,10 @@
 - **Les intentions sont une page du journal**, une seule par jour : son identifiant est calculé à partir du compte et de la date.
 - **Journal fermé** : on peut écrire, mais rien de déjà écrit ne revient. Si la page existe, l'étape le dit et mène au journal ; écrire à l'aveugle l'aurait remplacée. L'écran révèle donc qu'elle existe, jamais ce qu'elle contient.
 - **Ménage et repas** restent des étapes simples jusqu'à M13.
+
+### D49 — Nuit automatique · 2026-12
+- **Décision** : une option du compte (`profiles.auto_night`), désactivée au départ, montre Nuit étoilée de 21 h à 6 h dans le fuseau du profil. Le thème choisi devient celui de la journée.
+- **Choisir un thème la nuit** ne change pas l'écran : une phrase dit qu'il reviendra à 6 h. La nuit reste la nuit, et rien ne se perd.
+- **Pas l'heure du soleil** : 21 h et 6 h se retiennent, et ne demandent pas de ville.
+- **Pas le réglage sombre du téléphone** : Nuit étoilée est une ambiance de Bloom, pas un mode d'affichage.
+- **Le cookie `bloom-theme` porte aussi le fuseau** quand l'option est active (complète D23) : le serveur connaît alors le bon thème dès la première ligne de la page, sans lire la base et sans flash. Il reste `httpOnly`.

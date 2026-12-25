@@ -14,6 +14,10 @@ export function toThemeId(value: unknown): ThemeId {
   return THEME_IDS.find((id) => id === value) ?? DEFAULT_THEME;
 }
 
+export function themeLabel(theme: ThemeId): string {
+  return THEMES.find(({ id }) => id === theme)?.label ?? "";
+}
+
 /** Couleur de la barre d'état du téléphone. */
 export function themeColor(theme: ThemeId): string | undefined {
   return THEMES.find(({ id }) => id === theme)?.themeColor;
@@ -25,4 +29,11 @@ export function showTheme(theme: ThemeId) {
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute("content", themeColor(theme) ?? "");
+}
+
+/** Fondu croisé de l'écran entier quand le navigateur sait le faire, sinon changement direct. */
+export function fadeTo(change: () => void) {
+  const direct = document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (direct || !document.startViewTransition) change();
+  else document.startViewTransition(change);
 }
