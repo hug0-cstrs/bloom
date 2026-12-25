@@ -100,6 +100,7 @@ Au plus **50 habitudes actives** par compte (déclencheur `habits_enforce_limit`
 | routine_steps | Notes |
 |---|---|
 | routine_id, title (1–120), description (≤ 500), duration_minutes (1–600), position | |
+| opens | `review` (bilan), `planning` (semaine à venir), `intention` (page du journal) ou null : ce que l'étape montre dans le lecteur (D48) |
 
 | routine_completions | Notes |
 |---|---|

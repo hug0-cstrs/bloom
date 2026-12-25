@@ -67,6 +67,7 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
   cookie `httpOnly`, `SameSite=Strict`, signé (HMAC) avec le compte, la session et l'heure de fin.
 - `/api/journal/verrou` prolonge une ouverture valable de 5 minutes ; il n'ouvre jamais.
 - Le bilan de la semaine cite le journal : fermé, ses moments ne partent pas. L'image exportée ne les contient jamais (D47).
+- Sunday Reset : journal fermé, les intentions s'écrivent mais ne se relisent pas. Le serveur dit seulement si la page existe, pour ne pas l'écraser (D48).
 - Écrire reste permis journal fermé : une phrase en cours n'est pas perdue. Rien n'est renvoyé.
 - Face ID et empreinte (D45) : seule la clé publique est en base. La demande à signer est elle-même
   signée (HMAC) avec son usage, le compte, la session et sa fin ; elle vaut 5 minutes et une seule

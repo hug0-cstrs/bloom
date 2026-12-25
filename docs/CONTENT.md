@@ -69,6 +69,12 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Aucune habitude tenue : « Une semaine à ton rythme » ; rien de noté : « Une page encore blanche »
 - Image : « Garder en image », avec ce qu'elle montre et « Jamais ton journal. »
 
+**Sunday Reset** (guidé, jamais pressé)
+- Carte : « Prépare une semaine toute neuve », puis « À reprendre : Ménage express »
+- Semaine à venir : « Rien de prévu » pour un jour libre, « À planifier » pour les tâches sans date
+- Intentions : « Cette semaine, j'ai envie de… », « Quelques mots suffisent, ils seront gardés dans ton journal. »
+- Journal fermé, page déjà écrite : « Tes intentions sont déjà dans ton journal. Ouvre-le pour les relire ou les compléter. »
+
 **Série interrompue** (jamais de reproche)
 - « Nouveau départ aujourd'hui. Ton jardin garde toutes ses fleurs. »
 

@@ -173,7 +173,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 **CA**
 - **Jardin** : 7 emplacements (lundi → dimanche). Une fleur éclot quand au moins 80 % des habitudes actives du jour sont tenues, sinon elle reste en bouton. Elle ne fane jamais. Un jour sans habitude prévue est un jour de repos : le bouton reste fermé.
 - **Bilan hebdo** : habitudes tenues, météo intérieure de chaque jour et celle qui revient le plus, moyennes d'énergie et de sommeil, plus 3 moments du journal. Il s'affiche sous forme de « page de grimoire » exportable en image, sans le journal. Toujours ouvert depuis le jardin, proposé sur Aujourd'hui le dimanche ; les semaines passées se relisent.
-- **Sunday Reset** : mode guidé (bilan → ménage → repas → intentions de la semaine).
+- **Sunday Reset** : mode guidé (bilan → ménage → repas → semaine à venir → intentions). C'est la routine du même nom, que je peux modifier : trois de ses étapes montrent le bilan, la semaine à préparer et un champ pour mes intentions, gardées dans le journal. Aujourd'hui la propose le dimanche, à commencer ou à reprendre ; une fois finie, le bilan prend sa place. Ménage et repas sont de simples étapes à cocher jusqu'à F12.
 
 ### F9 — Thèmes *(V2 ; Clair de lune dès la V1)*
 
