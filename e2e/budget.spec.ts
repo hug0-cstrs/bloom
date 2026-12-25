@@ -80,5 +80,9 @@ test("chaque page reste sous le budget JavaScript", async ({ browser, page }, te
   // En Clair de lune, les aquarelles des autres thèmes restent sur le serveur.
   expect(pictures["/routines"]!.join(" ")).toContain("routine-matin");
   const others = /-nuit|jardin-(nocturne|chaumiere)|entete-(jardin|nuit)/;
-  expect(Object.values(pictures).flat().filter((path) => others.test(path))).toEqual([]);
+  expect(
+    Object.values(pictures)
+      .flat()
+      .filter((path) => others.test(path)),
+  ).toEqual([]);
 });
