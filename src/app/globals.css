@@ -67,6 +67,8 @@
   --animate-drift: drift 4s ease-in-out infinite;
   --animate-rainfall: rainfall 1.4s ease-in infinite;
   --animate-lightning: lightning 3.2s ease-out infinite;
+  --animate-bloom: bloom 700ms var(--ease-spring) both;
+  --animate-bud-away: bud-away 300ms var(--ease-soft) both;
   --animate-flutter: flutter 11s ease-in-out infinite;
   --animate-shimmer: shimmer 2.4s ease-in-out infinite;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -246,6 +248,23 @@
   }
   50% {
     transform: translateX(0.8px);
+  }
+}
+
+/* Jardin : la fleur s'ouvre dès l'affichage, sans attendre le JavaScript. */
+@keyframes bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(6deg);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes bud-away {
+  to {
+    opacity: 0;
   }
 }
 

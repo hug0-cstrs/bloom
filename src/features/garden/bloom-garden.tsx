@@ -1,11 +1,7 @@
-"use client";
-
 import { cn } from "cn";
-import { motion } from "motion/react";
 import { Illustration } from "@/components/bloom/illustration";
 import { SparkleIcon } from "@/components/bloom/icons";
 import { isoDow, WEEKDAYS } from "@/lib/dates";
-import { spring } from "@/lib/motion";
 import { flowerLabel, weekLabel, type Flower, type GardenWeek } from "./logic";
 
 /** Trois fleurs des champs : nombre de pétales, contour d'un pétale, nervure. */
@@ -55,8 +51,11 @@ export function BloomGarden({ week }: { week: GardenWeek }) {
         sizes="(min-width: 480px) 860px, 180vw"
         className="absolute inset-0 hidden h-full object-cover object-[30%_50%] dark:block"
       />
-      <Butterfly className="top-[7%] right-[8%] w-6 fill-orchid" />
+      <Butterfly className="top-[19%] right-[36%] w-6 fill-orchid" />
       <Butterfly className="top-[40%] right-[24%] w-4 fill-gold [animation-delay:-5s]" />
+
+      {/* Brume légère : les fleurs se détachent de la prairie. */}
+      <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-card/70 to-transparent" />
 
       <p className="absolute top-4 left-4 flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-semibold text-card-foreground shadow-soft">
         <SparkleIcon className="size-4 fill-gold text-gold" />
@@ -98,6 +97,8 @@ function FlowerDrawing({ state, index }: { state: Flower["state"]; index: number
   const { shape, petals, heart, top } = SPECIES[index % SPECIES.length]!;
   const { count, petal, vein, heart: heartSize } = SHAPES[shape];
   const bend = index % 2 === 0 ? 3 : -3;
+  const open = state === "bloom";
+  const delay = `${200 + index * 110}ms`;
   return (
     <svg
       viewBox="0 0 48 104"
@@ -111,13 +112,19 @@ function FlowerDrawing({ state, index }: { state: Flower["state"]; index: number
       <path d="M24 86 C15 85 11 79 10 72 C18 73 23 78 24 86 Z" className="fill-accent" />
       <path d="M24 74 C32 73 36 68 37 61 C29 62 25 67 24 74 Z" className="fill-accent" />
       <g transform={`translate(24 ${top})`}>
-        {state === "bloom" ? (
-          // Montée quand la fleur s'ouvre : l'éclosion se joue aussi si l'écran est déjà affiché.
-          <motion.g
-            style={{ transformBox: "fill-box", originX: 0.5, originY: 0.5 }}
-            initial={{ opacity: 0, scale: 0.6, rotate: 6 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ ...spring.gentle, delay: 0.15 + index * 0.09 }}
+        {/* Le bouton s'efface pendant que sa fleur s'ouvre : jamais une tige sans tête. */}
+        <g className={cn(open && "animate-bud-away")} style={{ animationDelay: delay }}>
+          <path d="M0 -12 C7 -5 7 5 0 10 C-7 5 -7 -5 0 -12 Z" className={petals[0]} />
+          <path d="M0 -8 V2" className="fill-none opacity-40" strokeWidth="0.8" />
+          <path
+            d="M-5.6 3 C-5 9 -2 11 0 12 C2 11 5 9 5.6 3 C3 7 -3 7 -5.6 3 Z"
+            className="fill-accent"
+          />
+        </g>
+        {open && (
+          <g
+            className="origin-center animate-bloom [transform-box:fill-box]"
+            style={{ animationDelay: delay }}
           >
             {Array.from({ length: count }, (_, i) => (
               <g key={i} transform={`rotate(${(i * 360) / count})`}>
@@ -126,15 +133,6 @@ function FlowerDrawing({ state, index }: { state: Flower["state"]; index: number
               </g>
             ))}
             <circle r={heartSize} className={heart} />
-          </motion.g>
-        ) : (
-          <g>
-            <path d="M0 -12 C7 -5 7 5 0 10 C-7 5 -7 -5 0 -12 Z" className={petals[0]} />
-            <path d="M0 -8 V2" className="fill-none opacity-40" strokeWidth="0.8" />
-            <path
-              d="M-5.6 3 C-5 9 -2 11 0 12 C2 11 5 9 5.6 3 C3 7 -3 7 -5.6 3 Z"
-              className="fill-accent"
-            />
           </g>
         )}
       </g>
