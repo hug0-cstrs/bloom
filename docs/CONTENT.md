@@ -53,6 +53,7 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - État : « Enregistrement… », « Enregistré », « Hors connexion : gardée sur cet appareil. »
 - Recherche : « Un mot, un prénom, un rêve… » ; sans résultat : « Rien avec ces mots »
 - Verrou : « Ton journal est fermé » → « Ouvrir mon journal ». On dit « fermé » ou « ouvert », jamais « privé » (D39)
+- Face ID : « Ouvrir avec Face ID » (iPhone), « avec mon empreinte » (Android), « avec cet appareil » (ailleurs). Jamais « passkey », « clé » ni « biométrie »
 - Mots-clés : « Ajouter un mot-clé », puis « Mot-clé : forêt » au-dessus de ses pages
 - Jour sans page : « Aucune page ce jour-là. Certains jours se vivent sans s'écrire. »
 - Suppression : « Page supprimée. » + « Annuler », en tête de liste
