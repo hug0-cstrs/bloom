@@ -63,6 +63,12 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Jour sans habitude : « Rien de prévu aujourd'hui : ton jardin se repose. »
 - Semaine vide : « Cette semaine, tout peut encore fleurir »
 
+**Bilan de la semaine** (ce qui n'est pas noté disparaît, rien n'est « manquant »)
+- Carte du dimanche : « Ta semaine se raconte »
+- Ciel : « Le plus souvent : éclaircie », ou « Un ciel changeant »
+- Aucune habitude tenue : « Une semaine à ton rythme » ; rien de noté : « Une page encore blanche »
+- Image : « Garder en image », avec ce qu'elle montre et « Jamais ton journal. »
+
 **Série interrompue** (jamais de reproche)
 - « Nouveau départ aujourd'hui. Ton jardin garde toutes ses fleurs. »
 
