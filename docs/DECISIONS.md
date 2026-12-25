@@ -235,3 +235,9 @@
 - **Une photo illisible n'empêche jamais la base d'être sauvegardée** : tout le reste part, puis le workflow échoue et GitHub envoie un e-mail.
 - **Testé à chaque PR** : sauvegarder, perdre, restaurer, comparer octet par octet. En production, la clé privée est hors ligne : chaque nuit prouve la lecture et l'envoi, pas le déchiffrement.
 - **Limite** : GitHub conseille moins de 1 Go par dépôt, soit la taille du stockage gratuit de Supabase. À revoir si l'un des deux est dépassé.
+
+### D43 — Journal : mots-clés · 2026-12
+- **Une colonne sur la page** (`keywords`), pas de table à part : ils s'enregistrent avec le texte, donc aussi dans le brouillon, l'annulation et l'export. 5 par page, 30 caractères.
+- **« Été » et « ete » sont le même mot-clé** : l'écran reprend l'écriture déjà utilisée. Un mot-clé disparaît des suggestions quand plus aucune page ne le porte ; il n'y a rien à gérer.
+- **Jamais dans une adresse**, comme la recherche (D40) : toucher un mot-clé passe par une Server Action. Quitter le journal ramène donc à la liste entière.
+- **Dans la liste** : les 12 plus utilisés, avec « Tout » seulement. Les autres se trouvent par la recherche, qui lit aussi les mots-clés.

@@ -323,7 +323,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 - [ ] **M8.5** 🔒 📱 Verrouillage par Face ID (WebAuthn) avec solution de secours ⚖️ A4
 - [x] **M8.6** « Note au journal » dans l'ajout rapide
 - [x] **M8.7** 🔒 🧪 Sauvegarde chiffrée des photos chaque nuit, restauration répétée à chaque PR (D42)
-- [ ] **M8.8** 🧪 Mots-clés : 5 par page, suggestions, recherche et export ⚖️ A5
+- [x] **M8.8** 🧪 Mots-clés : 5 par page, suggestions, recherche et export ⚖️ A5
 
 ## M9 · Jardin, bilan et Sunday Reset (F8)
 

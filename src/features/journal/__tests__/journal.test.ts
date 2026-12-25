@@ -13,6 +13,7 @@ import {
   sameText,
   toEntryText,
 } from "../logic";
+import { addKeywords, foldKeyword, suggestKeywords } from "../keywords";
 import { createEntrySession } from "../session";
 
 const { saveEntry } = vi.hoisted(() => ({ saveEntry: vi.fn() }));
@@ -40,12 +41,17 @@ describe("texte d'une page", () => {
 
   it("garde tout en changeant de type", () => {
     const gratitude = toEntryText("gratitude", {
+      keywords: ["matin"],
       title: "Mercredi",
       content: "Et la suite",
       answers: ["Le thé", " ", "Un appel"],
     });
     expect(changeType(gratitude, "note")).toEqual(
-      toEntryText("note", { title: "Mercredi", content: "Le thé\nUn appel\nEt la suite" }),
+      toEntryText("note", {
+        title: "Mercredi",
+        content: "Le thé\nUn appel\nEt la suite",
+        keywords: ["matin"],
+      }),
     );
     expect(changeType(note("Bonjour"), "gratitude")).toEqual(
       toEntryText("gratitude", { content: "Bonjour" }),
@@ -65,6 +71,8 @@ describe("texte d'une page", () => {
       true,
     );
     expect(isBlank(toEntryText("note", { title: "Un titre seul" }))).toBe(false);
+    expect(isBlank(toEntryText("note", { keywords: ["matin"] }))).toBe(false);
+    expect(sameText(note("a"), { ...note("a"), keywords: ["matin"] })).toBe(false);
     expect(sameText(note("a"), { ...note("a"), title: "b" })).toBe(false);
     expect(isBlank(toEntryText("gratitude", { answers: ["", "x"] }))).toBe(false);
     expect(
@@ -91,6 +99,25 @@ describe("texte d'une page", () => {
   });
 });
 
+describe("mots-clés", () => {
+  it("compare sans accents ni majuscules, comme la base", () => {
+    expect(foldKeyword("ÉTÉ")).toBe("ete");
+    expect(foldKeyword("Œuvre")).toBe("oeuvre");
+  });
+
+  it("nettoie, sépare aux virgules, sans doublon ni dépassement", () => {
+    expect(addKeywords([], " , #  thé   vert ,, été", [])).toEqual(["thé vert", "été"]);
+    expect(addKeywords(["Été"], "ete, lac", ["Lac"])).toEqual(["Été", "Lac"]);
+    expect(addKeywords(["a", "b", "c", "d"], "e,f", [])).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
+  it("propose six mots-clés au plus, sans ceux de la page", () => {
+    const known = ["forêt", "Matin", "a", "b", "c", "d", "e"];
+    expect(suggestKeywords(["Forêt"], "", known)).toEqual(["Matin", "a", "b", "c", "d", "e"]);
+    expect(suggestKeywords([], "TIN", known)).toEqual(["Matin"]);
+  });
+});
+
 describe("date d'une page", () => {
   const label = (date: string, createdAt: string) =>
     entryDateLabel({ date, createdAt }, DATE, "Europe/Paris").replaceAll("\u00A0", " ");
@@ -111,7 +138,11 @@ describe("brouillons", () => {
   const draft = {
     id: ID,
     date: DATE,
-    text: toEntryText("gratitude", { title: "Merci", answers: ["Le thé"] }),
+    text: toEntryText("gratitude", {
+      title: "Merci",
+      answers: ["Le thé"],
+      keywords: ["matin"],
+    }),
   };
 
   it("restent séparés par compte", () => {

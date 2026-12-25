@@ -91,6 +91,7 @@ test("Mon suivi et le journal se remplissent jour par jour", async ({
 
   // Propre à ce projet de test : l'autre écrit dans le même journal de démo.
   const words = `Un ciel rose, vu sur ${testInfo.project.name} ${Date.now()}`;
+  const keyword = `Crépuscule ${testInfo.project.name}`;
   const field = page.getByRole("textbox", { name: "Ta page" });
   const inList = page.getByRole("link").filter({ hasText: words });
 
@@ -118,6 +119,15 @@ test("Mon suivi et le journal se remplissent jour par jour", async ({
     await page.reload();
     await expect(field).toHaveValue(words);
     await expect(page.getByRole("textbox", { name: "Gratitude 1" })).toHaveValue("Le thé du matin");
+
+    const addKeyword = page.getByRole("textbox", { name: "Ajouter un mot-clé" });
+    await addKeyword.fill(keyword);
+    await addKeyword.press("Enter");
+    const removeKeyword = page.getByRole("button", { name: `Retirer le mot-clé ${keyword}` });
+    await expect(removeKeyword).toBeVisible();
+    await expect(page.getByText("Enregistré", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(removeKeyword).toBeVisible();
   });
 
   await test.step("une photo s'ajoute sans sa position, reste privée, se retire et revient", async () => {
@@ -167,6 +177,17 @@ test("Mon suivi et le journal se remplissent jour par jour", async ({
     await expectAccessible(page);
     expect(asked.filter((url) => /matin/i.test(url))).toEqual([]);
     await page.getByRole("button", { name: "Effacer la recherche" }).click();
+
+    // Un mot-clé montre ses pages, et ne passe pas non plus dans une adresse.
+    const mine = page.getByRole("list", { name: "Mes mots-clés" });
+    await mine.getByRole("button", { name: keyword }).click();
+    await expect(page.getByRole("heading", { name: `Mot-clé : ${keyword}` })).toBeFocused();
+    await expect(page.getByText("1 page trouvée")).toBeVisible();
+    await expect(inList).toBeVisible();
+    await expectAccessible(page);
+    expect(asked.filter((url) => /puscule/i.test(url))).toEqual([]);
+    await page.getByRole("button", { name: "Toutes les pages" }).click();
+    await expect(mine).toBeVisible();
 
     await page.getByRole("link", { name: "Rêve", exact: true }).click();
     await expect(page).toHaveURL("/journal?type=reve");

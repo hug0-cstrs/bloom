@@ -29,13 +29,13 @@ function addToday(id: string) {
     insert into public.reminders (user_id, title, time_of_day, source_type, source_id)
       select '${id}', name, '07:30', 'routine', id from public.routines
       where user_id = '${id}' order by position limit 1;
-    insert into public.journal_entries (user_id, entry_date, entry_type, title, content, answers, is_favorite)
+    insert into public.journal_entries (user_id, entry_date, entry_type, title, content, answers, is_favorite, keywords)
       values
         ('${id}', (now() at time zone 'Europe/Paris')::date, 'gratitude', 'Un matin tranquille', '',
-          array['Le thé devant la fenêtre', 'Un message de ma sœur', ''], true),
-        ('${id}', (now() at time zone 'Europe/Paris')::date, 'humeur', null, 'Une journée toute douce.', '{}', false),
+          array['Le thé devant la fenêtre', 'Un message de ma sœur', ''], true, array['matin', 'famille']),
+        ('${id}', (now() at time zone 'Europe/Paris')::date, 'humeur', null, 'Une journée toute douce.', '{}', false, array['matin']),
         ('${id}', (now() at time zone 'Europe/Paris')::date - 1, 'reve', 'La bibliothèque du lac',
-          'Une bibliothèque suspendue au-dessus d''un lac, où chaque livre ouvert éclairait l''eau.', '{}', false);
+          'Une bibliothèque suspendue au-dessus d''un lac, où chaque livre ouvert éclairait l''eau.', '{}', false, array['bibliothèque', 'eau']);
   `);
 }
 
@@ -45,6 +45,16 @@ async function addPhotos(page: Page, id: string) {
     `select id from public.journal_entries where user_id = '${id}' and entry_type = 'gratitude';`,
   );
   await page.goto(`/journal/${entry}`);
+  const keyword = page.getByRole("textbox", { name: "Ajouter un mot-clé" });
+  const known = page.getByRole("list", { name: "Mots-clés déjà utilisés" });
+  await expect(async () => {
+    await keyword.blur();
+    await keyword.focus();
+    await expect(known).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expectAccessible(page);
+  await expect(keyword).toBeInViewport({ ratio: 1 });
+  await screenshot(page, "journal-mots-cles");
   await pickPhotos(
     page,
     ["connexion-ciel", "grimoire-livre", "inspiration-coiffeuse", "amethyste"].map(

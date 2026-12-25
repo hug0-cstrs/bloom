@@ -15,14 +15,22 @@ const prefixOf = (userId: string) => `bloom:journal:${userId}:`;
 function parse(id: string, raw: string | null): Draft | null {
   if (raw === null) return null;
   try {
-    const { date, type, title, content, answers } = JSON.parse(raw) as Record<string, unknown>;
+    const { date, type, title, content, answers, keywords } = JSON.parse(raw) as Record<
+      string,
+      unknown
+    >;
     const known = ENTRY_TYPE_IDS.find((entryType) => entryType === type);
     if (!known || typeof date !== "string" || typeof content !== "string") return null;
-    const kept = Array.isArray(answers) ? answers.map((answer) => String(answer)) : [];
+    const strings = (value: unknown) => (Array.isArray(value) ? value.map(String) : []);
     return {
       id,
       date,
-      text: toEntryText(known, { title: String(title ?? ""), content, answers: kept }),
+      text: toEntryText(known, {
+        title: String(title ?? ""),
+        content,
+        answers: strings(answers),
+        keywords: strings(keywords),
+      }),
     };
   } catch {
     return null;

@@ -34,6 +34,7 @@ const props = (change: Partial<Props> = {}): Props => ({
   exists: false,
   favorite: false,
   photos: [],
+  knownKeywords: ["Forêt", "matin"],
   mood: null,
   day: null,
   ...change,
@@ -44,6 +45,8 @@ const write = (value: string) => fireEvent.change(page(), { target: { value } })
 const online = () => act(async () => void window.dispatchEvent(new Event("online")));
 
 beforeEach(() => {
+  // Absent de jsdom.
+  Element.prototype.scrollIntoView = vi.fn();
   localStorage.clear();
   setLastDeleted(null);
   vi.clearAllMocks();
@@ -124,6 +127,62 @@ describe("écrire", () => {
     expect(readDraft(OWNER, ID)?.text).toEqual(
       toEntryText("gratitude", { content: "Merci", answers: ["", "Un appel", ""] }),
     );
+  });
+});
+
+describe("mots-clés", () => {
+  const input = () => screen.getByRole("textbox", { name: "Ajouter un mot-clé" });
+  const typeKeyword = (value: string) => fireEvent.change(input(), { target: { value } });
+  const onPage = () =>
+    screen
+      .queryAllByRole("button", { name: /^Retirer le mot-clé/ })
+      .map((button) => button.getAttribute("aria-label")!.replace("Retirer le mot-clé ", ""));
+
+  it("s'ajoutent avec Entrée ou une virgule, et s'enregistrent avec la page", async () => {
+    render(<EntryEditor {...props()} />);
+    typeKeyword(" #ciel  rose ");
+    fireEvent.keyDown(input(), { key: "Enter" });
+    typeKeyword("Lac,");
+    typeKeyword("CIEL ROSE,");
+    expect(onPage()).toEqual(["ciel rose", "Lac"]);
+    await online();
+    expect(mocks.saveEntry).toHaveBeenLastCalledWith(
+      expect.objectContaining({ keywords: ["ciel rose", "Lac"] }),
+    );
+  });
+
+  it("propose ceux du journal, et garde leur écriture", () => {
+    render(<EntryEditor {...props()} />);
+    expect(screen.queryByRole("list", { name: "Mots-clés déjà utilisés" })).toBeNull();
+    fireEvent.focus(input());
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+    typeKeyword("for");
+    expect(screen.queryByRole("button", { name: "matin" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Forêt" }));
+    typeKeyword("MATIN,");
+    expect(onPage()).toEqual(["Forêt", "matin"]);
+    expect(screen.queryByRole("list", { name: "Mots-clés déjà utilisés" })).toBeNull();
+  });
+
+  it("gardent le mot en cours quand on touche ailleurs", () => {
+    render(<EntryEditor {...props()} />);
+    fireEvent.focus(input());
+    typeKeyword("for");
+    fireEvent.blur(input(), { relatedTarget: screen.getByRole("button", { name: "Forêt" }) });
+    expect(onPage()).toEqual([]);
+    fireEvent.blur(input(), { relatedTarget: page() });
+    expect(onPage()).toEqual(["for"]);
+  });
+
+  it("s'arrêtent à cinq, et se retirent", () => {
+    render(<EntryEditor {...props()} />);
+    for (const word of ["a", "b", "c", "d", "e"]) typeKeyword(`${word},`);
+    expect(screen.queryByRole("textbox", { name: "Ajouter un mot-clé" })).toBeNull();
+    const section = screen.getByRole("region", { name: "Mots-clés de la page" });
+    expect(document.activeElement).toBe(section);
+    fireEvent.click(screen.getByRole("button", { name: "Retirer le mot-clé b" }));
+    expect(onPage()).toEqual(["a", "c", "d", "e"]);
+    expect(input()).toBeInTheDocument();
   });
 });
 

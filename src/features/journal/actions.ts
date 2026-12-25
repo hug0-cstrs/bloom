@@ -4,10 +4,11 @@ import { refresh } from "next/cache";
 import { ActionError, authedAction } from "@/lib/actions";
 import { toEntryType } from "./entry-types";
 import { attachPhoto } from "./photo-store";
-import { findEntries } from "./queries";
+import { findByKeyword, findEntries } from "./queries";
 import {
   EntryIdSchema,
   FavoriteEntrySchema,
+  KeywordSchema,
   PhotoIdSchema,
   RestoreEntrySchema,
   RestorePhotoSchema,
@@ -26,9 +27,9 @@ const LIMIT = "Ton journal a atteint 10 000 pages. Supprimes-en une pour continu
  */
 export const saveEntry = authedAction(
   SaveEntrySchema,
-  async ({ owner, id, date, type, title, content, answers }, { supabase, userId }) => {
+  async ({ owner, id, date, type, title, content, answers, keywords }, { supabase, userId }) => {
     if (owner !== userId) throw new ActionError(OTHER_ACCOUNT);
-    const values = { entry_type: type, title: title || null, content, answers };
+    const values = { entry_type: type, title: title || null, content, answers, keywords };
     const update = async () => {
       const { data, error } = await supabase
         .from("journal_entries")
@@ -87,7 +88,9 @@ export const deleteEntry = authedAction(
       .delete()
       .eq("id", id)
       .eq("user_id", userId)
-      .select("id, entry_type, title, content, answers, entry_date, is_favorite, created_at")
+      .select(
+        "id, entry_type, title, content, answers, keywords, entry_date, is_favorite, created_at",
+      )
       .maybeSingle();
     if (error) throw error;
     if (!data) throw new ActionError(GONE);
@@ -99,6 +102,7 @@ export const deleteEntry = authedAction(
       title: data.title ?? "",
       content: data.content,
       answers: data.answers,
+      keywords: data.keywords,
       favorite: data.is_favorite,
       createdAt: data.created_at,
       photos: photos.data.map(({ created_at, ...photo }) => ({ ...photo, createdAt: created_at })),
@@ -116,6 +120,7 @@ export const restoreEntry = authedAction(
       title: entry.title || null,
       content: entry.content,
       answers: entry.answers,
+      keywords: entry.keywords,
       is_favorite: entry.favorite,
       created_at: entry.createdAt,
       user_id: userId,
@@ -160,5 +165,7 @@ export const restorePhoto = authedAction(
   },
 );
 
-/** Les mots cherchés sont intimes : une action les envoie en POST, hors des adresses et des logs. */
+/** Les mots cherchés et les mots-clés sont intimes : une action les envoie en POST, hors des adresses et des logs. */
 export const searchEntries = authedAction(SearchSchema, ({ query }) => findEntries(query));
+
+export const keywordEntries = authedAction(KeywordSchema, ({ keyword }) => findByKeyword(keyword));

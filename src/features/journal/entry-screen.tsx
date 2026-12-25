@@ -10,7 +10,7 @@ import { moonOn } from "@/lib/moon";
 import { EntryEditor } from "./entry-editor";
 import { toEntryType } from "./entry-types";
 import { toEntryText } from "./logic";
-import { getEntry } from "./queries";
+import { getEntry, getKeywords } from "./queries";
 import { EntryIdSchema } from "./schemas";
 
 /** Une adresse encore inconnue est une page neuve, créée à la première phrase. */
@@ -26,7 +26,7 @@ export async function EntryScreen({
   ]);
   if (!EntryIdSchema.safeParse({ id }).success) notFound();
 
-  const entry = await getEntry(id);
+  const [entry, knownKeywords] = await Promise.all([getEntry(id), getKeywords()]);
   const today = todayLocal(timeZone);
   const date = entry?.date ?? today;
   const moon = moonOn(date, timeZone);
@@ -42,6 +42,7 @@ export async function EntryScreen({
       exists={entry !== null}
       favorite={entry?.favorite ?? false}
       photos={entry?.photos ?? []}
+      knownKeywords={knownKeywords}
       mood={await getMood(date)}
       day={
         <p className="flex items-center gap-2 text-right type-overline text-muted-foreground">

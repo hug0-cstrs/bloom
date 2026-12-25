@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ENTRY_TYPE_IDS, GRATITUDE_HINTS } from "./entry-types";
+import { MAX_KEYWORD, MAX_KEYWORDS } from "./keywords";
 import { MAX_ANSWER, MAX_CONTENT, MAX_QUERY, MAX_TITLE } from "./logic";
 import { MAX_PHOTOS } from "./photos";
 
@@ -12,6 +13,8 @@ const text = (max: number) =>
     .max(max)
     .transform((value) => value.replaceAll("\0", ""));
 
+const keyword = text(MAX_KEYWORD).refine((value) => value.trim() !== "");
+
 const fields = z.object({
   id,
   date: z.iso.date(),
@@ -19,6 +22,7 @@ const fields = z.object({
   title: text(MAX_TITLE),
   content: text(MAX_CONTENT),
   answers: z.array(text(MAX_ANSWER)).max(GRATITUDE_HINTS.length),
+  keywords: z.array(keyword).max(MAX_KEYWORDS),
 });
 
 const answersOnlyForGratitude = (entry: { type: string; answers: string[] }) =>
@@ -27,6 +31,7 @@ const answersOnlyForGratitude = (entry: { type: string; answers: string[] }) =>
 /** `owner` : le compte qui a écrit. Un brouillon ne part jamais dans un autre compte. */
 export const SaveEntrySchema = fields.extend({ owner: z.uuid() }).refine(answersOnlyForGratitude);
 export const SearchSchema = z.object({ query: text(MAX_QUERY) });
+export const KeywordSchema = z.object({ keyword });
 export const EntryIdSchema = z.object({ id });
 export const FavoriteEntrySchema = z.object({ id, favorite: z.boolean() });
 

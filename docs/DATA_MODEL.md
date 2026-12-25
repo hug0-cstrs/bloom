@@ -113,12 +113,14 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 | title (≤ 200) | Facultatif, `null` sans titre |
 | content (≤ 50000) | Texte brut |
 | answers | `text[]`, 3 réponses de 500 caractères au plus, pour `gratitude` seulement. Une réponse vide garde sa place |
+| keywords | `text[]`, 5 mots-clés de 30 caractères au plus, jamais vides |
 | entry_date, is_favorite | `entry_date` : journée où la page a été commencée, elle ne change plus |
-| search | `tsvector` calculé par la base (titre, texte, réponses), en français et sans accents. Jamais écrit ni exporté |
+| search | `tsvector` calculé par la base (titre, texte, réponses, mots-clés), en français et sans accents. Jamais écrit ni exporté |
 | mood | Pas utilisée. L'humeur vit dans `daily_checkins.mood`, jamais en double (D39) |
 
 10 000 pages au plus par compte (trigger, code `54000`).
 - `search_journal(p_query, p_limit)` (security invoker, comptes connectés seulement) : les pages qui contiennent tous les mots, le dernier pouvant être incomplet (D40).
+- `journal_keywords(p_limit)` : les mots-clés du compte, des plus utilisés aux moins utilisés. `journal_by_keyword(p_keyword, p_limit)` : les pages d'un mot-clé, sans tenir compte des accents ni des majuscules (D43). Toutes deux security invoker, comptes connectés seulement.
 
 ### `journal_photos` (D41)
 | Colonne | Type | Notes |

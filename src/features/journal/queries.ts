@@ -21,7 +21,7 @@ export type JournalEntry = {
 };
 
 const COLUMNS =
-  "id, entry_type, title, content, answers, entry_date, is_favorite, created_at, photos:journal_photos(id, width, height, created_at)";
+  "id, entry_type, title, content, answers, keywords, entry_date, is_favorite, created_at, photos:journal_photos(id, width, height, created_at)";
 
 type Row = {
   id: string;
@@ -29,6 +29,7 @@ type Row = {
   title: string | null;
   content: string;
   answers: string[];
+  keywords: string[];
   entry_date: LocalDate;
   is_favorite: boolean;
   created_at: string;
@@ -42,8 +43,13 @@ function rowPhotos({ photos }: Row): Photo[] {
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
 }
 
-function rowText({ entry_type, title, content, answers }: Row): EntryText {
-  return toEntryText(toEntryType(entry_type), { title: title ?? "", content, answers });
+function rowText({ entry_type, title, content, answers, keywords }: Row): EntryText {
+  return toEntryText(toEntryType(entry_type), {
+    title: title ?? "",
+    content,
+    answers,
+    keywords,
+  });
 }
 
 /** Une page du compte, ou `null` : elle n'existe pas encore, ou plus. */
@@ -107,6 +113,26 @@ export async function findEntries(words: string): Promise<EntryPage> {
   return toPage(data, SEARCH_LIMIT);
 }
 
+/** Les pages qui portent ce mot-clé, sans tenir compte des accents ni des majuscules. */
+export async function findByKeyword(keyword: string): Promise<EntryPage> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase
+    .rpc("journal_by_keyword", { p_keyword: keyword, p_limit: SEARCH_LIMIT + 1 })
+    .select(COLUMNS)
+    .order("entry_date", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return toPage(data, SEARCH_LIMIT);
+}
+
+/** Les mots-clés du journal, du plus au moins utilisé. */
+export async function getKeywords(limit = 100): Promise<string[]> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.rpc("journal_keywords", { p_limit: limit });
+  if (error) throw error;
+  return data.map(({ keyword }) => keyword);
+}
+
 async function toPage(data: Row[], limit: number): Promise<EntryPage> {
   const rows = data.slice(0, limit);
   const [{ timeZone }, moods] = await Promise.all([
@@ -131,6 +157,7 @@ async function toPage(data: Row[], limit: number): Promise<EntryPage> {
         moon: { illumination, waxing },
         excerpt: excerptOf(rowText(row)),
         photos: rowPhotos(row).map(({ id }) => id),
+        keywords: row.keywords,
         mood: type === "humeur" ? (moods.get(row.entry_date) ?? null) : null,
       };
     }),
