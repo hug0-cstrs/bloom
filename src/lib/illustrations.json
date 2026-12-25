@@ -7,6 +7,10 @@
     "width": 1024,
     "height": 1024
   },
+  "bougie-eteinte-nuit": {
+    "width": 635,
+    "height": 635
+  },
   "connexion-ciel": {
     "width": 815,
     "height": 1104
@@ -31,9 +35,17 @@
     "width": 1376,
     "height": 768
   },
+  "inspiration-coiffeuse-nuit": {
+    "width": 853,
+    "height": 476
+  },
   "inspiration-tasse": {
     "width": 1055,
     "height": 768
+  },
+  "inspiration-tasse-nuit": {
+    "width": 912,
+    "height": 681
   },
   "jardin-chaumiere": {
     "width": 1245,
@@ -42,6 +54,10 @@
   "jardin-fleurs": {
     "width": 1087,
     "height": 768
+  },
+  "jardin-fleurs-nuit": {
+    "width": 960,
+    "height": 717
   },
   "jardin-nocturne": {
     "width": 1376,
@@ -75,24 +91,48 @@
     "width": 1080,
     "height": 824
   },
+  "rappels-bougie-cloche-nuit": {
+    "width": 756,
+    "height": 564
+  },
   "routine-matin": {
     "width": 1200,
     "height": 896
+  },
+  "routine-matin-nuit": {
+    "width": 864,
+    "height": 699
   },
   "routine-skincare": {
     "width": 1200,
     "height": 896
   },
+  "routine-skincare-nuit": {
+    "width": 744,
+    "height": 556
+  },
   "routine-soir": {
     "width": 1200,
     "height": 896
+  },
+  "routine-soir-nuit": {
+    "width": 888,
+    "height": 663
   },
   "routine-sport": {
     "width": 1200,
     "height": 896
   },
+  "routine-sport-nuit": {
+    "width": 984,
+    "height": 735
+  },
   "routine-sunday-reset": {
     "width": 1376,
     "height": 768
+  },
+  "routine-sunday-reset-nuit": {
+    "width": 1293,
+    "height": 722
   }
 }
