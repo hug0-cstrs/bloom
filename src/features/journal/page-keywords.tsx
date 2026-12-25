@@ -72,6 +72,35 @@ export function PageKeywords({
           ))}
         </ul>
       )}
+      {/* Au-dessus du champ : en dessous, le clavier du téléphone les cacherait. La ligne garde
+          sa hauteur pendant la frappe, pour que le champ ne saute pas. */}
+      {open && suggestKeywords(keywords, "", known).length > 0 && (
+        <div className="min-h-12">
+          {suggestions.length > 0 && (
+            <ul
+              aria-label="Mots-clés déjà utilisés"
+              className="-mx-5 flex scroll-px-5 scrollbar-none gap-2.5 overflow-x-auto px-5 py-1.5"
+            >
+              {suggestions.map((keyword) => (
+                <li key={keyword} className="shrink-0">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    // Le clavier reste ouvert, et le champ ne valide pas le mot à moitié tapé.
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      field.current?.focus();
+                      add(keyword);
+                    }}
+                  >
+                    {keyword}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       {keywords.length < MAX_KEYWORDS && (
         <div className="relative max-w-72">
           <TagIcon
@@ -101,27 +130,6 @@ export function PageKeywords({
             className="h-11 rounded-full pl-11"
           />
         </div>
-      )}
-      {suggestions.length > 0 && (
-        <ul aria-label="Mots-clés déjà utilisés" className="flex flex-wrap gap-2.5">
-          {suggestions.map((keyword) => (
-            <li key={keyword} className="max-w-full">
-              <Button
-                variant="secondary"
-                size="sm"
-                className="max-w-full"
-                // Le clavier reste ouvert, et le champ ne valide pas le mot à moitié tapé.
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  field.current?.focus();
-                  add(keyword);
-                }}
-              >
-                <span className="truncate">{keyword}</span>
-              </Button>
-            </li>
-          ))}
-        </ul>
       )}
     </section>
   );
