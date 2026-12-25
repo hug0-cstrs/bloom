@@ -4,7 +4,7 @@ import type { EntryPreview } from "../entry-card";
 import { JournalSearch } from "../journal-search";
 import { MoodCalendar } from "../mood-calendar";
 
-const mocks = vi.hoisted(() => ({ searchEntries: vi.fn() }));
+const mocks = vi.hoisted(() => ({ searchEntries: vi.fn(), keywordEntries: vi.fn() }));
 vi.mock("../actions", () => mocks);
 
 const entry = (title: string): EntryPreview => ({
@@ -15,6 +15,7 @@ const entry = (title: string): EntryPreview => ({
   moon: { illumination: 1, waxing: true },
   excerpt: { title, answers: [], text: "" },
   photos: [],
+  keywords: ["Forêt"],
   mood: null,
 });
 const found = (...titles: string[]) => ({
@@ -30,6 +31,7 @@ describe("JournalSearch", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     mocks.searchEntries.mockReset();
+    mocks.keywordEntries.mockReset();
     render(<JournalSearch>Toute la liste</JournalSearch>);
   });
   afterEach(() => vi.useRealTimers());
@@ -60,6 +62,38 @@ describe("JournalSearch", () => {
     await act(async () => answerLate(found("Formulaire")));
     expect(screen.getByRole("heading", { name: "Forêt" })).toBeDefined();
     expect(screen.queryByRole("heading", { name: "Formulaire" })).toBeNull();
+  });
+
+  it("montre les pages d'un mot-clé, puis la liste", async () => {
+    mocks.searchEntries.mockResolvedValue(found("Le lac"));
+    type("lac");
+    await wait();
+    mocks.keywordEntries.mockResolvedValue(found("Le lac", "Le bois"));
+    fireEvent.click(screen.getByRole("button", { name: "Forêt" }));
+    const heading = screen.getByRole("heading", { name: "Mot-clé : Forêt" });
+    expect(document.activeElement).toBe(heading);
+    expect(field()).toHaveProperty("value", "");
+    await wait();
+    expect(mocks.keywordEntries).toHaveBeenCalledExactlyOnceWith({ keyword: "Forêt" });
+    expect(mocks.searchEntries).toHaveBeenCalledOnce();
+    expect(screen.getByRole("status").textContent).toBe("2 pages trouvées");
+
+    fireEvent.click(screen.getByRole("button", { name: "Toutes les pages" }));
+    expect(screen.queryByRole("heading", { name: "Mot-clé : Forêt" })).toBeNull();
+    expect(screen.getByText("Toute la liste")).toBeDefined();
+  });
+
+  it("quitte le mot-clé dès qu'on cherche un mot", async () => {
+    mocks.searchEntries.mockResolvedValue(found("Le lac"));
+    type("lac");
+    await wait();
+    mocks.keywordEntries.mockResolvedValue(found("Le bois"));
+    fireEvent.click(screen.getByRole("button", { name: "Forêt" }));
+    await wait();
+    type("lac");
+    expect(screen.queryByRole("heading", { name: "Mot-clé : Forêt" })).toBeNull();
+    await wait();
+    expect(screen.getByRole("heading", { name: "Le lac" })).toBeDefined();
   });
 
   it("ne cherche pas des espaces", async () => {

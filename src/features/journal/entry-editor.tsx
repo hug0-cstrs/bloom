@@ -31,6 +31,7 @@ import {
   sameText,
   type EntryText,
 } from "./logic";
+import { PageKeywords } from "./page-keywords";
 import { PagePhotos } from "./page-photos";
 import { PaperField } from "./paper-field";
 import type { Photo } from "./photos";
@@ -48,6 +49,8 @@ type EntryEditorProps = {
   exists: boolean;
   favorite: boolean;
   photos: Photo[];
+  /** Mots-clés déjà utilisés dans le journal. */
+  knownKeywords: string[];
   /** Météo intérieure de la journée de la page. */
   mood: MoodId | null;
   /** Date et lune, préparées par le serveur. */
@@ -78,6 +81,7 @@ function Page({
   exists,
   favorite,
   photos,
+  knownKeywords,
   mood,
   day,
   draft,
@@ -250,6 +254,12 @@ function Page({
         readOnly={removing}
         // Le trait de marge s'allume pendant l'écriture : c'est le focus visible du champ.
         className="relative mt-6 min-h-64 flex-1 bg-ruled before:absolute before:inset-y-0 before:-left-3 before:w-0.5 before:rounded-full before:bg-ring before:opacity-0 before:transition-opacity focus-within:before:opacity-100"
+      />
+      <PageKeywords
+        keywords={text.keywords}
+        known={knownKeywords}
+        onChange={(keywords) => change({ ...text, keywords })}
+        disabled={removing}
       />
       <PagePhotos entry={id} photos={photos} createPage={session.create} disabled={removing} />
       <Sprig />

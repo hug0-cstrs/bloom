@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   deleteEntry,
   deletePhoto,
+  keywordEntries,
   restoreEntry,
   restorePhoto,
   saveEntry,
@@ -15,10 +16,14 @@ type Answer = { data?: unknown; error: object | null };
 const mocks = vi.hoisted(() => ({
   claims: vi.fn(),
   findEntries: vi.fn(),
+  findByKeyword: vi.fn(),
   queries: [] as Call[][],
   answers: [] as Answer[],
 }));
-vi.mock("../queries", () => ({ findEntries: mocks.findEntries }));
+vi.mock("../queries", () => ({
+  findEntries: mocks.findEntries,
+  findByKeyword: mocks.findByKeyword,
+}));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => {
   /** Note chaque appel, et répond à chaque requête avec la réponse suivante. */
@@ -54,12 +59,14 @@ const ENTRY = {
   title: "Merci",
   content: "",
   answers: ["Le thé", "", ""],
+  keywords: ["matin"],
 };
 const VALUES = {
   entry_type: "gratitude",
   title: "Merci",
   content: "",
   answers: ["Le thé", "", ""],
+  keywords: ["matin"],
 };
 const FOUND = { data: { id: ID }, error: null };
 const NOT_FOUND = { data: null, error: null };
@@ -137,6 +144,9 @@ describe("saveEntry", () => {
     ["une réponse trop longue", { answers: ["x".repeat(501)] }],
     ["quatre réponses", { answers: ["a", "b", "c", "d"] }],
     ["des réponses hors gratitude", { type: "note" as const }],
+    ["six mots-clés", { keywords: ["a", "b", "c", "d", "e", "f"] }],
+    ["un mot-clé trop long", { keywords: ["x".repeat(31)] }],
+    ["un mot-clé vide", { keywords: [" "] }],
     ["un identifiant invalide", { id: "1" }],
   ])("refuse %s", async (_, change) => {
     expect((await saveEntry({ ...ENTRY, ...change })).ok).toBe(false);
@@ -241,5 +251,22 @@ describe("searchEntries", () => {
     mocks.findEntries.mockRejectedValue(new Error("échec sur forêt"));
     expect((await searchEntries({ query: "forêt" })).ok).toBe(false);
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("forêt");
+  });
+});
+
+describe("keywordEntries", () => {
+  it("rend les pages d'un mot-clé", async () => {
+    mocks.findByKeyword.mockResolvedValue({ entries: [], more: false });
+    expect((await keywordEntries({ keyword: "forêt" })).ok).toBe(true);
+    expect(mocks.findByKeyword).toHaveBeenCalledExactlyOnceWith("forêt");
+  });
+
+  it("refuse un mot-clé vide ou trop long, et refuse sans session", async () => {
+    mocks.findByKeyword.mockClear();
+    expect((await keywordEntries({ keyword: " " })).ok).toBe(false);
+    expect((await keywordEntries({ keyword: "x".repeat(31) })).ok).toBe(false);
+    mocks.claims.mockResolvedValue({ data: null });
+    expect((await keywordEntries({ keyword: "forêt" })).ok).toBe(false);
+    expect(mocks.findByKeyword).not.toHaveBeenCalled();
   });
 });

@@ -12,18 +12,22 @@ import { requireUser } from "@/lib/auth/session";
 import { formatLongFr, formatMonthFr, monthDays, todayLocal } from "@/lib/dates";
 import { EntryList, FOCUS } from "./entry-card";
 import { ENTRY_TYPE_IDS, ENTRY_TYPES } from "./entry-types";
+import { KeywordButtons } from "./keyword-buttons";
 import { JournalSearch } from "./journal-search";
 import { listHref, MAX_PAGES, readListView, type Filter, type ListView } from "./list-params";
 import { NewEntryButton, UndoDelete, UnsentPages } from "./list-parts";
 import { PAGE_SIZE } from "./logic";
 import { MoodCalendar } from "./mood-calendar";
-import { getEntries, getMonth } from "./queries";
+import { getEntries, getKeywords, getMonth } from "./queries";
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "tout", label: "Tout" },
   { id: "favoris", label: "Favoris" },
   ...ENTRY_TYPE_IDS.map((id) => ({ id, label: ENTRY_TYPES[id].label })),
 ];
+
+/** Les plus utilisés, sur une ligne qui défile. Les autres se trouvent par la recherche. */
+const KEYWORDS_SHOWN = 12;
 
 function JournalHeader({ overline }: { overline?: ReactNode }) {
   return (
@@ -46,9 +50,11 @@ export async function JournalScreen({ searchParams }: Pick<PageProps<"/journal">
   const view = readListView(params, today);
   // Le calendrier parle de l'humeur : ailleurs, les pages choisies passent en premier.
   const showCalendar = view.filter === "tout" || view.filter === "humeur";
-  const [{ entries, more }, month] = await Promise.all([
+  const showKeywords = view.filter === "tout" && !view.day;
+  const [{ entries, more }, month, keywords] = await Promise.all([
     getEntries({ limit: view.pages * PAGE_SIZE, filter: view.filter, day: view.day }),
     showCalendar ? getMonth(monthDays(view.month)) : null,
+    showKeywords ? getKeywords(KEYWORDS_SHOWN) : [],
   ]);
   const isNew = entries.length === 0 && view.filter === "tout" && !view.day;
 
@@ -86,6 +92,13 @@ export async function JournalScreen({ searchParams }: Pick<PageProps<"/journal">
                 ))}
               </ul>
             </nav>
+            {keywords.length > 0 && (
+              <KeywordButtons
+                keywords={keywords}
+                label="Mes mots-clés"
+                className="-mx-5 mt-2 scroll-px-5 scrollbar-none overflow-x-auto px-5 py-1.5 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
+              />
+            )}
             {month && <MoodCalendar view={view} days={month} today={today} />}
             {view.day && (
               <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

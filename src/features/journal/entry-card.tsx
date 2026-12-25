@@ -6,6 +6,7 @@ import { MoonPhase } from "@/components/bloom/moon-phase";
 import { MOOD_ICONS } from "@/features/checkins/mood-icons";
 import { MOODS, type MoodId } from "@/features/checkins/moods";
 import { ENTRY_TYPES, type EntryType } from "./entry-types";
+import { KeywordButtons } from "./keyword-buttons";
 import type { Excerpt } from "./logic";
 import { photoUrl } from "./photos";
 
@@ -22,6 +23,7 @@ export type EntryPreview = {
   excerpt: Excerpt;
   /** Identifiants de ses photos. */
   photos: string[];
+  keywords: string[];
   /** Pour une page d'humeur : la météo intérieure de sa journée. */
   mood: MoodId | null;
 };
@@ -42,8 +44,12 @@ function EntryCard({ entry }: { entry: EntryPreview }) {
   const { icon: Icon, label, tint } = ENTRY_TYPES[entry.type];
 
   return (
-    <Link href={`/journal/${entry.id}`} className={cn("block h-full rounded-3xl", FOCUS)}>
-      <BloomCard className="h-full space-y-3">
+    <BloomCard className="relative h-full space-y-3">
+      {/* Le lien couvre toute la carte ; les mots-clés, placés après, restent des boutons à part. */}
+      <Link
+        href={`/journal/${entry.id}`}
+        className="block space-y-3 outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-background"
+      >
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <span
             className={cn(
@@ -68,10 +74,20 @@ function EntryCard({ entry }: { entry: EntryPreview }) {
           </h2>
         )}
         {entry.mood && <MoodLine mood={entry.mood} />}
-        <EntryExcerpt excerpt={entry.excerpt} blank={entry.photos.length === 0} />
+        <EntryExcerpt
+          excerpt={entry.excerpt}
+          blank={entry.photos.length + entry.keywords.length === 0}
+        />
         {entry.photos.length > 0 && <PhotoStrip photos={entry.photos} />}
-      </BloomCard>
-    </Link>
+      </Link>
+      {entry.keywords.length > 0 && (
+        <KeywordButtons
+          keywords={entry.keywords}
+          label="Mots-clés de la page"
+          className="flex-wrap"
+        />
+      )}
+    </BloomCard>
   );
 }
 

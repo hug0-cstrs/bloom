@@ -19,6 +19,7 @@ export type EntryText = {
   content: string;
   /** Trois réponses pour la gratitude, sinon vide. */
   answers: string[];
+  keywords: string[];
 };
 
 function answersFor(type: EntryType, answers: string[] = []): string[] {
@@ -27,13 +28,13 @@ function answersFor(type: EntryType, answers: string[] = []): string[] {
 
 export function toEntryText(
   type: EntryType,
-  { title = "", content = "", answers }: Partial<Omit<EntryText, "type">> = {},
+  { title = "", content = "", answers, keywords = [] }: Partial<Omit<EntryText, "type">> = {},
 ): EntryText {
-  return { type, title, content, answers: answersFor(type, answers) };
+  return { type, title, content, answers: answersFor(type, answers), keywords };
 }
 
-export function isBlank({ title, content, answers }: EntryText): boolean {
-  return [title, content, ...answers].every((part) => part.trim() === "");
+export function isBlank({ title, content, answers, keywords }: EntryText): boolean {
+  return [title, content, ...answers, ...keywords].every((part) => part.trim() === "");
 }
 
 export function sameText(a: EntryText, b: EntryText): boolean {
@@ -41,7 +42,8 @@ export function sameText(a: EntryText, b: EntryText): boolean {
     a.type === b.type &&
     a.title === b.title &&
     a.content === b.content &&
-    a.answers.join("\0") === b.answers.join("\0")
+    a.answers.join("\0") === b.answers.join("\0") &&
+    a.keywords.join("\0") === b.keywords.join("\0")
   );
 }
 
@@ -53,7 +55,9 @@ export function changeType(text: EntryText, type: EntryType): EntryText | null {
   if (type === text.type) return text;
   const moved = text.answers.filter((answer) => answer.trim() !== "");
   const content = [...moved, ...(text.content ? [text.content] : [])].join("\n");
-  return content.length > MAX_CONTENT ? null : toEntryText(type, { title: text.title, content });
+  return content.length > MAX_CONTENT
+    ? null
+    : toEntryText(type, { title: text.title, content, keywords: text.keywords });
 }
 
 /** Aperçu dans la liste : le titre, les réponses de la gratitude, puis le début du texte. */

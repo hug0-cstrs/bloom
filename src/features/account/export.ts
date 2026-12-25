@@ -23,7 +23,7 @@ export const EXPORTED = {
   routine_completions: "id, routine_id, completed_on, steps_done",
   daily_checkins: "id, checkin_date, mood, energy, sleep_minutes, updated_at",
   journal_entries:
-    "id, entry_type, entry_date, title, content, answers, mood, is_favorite, created_at, updated_at",
+    "id, entry_type, entry_date, title, content, answers, keywords, mood, is_favorite, created_at, updated_at",
   journal_photos: "id, entry_id, width, height, created_at",
   reminders:
     "id, title, body, kind, fire_at, time_of_day, days_of_week, interval_minutes, window_start, window_end, timezone, enabled, source_type, source_id, next_fire_at, last_sent_at, created_at",
