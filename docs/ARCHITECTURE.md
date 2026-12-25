@@ -225,7 +225,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 ## 11. Thèmes
 
 - Thèmes `clair-de-lune`, `jardin-enchante` et `nuit-etoilee`, portés par `data-theme` sur `<html>`. L'attribut fonctionne aussi sur un élément, pour les miniatures.
-- **Nuit automatique** (D49) : toute la logique est dans `src/lib/theme-choice.ts`. Le serveur choisit le thème à chaque page (`getDeviceTheme`) ; `NightKeeper`, dans le layout racine, change celui d'un écran resté ouvert à 21 h et à 6 h, et relit l'heure au retour dans l'app.
+- **Nuit automatique** (D49) : toute la logique est dans `src/lib/theme-choice.ts`. Le serveur choisit le thème à chaque page (`getDeviceTheme`), à l'heure que `proxy.ts` note dans `x-request-time` : un `new Date()` dans le layout racine bloquerait la préparation des écrans par Next.js ; `NightKeeper`, dans le layout racine, change celui d'un écran resté ouvert à 21 h et à 6 h, et relit l'heure au retour dans l'app.
 - Les tokens sont dans `globals.css` (variables shadcn surchargées par thème + `--sky`, `--lavender`, `--mist`, `--gold`, `--orchid`).
 - **Synchronisation** (D23) : `profiles.theme` fait foi ; le cookie `bloom-theme` en garde une copie que le serveur lit pour envoyer la page déjà au bon thème, `theme-color` compris. Au changement, `showTheme()` applique tout de suite et `updateTheme` enregistre. Si le thème a changé sur un autre appareil, celui du profil l'emporte au chargement.
 

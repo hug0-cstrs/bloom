@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { parseChoice, serializeChoice, themeAt, type ThemeChoice } from "./theme-choice";
 import type { ThemeId } from "./themes";
 
@@ -13,9 +13,12 @@ export async function getDeviceChoice(): Promise<ThemeChoice> {
   return parseChoice((await cookies()).get(NAME)?.value);
 }
 
-/** Thème à montrer maintenant sur cet appareil. */
+/** Thème à montrer sur cet appareil, à l'heure de la requête (`proxy.ts`). */
 export async function getDeviceTheme(): Promise<ThemeId> {
-  return themeAt(await getDeviceChoice(), new Date());
+  const [choice, requestHeaders] = await Promise.all([getDeviceChoice(), headers()]);
+  const time = Number(requestHeaders.get("x-request-time"));
+  // Sans heure, le thème de la journée : `NightKeeper` corrige dès l'affichage.
+  return time > 0 ? themeAt(choice, new Date(time)) : choice.theme;
 }
 
 /** Uniquement dans une Server Action : la page affichée est alors rendue à nouveau. */
