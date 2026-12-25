@@ -254,7 +254,7 @@ function Denied({ onClose }: { onClose: () => void }) {
   return (
     <div className="my-auto space-y-6 py-10 text-center">
       <div className="mx-auto w-44">
-        <Illustration name="bougie-eteinte" sizes="176px" />
+        <Illustration name="bougie-eteinte" sizes="176px" className="rounded-3xl" />
       </div>
       <div className="space-y-2">
         <OnboardingTitle className="type-title">Pas de souci</OnboardingTitle>

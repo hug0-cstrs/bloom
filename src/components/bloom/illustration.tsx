@@ -1,25 +1,68 @@
 import { cn } from "cn";
 import illustrations from "@/lib/illustrations.json";
 
-export type IllustrationName = keyof typeof illustrations;
+type FileName = keyof typeof illustrations;
+
+/** `<nom>-nuit` n'est jamais demandée : `Illustration` la choisit seule. */
+export type IllustrationName = Exclude<FileName, `${string}-nuit`>;
+
+/** Aquarelle propre à un thème, à la place de celle de Clair de lune. */
+export type ThemeIllustrations = { garden?: IllustrationName; night?: IllustrationName };
 
 const MOBILE_WIDTH = 800;
 
-/** Aquarelle de `public/illustrations/`, décorative par défaut (`alt=""`). */
-export function Illustration({
-  name,
-  alt = "",
-  sizes = "(min-width: 480px) 480px, 100vw",
-  priority = false,
-  className,
-}: {
-  name: IllustrationName;
+/** Aquarelles claires sans version de nuit : adoucies en Nuit étoilée. */
+const DAYLIGHT: readonly FileName[] = ["jardin-chaumiere", "lettre"];
+
+function nightVersion(name: IllustrationName): FileName | undefined {
+  const night = `${name}-nuit`;
+  return night in illustrations ? (night as FileName) : undefined;
+}
+
+type PictureProps = {
   alt?: string;
   sizes?: string;
   /** Image visible dès l'ouverture de l'écran. */
   priority?: boolean;
   className?: string;
-}) {
+};
+
+/**
+ * Aquarelle de `public/illustrations/`, décorative par défaut (`alt=""`). Elle suit le thème :
+ * `themes` d'abord, sinon sa version `-nuit` quand elle existe.
+ */
+export function Illustration({
+  name,
+  themes = {},
+  className,
+  ...props
+}: PictureProps & { name: IllustrationName; themes?: ThemeIllustrations }) {
+  const garden = themes.garden;
+  const night = themes.night ?? nightVersion(name);
+  if (!garden && !night) return <Picture name={name} className={className} {...props} />;
+
+  // Le CSS montre la bonne image, sans attendre le JavaScript. `lazy` : celles qui restent
+  // cachées ne sont pas téléchargées.
+  const picture = (file: FileName, visibility: string) => (
+    <Picture name={file} lazy className={cn(className, visibility)} {...props} />
+  );
+  return (
+    <>
+      {picture(name, cn(garden && "garden:hidden", night && "dark:hidden"))}
+      {garden && picture(garden, "hidden garden:block")}
+      {night && picture(night, "hidden dark:block")}
+    </>
+  );
+}
+
+function Picture({
+  name,
+  alt = "",
+  sizes = "(min-width: 480px) 480px, 100vw",
+  priority = false,
+  lazy = !priority,
+  className,
+}: PictureProps & { name: FileName; lazy?: boolean }) {
   const { width, height } = illustrations[name];
   const srcSet = (format: "avif" | "webp") => {
     const full = `/illustrations/${name}.${format} ${width}w`;
@@ -38,10 +81,10 @@ export function Illustration({
         width={width}
         height={height}
         alt={alt}
-        loading={priority ? "eager" : "lazy"}
+        loading={lazy ? "lazy" : "eager"}
         fetchPriority={priority ? "high" : undefined}
         decoding="async"
-        className={cn("h-auto w-full", className)}
+        className={cn("h-auto w-full", DAYLIGHT.includes(name) && "dark:brightness-75", className)}
       />
     </picture>
   );

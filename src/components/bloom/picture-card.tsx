@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import { BloomCard } from "./card";
-import { Illustration, type IllustrationName } from "./illustration";
+import { Illustration, type IllustrationName, type ThemeIllustrations } from "./illustration";
 
 /** Carte illustrée d'Aujourd'hui, dont toute la surface mène à un écran. */
 export function PictureCard({
@@ -10,12 +10,15 @@ export function PictureCard({
   title,
   detail,
   illustration,
+  themes,
   imageClassName,
 }: {
   href: "/jardin" | "/bilan" | `/routines/${string}/lecture`;
   title: string;
   detail: string;
   illustration: IllustrationName;
+  /** Aquarelles propres à certains thèmes. */
+  themes?: ThemeIllustrations;
   /** Cadrage de l'image. */
   imageClassName?: string;
 }) {
@@ -26,7 +29,11 @@ export function PictureCard({
     >
       <BloomCard className="p-3 lg:flex lg:items-center lg:gap-5">
         <div className="overflow-hidden rounded-2xl lg:w-2/5">
-          <Illustration name={illustration} className={cn("h-36 object-cover", imageClassName)} />
+          <Illustration
+            name={illustration}
+            themes={themes}
+            className={cn("h-36 object-cover", imageClassName)}
+          />
         </div>
         <div className="flex flex-1 items-center justify-between gap-4 px-1 pt-3 pb-1 lg:p-0 lg:pr-3">
           <div className="min-w-0">
