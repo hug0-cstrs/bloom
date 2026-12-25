@@ -22,21 +22,24 @@ const PAGES = [
 ];
 
 /** Contexte neuf à chaque page : rien ne vient du cache du navigateur ni du service worker. */
-async function scriptWeight(browser: Browser, path: string, options: BrowserContextOptions) {
+async function openFresh(browser: Browser, path: string, options: BrowserContextOptions) {
   const context = await browser.newContext({ ...options, serviceWorkers: "block" });
   const page = await context.newPage();
   const bodies: Promise<Buffer>[] = [];
+  const pictures: string[] = [];
   page.on("response", (response) => {
     const { pathname } = new URL(response.url());
     if (pathname.startsWith("/_next/static/") && pathname.endsWith(".js")) {
       bodies.push(response.body());
     }
+    if (pathname.startsWith("/illustrations/")) pictures.push(pathname);
   });
   await page.goto(path);
   await page.waitForLoadState("networkidle");
   const sizes = await Promise.all(bodies.map(async (body) => gzipSync(await body).length));
   await context.close();
-  return Math.round(sizes.reduce((total, size) => total + size, 0) / 1024);
+  const kb = Math.round(sizes.reduce((total, size) => total + size, 0) / 1024);
+  return { kb, pictures };
 }
 
 test("chaque page reste sous le budget JavaScript", async ({ browser, page }, testInfo) => {
@@ -45,7 +48,8 @@ test("chaque page reste sous le budget JavaScript", async ({ browser, page }, te
   const options: BrowserContextOptions = { baseURL, viewport };
 
   const weights: Record<string, number> = {};
-  weights["/connexion"] = await scriptWeight(browser, "/connexion", options);
+  const pictures: Record<string, string[]> = {};
+  weights["/connexion"] = (await openFresh(browser, "/connexion", options)).kb;
 
   const email = `budget-${testInfo.project.name}@bloom.local`;
   const id = createTestAccount(email, PASSWORD);
@@ -57,7 +61,9 @@ test("chaque page reste sous le budget JavaScript", async ({ browser, page }, te
       `select id from public.routines where user_id = '${id}' and moment = 'sunday_reset';`,
     );
     for (const path of [...PAGES, `/routines/${reset}/lecture`]) {
-      weights[path] = await scriptWeight(browser, path, { ...options, storageState });
+      const opened = await openFresh(browser, path, { ...options, storageState });
+      weights[path] = opened.kb;
+      pictures[path] = opened.pictures;
     }
   } finally {
     sql(`delete from auth.users where id = '${id}';`);
@@ -70,4 +76,9 @@ test("chaque page reste sous le budget JavaScript", async ({ browser, page }, te
   for (const [path, kb] of Object.entries(weights)) {
     expect(kb, `${path} : ${kb} Ko de JavaScript compressé`).toBeLessThanOrEqual(BUDGET_KB);
   }
+
+  // En Clair de lune, les aquarelles des autres thèmes restent sur le serveur.
+  expect(pictures["/routines"]!.join(" ")).toContain("routine-matin");
+  const others = /-nuit|jardin-(nocturne|chaumiere)|entete-(jardin|nuit)/;
+  expect(Object.values(pictures).flat().filter((path) => others.test(path))).toEqual([]);
 });
