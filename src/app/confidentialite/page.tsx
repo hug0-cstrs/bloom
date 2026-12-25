@@ -54,7 +54,7 @@ export default function PrivacyPage() {
               ta ville, si tu en choisis une pour la météo, avec une position arrondie à une dizaine
               de kilomètres. Bloom ne lit jamais la position de ton appareil ;
             </li>
-            <li>ce que tu ajoutes : tâches, habitudes, routines et rappels ;</li>
+            <li>ce que tu ajoutes : tâches, habitudes, routines, univers et rappels ;</li>
             <li>
               ce que tu choisis de noter sur toi : humeur, sommeil, journal. Ces informations sont
               sensibles, et rien ne t&apos;oblige à les remplir ;
