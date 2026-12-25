@@ -8,11 +8,12 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   /** Chaque appel à `from(table).update(values)` : table, valeurs, filtres. */
   updates: [] as { table: string; values: unknown; filters: unknown[][] }[],
-  results: [] as { error: unknown }[],
+  results: [] as { data?: unknown; error: unknown }[],
+  setCookie: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ refresh: mocks.refresh }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ set: vi.fn() }) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ set: mocks.setCookie }) }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getClaims: mocks.claims },
@@ -24,6 +25,8 @@ vi.mock("@/lib/supabase/server", () => ({
         const chain = {
           eq: (...args: unknown[]) => (call.filters.push(["eq", ...args]), chain),
           neq: (...args: unknown[]) => (call.filters.push(["neq", ...args]), chain),
+          select: () => chain,
+          single: () => chain,
           then: (resolve: (value: unknown) => void) => resolve(result),
         };
         return chain;

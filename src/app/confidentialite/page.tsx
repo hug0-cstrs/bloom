@@ -149,9 +149,9 @@ export default function PrivacyPage() {
         <Section title="Les cookies">
           <p>
             Bloom n&apos;utilise que des cookies indispensables, pour te garder connectée, terminer
-            ton inscription, afficher ton thème savoir que ton journal est ouvert et que cet
-            appareil peut l&apos;ouvrir. Ton appareil garde aussi quelques repères, comme le fait
-            d&apos;avoir déjà vu le guide d&apos;installation. Ils sont effacés quand tu te
+            ton inscription, afficher ton thème à la bonne heure, savoir que ton journal est ouvert
+            et que cet appareil peut l&apos;ouvrir. Ton appareil garde aussi quelques repères, comme
+            le fait d&apos;avoir déjà vu le guide d&apos;installation. Ils sont effacés quand tu te
             déconnectes.
           </p>
           <p>

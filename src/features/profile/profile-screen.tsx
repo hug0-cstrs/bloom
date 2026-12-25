@@ -83,7 +83,7 @@ export async function ProfileScreen() {
         </SettingsSection>
 
         <SettingsSection id="mon-univers" title="Mon univers">
-          <ThemeSheet theme={profile.theme} />
+          <ThemeSheet choice={profile.themeChoice} />
           <LinkRow
             href="/profil/rappels"
             icon={BellIcon}

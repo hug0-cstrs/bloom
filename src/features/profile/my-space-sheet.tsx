@@ -14,30 +14,32 @@ import {
 import { SignOutSheet } from "@/features/auth/sign-out-sheet";
 import { CitySheet } from "@/features/weather/city-sheet";
 import { MORE } from "@/lib/navigation";
-import { showTheme, type ThemeId } from "@/lib/themes";
-import { updateTheme } from "./actions";
+import { themeAt, type ThemeChoice } from "@/lib/theme-choice";
+import { showTheme } from "@/lib/themes";
+import { syncTheme } from "./actions";
 import { ThemePicker } from "./theme-picker";
 
 export function MySpaceSheet({
   name,
-  theme,
+  choice,
   themeOutdated,
   city,
 }: {
   name: string;
-  theme: ThemeId;
+  choice: ThemeChoice;
   /** Le thème a été changé depuis un autre appareil. */
   themeOutdated: boolean;
   city: string | null;
 }) {
   const [open, setOpen] = useState(false);
+  const { theme, autoNight, timeZone } = choice;
   const initial = name.trim().charAt(0).toUpperCase() || "✦";
 
   useEffect(() => {
     if (!themeOutdated) return;
-    showTheme(theme);
-    void updateTheme({ theme }).catch(() => undefined);
-  }, [theme, themeOutdated]);
+    showTheme(themeAt({ theme, autoNight, timeZone }, new Date()));
+    void syncTheme({}).catch(() => undefined);
+  }, [theme, autoNight, timeZone, themeOutdated]);
 
   return (
     <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
@@ -74,7 +76,7 @@ export function MySpaceSheet({
               ))}
             </ul>
           </nav>
-          <ThemePicker current={theme} />
+          <ThemePicker current={choice} />
           <CitySheet city={city} />
           <SignOutSheet />
         </div>

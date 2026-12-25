@@ -87,7 +87,12 @@ beforeEach(() => {
   mocks.auth.signOut.mockResolvedValue({ error: null });
   mocks.deleteWhere.mockResolvedValue({ error: null });
   mocks.profile.mockResolvedValue({
-    data: { theme: "nuit-etoilee", defaults_seeded_at: "2026-01-01" },
+    data: {
+      theme: "nuit-etoilee",
+      auto_night: true,
+      timezone: "Europe/Paris",
+      defaults_seeded_at: "2026-01-01",
+    },
   });
   mocks.rpc.mockResolvedValue({ data: true, error: null });
 });
@@ -146,7 +151,7 @@ describe("signIn", () => {
   it("pose le thème du compte sur l'appareil", async () => {
     mocks.auth.signInWithPassword.mockResolvedValue({ error: null });
     await expect(signIn({}, form({ email: "a@exemple.fr", password: "x" }))).rejects.toThrow();
-    expect(mocks.cookies.get("bloom-theme")).toBe("nuit-etoilee");
+    expect(mocks.cookies.get("bloom-theme")).toBe("nuit-etoilee|Europe/Paris");
   });
 
   it("crée les routines de départ au premier passage seulement", async () => {

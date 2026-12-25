@@ -77,6 +77,46 @@ async function addFaceReader(page: Page) {
 
 const dialog = (page: Page) => page.getByRole("dialog");
 
+/** Un fuseau où il est minuit passé : la nuit automatique se vérifie à toute heure. */
+function midnightZone() {
+  const hour = new Date().getUTCHours();
+  return hour <= 12 ? `Etc/GMT+${hour}` : `Etc/GMT-${24 - hour}`;
+}
+
+async function automaticNight(page: Page, id: string) {
+  sql(`update public.profiles set timezone = '${midnightZone()}' where id = '${id}';`);
+  await page.goto("/profil");
+  const html = page.locator("html");
+  const toggle = dialog(page).getByRole("switch", { name: /Nuit automatique/ });
+  await page.getByRole("button", { name: /^Thème/ }).click();
+  await toggle.click();
+  await expect(html).toHaveAttribute("data-theme", "nuit-etoilee");
+  await dialog(page).getByText("Clair de lune", { exact: true }).click();
+  await expect(
+    dialog(page).getByText("C'est la nuit : Clair de lune revient à 6 h."),
+  ).toBeVisible();
+  await expect(html).toHaveAttribute("data-theme", "nuit-etoilee");
+  await expectAccessible(page);
+  await screenshot(page, "nuit-automatique");
+  await expect
+    .poll(() => sql(`select theme, auto_night from public.profiles where id = '${id}';`))
+    .toBe("clair-de-lune|t");
+
+  // Le serveur envoie déjà la page de nuit ; le jour, il enverrait le thème choisi.
+  expect(await (await page.request.get("/profil")).text()).toContain('data-theme="nuit-etoilee"');
+  await page.reload();
+  await page.getByRole("button", { name: /^Thème/ }).click();
+  await toggle.click();
+  await expect(html).toHaveAttribute("data-theme", "clair-de-lune");
+  await expectAccessible(page);
+  await screenshot(page, "nuit-automatique-desactivee");
+  await expect
+    .poll(() => sql(`select auto_night from public.profiles where id = '${id}';`))
+    .toBe("f");
+  sql(`update public.profiles set timezone = 'Europe/Paris' where id = '${id}';`);
+  await page.goto("/profil");
+}
+
 test("exporter ses données, verrouiller son journal puis supprimer son compte", async ({
   page,
 }, testInfo) => {
@@ -228,6 +268,8 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
     await page.goto("/journal");
     await expect(secret).toBeVisible();
     await page.goto("/profil");
+
+    await automaticNight(page, id);
 
     // La feuille de suppression, dans les trois thèmes.
     for (const theme of THEMES) {

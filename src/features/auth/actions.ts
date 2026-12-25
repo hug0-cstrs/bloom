@@ -10,8 +10,8 @@ import { logError } from "@/lib/log";
 import { allowAttempt, clientIp } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { seedDefaults } from "@/features/routines/seed";
-import { setDeviceTheme } from "@/lib/theme-cookie";
-import { toThemeId } from "@/lib/themes";
+import { toThemeChoice } from "@/lib/theme-choice";
+import { setDeviceChoice } from "@/lib/theme-cookie";
 import { authErrorMessage, MESSAGES, toFieldErrors, type FormState } from "./logic";
 import { clearPendingEmail, getPendingEmail, setPendingEmail } from "./pending-email";
 import {
@@ -46,9 +46,9 @@ export async function signIn(_previous: FormState, formData: FormData): Promise<
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("theme, defaults_seeded_at")
+    .select("theme, auto_night, timezone, defaults_seeded_at")
     .maybeSingle();
-  if (profile) await setDeviceTheme(toThemeId(profile.theme));
+  if (profile) await setDeviceChoice(toThemeChoice(profile));
   if (profile && !profile.defaults_seeded_at) await seedDefaults(supabase);
   redirect(safeNextPath(suite));
 }

@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
+import { NightKeeper } from "@/components/providers/night-keeper";
 import { Providers } from "@/components/providers/providers";
 import { InstallGuide } from "@/features/onboarding/install-guide";
 import launchScreens from "@/lib/launch-screens.json";
-import { getDeviceTheme } from "@/lib/theme-cookie";
+import { getDeviceChoice, getDeviceTheme } from "@/lib/theme-cookie";
 import { themeColor } from "@/lib/themes";
 import "./globals.css";
 
@@ -75,6 +76,7 @@ export const instant = false;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const choice = await getDeviceChoice();
 
   return (
     <html
@@ -86,6 +88,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Providers nonce={nonce}>
           {children}
           <InstallGuide />
+          {choice.autoNight && <NightKeeper {...choice} />}
         </Providers>
       </body>
     </html>
