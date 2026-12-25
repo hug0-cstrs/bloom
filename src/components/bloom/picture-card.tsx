@@ -12,7 +12,7 @@ export function PictureCard({
   illustration,
   imageClassName,
 }: {
-  href: "/jardin" | "/bilan";
+  href: "/jardin" | "/bilan" | `/routines/${string}/lecture`;
   title: string;
   detail: string;
   illustration: IllustrationName;
@@ -29,9 +29,9 @@ export function PictureCard({
           <Illustration name={illustration} className={cn("h-36 object-cover", imageClassName)} />
         </div>
         <div className="flex flex-1 items-center justify-between gap-4 px-1 pt-3 pb-1 lg:p-0 lg:pr-3">
-          <div>
-            <h2 className="type-section">{title}</h2>
-            <p className="text-sm text-muted-foreground">{detail}</p>
+          <div className="min-w-0">
+            <h2 className="type-section wrap-break-word">{title}</h2>
+            <p className="text-sm wrap-break-word text-muted-foreground">{detail}</p>
           </div>
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-lavender text-foreground">
             <ChevronRightIcon aria-hidden="true" strokeWidth={1.5} className="size-5" />

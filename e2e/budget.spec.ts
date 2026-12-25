@@ -52,7 +52,11 @@ test("chaque page reste sous le budget JavaScript", async ({ browser, page }, te
   try {
     await signInAs(page, "/profil", email, PASSWORD);
     const storageState = await page.context().storageState();
-    for (const path of PAGES) {
+    // Le Sunday Reset réunit le bilan, le planning et le journal dans le lecteur.
+    const reset = sql(
+      `select id from public.routines where user_id = '${id}' and moment = 'sunday_reset';`,
+    );
+    for (const path of [...PAGES, `/routines/${reset}/lecture`]) {
       weights[path] = await scriptWeight(browser, path, { ...options, storageState });
     }
   } finally {

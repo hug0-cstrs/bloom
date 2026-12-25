@@ -21,7 +21,7 @@ export const EXPORTED = {
   habit_logs: "id, habit_id, log_date, value, target, created_at",
   garden_blooms: "bloomed_on",
   routines: "id, name, moment, icon, scheduled_time, days_of_week, position, created_at",
-  routine_steps: "id, routine_id, title, description, duration_minutes, position",
+  routine_steps: "id, routine_id, title, description, duration_minutes, opens, position",
   routine_completions: "id, routine_id, completed_on, steps_done",
   daily_checkins: "id, checkin_date, mood, energy, sleep_minutes, updated_at",
   journal_entries:

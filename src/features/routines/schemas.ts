@@ -11,10 +11,15 @@ const optionalText = (max: number) =>
     .transform((text) => text || null)
     .nullable();
 
+/** Ce qu'une étape ouvre dans le lecteur (D48). Les autres étapes se cochent simplement. */
+export const STEP_GUIDES = ["review", "planning", "intention"] as const;
+export type StepGuide = (typeof STEP_GUIDES)[number];
+
 export const StepSchema = z.object({
   title: z.string().trim().min(1).max(120),
   description: optionalText(500),
   durationMinutes: z.int().min(1).max(600).nullable(),
+  opens: z.enum(STEP_GUIDES).nullable(),
 });
 
 export const SaveRoutineSchema = z.object({

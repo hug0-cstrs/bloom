@@ -5,7 +5,14 @@ import { PauseIcon, PencilIcon, PlayIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { BloomCard } from "@/components/bloom/card";
 import { Illustration } from "@/components/bloom/illustration";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -25,6 +32,7 @@ import {
   type StepTimer,
 } from "./logic";
 import type { RoutinePlay } from "./queries";
+import type { StepGuide } from "./schemas";
 
 /** Minuteur gardé sur l'appareil : fermer l'app ou la mettre en veille ne le remet pas à zéro. */
 type SavedTimer = StepTimer & { date: LocalDate; index: number };
@@ -91,7 +99,16 @@ function useWakeLock(active: boolean) {
   }, [active]);
 }
 
-export function RoutinePlayer({ routine, date }: { routine: RoutinePlay; date: LocalDate }) {
+export function RoutinePlayer({
+  routine,
+  date,
+  guides = {},
+}: {
+  routine: RoutinePlay;
+  date: LocalDate;
+  /** Ce que montrent les étapes guidées, préparé par le serveur. */
+  guides?: Partial<Record<StepGuide, ReactNode>>;
+}) {
   const { id, name, moment, steps } = routine;
   const router = useRouter();
   const [index, setIndex] = useState(routine.done);
@@ -102,6 +119,7 @@ export function RoutinePlayer({ routine, date }: { routine: RoutinePlay; date: L
 
   const finished = index >= steps.length;
   const step = steps[index];
+  const guide = step?.opens ? guides[step.opens] : undefined;
   const timer = useStepTimer(id, date, index);
   useWakeLock(!finished);
 
@@ -203,7 +221,12 @@ export function RoutinePlayer({ routine, date }: { routine: RoutinePlay; date: L
         <Finished routine={routine} onRestart={() => goTo(0)} headingRef={focusOnMount} />
       ) : (
         <>
-          <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6">
+          <div
+            className={cn(
+              "flex flex-col items-center justify-center",
+              guide ? "gap-4 py-4" : "flex-1 gap-6 py-6",
+            )}
+          >
             {timer && (
               <div className="flex min-h-11 items-center gap-1 rounded-full bg-glass py-0.5 pr-0.5 pl-4 shadow-soft backdrop-blur-xl">
                 <p className="text-sm font-semibold tabular-nums">
@@ -238,7 +261,7 @@ export function RoutinePlayer({ routine, date }: { routine: RoutinePlay; date: L
               name={MOMENT_ILLUSTRATIONS[moment]}
               priority
               sizes="224px"
-              className="size-56 rounded-full object-cover shadow-soft"
+              className={cn("rounded-full object-cover shadow-soft", guide ? "size-28" : "size-56")}
             />
           </div>
 
@@ -274,6 +297,7 @@ export function RoutinePlayer({ routine, date }: { routine: RoutinePlay; date: L
                       Prends ton temps, puis passe à la suite.
                     </p>
                   )}
+                  {guide && <div className="mt-4 text-left">{guide}</div>}
                   <div className="mt-5 grid grid-cols-2 gap-3">
                     <Button variant="secondary" size="lg" onClick={() => goTo(index + 1)}>
                       Passer

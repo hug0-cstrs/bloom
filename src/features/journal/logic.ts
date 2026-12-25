@@ -60,6 +60,19 @@ export function changeType(text: EntryText, type: EntryType): EntryText | null {
     : toEntryText(type, { title: text.title, content, keywords: text.keywords });
 }
 
+const INTENTIONS_TITLE = "Mes intentions de la semaine";
+
+/** Écrit dans la page d'intentions. Son titre vient avec les premiers mots, et part avec eux. */
+export function withIntentions(text: EntryText, content: string): EntryText {
+  const title =
+    text.title === "" && text.content === "" && content.trim() !== ""
+      ? INTENTIONS_TITLE
+      : content === "" && text.title === INTENTIONS_TITLE
+        ? ""
+        : text.title;
+  return { ...text, title, content };
+}
+
 /** Aperçu dans la liste : le titre, les réponses de la gratitude, puis le début du texte. */
 export type Excerpt = { title: string; answers: string[]; text: string };
 

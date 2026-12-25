@@ -24,9 +24,10 @@ const ROUTINE: RoutinePlay = {
       title: "Démaquillage",
       description: "Une huile tiède, puis l'eau claire.",
       durationMinutes: 3,
+      opens: null,
     },
-    { title: "Sérum", description: null, durationMinutes: null },
-    { title: "Gratitude", description: null, durationMinutes: null },
+    { title: "Sérum", description: null, durationMinutes: null, opens: null },
+    { title: "Gratitude", description: null, durationMinutes: null, opens: null },
   ],
   done: 0,
 };
@@ -124,6 +125,17 @@ describe("RoutinePlayer", () => {
     expect(screen.getByText("Temps écoulé")).toBeInTheDocument();
     expect(screen.getByText("Temps écoulé pour Démaquillage.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Démaquillage" })).toBeInTheDocument();
+  });
+
+  it("montre ce qu'une étape ouvre, et rien pour les autres", async () => {
+    const steps = [{ ...ROUTINE.steps[1]!, title: "Mon bilan", opens: "review" as const }];
+    const routine = { ...ROUTINE, steps: [...steps, ROUTINE.steps[2]!] };
+    render(<RoutinePlayer routine={routine} date={DATE} guides={{ review: <p>Ma semaine</p> }} />);
+    expect(screen.getByRole("heading", { name: "Mon bilan" })).toBeInTheDocument();
+    expect(screen.getByText("Ma semaine")).toBeInTheDocument();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Terminé" })));
+    await screen.findByRole("heading", { name: "Gratitude" });
+    expect(screen.queryByText("Ma semaine")).toBeNull();
   });
 
   it("reprend la progression enregistrée, et signale un envoi perdu", async () => {

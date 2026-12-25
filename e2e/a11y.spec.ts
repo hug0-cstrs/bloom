@@ -134,6 +134,74 @@ async function readReview(page: Page, id: string) {
   await screenshot(page, "bilan-vide");
 }
 
+/**
+ * Le Sunday Reset, proposé aujourd'hui quel que soit le jour de la CI : bilan, semaine à venir,
+ * intentions. Un thème par étape guidée, décalé entre les deux tailles.
+ */
+async function playSundayReset(page: Page, id: string, offset: number) {
+  const routine = sql(`
+    update public.routines set days_of_week = '{}'
+      where user_id = '${id}' and moment = 'sunday_reset' returning id;
+  `).split("\n")[0]!;
+  const step = page.getByRole("heading", { level: 2 });
+  const url = `/routines/${routine}/lecture`;
+  /** Rouvre l'étape dans un autre thème, une fois la progression enregistrée. */
+  async function look(index: number, title: string) {
+    await expect(step).toHaveText(title);
+    await expect
+      .poll(() =>
+        sql(
+          `select coalesce(max(steps_done), 0) from public.routine_completions where routine_id = '${routine}';`,
+        ),
+      )
+      .toBe(String(index));
+    const theme = THEMES[(index + offset) % THEMES.length]!;
+    await setDeviceTheme(page, id, theme);
+    await settle(page, url);
+    await expect(step).toHaveText(title);
+    await expectAccessible(page);
+    await page.screenshot({
+      path: test.info().outputPath(`reset-${index + 1}-${theme}.png`),
+      fullPage: true,
+    });
+  }
+  const next = () => page.getByRole("button", { name: "Terminé" }).click();
+
+  await settle(page, "/");
+  const card = page.getByRole("link", { name: /^Sunday Reset/ });
+  await card.scrollIntoViewIfNeeded();
+  await screenshot(page, "reset-carte");
+  await card.click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole("link", { name: "Lire le bilan complet" })).toBeVisible();
+  await look(0, "Bilan de la semaine");
+  for (const title of ["Changer les draps", "Ménage express", "Préparer les repas"]) {
+    await next();
+    await expect(step).toHaveText(title);
+  }
+  await next();
+  await expect(step).toHaveText("Planifier la semaine");
+  await page
+    .getByRole("button", { name: /^Ajouter une tâche, / })
+    .last()
+    .click();
+  await page.getByRole("dialog").getByLabel("Titre").fill("Marché aux fleurs");
+  await page.getByRole("dialog").getByRole("button", { name: "Ajouter", exact: true }).click();
+  await expect(page.getByRole("listitem").getByText("Marché aux fleurs")).toBeVisible();
+  await look(4, "Planifier la semaine");
+  await next();
+  await expect(step).toHaveText("Intentions");
+  const intentions = page.getByRole("textbox", { name: "Tes intentions pour la semaine" });
+  await intentions.fill("Marcher chaque matin, même dix minutes.");
+  await expect(page.getByText("Enregistré", { exact: true })).toBeVisible();
+  await look(5, "Intentions");
+  await expect(intentions).toHaveValue("Marcher chaque matin, même dix minutes.");
+  await next();
+  await expect(step).toHaveText("Routine accomplie");
+  await page.goto("/journal");
+  await expect(page.getByRole("link", { name: /Mes intentions de la semaine/ })).toHaveCount(1);
+}
+
 /** Illustrations de Bloom posées comme photos sur la page de gratitude. */
 async function addPhotos(page: Page, id: string) {
   const entry = sql(
@@ -292,6 +360,7 @@ test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
     addToday(id);
     await growGarden(page, id);
     await readReview(page, id);
+    await playSundayReset(page, id, offset);
     await setDeviceTheme(page, id, offset === 0 ? "clair-de-lune" : "nuit-etoilee");
     await addPhotos(page, id);
     const pages = appPages(id);
