@@ -17,6 +17,7 @@ declare
   v_habit uuid := gen_random_uuid();
   v_routine uuid := gen_random_uuid();
   v_entry uuid := gen_random_uuid();
+  v_universe uuid := gen_random_uuid();
 begin
   insert into public.tasks (user_id, title) values (p_user, 'Tâche');
   insert into public.habits (id, user_id, name) values (v_habit, p_user, 'Habitude');
@@ -26,6 +27,8 @@ begin
   insert into public.routine_steps (user_id, routine_id, title) values (p_user, v_routine, 'Étape');
   insert into public.routine_completions (user_id, routine_id, completed_on) values (p_user, v_routine, '2026-01-01');
   insert into public.daily_checkins (user_id, checkin_date) values (p_user, '2026-01-01');
+  insert into public.universes (id, user_id, name, accent, illustration) values (v_universe, p_user, 'Univers', 'sky', 'routine-soir');
+  insert into public.universe_items (user_id, universe_id, habit_id) values (p_user, v_universe, v_habit);
   insert into public.journal_entries (id, user_id, entry_date, content) values (v_entry, p_user, '2026-01-01', 'Secret');
   insert into public.journal_photos (id, user_id, entry_id, width, height) values (gen_random_uuid(), p_user, v_entry, 10, 10);
   insert into public.journal_passkeys (user_id, credential_id, public_key, device)
