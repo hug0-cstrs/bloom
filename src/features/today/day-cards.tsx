@@ -1,5 +1,8 @@
+import { cn } from "cn";
 import { ChecklistSkeleton, SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
+import { GardenCard } from "@/features/garden/garden-card";
+import { getGarden } from "@/features/garden/queries";
 import { HabitRow, NoHabits } from "@/features/habits/habit-row";
 import { getHabits } from "@/features/habits/queries";
 import { getProfile } from "@/features/profile/queries";
@@ -11,7 +14,7 @@ import { getPriorities } from "@/features/tasks/queries";
 import { todayLocal } from "@/lib/dates";
 
 /**
- * Priorités, routine et habitudes. Leur hauteur dépend de la journée : elles arrivent
+ * Priorités, routine, habitudes et jardin. Leur hauteur dépend de la journée : elles arrivent
  * ensemble, pour qu'aucune ne pousse les autres. À rendre sous `<Suspense>`.
  */
 export async function DayCards() {
@@ -19,22 +22,35 @@ export async function DayCards() {
   const now = new Date();
   const date = todayLocal(timeZone, now);
   const moment = routineMoment(now, timeZone);
-  const [tasks, routine, habits] = await Promise.all([
+  const [tasks, routine, habits, garden] = await Promise.all([
     getPriorities(date),
     moment && getRoutine(moment, date),
     getHabits(date),
+    getGarden(date),
   ]);
+  const hasSide = Boolean(routine) || habits?.length !== 0;
 
   return (
     <>
-      <div className="grid grid-cols-1 lg:col-span-7 lg:self-start lg:last:col-span-12">
+      <div
+        className={cn(
+          "grid grid-cols-1 lg:self-start",
+          hasSide ? "lg:col-span-7" : "lg:col-span-12",
+        )}
+      >
         <PrioritiesCard date={date} tasks={tasks} />
       </div>
-      {(routine || habits?.length !== 0) && (
+      {hasSide && (
         <div className="grid grid-cols-1 content-start gap-4 lg:col-span-5">
           {routine && <RoutineCard routine={routine} />}
           {habits === null && <NoHabits />}
           {habits && habits.length > 0 && <HabitRow key={date} date={date} habits={habits} />}
+        </div>
+      )}
+      {/* Sans aucune habitude, la carte du dessus invite déjà à semer la première. */}
+      {habits && (
+        <div className="lg:col-span-12">
+          <GardenCard blooms={garden.blooms} />
         </div>
       )}
     </>
@@ -50,6 +66,7 @@ export function DayCardsSkeleton() {
           <Skeleton key={chip} className="h-14 w-40 shrink-0 rounded-full" />
         ))}
       </div>
+      <Skeleton className="h-58 rounded-3xl lg:col-span-2 lg:h-42" />
     </SkeletonGroup>
   );
 }

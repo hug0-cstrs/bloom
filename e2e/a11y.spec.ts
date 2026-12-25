@@ -10,6 +10,7 @@ import {
   sql,
   THEMES,
   type ThemeId,
+  waitForToast,
 } from "./helpers";
 
 /**
@@ -37,6 +38,44 @@ function addToday(id: string) {
         ('${id}', (now() at time zone 'Europe/Paris')::date - 1, 'reve', 'La bibliothèque du lac',
           'Une bibliothèque suspendue au-dessus d''un lac, où chaque livre ouvert éclairait l''eau.', '{}', false, array['bibliothèque', 'eau']);
   `);
+}
+
+/**
+ * Le jardin de la semaine : tout est tenu sauf le mardi et, aujourd'hui, la méditation. Le
+ * dernier geste, fait à l'écran, ouvre la fleur du jour.
+ */
+async function growGarden(page: Page, id: string) {
+  sql(`
+    insert into public.habit_logs (user_id, habit_id, log_date, value)
+      select h.user_id, h.id, d.day, h.target_per_day
+      from public.habits h,
+        (select (now() at time zone 'Europe/Paris')::date as today) t,
+        lateral (select t.today - i as day from generate_series(0, extract(isodow from t.today)::int - 1) i) d
+      where h.user_id = '${id}'
+        and (cardinality(h.days_of_week) = 0 or extract(isodow from d.day)::smallint = any (h.days_of_week))
+        and (extract(isodow from d.day) <> 2 or d.day = t.today)
+        and not (d.day = t.today and h.name = 'Méditation');
+  `);
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Méditation 0\/1/ }).click();
+  await waitForToast(page, "La fleur du jour est éclose 🌸");
+  await page.getByRole("link", { name: /^Mon jardin Bloom/ }).click();
+  await expect(page).toHaveURL("/jardin");
+  const flowers = page.getByRole("list", { name: "Les fleurs de la semaine" });
+  await expect(flowers.getByRole("listitem")).toHaveCount(7);
+  await expect(flowers.getByText(/aujourd'hui, fleur éclose$/)).toBeAttached();
+  await expect(page.getByText("La fleur du jour est éclose.")).toBeVisible();
+  for (const theme of THEMES) {
+    await setDeviceTheme(page, id, theme);
+    await settle(page, "/jardin");
+    await expectAccessible(page);
+    await screenshot(page, `jardin-${theme}`);
+    if (theme === "clair-de-lune") {
+      await settle(page, "/");
+      await page.getByRole("link", { name: /^Mon jardin Bloom/ }).scrollIntoViewIfNeeded();
+      await screenshot(page, "jardin-carte");
+    }
+  }
 }
 
 /** Illustrations de Bloom posées comme photos sur la page de gratitude. */
@@ -104,6 +143,7 @@ function appPages(id: string): string[] {
   return [
     "/",
     "/planning",
+    "/jardin",
     "/routines",
     "/routines/nouvelle",
     `/routines/${routine}`,
@@ -193,6 +233,7 @@ test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
   try {
     await signInAs(page, "/profil", email, PASSWORD);
     addToday(id);
+    await growGarden(page, id);
     await setDeviceTheme(page, id, offset === 0 ? "clair-de-lune" : "nuit-etoilee");
     await addPhotos(page, id);
     const pages = appPages(id);

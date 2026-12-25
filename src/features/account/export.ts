@@ -19,6 +19,7 @@ export const EXPORTED = {
   habits:
     "id, name, icon, color, target_per_day, unit, days_of_week, metric, position, archived_at, created_at",
   habit_logs: "id, habit_id, log_date, value, target, created_at",
+  garden_blooms: "bloomed_on",
   routines: "id, name, moment, icon, scheduled_time, days_of_week, position, created_at",
   routine_steps: "id, routine_id, title, description, duration_minutes, position",
   routine_completions: "id, routine_id, completed_on, steps_done",
@@ -60,6 +61,8 @@ export type BloomExport = {
   tasks: Row[];
   habits: Row[];
   habitLogs: Row[];
+  /** Journées écloses du Jardin Bloom. */
+  gardenBlooms: Row[];
   routines: Row[];
   routineSteps: Row[];
   routineCompletions: Row[];
@@ -91,6 +94,7 @@ export async function buildExport(
     tasks,
     habits,
     habitLogs,
+    gardenBlooms,
     routines,
     routineSteps,
     routineCompletions,
@@ -113,6 +117,7 @@ export async function buildExport(
     tasks,
     habits,
     habitLogs,
+    gardenBlooms,
     routines,
     routineSteps,
     routineCompletions,

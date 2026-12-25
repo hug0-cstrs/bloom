@@ -118,18 +118,25 @@ describe("tuiles", () => {
   });
 
   it("ajoute un verre d'eau en un tap et fête l'objectif", async () => {
+    mocks.incrementHabit.mockResolvedValue({ ok: true, data: { bloomed: false } });
     setup();
     fireEvent.click(screen.getByRole("button", { name: /Verre d'eau/ }));
     expect(mocks.incrementHabit).toHaveBeenCalledExactlyOnceWith({
       id: "h1",
       date: DATE,
       delta: 1,
+      goal: true,
     });
     await waitFor(() => expect(toast.success).toHaveBeenCalledOnce());
 
     // Un tap de trop s'annule sur place.
     fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
-    expect(mocks.incrementHabit).toHaveBeenLastCalledWith({ id: "h1", date: DATE, delta: -1 });
+    expect(mocks.incrementHabit).toHaveBeenLastCalledWith({
+      id: "h1",
+      date: DATE,
+      delta: -1,
+      goal: false,
+    });
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: "Annuler" })).not.toBeInTheDocument(),
     );

@@ -7,6 +7,8 @@ export const IncrementHabitSchema = z.object({
   /** Journée locale affichée à l'écran. */
   date: z.iso.date(),
   delta: z.int().min(-MAX_VALUE).max(MAX_VALUE),
+  /** Vrai quand ce geste atteint l'objectif : la réponse dit si la fleur du jour est éclose. */
+  goal: z.boolean().default(false),
 });
 
 export const SaveHabitSchema = z.object({

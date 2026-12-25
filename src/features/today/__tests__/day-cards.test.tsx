@@ -82,6 +82,20 @@ describe("incrementHabit", () => {
       p_date: DATE,
       p_delta: 1,
     });
+    // Aucune lecture en plus pour un geste ordinaire.
+    expect(mocks.updated).not.toHaveBeenCalled();
+  });
+
+  it("dit si la fleur du jour est éclose quand l'objectif est atteint", async () => {
+    const reach = () => incrementHabit({ id: ID, date: DATE, delta: 1, goal: true });
+    expect(await reach()).toEqual({ ok: true, data: { bloomed: true } });
+    expect(mocks.eq).toHaveBeenCalledWith("user_id", "user-1");
+    expect(mocks.eq).toHaveBeenCalledWith("bloomed_on", DATE);
+    mocks.updated.mockResolvedValue({ data: null, error: null });
+    expect(await reach()).toEqual({ ok: true, data: { bloomed: false } });
+    // Le geste est enregistré : une lecture ratée ne le fait pas échouer.
+    mocks.updated.mockResolvedValue({ data: null, error: { code: "XX000" } });
+    expect(await reach()).toEqual({ ok: true, data: { bloomed: false } });
   });
 
   it.each([
@@ -226,9 +240,19 @@ describe("HabitRow", () => {
     render(<HabitRow date={DATE} habits={[{ ...habit, name: "Lecture", target: 10, value: 9 }]} />);
     fireEvent.click(screen.getByRole("button", { name: /^Lecture 9\/10/ }));
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledOnce());
+    expect(mocks.toastSuccess).toHaveBeenCalledWith("La fleur du jour est éclose 🌸");
     expect(mocks.rpc).toHaveBeenCalledWith(
       "increment_habit",
       expect.objectContaining({ p_delta: 1 }),
+    );
+  });
+
+  it("n'annonce pas une fleur encore en bouton", async () => {
+    mocks.updated.mockResolvedValue({ data: null, error: null });
+    render(<HabitRow date={DATE} habits={[{ ...habit, name: "Lecture", target: 10, value: 9 }]} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Lecture 9\/10/ }));
+    await waitFor(() =>
+      expect(mocks.toastSuccess).toHaveBeenCalledWith("Bien joué, ton jardin grandit 🌱"),
     );
   });
 

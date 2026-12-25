@@ -33,7 +33,7 @@ export function statLabel(kind: "activeDays" | "streak" | "flowers", count: numb
     case "streak":
       return many ? "jours de série" : "jour de série";
     case "flowers":
-      return many ? "fleurs écloses" : "fleur éclose";
+      return many ? "petits gestes" : "petit geste";
   }
 }
 

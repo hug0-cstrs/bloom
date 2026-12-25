@@ -71,7 +71,8 @@ export default function PrivacyPage() {
           </ul>
           <p>
             Les chiffres de « Mon voyage », sur ton profil, sont calculés à partir de ces données à
-            chaque visite. Ils ne sont pas enregistrés à part.
+            chaque visite. Ils ne sont pas enregistrés à part. Les jours éclos de ton jardin, eux,
+            sont gardés, pour qu&apos;une fleur ne fane jamais.
           </p>
         </Section>
         <Section title="Pourquoi">

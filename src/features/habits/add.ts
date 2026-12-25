@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import type { LocalDate } from "@/lib/dates";
-import { succeeds } from "@/lib/notify";
+import { reportFailure } from "@/lib/notify";
 import { incrementHabit } from "./actions";
 import { reachesGoal } from "./logic";
 import type { Habit } from "./queries";
@@ -10,9 +10,16 @@ import type { Habit } from "./queries";
  * Répond `false` si rien n'a été enregistré.
  */
 export async function addToHabit(habit: Habit, date: LocalDate, delta: number): Promise<boolean> {
-  const saved = await succeeds(incrementHabit({ id: habit.id, date, delta }));
-  if (saved && reachesGoal(habit.value, delta, habit.target)) {
-    toast.success("Une fleur de plus dans ton jardin 🌸");
+  const goal = reachesGoal(habit.value, delta, habit.target);
+  const result = await incrementHabit({ id: habit.id, date, delta, goal }).catch(() => null);
+  if (!result?.ok) {
+    reportFailure(result);
+    return false;
   }
-  return saved;
+  if (goal) {
+    toast.success(
+      result.data.bloomed ? "La fleur du jour est éclose 🌸" : "Bien joué, ton jardin grandit 🌱",
+    );
+  }
+  return true;
 }

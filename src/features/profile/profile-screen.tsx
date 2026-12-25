@@ -1,8 +1,8 @@
-import { BellIcon, Flower2Icon, InfoIcon, ShieldIcon, TrendingUpIcon } from "lucide-react";
+import { BellIcon, InfoIcon, ShieldIcon, TrendingUpIcon } from "lucide-react";
 import { cn } from "cn";
 import type { ComponentType } from "react";
 import { BloomCard } from "@/components/bloom/card";
-import { MoonIcon } from "@/components/bloom/icons";
+import { MoonIcon, SparkleIcon } from "@/components/bloom/icons";
 import { HEADER_FADE } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -141,7 +141,7 @@ const JOURNEY: {
 }[] = [
   { key: "activeDays", icon: MoonIcon, tone: "text-gold" },
   { key: "streak", icon: TrendingUpIcon, tone: "text-orchid" },
-  { key: "flowers", icon: Flower2Icon, tone: "text-gold" },
+  { key: "flowers", icon: SparkleIcon, tone: "text-gold" },
 ];
 
 function Journey({ stats }: { stats: ProfileStats }) {
