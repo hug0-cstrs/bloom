@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { writeDraft } from "../drafts";
+import { readDraft, writeDraft } from "../drafts";
 import { intentionId } from "../intention";
 import { ClosedIntention, OpenIntention } from "../intention-field";
+import { noteSeen } from "../lock-store";
 import { AWAY_MS } from "../lock-time";
 import { toEntryText, withIntentions } from "../logic";
 import { EntryIdSchema } from "../schemas";
@@ -21,11 +22,6 @@ const field = () => screen.getByRole<HTMLTextAreaElement>("textbox");
 const write = (value: string) => fireEvent.change(field(), { target: { value } });
 /** L'envoi part tout de suite quand le réseau revient. */
 const flush = () => act(async () => void window.dispatchEvent(new Event("online")));
-
-function turn(state: "hidden" | "visible") {
-  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
-  return act(async () => void document.dispatchEvent(new Event("visibilitychange")));
-}
 
 beforeEach(() => {
   localStorage.clear();
@@ -104,26 +100,34 @@ describe("journal fermé", () => {
     expect(mocks.saveEntry).not.toHaveBeenCalled();
   });
 
+  /** L'app reste en arrière-plan ce temps-là, sans rien d'autre. */
+  let clock = 0;
+  const leaveFor = (ms: number) => act(async () => (noteSeen(clock), noteSeen((clock += ms))));
+
   it("laisse écrire, puis referme après une longue absence", async () => {
-    const now = vi.spyOn(Date, "now");
     const { rerender } = render(<ClosedIntention {...PAGE} exists={false} />);
+    await leaveFor(AWAY_MS);
     write("Marcher");
     await flush();
-    // La page existe maintenant, mais l'écriture continue.
+    await leaveFor(AWAY_MS - 1);
+    expect(field()).toHaveValue("Marcher");
+    // Enregistrée pendant l'absence : l'écran apprend que la page existe avant le retour.
+    act(() => noteSeen(clock));
     rerender(<ClosedIntention {...PAGE} exists />);
     expect(field()).toHaveValue("Marcher");
-
-    now.mockReturnValue(0);
-    await turn("hidden");
-    now.mockReturnValue(AWAY_MS - 1);
-    await turn("visible");
-    expect(field()).toHaveValue("Marcher");
-    now.mockReturnValue(0);
-    await turn("hidden");
-    now.mockReturnValue(AWAY_MS);
-    await turn("visible");
+    await act(async () => noteSeen((clock += AWAY_MS)));
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(link()).toBeInTheDocument();
-    now.mockRestore();
+  });
+
+  it("referme aussi un texte que le réseau n'a pas laissé partir", async () => {
+    mocks.saveEntry.mockRejectedValue(new TypeError("Failed to fetch"));
+    render(<ClosedIntention {...PAGE} exists={false} />);
+    write("Marcher");
+    await flush();
+    await leaveFor(AWAY_MS);
+    expect(screen.queryByRole("textbox")).toBeNull();
+    // Gardé sur l'appareil : il partira à l'ouverture du journal.
+    expect(readDraft(OWNER, ID)?.text.content).toBe("Marcher");
   });
 });

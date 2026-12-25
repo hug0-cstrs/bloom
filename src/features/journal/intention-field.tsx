@@ -2,11 +2,11 @@
 
 import { cn } from "cn";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import type { LocalDate } from "@/lib/dates";
 import type { Draft } from "./drafts";
-import { AWAY_MS } from "./lock-time";
+import { getAbsences, subscribeToLock } from "./lock-store";
 import { isBlank, MAX_CONTENT, toEntryText, withIntentions, type EntryText } from "./logic";
 import { PaperField } from "./paper-field";
 import { SaveLine } from "./save-line";
@@ -28,20 +28,12 @@ export function OpenIntention(props: IntentionProps & { saved: EntryText }) {
 export function ClosedIntention({ exists, ...page }: IntentionProps) {
   const draft = useDraft(page.owner, page.id);
   // Fixé à l'ouverture : la page qui se crée pendant l'écriture ne retire pas le champ.
-  const [written, setWritten] = useState(exists);
+  const [existed] = useState(exists);
+  // Après une longue absence, ce qui vient d'être écrit se referme aussi, enregistré ou non.
+  const [wroteAt, setWroteAt] = useState<number | null>(null);
+  const absences = useSyncExternalStore(subscribeToLock, getAbsences, getAbsences);
 
-  // Après une longue absence, ce qui vient d'être écrit se referme aussi.
-  useEffect(() => {
-    let leftAt: number | null = null;
-    function look() {
-      if (document.visibilityState === "hidden") leftAt = Date.now();
-      else if (leftAt !== null && exists && Date.now() - leftAt >= AWAY_MS) setWritten(true);
-    }
-    document.addEventListener("visibilitychange", look);
-    return () => document.removeEventListener("visibilitychange", look);
-  }, [exists]);
-
-  if (written || draft) {
+  if (existed || draft || (wroteAt !== null && wroteAt !== absences)) {
     return (
       <div className="space-y-4 text-center">
         <p className="text-muted-foreground">
@@ -55,19 +47,32 @@ export function ClosedIntention({ exists, ...page }: IntentionProps) {
   }
   return (
     <div data-journal="">
-      <Field {...page} saved={BLANK} exists={false} draft={null} />
+      <Field
+        {...page}
+        saved={BLANK}
+        exists={false}
+        draft={null}
+        onWrite={() => setWroteAt(getAbsences())}
+      />
     </div>
   );
 }
 
-function Field({ exists, ...props }: IntentionProps & { saved: EntryText; draft: Draft | null }) {
+function Field({
+  exists,
+  onWrite,
+  ...props
+}: IntentionProps & { saved: EntryText; draft: Draft | null; onWrite?: () => void }) {
   const { text, status, error, change } = useEntry({ exists, ...props });
   return (
     <div className="space-y-2">
       <PaperField
         label="Tes intentions pour la semaine"
         value={text.content}
-        onChange={(content) => change(withIntentions(text, content))}
+        onChange={(content) => {
+          onWrite?.();
+          change(withIntentions(text, content));
+        }}
         placeholder="Cette semaine, j'ai envie de…"
         maxLength={MAX_CONTENT}
         inset="px-4 py-3"
