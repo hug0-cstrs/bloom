@@ -148,6 +148,7 @@ describe("verrou du journal", () => {
       findByKeyword: () => queries.findByKeyword("lac"),
       getKeywords: () => queries.getKeywords(),
       getMonth: () => queries.getMonth([day]),
+      getMoments: () => queries.getMoments([day]),
     };
     // Une nouvelle lecture doit être ajoutée ici, donc protégée.
     expect(Object.keys(reads).sort()).toEqual(Object.keys(queries).sort());

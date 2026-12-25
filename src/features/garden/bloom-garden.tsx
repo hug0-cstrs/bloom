@@ -62,12 +62,19 @@ export function BloomGarden({ week }: { week: GardenWeek }) {
         {weekLabel(week)}
       </p>
 
-      <ul aria-label="Les fleurs de la semaine" className="absolute inset-x-2 bottom-3 flex">
-        {week.flowers.map((flower, index) => (
-          <FlowerDay key={flower.date} flower={flower} index={index} />
-        ))}
-      </ul>
+      <FlowerRow flowers={week.flowers} className="absolute inset-x-2 bottom-3" />
     </div>
+  );
+}
+
+/** Les 7 fleurs, du lundi au dimanche. */
+export function FlowerRow({ flowers, className }: { flowers: Flower[]; className?: string }) {
+  return (
+    <ul aria-label="Les fleurs de la semaine" className={cn("flex", className)}>
+      {flowers.map((flower, index) => (
+        <FlowerDay key={flower.date} flower={flower} index={index} />
+      ))}
+    </ul>
   );
 }
 

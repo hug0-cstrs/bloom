@@ -7,14 +7,15 @@ export type GardenDay = { date: LocalDate; planned: number; met: number; bloomed
 export type FlowerState = "bloom" | "growing" | "bud" | "rest" | "future";
 export type Flower = GardenDay & { state: FlowerState; isToday: boolean };
 
-export type GardenWeek = {
+export type FlowerWeek = {
   flowers: Flower[];
   blooms: number;
-  /** Habitudes tenues et prévues, du lundi à aujourd'hui. */
+  /** Habitudes tenues et prévues, sans les jours à venir. */
   met: number;
   planned: number;
-  today: Flower;
 };
+
+export type GardenWeek = FlowerWeek & { today: Flower };
 
 function flowerState(day: GardenDay, today: LocalDate): FlowerState {
   if (day.date > today) return "future";
@@ -23,27 +24,32 @@ function flowerState(day: GardenDay, today: LocalDate): FlowerState {
   return day.date === today ? "growing" : "bud";
 }
 
-/** `days` : les 7 jours de la semaine de `today`. */
-export function gardenWeek(days: GardenDay[], today: LocalDate): GardenWeek {
+/** `days` : les 7 jours d'une semaine, celle de `today` ou une autre. */
+export function flowerWeek(days: GardenDay[], today: LocalDate): FlowerWeek {
   const flowers = days.map((day) => ({
     ...day,
     state: flowerState(day, today),
     isToday: day.date === today,
   }));
   const past = flowers.filter((flower) => flower.date <= today);
-  const current = flowers.find((flower) => flower.isToday);
-  if (!current) throw new RangeError("The garden week must contain today");
   return {
     flowers,
     blooms: past.filter((flower) => flower.state === "bloom").length,
     met: past.reduce((sum, flower) => sum + flower.met, 0),
     planned: past.reduce((sum, flower) => sum + flower.planned, 0),
-    today: current,
   };
 }
 
+/** `days` : les 7 jours de la semaine de `today`. */
+export function gardenWeek(days: GardenDay[], today: LocalDate): GardenWeek {
+  const week = flowerWeek(days, today);
+  const current = week.flowers.find((flower) => flower.isToday);
+  if (!current) throw new RangeError("The garden week must contain today");
+  return { ...week, today: current };
+}
+
 /** « 5 jours éclos · 2 bourgeons » */
-export function weekLabel({ blooms, flowers }: GardenWeek): string {
+export function weekLabel({ blooms, flowers }: FlowerWeek): string {
   const buds = flowers.length - blooms;
   return [
     blooms > 0 && `${blooms} ${blooms > 1 ? "jours éclos" : "jour éclos"}`,
@@ -53,9 +59,14 @@ export function weekLabel({ blooms, flowers }: GardenWeek): string {
     .join(" · ");
 }
 
-export function weekTitle({ met, planned }: GardenWeek): string {
-  if (met === 0) return "Cette semaine, tout peut encore fleurir";
-  return `Cette semaine : ${met} ${met > 1 ? "habitudes tenues" : "habitude tenue"} sur ${planned}`;
+/** « 26 habitudes tenues sur 31 » */
+export function keptHabits({ met, planned }: Pick<FlowerWeek, "met" | "planned">): string {
+  return `${met} ${met > 1 ? "habitudes tenues" : "habitude tenue"} sur ${planned}`;
+}
+
+export function weekTitle(week: Pick<FlowerWeek, "met" | "planned">): string {
+  if (week.met === 0) return "Cette semaine, tout peut encore fleurir";
+  return `Cette semaine : ${keptHabits(week)}`;
 }
 
 /** Où en est la fleur du jour. La règle des 80 % est celle de la base, qui seule la fait éclore. */

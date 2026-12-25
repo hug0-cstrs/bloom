@@ -6,12 +6,13 @@ import { getGarden } from "@/features/garden/queries";
 import { HabitRow, NoHabits } from "@/features/habits/habit-row";
 import { getHabits } from "@/features/habits/queries";
 import { getProfile } from "@/features/profile/queries";
+import { ReviewCard } from "@/features/review/review-card";
 import { routineMoment } from "@/features/routines/logic";
 import { getRoutine } from "@/features/routines/queries";
 import { RoutineCard } from "@/features/routines/routine-card";
 import { PrioritiesCard } from "@/features/tasks/priorities-card";
 import { getPriorities } from "@/features/tasks/queries";
-import { todayLocal } from "@/lib/dates";
+import { isoDow, todayLocal } from "@/lib/dates";
 
 /**
  * Priorités, routine, habitudes et jardin. Leur hauteur dépend de la journée : elles arrivent
@@ -45,6 +46,11 @@ export async function DayCards() {
           {routine && <RoutineCard routine={routine} />}
           {habits === null && <NoHabits />}
           {habits && habits.length > 0 && <HabitRow key={date} date={date} habits={habits} />}
+        </div>
+      )}
+      {isoDow(date) === 7 && (
+        <div className="lg:col-span-12">
+          <ReviewCard />
         </div>
       )}
       {/* Sans aucune habitude, la carte du dessus invite déjà à semer la première. */}

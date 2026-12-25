@@ -9,6 +9,7 @@ import { toEntryType } from "./entry-types";
 import type { Filter } from "./list-params";
 import { requireOpenJournal } from "./lock";
 import { excerptOf, toEntryText, type EntryText } from "./logic";
+import { pickMoments, type Moment } from "./moments";
 import type { Photo } from "./photos";
 
 export type JournalEntry = {
@@ -185,6 +186,28 @@ export async function getMonth(days: LocalDate[]): Promise<MonthDay[]> {
     mood: moods.get(date) ?? null,
     written: written.has(date),
   }));
+}
+
+/** Les moments de ces jours, choisis par le serveur : les autres pages ne partent pas. */
+export async function getMoments(days: LocalDate[]): Promise<Moment[]> {
+  const { supabase, userId } = await requireOpenJournal();
+  const { data, error } = await supabase
+    .from("journal_entries")
+    .select(COLUMNS)
+    .eq("user_id", userId)
+    .gte("entry_date", days[0]!)
+    .lte("entry_date", days.at(-1)!);
+  if (error) throw error;
+  return pickMoments(
+    data.map((row) => ({
+      id: row.id,
+      type: toEntryType(row.entry_type),
+      favorite: row.is_favorite,
+      date: row.entry_date,
+      createdAt: row.created_at,
+      excerpt: excerptOf(rowText(row)),
+    })),
+  );
 }
 
 /** L'humeur vit dans le suivi du jour, jamais en double dans le journal (D39). */

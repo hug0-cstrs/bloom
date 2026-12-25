@@ -266,3 +266,11 @@
 - **La base seule fait éclore** (déclencheurs) : la table se lit, l'app n'y écrit jamais. La règle n'existe qu'à un endroit, `garden_days`.
 - **« Petits gestes » dans « Mon voyage »** (complète D33) : ce nombre additionne habitudes, routines et tâches. L'appeler « fleurs écloses » contredisait le jardin.
 - **Le jardin a sa nuit** : en Nuit étoilée, l'aquarelle change, les fleurs restent.
+
+### D47 — Bilan de la semaine · 2026-12
+- **Pas de moyenne d'humeur** : entre un orage et un arc-en-ciel, elle ne voudrait rien dire. On montre la météo de chaque jour, et la plus fréquente si une seule se détache.
+- **Trois moments du journal au plus, un par jour** : favorites, puis gratitudes, puis récentes. Le serveur choisit ; les autres pages ne partent pas.
+- **Journal fermé** : les moments ne quittent pas le serveur, et l'écran ne dit pas s'il y en a. L'humeur, l'énergie et le sommeil restent visibles (D44).
+- **L'image ne contient jamais le journal**, même ouvert. Elle est construite à partir de `WeekSummary`, qui n'en a aucun champ, et des fleurs et météos affichées.
+- **Dessinée sur l'appareil** (canvas) : ni service tiers, ni dépendance, ni copie en ligne.
+- **Accessible toute la semaine** depuis le jardin ; la carte d'Aujourd'hui n'apparaît que le dimanche.
