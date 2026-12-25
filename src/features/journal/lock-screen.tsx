@@ -37,11 +37,14 @@ function ClosedCard({ email, heading: Heading }: { email: string; heading: "h1" 
   return (
     <BloomCard className="mx-auto w-full max-w-md space-y-6 p-6">
       <div className="flex flex-col items-center gap-5 text-center">
-        <Illustration
-          name="porte-jardin-crepuscule"
-          sizes="176px"
-          className="size-44 rounded-full object-cover shadow-soft"
-        />
+        {/* Agrandie : la marge de papier de l'aquarelle reste hors du rond. */}
+        <div className="size-44 overflow-hidden rounded-full shadow-soft">
+          <Illustration
+            name="porte-jardin-crepuscule"
+            sizes="300px"
+            className="size-full scale-130 object-cover"
+          />
+        </div>
         <div className="space-y-1">
           <Heading className="type-section">Ton journal est fermé</Heading>
           <p className="text-balance text-muted-foreground">Tes pages t&apos;attendent derrière.</p>
