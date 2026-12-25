@@ -58,6 +58,12 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Jour sans page : « Aucune page ce jour-là. Certains jours se vivent sans s'écrire. »
 - Suppression : « Page supprimée. » + « Annuler », en tête de liste
 
+**Univers** (un « monde intérieur », jamais une catégorie)
+- Départ : « Clean Girl », « Gym Girl », « Wellness », « Magie », « Nature », chacun avec sa phrase d'ambiance ; tout se renomme
+- Carte : « 2 routines · 3 habitudes », ou « À composer »
+- Aucun univers : « Ton premier univers t'attend »
+- Suppression : « Tes routines et tes habitudes restent : seul cet espace disparaît. »
+
 **Jardin** (jamais de fleur « ratée » ni « manquée » : un bouton attend)
 - « 5 jours éclos · 2 bourgeons » ; « Encore 2 habitudes et la fleur du jour s'ouvrira. »
 - Jour sans habitude : « Rien de prévu aujourd'hui : ton jardin se repose. »

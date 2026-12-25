@@ -187,7 +187,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 **CA**
 - Les univers par défaut sont Clean Girl, Gym Girl, Wellness, Magie et Nature. On peut en créer, renommer et supprimer.
 - Un univers regroupe des routines, des habitudes, des inspirations et une couleur d'accent.
-- *Hypothèse à confirmer* : un univers ne change pas le thème global, seulement l'accent de son propre espace.
+- Un univers ne change pas le thème global, seulement l'accent de son propre espace (D50).
 
 ### F11 — Inspiration *(V2)*
 
@@ -250,7 +250,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 | Q1 | La nouvelle palette bleue remplace-t-elle rose poudré et sauge, ou sont-ce deux thèmes ? | Deux thèmes ; **Clair de lune par défaut** |
 | Q2 | Le contenu du grimoire est-il rédigé par Laëthitia, pré-rempli, ou les deux ? | Pré-rempli (rédigé avec relecture) + notes personnelles |
 | Q3 | Astrologie : signes et lune seulement, ou thème natal complet ? | Signes et lune en V3 ; thème natal plus tard |
-| Q4 | Un univers change-t-il l'ambiance visuelle ? Peut-on en créer ? | Accent de couleur seulement ; création libre |
+| Q4 | Un univers change-t-il l'ambiance visuelle ? Peut-on en créer ? | Tranché (D50) : accent de couleur seulement ; création libre |
 | Q5 | Sport : suivi détaillé (séries et charges) ou « séance faite » ? | Séance simple + détail facultatif |
 | Q6 | Repas : recettes et génération de la liste de courses, ou listes simples ? | Planning simple + ajout manuel aux courses |
 | Q7 | Inspiration : import Pinterest souhaité ? | Non, import depuis la photothèque seulement |
