@@ -2,16 +2,18 @@ name: Backup
 
 # Daily encrypted backup of the production database, with a real restore test (D37).
 #   1. Dump schema and data from production: accounts (auth), app data (public) and
-#      invitations (private). Storage is not used, so its internal tables are skipped.
+#      invitations (private). Storage tables are skipped: the photo files are saved in 4.
 #   2. Restore the data into a throwaway Supabase built from our migrations, and check
 #      that every table holds the same number of rows as the dump.
 #   3. Encrypt with age for AGE_RECIPIENT (public key; the private key stays offline).
-#   4. Push the encrypted file to the private repository hug0-cstrs/bloom-backups.
+#   4. Add the journal photos not saved yet, one encrypted file each (D42), and push it all to
+#      the private repository hug0-cstrs/bloom-backups (scripts/backup/store.sh).
 # Plain files only live on this throwaway runner and are never printed: this repository
 # is public, so are these logs (no row data, no counts, error codes only).
 # Retention: the backups repository is rewritten to a single commit holding the last
 # 30 backups, so a deleted account leaves the backups within 30 days (D34, D37).
-# Needs: secrets SUPABASE_DB_URL and BACKUP_DEPLOY_KEY, variable AGE_RECIPIENT.
+# Needs: secrets SUPABASE_DB_URL, BACKUP_DEPLOY_KEY and STORAGE_S3_URL, STORAGE_S3_KEY_ID,
+# STORAGE_S3_SECRET (photos), variable AGE_RECIPIENT.
 on:
   schedule:
     - cron: "17 2 * * *"
@@ -91,34 +93,24 @@ jobs:
           scripts/backup/check-restore.sh "$RUNNER_TEMP/dump/data.sql" \
             "postgresql://postgres:postgres@127.0.0.1:55322/postgres"
 
+      # The list of photos comes from the restored copy: it matches the dump exactly.
       - name: Encrypt and push to bloom-backups
         env:
           DEPLOY_KEY: ${{ secrets.BACKUP_DEPLOY_KEY }}
           AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+          STORAGE_S3_URL: ${{ secrets.STORAGE_S3_URL }}
+          STORAGE_S3_REGION: eu-west-3
+          STORAGE_S3_KEY_ID: ${{ secrets.STORAGE_S3_KEY_ID }}
+          STORAGE_S3_SECRET: ${{ secrets.STORAGE_S3_SECRET }}
         run: |
           umask 077
-          stamp="$(date -u +%Y-%m-%dT%H%MZ)"
-          tar -czf - -C "$RUNNER_TEMP/dump" schema.sql data.sql \
-            | age --recipient "$AGE_RECIPIENT" --output "$RUNNER_TEMP/bloom-$stamp.tar.gz.age"
-          rm -rf "$RUNNER_TEMP/dump" "$RUNNER_TEMP"/*.log
-
           key="$RUNNER_TEMP/deploy_key"
+          trap 'rm -rf "$key" "$RUNNER_TEMP/dump" "$RUNNER_TEMP"/*.log' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$key"
           # GitHub's published host key: no trust on first use.
           echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" \
             > "$RUNNER_TEMP/known_hosts"
           export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
-
-          git clone --quiet --depth 1 git@github.com:hug0-cstrs/bloom-backups.git "$RUNNER_TEMP/backups"
-          cd "$RUNNER_TEMP/backups"
-          mv "$RUNNER_TEMP/bloom-$stamp.tar.gz.age" .
-          # Keep the last 30 backups, and nothing in the history: one orphan commit,
-          # force-pushed, so older backups (and deleted accounts) really go away.
-          ls -1 bloom-*.tar.gz.age | sort | head -n -30 | xargs -r rm -f
-          git checkout --quiet --orphan fresh
-          git add --all
-          git -c user.name="bloom-backup" -c user.email="bloom-backup@users.noreply.github.com" \
-            commit --quiet -m "backups up to $stamp"
-          git push --quiet --force origin fresh:main
-          rm -f "$key"
-          echo "Pushed bloom-$stamp.tar.gz.age"
+          scripts/backup/store.sh "$RUNNER_TEMP/dump" \
+            "postgresql://postgres:postgres@127.0.0.1:55322/postgres" \
+            git@github.com:hug0-cstrs/bloom-backups.git

@@ -53,8 +53,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      # Storage and its gateway are there for the photo backup, rehearsed below.
       - name: Apply migrations and seed
-        run: pnpm exec supabase db start
+        run: >-
+          pnpm exec supabase start
+          -x gotrue,realtime,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Test access rules and constraints
         run: pnpm db:test
       - name: Check that generated types are up to date
@@ -70,6 +73,11 @@ jobs:
           psql "$db" --no-psqlrc --quiet --single-transaction --variable ON_ERROR_STOP=1 \
             --command 'set session_replication_role = replica' --file "$dump" > /dev/null
           scripts/backup/check-restore.sh "$dump" "$db" --show-counts
+      # Same scripts as the daily backup, against the local storage and a local repository (D42).
+      - name: Back up, lose and restore journal photos
+        run: |
+          sudo apt-get install --yes --no-install-recommends age > /dev/null
+          scripts/backup/rehearse-photos.sh
 
   build:
     name: Build
