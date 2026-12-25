@@ -109,7 +109,7 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.** Catalogue in
 | `EmptyState` | Illustration + phrase douce + action |
 | `Skeleton*` | Un squelette par carte, à la même forme que la carte finale |
 | `CandleTimer` (V3) | Bougie qui se consume pendant une étape |
-| `BloomGarden` (V2) | Jardin de 7 fleurs |
+| `BloomGarden` (`features/garden`) | Aquarelle de la semaine, 7 fleurs de trois espèces, papillons |
 
 **Icônes** : `lucide-react` avec `strokeWidth={1.5}`, en 20–24 px. Les glyphes propres (lune, bougie, cristal, constellation) sont des SVG maison dans `components/bloom/icons/`.
 

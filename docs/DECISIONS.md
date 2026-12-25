@@ -258,3 +258,11 @@
 - **Clés attachées à `NEXT_PUBLIC_SITE_URL`** : changer de nom de domaine oblige à rajouter les appareils. Pas de Face ID sur les préversions, qui n'ont pas d'adresse fixe.
 - **`@simplewebauthn/server`** (MIT) vérifie les signatures : du code de sécurité qu'on n'écrit pas soi-même. Côté navigateur, quelques lignes suffisent, sans dépendance. Les passkeys de Supabase Auth sont encore expérimentales et serviraient à se connecter, pas à ouvrir le journal.
 - **Le texte suit l'appareil** : « Face ID » sur iPhone, « mon empreinte » sur Android, « cet appareil » ailleurs.
+
+### D46 — Jardin Bloom · 2026-12
+- **80 % des habitudes prévues ce jour-là.** Avec 4 habitudes ou moins, il faut donc toutes les tenir. Un jour passé se juge avec l'objectif qu'il avait, aujourd'hui avec l'objectif actuel.
+- **Jour sans habitude prévue** : jour de repos. Le bouton reste fermé, sans rien reprocher.
+- **Les fleurs sont gardées en base** (`garden_blooms`), pas recalculées : changer les jours d'une habitude refermerait sinon une fleur passée. Seule une saisie de ce jour-là corrigée à la baisse peut la refermer.
+- **La base seule fait éclore** (déclencheurs) : la table se lit, l'app n'y écrit jamais. La règle n'existe qu'à un endroit, `garden_days`.
+- **« Petits gestes » dans « Mon voyage »** (complète D33) : ce nombre additionne habitudes, routines et tâches. L'appeler « fleurs écloses » contredisait le jardin.
+- **Le jardin a sa nuit** : en Nuit étoilée, l'aquarelle change, les fleurs restent.

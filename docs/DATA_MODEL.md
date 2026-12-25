@@ -81,6 +81,15 @@ Au plus **50 habitudes actives** par compte (déclencheur `habits_enforce_limit`
 
 **Pour un « +1 »**, appelle `increment_habit(p_habit_id, p_date, p_delta)` : l'incrément est atomique, deux taps simultanés comptent pour deux.
 
+### `garden_blooms` (D46)
+| Colonne | Notes |
+|---|---|
+| bloomed_on | journée éclose, **unique (user_id, bloomed_on)** |
+
+**Lecture seule pour l'app** : une seule policy (`select`), par exception. La base ajoute la fleur quand au moins 80 % des habitudes prévues sont tenues (`habit_logs_tend_garden`, `habits_tend_garden`), et ne la retire que si une saisie de ce jour-là est corrigée à la baisse.
+
+`garden_days(p_user, p_from, p_to)` → `day`, `planned`, `met`, `bloomed` : une ligne par jour, un an au plus. Security invoker : la RLS s'applique.
+
 ### `routines`, `routine_steps`, `routine_completions`
 | routines | Notes |
 |---|---|

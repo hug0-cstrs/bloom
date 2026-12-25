@@ -41,7 +41,7 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Planning : « Journée libre comme l'air. »
 
 **Réussites**
-- Habitude du jour complète : « Une fleur de plus dans ton jardin 🌸 »
+- Habitude du jour complète : « Bien joué, ton jardin grandit 🌱 », ou « La fleur du jour est éclose 🌸 » quand la journée l'est
 - Tap sur un rituel : la ligne « Touche pour ajouter, appuie longtemps pour corriger. » devient « Hydratation : 4/8 verres » + « Annuler »
 - Détail d'un rituel : « Terminé » ferme, chaque + ou − étant déjà enregistré ; « J'ai atteint mon objectif » complète d'un coup, puis laisse place à « Objectif du jour atteint »
 - Routine terminée : « Accomplie. Belle nuit à toi. » (le matin : « Belle journée à toi. »), sous le nom de la routine
@@ -57,6 +57,11 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Mots-clés : « Ajouter un mot-clé », puis « Mot-clé : forêt » au-dessus de ses pages
 - Jour sans page : « Aucune page ce jour-là. Certains jours se vivent sans s'écrire. »
 - Suppression : « Page supprimée. » + « Annuler », en tête de liste
+
+**Jardin** (jamais de fleur « ratée » ni « manquée » : un bouton attend)
+- « 5 jours éclos · 2 bourgeons » ; « Encore 2 habitudes et la fleur du jour s'ouvrira. »
+- Jour sans habitude : « Rien de prévu aujourd'hui : ton jardin se repose. »
+- Semaine vide : « Cette semaine, tout peut encore fleurir »
 
 **Série interrompue** (jamais de reproche)
 - « Nouveau départ aujourd'hui. Ton jardin garde toutes ses fleurs. »
@@ -101,7 +106,7 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 
 | Élément | Texte |
 |---|---|
-| Mon voyage | « N jours avec Bloom », « N jours de série », « N fleurs écloses » (singulier sous 2). |
+| Mon voyage | « N jours avec Bloom », « N jours de série », « N petits gestes » (singulier sous 2). |
 | Membre depuis | « Membre depuis décembre 2026 » (mois de création, fuseau de l'utilisatrice). |
 | Mot de passe | Feuille « Changer de mot de passe », « Tes autres appareils seront déconnectés. » Réussite : « Ton nouveau mot de passe est actif. Tes autres appareils devront se reconnecter. » Erreur : « Ce mot de passe n'est pas le bon. » |
 | Adresse | Feuille « Changer d'adresse », « Un lien de confirmation partira à ton adresse actuelle et à la nouvelle. » Réussite : « Deux liens sont partis… Ouvre les deux pour terminer le changement. » Page du lien : « Plus qu'une étape » puis « C'est fait ». E-mails : « Confirme ta nouvelle adresse Bloom », « Ton adresse Bloom a changé ». |

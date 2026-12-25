@@ -171,7 +171,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 ### F8 — Jardin Bloom, bilan et Sunday Reset *(V2)*
 
 **CA**
-- **Jardin** : 7 emplacements (lundi → dimanche). Une fleur éclot quand au moins 80 % des habitudes actives du jour sont tenues, sinon elle reste en bouton. Elle ne fane jamais.
+- **Jardin** : 7 emplacements (lundi → dimanche). Une fleur éclot quand au moins 80 % des habitudes actives du jour sont tenues, sinon elle reste en bouton. Elle ne fane jamais. Un jour sans habitude prévue est un jour de repos : le bouton reste fermé.
 - **Bilan hebdo** (dimanche) : habitudes tenues, moyenne d'humeur, d'énergie et de sommeil, plus 3 moments du journal. Il s'affiche sous forme de « page de grimoire » exportable en image.
 - **Sunday Reset** : mode guidé (bilan → ménage → repas → intentions de la semaine).
 

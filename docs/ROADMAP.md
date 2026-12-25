@@ -329,8 +329,8 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 ## M9 · Jardin, bilan et Sunday Reset (F8)
 
-- [ ] **M9.1** 🧪 Règle des 80 %, jours sans habitude compris
-- [ ] **M9.2** `BloomGarden` : 7 fleurs, éclosions, jamais fanées
+- [x] **M9.1** 🧪 Règle des 80 %, jours sans habitude compris (D46)
+- [x] **M9.2** `BloomGarden` : 7 fleurs, éclosions, jamais fanées
 - [ ] **M9.3** 🔒 Bilan hebdomadaire « page de grimoire », export image sans service tiers
 - [ ] **M9.4** Sunday Reset guidé
 
