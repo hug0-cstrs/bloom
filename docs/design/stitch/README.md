@@ -65,7 +65,7 @@ Ces maquettes sont une **référence visuelle** (composition, hiérarchie, ambia
 
 ### Illustrations
 
-`illustrations/` contient les 25 aquarelles extraites des maquettes (fichiers sources). Les versions optimisées vont dans `public/illustrations/` (lot M0.5).
+`illustrations/` contient les 25 aquarelles extraites des maquettes (fichiers sources), et dix versions de nuit (`-nuit`, écrans « Night illustrations 1 » et « 2 », prompts dans `prompts-nuit.md`). Les versions optimisées vont dans `public/illustrations/` (lot M0.5).
 
 `univers.webp` est rendu à partir de l'export HTML de Stitch (2026-12-22). Ses illustrations d'origine ne s'ouvrent qu'avec une session Stitch : elles sont remplacées par les aquarelles les plus proches du projet (skincare, sport, tasse, soir, fleurs). Seuls la mise en page et les textes font référence.
 

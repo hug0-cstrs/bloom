@@ -43,7 +43,7 @@ Définis dans `src/app/globals.css`. Dans les composants, utilise **uniquement l
 
 **Matières** : `shadow-soft`, `shadow-float`, `bg-glass`, `bg-page` (dégradé d'écran du thème) et `bg-grain` (grain de papier). Le composant `PageBackdrop` pose les deux derniers.
 
-**Variantes `dark:`** : elles s'appliquent au thème Nuit étoilée.
+**Variantes `dark:` et `garden:`** : elles s'appliquent à Nuit étoilée et à Jardin enchanté.
 
 ## 3. Typographie
 
@@ -121,7 +121,9 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.** Catalogue in
 - **Fichiers** : sources dans `docs/design/stitch/illustrations/`. `node scripts/build-illustrations.mjs` les recadre et génère `public/illustrations/<nom>[-800].{avif,webp}`. Affiche-les avec `<Illustration name="…" />`.
 - **En-têtes par thème** : `<ScreenHeader illustration="theme" />` lit le token `--header-image` de `globals.css`. Avec `moment`, l'image suit aussi l'heure (Aujourd'hui).
 - **Avant les illustrations finales** : des placeholders élégants (dégradés de tokens + formes SVG simples), jamais de photo stock.
-- Chaque thème a ses variantes des en-têtes principaux (matin, soir, planning, grimoire, onboarding).
+- **Version de nuit** : `<nom>-nuit` remplace `<nom>` en Nuit étoilée, sans rien demander : `Illustration` la choisit seule. Ajoute-la dès qu'une aquarelle a un fond de papier clair ; sinon, inscris l'aquarelle dans `DAYLIGHT` pour l'adoucir la nuit.
+- **Image propre à un thème** : `themes={{ garden: "…", night: "…" }}` (carte « Mon jardin Bloom »).
+- **Nouvelle image** : `node scripts/build-illustrations.mjs <nom>` ne refait que celle-ci. Prompts des versions de nuit : `docs/design/stitch/prompts-nuit.md`.
 
 ## 9. Motion
 
