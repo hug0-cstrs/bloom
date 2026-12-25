@@ -101,21 +101,23 @@ async function readReview(page: Page, id: string) {
     await expectAccessible(page);
     await page.screenshot({ path: test.info().outputPath(`bilan-${theme}.png`), fullPage: true });
 
+    // Sans feuille de partage, le lien enregistre le fichier.
+    await page.evaluate(() => Object.defineProperty(navigator, "canShare", { value: undefined }));
     const image = page.getByRole("dialog").getByRole("img", { name: /^Semaine du / });
     await expect(async () => {
       if (!(await image.isVisible())) {
         await page.getByRole("button", { name: "Garder en image" }).click({ timeout: 1000 });
       }
       await expect(image).toBeVisible({ timeout: 5000 });
-    }).toPass();
+    }).toPass({ timeout: 30_000 });
     const size = () =>
       image.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]);
     await expect.poll(size).toEqual([1080, 1350]);
     await expectAccessible(page);
     await screenshot(page, `bilan-apercu-${theme}`);
     const [download] = await Promise.all([
-      page.waitForEvent("download"),
-      page.getByRole("link", { name: "Enregistrer l'image" }).click(),
+      page.waitForEvent("download", { timeout: 15_000 }),
+      page.getByRole("link", { name: "Enregistrer l'image" }).click({ timeout: 15_000 }),
     ]);
     expect(download.suggestedFilename()).toMatch(/^bloom-semaine-\d{4}-\d{2}-\d{2}\.jpg$/);
     await download.saveAs(test.info().outputPath(`bilan-image-${theme}.jpg`));

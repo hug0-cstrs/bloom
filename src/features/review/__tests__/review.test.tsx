@@ -13,9 +13,13 @@ import {
   type ReviewDay,
   type WeekSummary,
 } from "../logic";
+import { transparent } from "../week-image";
 
 const mocks = vi.hoisted(() => ({ drawWeek: vi.fn(), toastError: vi.fn() }));
-vi.mock("../week-image", () => ({ drawWeek: mocks.drawWeek }));
+vi.mock("../week-image", async (load) => ({
+  ...(await load<typeof import("../week-image")>()),
+  drawWeek: mocks.drawWeek,
+}));
 vi.mock("sonner", () => ({ toast: { error: mocks.toastError } }));
 
 /** Un vendredi. */
@@ -137,6 +141,12 @@ describe("pickMoments", () => {
     expect(ids([page("photo", WEEK[0]!, blank), page("mots", WEEK[0]!)])).toEqual(["mots"]);
     expect(ids([])).toEqual([]);
   });
+});
+
+it("transparent : accepte une couleur raccourcie par le build", () => {
+  expect(transparent("#fff")).toBe("#ffffff00");
+  expect(transparent("#1a2")).toBe("#11aa2200");
+  expect(transparent("#1f2a44")).toBe("#1f2a4400");
 });
 
 describe("KeepImage", () => {

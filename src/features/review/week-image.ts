@@ -135,6 +135,12 @@ export async function drawWeek(summary: WeekSummary, page: HTMLElement): Promise
   return new File([blob], `bloom-semaine-${summary.monday}.jpg`, { type: "image/jpeg" });
 }
 
+/** La même couleur, transparente. Le build raccourcit `#ffffff` en `#fff`. */
+export function transparent(hex: string): string {
+  const [, short] = /^#([0-9a-f]{3})$/i.exec(hex) ?? [];
+  return `${short ? `#${short.replace(/./g, "$&$&")}` : hex}00`;
+}
+
 /** L'aquarelle remplit le haut du cadre, puis se fond dans le papier. */
 function drawSky(
   context: CanvasRenderingContext2D,
@@ -160,9 +166,8 @@ function drawSky(
     FRAME.width,
     height,
   );
-  // Les couleurs des thèmes sont en #rrggbb : « 00 » les rend transparentes.
   const fade = context.createLinearGradient(0, FRAME.y + height * 0.45, 0, SKY_BOTTOM);
-  fade.addColorStop(0, `${paper}00`);
+  fade.addColorStop(0, transparent(paper));
   fade.addColorStop(1, paper);
   context.fillStyle = fade;
   context.fillRect(FRAME.x, FRAME.y, FRAME.width, height + 1);
