@@ -90,8 +90,9 @@ export default function PrivacyPage() {
           <p>
             Des prestataires techniques interviennent aussi : Supabase pour la base de données, les
             photos et les comptes, et Vercel pour le site, tous deux avec des serveurs à Paris ;
-            Resend pour l&apos;envoi des e-mails, depuis l&apos;Irlande ; Apple, Google, Mozilla ou
-            Microsoft pour acheminer les notifications. Vercel et Resend sont des sociétés
+            Resend pour l&apos;envoi des e-mails, depuis l&apos;Irlande ; GitHub pour garder les
+            sauvegardes, chiffrées et donc illisibles pour lui ; Apple, Google, Mozilla ou Microsoft
+            pour acheminer les notifications. Vercel, Resend et GitHub sont des sociétés
             américaines, tenues aux garanties que le RGPD exige pour les transferts hors
             d&apos;Europe.
           </p>
@@ -126,10 +127,9 @@ export default function PrivacyPage() {
             jour ou deux plus tard, pour que tu puisses annuler.
           </p>
           <p>
-            Pour ne rien perdre en cas de panne, une copie chiffrée de la base est faite chaque nuit
-            et gardée 30 jours. Après la suppression de ton compte, tes données disparaissent donc
-            aussi des sauvegardes en 30 jours au plus. Les photos ne font pas encore partie de cette
-            copie : garde les originaux dans ton téléphone.
+            Pour ne rien perdre en cas de panne, une copie chiffrée de la base et de tes photos est
+            faite chaque nuit et gardée 30 jours. Une photo retirée ou un compte supprimé disparaît
+            donc aussi des sauvegardes en 30 jours environ.
           </p>
         </Section>
         <Section title="Les cookies">

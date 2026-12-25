@@ -42,9 +42,23 @@ Chaque nuit, le workflow exporte la base, **la restaure dans une base jetable et
 chaque table**, puis chiffre et envoie le fichier. La CI rejoue la même restauration sur
 les données de démo à chaque PR.
 
-**Les photos du journal n'y sont pas** : la base ne contient que leurs dimensions, les fichiers
-vivent dans le stockage de Supabase (D41, lot M8.7). Restaurée dans un autre projet, une page
-retrouve son texte, pas ses images.
+### Photos du journal (D42)
+
+La même nuit, chaque photo pas encore sauvegardée est chiffrée et rangée dans `photos/`. À
+régler une fois, sans passer par un terminal :
+
+1. Supabase, projet `bloom` → **Storage → S3 → Access keys → New access key**, nommée
+   `backup`. Le secret n'est montré qu'une fois.
+2. Dépôt `bloom` → Settings → Secrets and variables → Actions, trois secrets :
+   - `STORAGE_S3_URL` : l'*endpoint* de la même page, qui finit par `/storage/v1/s3` ;
+   - `STORAGE_S3_KEY_ID` : l'*Access key ID* ;
+   - `STORAGE_S3_SECRET` : la *Secret access key*.
+3. Lancer **Backup** à la main : il doit finir par « Every journal photo is in the backups ».
+
+Ces clés ouvrent tous les fichiers du projet : en cas de doute, les révoquer sur la même page
+et en créer d'autres. Si le workflow échoue avec « some photos are not », la base est bien
+sauvegardée. `HTTP 403` : clés fausses ou révoquées. `HTTP 404` : fichier absent du stockage,
+par exemple un compte supprimé pendant la sauvegarde ; la nuit suivante doit réussir.
 
 ## 4. Restaurer une sauvegarde
 
@@ -58,7 +72,11 @@ retrouve son texte, pas ses images.
      --command 'set session_replication_role = replica' --file data.sql
    ```
 4. Contrôler : `scripts/backup/check-restore.sh data.sql "<URL de la base cible>"`.
-5. Repointer Vercel vers ce projet (URL et clés), redéployer. Les sessions en cours sont
+5. Remettre les photos, depuis un clone de `bloom-backups`, avec les clés S3 du projet
+   **cible** dans `STORAGE_S3_URL`, `STORAGE_S3_REGION`, `STORAGE_S3_KEY_ID` et
+   `STORAGE_S3_SECRET` :
+   `scripts/backup/restore-photos.sh "<URL de la base cible>" bloom-backups bloom-backup.key`.
+6. Repointer Vercel vers ce projet (URL et clés), redéployer. Les sessions en cours sont
    perdues : chacun se reconnecte.
 
 ## 5. Base des previews

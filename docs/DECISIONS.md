@@ -225,4 +225,13 @@
 - **Retirer, puis annuler** : seule la ligne disparaît. Les fichiers restés seuls plus d'un jour sont effacés une fois par heure par le dispatch. Le même nettoyage couvre une page supprimée et un envoi interrompu.
 - **Compte supprimé** : ses fichiers sont effacés d'abord, puis le compte. S'ils ne peuvent pas l'être, rien n'est supprimé et un message le dit.
 - **Export** : une archive ZIP (données et photos) assemblée sur l'appareil, sans dépendance. Sans photo, le fichier JSON reste seul.
-- **Limites connues** : une photo en attente sans connexion n'est pas gardée si on quitte l'écran. La sauvegarde de la nuit ne contient pas les fichiers (M8.7) ; la politique de confidentialité (version 7) conseille de garder les originaux.
+- **Limites connues** : une photo en attente sans connexion n'est pas gardée si on quitte l'écran. Sauvegarde des fichiers : D42.
+
+### D42 — Sauvegarde des photos du journal · 2026-12
+- **Même dépôt, même clé que la base** (complète D37) : chaque photo est chiffrée avec `age` dans son propre fichier et rangée dans `bloom-backups`. Une photo ne change jamais : elle est envoyée une seule fois, et le dépôt n'est jamais retéléchargé en entier.
+- **Noms illisibles** : le fichier porte l'empreinte de son chemin. Le dépôt ne montre ni compte ni identifiant de photo ; la base restaurée permet de tout retrouver.
+- **Rétention** : une photo retirée reste tant qu'une des 30 sauvegardes de la base en a besoin, puis disparaît, sans historique.
+- **Clés S3 du stockage**, pas la clé secrète : elles n'ouvrent que les fichiers, ni les comptes ni la base. Elles se révoquent seules. La signature est faite en Node (`storage.mjs`) : celle de `curl` change selon sa version.
+- **Une photo illisible n'empêche jamais la base d'être sauvegardée** : tout le reste part, puis le workflow échoue et GitHub envoie un e-mail.
+- **Testé à chaque PR** : sauvegarder, perdre, restaurer, comparer octet par octet. En production, la clé privée est hors ligne : chaque nuit prouve la lecture et l'envoi, pas le déchiffrement.
+- **Limite** : GitHub conseille moins de 1 Go par dépôt, soit la taille du stockage gratuit de Supabase. À revoir si l'un des deux est dépassé.
