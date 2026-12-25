@@ -188,6 +188,8 @@ async function playSundayReset(page: Page, id: string, offset: number) {
   await page.getByRole("dialog").getByLabel("Titre").fill("Marché aux fleurs");
   await page.getByRole("dialog").getByRole("button", { name: "Ajouter", exact: true }).click();
   await expect(page.getByRole("listitem").getByText("Marché aux fleurs")).toBeVisible();
+  // Pendant sa fermeture, le titre de la feuille s'ajoute à celui de l'étape.
+  await expect(page.getByRole("dialog")).toBeHidden();
   await look(4, "Planifier la semaine");
   await next();
   await expect(step).toHaveText("Intentions");
