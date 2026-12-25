@@ -76,7 +76,7 @@ src/
 │   └── themes.ts  theme-cookie.ts   # thèmes, copie du choix sur l'appareil
 ├── proxy.ts
 content/grimoire/<rubrique>/<slug>.mdx   # V3
-public/illustrations/<theme>/…           # illustrations par thème (WebP/AVIF)
+public/illustrations/                   # aquarelles, `-nuit` en Nuit étoilée (WebP/AVIF)
 supabase/migrations/  supabase/seed.sql  supabase/snippets/
 ```
 
@@ -236,7 +236,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 
 ## 13. Images et illustrations
 
-- Les illustrations sont dans `public/illustrations/<theme>/<nom>.webp`, avec des variantes par thème et des tailles adaptées (via `next/image`).
+- Les illustrations sont dans `public/illustrations/<nom>[-nuit][-800].{avif,webp}`, générées par `scripts/build-illustrations.mjs` et affichées par `<Illustration>`, qui suit le thème en CSS : seule l'image visible est téléchargée.
 - **Photos du journal** (D41) : bucket privé `journal-photos`, chemins `<user_id>/<uuid>.jpg` et `<user_id>/<uuid>-s.jpg` (vignette). Les policies Storage limitent l'accès à son propre dossier.
   - Envoi : `prepare-photo.ts` réduit l'image sur l'appareil, puis `POST /api/journal/photos` relit le JPEG (`jpeg.ts`), retire ses métadonnées, range les fichiers et crée la ligne.
   - Lecture : `GET /api/journal/photos/<id>` (`?taille=vignette`), toujours après vérification du compte. Aucune URL Supabase n'arrive dans le navigateur : la CSP garde `img-src 'self'`.
