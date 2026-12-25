@@ -59,6 +59,22 @@ async function leaveFor(page: Page, minutes: number) {
   }, minutes * 60_000);
 }
 
+/** Un appareil qui reconnaît la personne sans rien demander, comme Face ID réussi. */
+async function addFaceReader(page: Page) {
+  const session = await page.context().newCDPSession(page);
+  await session.send("WebAuthn.enable");
+  await session.send("WebAuthn.addVirtualAuthenticator", {
+    options: {
+      protocol: "ctap2",
+      transport: "internal",
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  });
+}
+
 const dialog = (page: Page) => page.getByRole("dialog");
 
 test("exporter ses données, verrouiller son journal puis supprimer son compte", async ({
@@ -112,14 +128,28 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
     // Verrou du journal (D44). Peu de mots de passe : Supabase limite les connexions par adresse.
     const secret = page.getByText("Une page rien que pour moi");
     const closed = page.getByRole("heading", { name: "Ton journal est fermé" });
+    await addFaceReader(page);
     await page.getByRole("button", { name: /Verrou du journal/ }).click();
     await expectAccessible(page);
     await screenshot(page, "verrou-reglage");
     await dialog(page).getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
     await dialog(page).getByRole("button", { name: "Mettre le verrou" }).click();
     await expect(dialog(page).getByText(/^Ton journal est fermé/)).toBeVisible();
+    // Cet appareil l'ouvrira aussi (D45).
+    const add = dialog(page).getByRole("button", { name: "Ajouter cet appareil" });
+    await expect(add).toBeVisible();
+    await expectAccessible(page);
+    await screenshot(page, "verrou-ajouter-appareil");
+    await add.click();
+    await expect(dialog(page).getByText(/^C'est prêt/)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: /Verrou du journal\s*Activé/ })).toBeVisible();
+    await page.getByRole("button", { name: /Verrou du journal/ }).click();
+    await expect(dialog(page).getByText("Ordinateur ou tablette · cet appareil")).toBeVisible();
+    await expectAccessible(page);
+    await screenshot(page, "verrou-appareils");
+    await page.keyboard.press("Escape");
+    await expect(dialog(page)).toBeHidden();
 
     // Fermé, le serveur n'envoie rien : ni texte, ni photo, ni export.
     const photoUrl = `/api/journal/photos/${data.journalPhotos[0].id}`;
@@ -141,7 +171,15 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
       }
     }
 
+    // Par l'appareil, puis fermé de nouveau, par le mot de passe.
     await page.goto("/journal");
+    await page.getByRole("button", { name: "Ouvrir avec cet appareil" }).click();
+    await expect(secret).toBeVisible();
+    expect((await page.request.get(photoUrl)).status()).toBe(200);
+    await page.context().clearCookies({ name: "bloom-journal" });
+    await page.goto("/journal");
+    await page.getByRole("button", { name: "Écrire mon mot de passe" }).click();
+    await screenshot(page, "verrou-mot-de-passe");
     await form(page).getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
     await form(page).getByRole("button", { name: "Ouvrir mon journal" }).click();
     await expect(secret).toBeVisible();

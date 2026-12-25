@@ -1,3 +1,4 @@
+import type { PublicKeyCredentialCreationOptionsJSON } from "@simplewebauthn/server";
 import type { z } from "zod";
 
 export type FieldErrors = Record<string, string>;
@@ -12,6 +13,8 @@ export type FormState = {
   email?: string;
   /** Mot de passe changé, mais cette session n'a pas pu être gardée : il faut se reconnecter. */
   signedOut?: boolean;
+  /** Mot de passe accepté : de quoi ajouter Face ID ou une empreinte (D45). */
+  passkey?: PublicKeyCredentialCreationOptionsJSON;
 };
 
 /** Une seule erreur par champ : la première. */

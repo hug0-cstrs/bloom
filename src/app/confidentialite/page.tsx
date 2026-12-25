@@ -120,6 +120,13 @@ export default function PrivacyPage() {
             appareil en main. Ce n&apos;est pas un chiffrement : l&apos;accès technique décrit plus
             haut reste possible.
           </p>
+          <p>
+            Face ID ou ton empreinte peuvent aussi l&apos;ouvrir, si tu l&apos;ajoutes. La
+            reconnaissance se fait sur ton appareil : Bloom ne reçoit ni ton visage, ni ton
+            empreinte. Il garde une clé publique, qui ne sert qu&apos;à vérifier que c&apos;est bien
+            ton appareil, son type et la date d&apos;ajout. Tu peux le retirer dans ton profil.
+            Changer de mot de passe le retire aussi.
+          </p>
         </Section>
         <Section title="Combien de temps">
           <p>
@@ -141,9 +148,10 @@ export default function PrivacyPage() {
         <Section title="Les cookies">
           <p>
             Bloom n&apos;utilise que des cookies indispensables, pour te garder connectée, terminer
-            ton inscription, afficher ton thème et savoir que ton journal est ouvert. Ton appareil
-            garde aussi quelques repères, comme le fait d&apos;avoir déjà vu le guide
-            d&apos;installation. Ils sont effacés quand tu te déconnectes.
+            ton inscription, afficher ton thème savoir que ton journal est ouvert et que cet
+            appareil peut l&apos;ouvrir. Ton appareil garde aussi quelques repères, comme le fait
+            d&apos;avoir déjà vu le guide d&apos;installation. Ils sont effacés quand tu te
+            déconnectes.
           </p>
           <p>
             Quand tu écris dans ton journal, le texte pas encore enregistré reste sur ton appareil,

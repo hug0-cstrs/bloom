@@ -17,6 +17,7 @@ import {
   useState,
   useSyncExternalStore,
   useTransition,
+  type ComponentProps,
   type FormEvent,
   type ReactNode,
 } from "react";
@@ -345,17 +346,17 @@ export function InstallRow() {
 
 /* ------------------------------------------------------------------ Mes données */
 
-export function JournalLockSheet({ enabled, email }: { enabled: boolean; email: string }) {
+export function JournalLockSheet(props: ComponentProps<typeof JournalLockForm>) {
   return (
     <SettingsSheet
       row={{
         icon: BookLockIcon,
         label: "Verrou du journal",
-        value: enabled ? "Activé" : "Désactivé",
+        value: props.enabled ? "Activé" : "Désactivé",
       }}
       title="Verrou du journal"
     >
-      {() => <JournalLockForm enabled={enabled} email={email} />}
+      {() => <JournalLockForm {...props} />}
     </SettingsSheet>
   );
 }

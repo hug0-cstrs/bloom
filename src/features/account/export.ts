@@ -10,7 +10,8 @@ export const PAGE_SIZE = 1000;
 /**
  * Colonnes exportées par table. Jamais `user_id` (c'est toujours le compte qui
  * exporte) ni l'adresse et les clés d'un appareil de notification : elles
- * permettent d'écrire sur l'appareil et ne disent rien à la personne.
+ * permettent d'écrire sur l'appareil et ne disent rien à la personne. Pas non plus la clé
+ * publique d'un appareil qui ouvre le journal.
  */
 export const EXPORTED = {
   tasks:
@@ -25,6 +26,7 @@ export const EXPORTED = {
   journal_entries:
     "id, entry_type, entry_date, title, content, answers, keywords, mood, is_favorite, created_at, updated_at",
   journal_photos: "id, entry_id, width, height, created_at",
+  journal_passkeys: "device, created_at",
   reminders:
     "id, title, body, kind, fire_at, time_of_day, days_of_week, interval_minutes, window_start, window_end, timezone, enabled, source_type, source_id, next_fire_at, last_sent_at, created_at",
   push_subscriptions: "user_agent, created_at, last_success_at",
@@ -65,6 +67,8 @@ export type BloomExport = {
   journalEntries: Row[];
   /** Les images elles-mêmes sont ajoutées à l'archive par l'écran (`photos/<id>.jpg`). */
   journalPhotos: Row[];
+  /** Appareils qui ouvrent le journal par Face ID ou empreinte. */
+  journalDevices: Row[];
   reminders: Row[];
   notificationDevices: Row[];
 };
@@ -93,6 +97,7 @@ export async function buildExport(
     dailyCheckins,
     journalEntries,
     journalPhotos,
+    journalDevices,
     reminders,
     notificationDevices,
   ] = await Promise.all(
@@ -114,6 +119,7 @@ export async function buildExport(
     dailyCheckins,
     journalEntries,
     journalPhotos,
+    journalDevices,
     reminders,
     notificationDevices,
   };

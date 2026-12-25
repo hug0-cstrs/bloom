@@ -25,7 +25,7 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 
 ### Base de données
 
-- 12 tables, toutes sous RLS, 46 policies, plus 2 sur le stockage ; `user_id default auth.uid()`.
+- 13 tables, toutes sous RLS, 50 policies, plus 2 sur le stockage ; `user_id default auth.uid()`.
 - Toutes les fonctions ont un `search_path` fixé.
 - 445 tests pgTAP : isolation entre comptes, invitations, limites, suppression en cascade.
 - Advisors Supabase en production (revus le 2026-12-23), toutes les alertes voulues :
@@ -67,6 +67,13 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
   cookie `httpOnly`, `SameSite=Strict`, signé (HMAC) avec le compte, la session et l'heure de fin.
 - `/api/journal/verrou` prolonge une ouverture valable de 5 minutes ; il n'ouvre jamais.
 - Écrire reste permis journal fermé : une phrase en cours n'est pas perdue. Rien n'est renvoyé.
+- Face ID et empreinte (D45) : seule la clé publique est en base. La demande à signer est elle-même
+  signée (HMAC) avec son usage, le compte, la session et sa fin ; elle vaut 5 minutes et une seule
+  fois. Site, domaine, reconnaissance de la personne et compteur sont vérifiés.
+- Un nouveau mot de passe, changé ou oublié, oublie les appareils ajoutés avec l'ancien (trigger).
+- Une demande d'ajout n'est donnée qu'après le mot de passe ; une demande d'ouverture ne permet pas
+  d'ajouter. Un certificat d'appareil est refusé avant lecture : sa vérification ferait appeler au
+  serveur une adresse choisie par l'expéditeur (SSRF).
 
 ### En-têtes (vérifiés en production)
 

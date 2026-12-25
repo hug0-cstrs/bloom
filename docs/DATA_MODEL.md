@@ -135,6 +135,17 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 - Les fichiers sont dans le bucket privé `journal-photos` : JPEG, 2 Mo au plus. Un compte lit et ajoute dans son dossier ; il ne modifie ni n'efface aucun fichier.
 - `private.photo_orphans` et `claim_orphan_photos(p_limit)` (`service_role` seulement) : fichiers vus sans photo depuis plus d'un jour, à effacer par l'API de stockage.
 
+### `journal_passkeys` (D45)
+| Colonne | Type | Notes |
+|---|---|---|
+| credential_id | text | identifiant de la clé, base64url, unique par compte |
+| public_key | text | clé publique, base64url ; ne permet pas d'ouvrir un journal |
+| counter | bigint | usages annoncés par l'appareil ; seule colonne modifiable |
+| device | text | `iphone`, `android` ou `other` : sert aux textes |
+| created_at | timestamptz | |
+
+- 10 appareils par compte (trigger). Tout est effacé quand le verrou est retiré ou que le mot de passe change (trigger sur `auth.users`).
+
 ### `push_subscriptions`
 `endpoint` (unique), `p256dh`, `auth`, `user_agent`, `failure_count`, `last_success_at`. Une ligne par appareil abonné, 10 au plus par compte (les plus anciens laissent la place).
 - Écriture par `save_push_subscription()` (security definer, `auth.uid()`) : sur un appareil partagé, la ligne passe au compte connecté.

@@ -320,9 +320,9 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 - [x] **M8.2** 🧪 Éditeur « page de carnet » : sauvegarde automatique à 800 ms, brouillon conservé hors connexion
 - [x] **M8.3** 🧪 Flux filtrable, calendrier de la météo intérieure, recherche plein texte en français
 - [x] **M8.4** 🔒 🧪 Photos : espace privé, 6 par page, sans métadonnées, visionneuse, annulation, export ⚖️ A5
-- [ ] **M8.5** 🔒 📱 Verrouillage par Face ID (WebAuthn) avec solution de secours ⚖️ A4
+- [x] **M8.5** 🔒 📱 Verrouillage par Face ID (WebAuthn) avec solution de secours ⚖️ A4
   - [x] Verrou du journal par mot de passe, refermé après 5 minutes hors de l'app (D44)
-  - [ ] Ouverture par Face ID ou empreinte
+  - [x] Ouverture par Face ID ou empreinte (D45)
 - [x] **M8.6** « Note au journal » dans l'ajout rapide
 - [x] **M8.7** 🔒 🧪 Sauvegarde chiffrée des photos chaque nuit, restauration répétée à chaque PR (D42)
 - [x] **M8.8** 🧪 Mots-clés : 5 par page, suggestions, recherche et export ⚖️ A5

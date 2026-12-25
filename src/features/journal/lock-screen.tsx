@@ -9,9 +9,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { MySpace } from "@/features/profile/my-space";
 import { getProfile } from "@/features/profile/queries";
 import { getJournalLock } from "./lock";
-import { OpenJournalForm } from "./lock-forms";
+import { OpenJournal } from "./lock-forms";
 import { JournalGate } from "./lock-gate";
 import { LockKeeper } from "./lock-keeper";
+import { getPasskeys } from "./passkeys";
 
 /** Monté par chaque coquille de l'app, seulement quand le verrou est mis. */
 export async function JournalLockKeeper() {
@@ -33,7 +34,8 @@ export async function JournalLock({
   return open ? <JournalGate closed={closed}>{children}</JournalGate> : closed;
 }
 
-function ClosedCard({ email, heading: Heading }: { email: string; heading: "h1" | "h2" }) {
+async function ClosedCard({ email, heading: Heading }: { email: string; heading: "h1" | "h2" }) {
+  const { device, here } = await getPasskeys();
   return (
     <BloomCard className="mx-auto w-full max-w-md space-y-6 p-6">
       <div className="flex flex-col items-center gap-5 text-center">
@@ -50,7 +52,7 @@ function ClosedCard({ email, heading: Heading }: { email: string; heading: "h1" 
           <p className="text-balance text-muted-foreground">Tes pages t&apos;attendent derrière.</p>
         </div>
       </div>
-      <OpenJournalForm email={email} />
+      <OpenJournal email={email} device={here ? device : null} />
     </BloomCard>
   );
 }

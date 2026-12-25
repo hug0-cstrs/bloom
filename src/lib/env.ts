@@ -50,6 +50,11 @@ export function getSupabaseEnv() {
   };
 }
 
+/** Adresse publique de l'app. `null` sur une préversion, qui n'en a pas de fixe. */
+export function getSiteUrl(): URL | null {
+  return URL.parse(process.env.NEXT_PUBLIC_SITE_URL ?? "");
+}
+
 export function getVapidPublicKey(): string {
   return readEnv(z.object({ NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string() }), {
     NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,

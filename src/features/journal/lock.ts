@@ -18,9 +18,9 @@ type Server = Awaited<ReturnType<typeof createClient>>;
 const COOKIE = "bloom-journal";
 const CLOSED = "Ton journal est fermé. Ouvre-le pour continuer.";
 
-type Session = { userId: string; sessionId: string | null; email: string };
+export type Session = { userId: string; sessionId: string | null; email: string };
 
-async function readSession(supabase: Server): Promise<Session | null> {
+export async function readSession(supabase: Server): Promise<Session | null> {
   const { data } = await supabase.auth.getClaims();
   const { sub, session_id: sessionId, email } = data?.claims ?? {};
   if (!sub) return null;
@@ -32,7 +32,7 @@ async function readSession(supabase: Server): Promise<Session | null> {
   };
 }
 
-const isBound = (session: Session | null): session is Session & LockSession =>
+export const isBound = (session: Session | null): session is Session & LockSession =>
   session !== null && session.sessionId !== null;
 
 async function hasOpenCookie(session: Session | null): Promise<boolean> {

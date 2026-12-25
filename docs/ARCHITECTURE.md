@@ -273,7 +273,7 @@ Elles sont lues **uniquement** via `lib/env.ts` (publiques) et `lib/env.server.t
 | `VAPID_PRIVATE_KEY` | **non** | Clé privée Web Push |
 | `VAPID_SUBJECT` | non | `mailto:` de contact |
 | `CRON_SECRET` | **non** | Secret partagé avec pg_cron |
-| `NEXT_PUBLIC_SITE_URL` | oui | URL publique de l'app |
+| `NEXT_PUBLIC_SITE_URL` | oui | URL publique de l'app ; Face ID y est attaché (D45) |
 
 ## 17. Déploiement
 

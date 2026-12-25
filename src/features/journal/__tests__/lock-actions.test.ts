@@ -7,6 +7,12 @@ const mocks = vi.hoisted(() => ({
   closeJournalHere: vi.fn(),
   update: vi.fn(),
   signOut: vi.fn(),
+  preparePasskey: vi.fn(),
+  forgetPasskeys: vi.fn(),
+}));
+vi.mock("../passkeys", () => ({
+  preparePasskey: mocks.preparePasskey,
+  forgetPasskeys: mocks.forgetPasskeys,
 }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 vi.mock("@/features/auth/reauth", () => ({
@@ -30,6 +36,7 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
+const OPTIONS = { challenge: "demande" };
 const REFUSED = { fieldErrors: { password: "Ce mot de passe n'est pas le bon." } };
 
 function form(values: Record<string, string>) {
@@ -46,6 +53,7 @@ beforeEach(() => {
     userId: "alice",
   });
   mocks.openJournalHere.mockResolvedValue(true);
+  mocks.preparePasskey.mockResolvedValue(OPTIONS);
 });
 
 describe("openJournal", () => {
@@ -71,11 +79,30 @@ describe("openJournal", () => {
 });
 
 describe("setJournalLock", () => {
+  it("permet d'ajouter un appareil sans toucher au verrou", async () => {
+    expect(await setJournalLock({}, form({ password: "secret", lock: "add" }))).toEqual({
+      done: true,
+      passkey: OPTIONS,
+    });
+    expect(mocks.update).not.toHaveBeenCalled();
+    expect(mocks.closeJournalHere).not.toHaveBeenCalled();
+  });
+
+  it("ne donne pas de quoi ajouter un appareil sans le bon mot de passe", async () => {
+    mocks.reauthenticate.mockResolvedValue(REFUSED);
+    expect(await setJournalLock({}, form({ password: "faux", lock: "add" }))).toEqual(REFUSED);
+    expect(mocks.preparePasskey).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["on", true],
     ["off", false],
   ])("verrou %s : change le réglage de son compte et referme", async (lock, journal_lock) => {
-    expect(await setJournalLock({}, form({ password: "secret", lock }))).toEqual({ done: true });
+    expect(await setJournalLock({}, form({ password: "secret", lock }))).toEqual({
+      done: true,
+      passkey: journal_lock ? OPTIONS : undefined,
+    });
+    expect(mocks.forgetPasskeys).toHaveBeenCalledTimes(journal_lock ? 0 : 1);
     expect(mocks.update).toHaveBeenCalledExactlyOnceWith(
       "profiles",
       { journal_lock },
