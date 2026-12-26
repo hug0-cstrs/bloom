@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import illustrations from "@/lib/illustrations.json";
-import { deleteUniverse, saveUniverse } from "../actions";
+import { deleteUniverse, saveUniverse, setUniverseItems } from "../actions";
 import { ACCENTS, PICTURES, toAccent, toPicture, universeDetail } from "../look";
-import { getUniverses } from "../queries";
+import { getUniverse, getUniverses } from "../queries";
 import type { UniverseInput } from "../schemas";
 
 type Call = { method: string; args: unknown[] };
@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   queries: [] as Call[][],
   answers: [] as Answer[],
+  rpc: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ refresh: mocks.refresh }));
 const client = vi.hoisted(() => ({
@@ -37,13 +38,19 @@ const client = vi.hoisted(() => ({
   },
 }));
 vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => ({ auth: { getClaims: mocks.claims }, from: client.from }),
+  createClient: async () => ({
+    auth: { getClaims: mocks.claims },
+    from: client.from,
+    rpc: mocks.rpc,
+  }),
 }));
 vi.mock("@/lib/auth/session", () => ({
   requireUser: async () => ({ supabase: client, userId: "user-1" }),
 }));
 
 const ID = "3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f60";
+const ROUTINE = "7a1b2c3d-4e5f-4a6b-9c8d-0e1f2a3b4c5d";
+const HABIT = "9c8d7e6f-5a4b-4c3d-8e2f-1a0b9c8d7e6f";
 const UNIVERSE: UniverseInput = {
   id: null,
   name: " Dimanche ",
@@ -64,6 +71,7 @@ beforeEach(() => {
   mocks.queries.length = 0;
   mocks.answers.length = 0;
   mocks.refresh.mockClear();
+  mocks.rpc.mockReset().mockResolvedValue({ error: null });
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   mocks.claims.mockResolvedValue({ data: { claims: { sub: "user-1" } } });
 });
@@ -133,6 +141,71 @@ it("deleteUniverse ne vise qu'un univers du compte", async () => {
   expect(await deleteUniverse({ id: ID })).toEqual({
     ok: false,
     error: "Cet univers n'existe plus.",
+  });
+  // L'écran ouvert est celui de l'univers : le rafraîchir le montrerait « introuvable ».
+  expect(mocks.refresh).not.toHaveBeenCalled();
+});
+
+describe("setUniverseItems", () => {
+  const items = { id: ID, routines: [ROUTINE], habits: [HABIT] };
+
+  it("remplace tout le contenu en une fois", async () => {
+    expect((await setUniverseItems(items)).ok).toBe(true);
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("set_universe_items", {
+      p_universe_id: ID,
+      p_routine_ids: [ROUTINE],
+      p_habit_ids: [HABIT],
+    });
+    expect(mocks.refresh).toHaveBeenCalledOnce();
+    expect((await setUniverseItems({ id: ID, routines: [], habits: [] })).ok).toBe(true);
+  });
+
+  it("dit quand l'univers a disparu", async () => {
+    mocks.rpc.mockResolvedValue({ error: { code: "P0002" } });
+    expect(await setUniverseItems(items)).toEqual({
+      ok: false,
+      error: "Cet univers n'existe plus.",
+    });
+    expect(mocks.refresh).not.toHaveBeenCalled();
+  });
+
+  it("n'écrit rien sans session ni avec un identifiant invalide", async () => {
+    expect((await setUniverseItems({ ...items, habits: ["lecture"] })).ok).toBe(false);
+    mocks.claims.mockResolvedValue({ data: null });
+    expect((await setUniverseItems(items)).ok).toBe(false);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("getUniverse", () => {
+  it("lit un univers du compte et ce qu'il rassemble", async () => {
+    mocks.answers.push({
+      data: {
+        ...ROW,
+        id: ID,
+        universe_items: [
+          { routine_id: ROUTINE, habit_id: null },
+          { routine_id: null, habit_id: HABIT },
+        ],
+      },
+      error: null,
+    });
+    expect(await getUniverse(ID)).toEqual({
+      universe: { ...ROW, id: ID, tagline: "" },
+      routineIds: [ROUTINE],
+      habitIds: [HABIT],
+    });
+    expect(argsOf("eq")).toEqual([
+      ["id", ID],
+      ["user_id", "user-1"],
+    ]);
+  });
+
+  it("répond null s'il n'existe pas, sans requête pour une adresse invalide", async () => {
+    expect(await getUniverse(ID)).toBeNull();
+    mocks.queries.length = 0;
+    expect(await getUniverse("magie")).toBeNull();
+    expect(mocks.queries).toEqual([]);
   });
 });
 

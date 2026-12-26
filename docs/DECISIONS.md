@@ -296,3 +296,5 @@
 - **Aquarelle choisie dans une liste** de neuf images de Bloom, toutes avec une version de nuit. Les photos personnelles viendront avec l'inspiration (M12).
 - **Cinq univers de départ**, déjà reliés aux routines selon leur moment. Les comptes existants les reçoivent aussi, par la migration ; supprimés, ils ne reviennent pas.
 - **Habitude archivée** : elle ne compte plus dans l'univers, mais y garde sa place.
+- **Sa page sert à agir** : lancer une routine, cocher une habitude du jour. Les routines y sont en lignes sans image, car l'aquarelle de l'univers est souvent déjà la leur. L'accent colore la pastille et les boutons de lecture.
+- **Composer** se fait dans une feuille à cocher, enregistrée en une fois (`set_universe_items`) ; modifier et supprimer se font depuis la page.

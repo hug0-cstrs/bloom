@@ -16,7 +16,15 @@ import type { Habit } from "./queries";
 import { TapUndo } from "./tap-undo";
 
 /** Habitudes du jour : un tap ajoute 1 et propose d'annuler, un appui long ouvre le détail. */
-export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] }) {
+export function HabitRow({
+  date,
+  habits,
+  title = "Mes rituels",
+}: {
+  date: LocalDate;
+  habits: Habit[];
+  title?: string;
+}) {
   const titleId = useId();
   const [openId, setOpenId] = useState<string | null>(null);
   // Garde le contenu de la feuille pendant qu'elle se referme.
@@ -59,7 +67,7 @@ export function HabitRow({ date, habits }: { date: LocalDate; habits: Habit[] })
   return (
     <section aria-labelledby={titleId} className="min-w-0">
       <h2 id={titleId} className="mt-2 font-sans type-overline">
-        Mes rituels
+        {title}
       </h2>
       <TapUndo habit={tapped} onUndo={undo}>
         Touche pour ajouter, appuie longtemps pour corriger.

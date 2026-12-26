@@ -266,6 +266,15 @@ function appPages(id: string): string[] {
   const entry = sql(
     `select id from public.journal_entries where user_id = '${id}' and entry_type = 'gratitude';`,
   );
+  // Clean Girl, avec toutes les habitudes : celles du jour et celles au repos.
+  sql(`
+    insert into public.universe_items (user_id, universe_id, habit_id)
+      select h.user_id, u.id, h.id from public.habits h
+      join public.universes u on u.user_id = h.user_id and u.position = 0
+      where h.user_id = '${id}'
+      on conflict do nothing;
+  `);
+  const universe = sql(`select id from public.universes where user_id = '${id}' and position = 0;`);
   return [
     "/",
     "/planning",
@@ -284,6 +293,7 @@ function appPages(id: string): string[] {
     `/journal/${entry}`,
     `/journal/${randomUUID()}?type=humeur`,
     "/univers",
+    `/univers/${universe}`,
     "/inspiration",
     "/grimoire",
   ];

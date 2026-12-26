@@ -62,6 +62,8 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Départ : « Clean Girl », « Gym Girl », « Wellness », « Magie », « Nature », chacun avec sa phrase d'ambiance ; tout se renomme
 - Carte : « 2 routines · 3 habitudes », ou « À composer »
 - Aucun univers : « Ton premier univers t'attend »
+- Univers vide : « Cet univers n'attend que toi », puis « Composer cet univers »
+- Habitude non prévue ce jour-là : « Au repos aujourd'hui : Sport. », jamais « manquée »
 - Suppression : « Tes routines et tes habitudes restent : seul cet espace disparaît. »
 
 **Jardin** (jamais de fleur « ratée » ni « manquée » : un bouton attend)

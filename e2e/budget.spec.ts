@@ -60,7 +60,10 @@ test("chaque page reste sous le budget JavaScript", async ({ browser, page }, te
     const reset = sql(
       `select id from public.routines where user_id = '${id}' and moment = 'sunday_reset';`,
     );
-    for (const path of [...PAGES, `/routines/${reset}/lecture`]) {
+    const universe = sql(
+      `select id from public.universes where user_id = '${id}' and position = 0;`,
+    );
+    for (const path of [...PAGES, `/routines/${reset}/lecture`, `/univers/${universe}`]) {
       const opened = await openFresh(browser, path, { ...options, storageState });
       weights[path] = opened.kb;
       pictures[path] = opened.pictures;

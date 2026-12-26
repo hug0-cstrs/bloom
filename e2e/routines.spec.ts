@@ -164,7 +164,7 @@ test("une routine naît d'un modèle, se range, se modifie et disparaît", async
     await expect(tile).toHaveCount(0);
   });
 
-  await test.step("un univers se crée, change et disparaît", async () => {
+  await test.step("un univers se crée, se compose, change et disparaît", async () => {
     const world = `Univers ${test.info().project.name} ${Date.now()}`;
     const open = (label: string) => page.getByRole("button", { name: label, exact: true }).click();
     await page.goto("/univers");
@@ -183,7 +183,30 @@ test("une routine naît d'un modèle, se range, se modifie et disparaît", async
     await expect(page.getByRole("dialog")).toBeHidden();
     await waitForToast(page, "Univers créé.");
 
-    await open(world);
+    await page.getByRole("link", { name: world, exact: true }).click();
+    await expect(page).toHaveURL(/\/univers\/[\w-]+$/);
+    await expect(page.getByRole("heading", { level: 1, name: world })).toBeVisible();
+    await expect(page.getByText("Cet univers n'attend que toi")).toBeVisible();
+    await expectAccessible(page);
+    await screenshot(page, "univers-page-vide");
+
+    await open("Composer cet univers");
+    await form(page).getByRole("checkbox", { name: "Matin doux" }).click();
+    await form(page).getByRole("checkbox", { name: "Méditation" }).click();
+    await expectAccessible(page);
+    await screenshot(page, "univers-composer");
+    await saved(page, () => open("Enregistrer"));
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await waitForToast(page, "Univers enregistré.");
+    await expect(page.getByRole("link", { name: /^Matin doux/ })).toHaveAttribute(
+      "href",
+      /\/routines\/[\w-]+\/lecture$/,
+    );
+    await expect(page.getByRole("button", { name: /^Méditation \d\/1/ })).toBeVisible();
+    await expectAccessible(page);
+    await screenshot(page, "univers-page");
+
+    await open("Modifier l'univers");
     await expect(form(page).getByRole("button", { name: "Tasse fumante" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -193,13 +216,17 @@ test("une routine naît d'un modèle, se range, se modifie et disparaît", async
     await expect(page.getByRole("dialog")).toBeHidden();
     await waitForToast(page, "Univers enregistré.");
 
-    await open(`${world} bis`);
+    await expect(page.getByRole("heading", { level: 1, name: `${world} bis` })).toBeVisible();
+
+    await open("Modifier l'univers");
     await open("Supprimer l'univers");
     const question = page.getByRole("dialog", { name: `Supprimer « ${world} bis » ?` });
     await expect(question).toBeVisible();
     await expectAccessible(page);
     await screenshot(page, "univers-suppression");
     await saved(page, () => question.getByRole("button", { name: "Supprimer" }).click());
+    await expect(page).toHaveURL("/univers");
+    await expect(page.getByRole("heading", { name: "Mes univers" })).toBeVisible();
     await expect(page.getByRole("heading", { name: `${world} bis` })).toHaveCount(0);
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });

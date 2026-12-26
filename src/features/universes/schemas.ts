@@ -20,4 +20,11 @@ export const SaveUniverseSchema = z.object({
 
 export const UniverseIdSchema = z.object({ id: z.uuid() });
 
+/** Tout ce que l'univers rassemble : ce qui n'y est pas en sort. */
+export const UniverseItemsSchema = z.object({
+  id: z.uuid(),
+  routines: z.array(z.uuid()).max(500),
+  habits: z.array(z.uuid()).max(500),
+});
+
 export type UniverseInput = z.input<typeof SaveUniverseSchema>;

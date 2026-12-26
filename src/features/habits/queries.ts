@@ -19,8 +19,10 @@ export type Habit = {
   isWater: boolean;
 };
 
-/** Habitudes prévues ce jour-là. `null` si aucune habitude n'a encore été créée. */
-export const getHabits = cache(async (date: LocalDate): Promise<Habit[] | null> => {
+export type PlannedHabit = Habit & { planned: boolean };
+
+/** Toutes les habitudes actives. `planned` : prévue ce jour-là. */
+export const getActiveHabits = cache(async (date: LocalDate): Promise<PlannedHabit[]> => {
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("habits")
@@ -31,20 +33,24 @@ export const getHabits = cache(async (date: LocalDate): Promise<Habit[] | null> 
     .order("position")
     .order("created_at");
   if (error) throw error;
-  if (data.length === 0) return null;
-  return data
-    .filter((habit) => isActiveOn(habit.days_of_week, date))
-    .map((habit) => ({
-      id: habit.id,
-      name: habit.name,
-      icon: habit.icon,
-      color: habit.color,
-      unit: habit.unit,
-      target: habit.target_per_day,
-      value: habit.habit_logs[0]?.value ?? 0,
-      isWater: habit.metric === "water",
-    }));
+  return data.map((habit) => ({
+    id: habit.id,
+    name: habit.name,
+    icon: habit.icon,
+    color: habit.color,
+    unit: habit.unit,
+    target: habit.target_per_day,
+    value: habit.habit_logs[0]?.value ?? 0,
+    isWater: habit.metric === "water",
+    planned: isActiveOn(habit.days_of_week, date),
+  }));
 });
+
+/** Habitudes prévues ce jour-là. `null` si aucune habitude n'a encore été créée. */
+export async function getHabits(date: LocalDate): Promise<Habit[] | null> {
+  const habits = await getActiveHabits(date);
+  return habits.length > 0 ? habits.filter((habit) => habit.planned) : null;
+}
 
 /** Jours d'historique lus pour les séries : au-delà, la série affichée plafonne. */
 const HISTORY_DAYS = 366;
