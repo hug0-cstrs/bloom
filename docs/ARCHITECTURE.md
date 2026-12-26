@@ -242,6 +242,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
   - Envoi : `useUploads` réduit chaque image sur l'appareil (`prepare.ts`) et les envoie une à une ; `receiveImage` relit le JPEG (`jpeg.ts`), retire ses métadonnées, range les fichiers et crée la ligne. Le tout dans `src/lib/images/`, commun à `/api/journal/photos` et `/api/inspiration/images`.
   - Lecture : `serveImage`, `GET <route>/<id>` (`?taille=vignette`), toujours après vérification du compte. Aucune URL Supabase n'arrive dans le navigateur : la CSP garde `img-src 'self'`.
   - Affichage : `<ImagePicker>`, `<ImageTile>` et `<ImageViewer>` (`components/bloom`).
+  - Appui long : `useLongPress` (`src/lib`), avec un autre chemin vers la même action au clavier. `<ChoiceList>` : liste à cocher d'une feuille.
   - Fichiers sans image : retirés par le dispatch, une fois par heure (`removeOrphanImages`).
 
 ## 14. Erreurs, logs, observabilité

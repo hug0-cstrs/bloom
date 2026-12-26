@@ -309,3 +309,7 @@
 - **« Définir comme fond » vise un univers**, pas l'écran Aujourd'hui, où le texte deviendrait difficile à lire.
 - **Écran vide au départ**, sans image d'exemple : tout ce qui s'y trouve vient de la personne.
 - **Sauvegarde** : les images rejoignent celles du journal (D42).
+- **Trois vues, un seul mur** : « Moodboards » montre tout, images et citations mêlées comme sur la maquette ; « Citations » et « Favoris » en montrent une partie. Le filtre ne propose que les univers qui ont quelque chose dans la vue : aucun ne mène à un écran vide.
+- **Une feuille d'actions**, ouverte par l'appui long ou le clic droit, et par un bouton depuis l'image en grand. Une citation touchée ouvre directement cette feuille, où elle se lit en entier.
+- **Alerte de place** : à partir de 50 places libres, l'écran dit combien il en reste. À 500, il l'explique et ne propose plus d'ajouter. La page de journal complète (6 photos) le dit aussi.
+- **« Annuler » rend tout** : l'inspiration revient avec son favori et ses univers.

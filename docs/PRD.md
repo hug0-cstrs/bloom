@@ -195,7 +195,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 - Moodboards : on importe des images depuis la photothèque ou l'appareil photo (Supabase Storage, bucket privé) et on les range dans les univers, qui servent de collections (D51).
 - Citations : on les écrit soi-même, elles s'affichent en cartes typographiques.
 - Grille masonry ; un appui long ouvre un menu (favori, ranger dans un univers, définir comme fond d'un univers, partager, supprimer).
-- Les images sont réduites sur l'appareil avant envoi (≤ 1 600 px, JPEG), sans position GPS. 500 inspirations au plus par compte.
+- Les images sont réduites sur l'appareil avant envoi (≤ 1 600 px, JPEG), sans position GPS. 500 inspirations au plus par compte ; l'écran prévient à partir des 50 dernières places.
 
 ### F12 — Sport, maison *(V2)*
 
