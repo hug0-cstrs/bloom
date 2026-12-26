@@ -26,6 +26,8 @@ export const EXPORTED = {
   universes: "id, name, tagline, accent, illustration, cover_id, position, created_at",
   universe_items: "id, universe_id, routine_id, habit_id, inspiration_id, created_at",
   inspirations: "id, width, height, quote, author, is_favorite, created_at",
+  workouts: "id, workout_date, kind, duration_minutes, feeling, note, created_at, updated_at",
+  workout_sets: "id, workout_id, position, exercise, sets, reps, weight_kg",
   daily_checkins: "id, checkin_date, mood, energy, sleep_minutes, updated_at",
   journal_entries:
     "id, entry_type, entry_date, title, content, answers, keywords, mood, is_favorite, created_at, updated_at",
@@ -74,6 +76,9 @@ export type BloomExport = {
   universeItems: Row[];
   /** Images et citations. Les images sont ajoutées à l'archive (`inspirations/<id>.jpg`). */
   inspirations: Row[];
+  /** Séances de sport, et leurs exercices. */
+  workouts: Row[];
+  workoutSets: Row[];
   dailyCheckins: Row[];
   journalEntries: Row[];
   /** Les images elles-mêmes sont ajoutées à l'archive par l'écran (`photos/<id>.jpg`). */
@@ -109,6 +114,8 @@ export async function buildExport(
     universes,
     universeItems,
     inspirations,
+    workouts,
+    workoutSets,
     dailyCheckins,
     journalEntries,
     journalPhotos,
@@ -135,6 +142,8 @@ export async function buildExport(
     universes,
     universeItems,
     inspirations,
+    workouts,
+    workoutSets,
     dailyCheckins,
     journalEntries,
     journalPhotos,

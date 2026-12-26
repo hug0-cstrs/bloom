@@ -315,6 +315,40 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
+                },"workout_sets": {
+                  Row: {
+                    "exercise": string,"id": string,"position": number,"reps": number | null,"sets": number,"user_id": string,"weight_kg": number | null,"workout_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "exercise": string,"id"?: string,"position": number,"reps"?: number | null,"sets"?: number,"user_id"?: string,"weight_kg"?: number | null,"workout_id": string
+                  }
+                  Update: {
+                    "exercise"?: string,"id"?: string,"position"?: number,"reps"?: number | null,"sets"?: number,"user_id"?: string,"weight_kg"?: number | null,"workout_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workout_sets_workout_fkey"
+      columns: ["workout_id","user_id"]
+isOneToOne: false
+      referencedRelation: "workouts"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"workouts": {
+                  Row: {
+                    "created_at": string,"duration_minutes": number | null,"feeling": number | null,"id": string,"kind": string,"note": string | null,"updated_at": string,"user_id": string,"workout_date": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"duration_minutes"?: number | null,"feeling"?: number | null,"id": string,"kind": string,"note"?: string | null,"updated_at"?: string,"user_id"?: string,"workout_date": string
+                  }
+                  Update: {
+                    "created_at"?: string,"duration_minutes"?: number | null,"feeling"?: number | null,"id"?: string,"kind"?: string,"note"?: string | null,"updated_at"?: string,"user_id"?: string,"workout_date"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -396,6 +430,11 @@ isOneToOne: false
               "keyword": string,"pages": number
             }[]
                            },
+"last_exercises":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "exercise": string,"reps": number,"sets": number,"weight_kg": number,"workout_date": string,"workout_id": string
+            }[]
+                           },
 "next_interval_occurrence":
 { Args: { "p_after": string,"p_days": (number)[],"p_end": string,"p_every": number,"p_start": string,"p_tz": string }; Returns: string
                            },
@@ -427,6 +466,9 @@ isOneToOne: false
                            },
 "save_routine":
 { Args: { "p_days": (number)[],"p_id"?: string,"p_moment": string,"p_name": string,"p_scheduled_time"?: string,"p_steps": Json }; Returns: string
+                           },
+"save_workout":
+{ Args: { "p_date": string,"p_duration": number,"p_feeling": number,"p_id": string,"p_kind": string,"p_note": string,"p_sets": Json }; Returns: undefined
                            },
 "search_journal":
 { Args: { "p_limit"?: number,"p_query": string }; Returns: {

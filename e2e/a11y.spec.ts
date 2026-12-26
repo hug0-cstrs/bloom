@@ -381,6 +381,57 @@ async function addInspirations(page: Page) {
   await screenshot(page, "inspiration-univers");
 }
 
+/** Note une séance avec un exercice, puis reprend l'exercice dans une seconde. */
+async function addWorkouts(page: Page) {
+  await page.goto("/suivi");
+  await page.getByRole("region", { name: "Sport" }).getByRole("link").click();
+  await expect(page).toHaveURL("/suivi/seances");
+  await expect(page.getByRole("heading", { name: "Ta première séance t'attend" })).toBeVisible();
+  await screenshot(page, "seances-vide");
+
+  const add = page.getByRole("button", { name: "Noter une séance" });
+  const sheet = page.getByRole("dialog");
+  await add.click();
+  await sheet.getByRole("button", { name: "Jambes" }).click();
+  await sheet.getByLabel("Durée (min)").fill("45");
+  await sheet.getByRole("button", { name: "Juste bien" }).click();
+  await sheet.getByRole("button", { name: "Ajouter un exercice" }).click();
+  await sheet.getByRole("combobox", { name: "Exercice 1", exact: true }).fill("Squat");
+  await sheet.getByLabel("Séries").fill("3");
+  await sheet.getByLabel("Répétitions").fill("10");
+  await sheet.getByLabel("Charge (kg)").fill("42,5");
+  await expectAccessible(page);
+  await screenshot(page, "seance-feuille");
+  await sheet.getByRole("button", { name: "Noter la séance" }).click();
+  await waitForToast(page, "Séance notée.");
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByText(/^3\s×\s10 à 42,5\skg$/)).toBeVisible();
+
+  await add.click();
+  await sheet.getByRole("button", { name: "Corps entier" }).click();
+  await sheet.getByRole("button", { name: "Ajouter un exercice" }).click();
+  await sheet.getByRole("combobox", { name: "Exercice 1", exact: true }).fill("squat");
+  await expect(sheet.getByText(/^Dernière fois, le /)).toBeVisible();
+  await screenshot(page, "seance-derniere-fois");
+  await sheet.getByRole("button", { name: "Reprendre" }).click();
+  await expect(sheet.getByLabel("Charge (kg)")).toHaveValue("42,5");
+  await sheet.getByRole("button", { name: "Noter la séance" }).click();
+  await expect(sheet).toHaveCount(0);
+
+  const second = page.getByRole("button", { name: "Corps entier" });
+  await second.click();
+  await sheet.getByRole("button", { name: "Supprimer la séance" }).click();
+  await expect(second).toHaveCount(0);
+  await screenshot(page, "seance-supprimee");
+  await page.getByRole("button", { name: "Annuler" }).click();
+  await expect(second).toBeVisible();
+
+  // La séance a coché l'habitude Sport du jour.
+  await page.goto("/suivi?vue=jour");
+  await expect(page.getByRole("region", { name: "Sport" })).toContainText("Séance faite");
+  await screenshot(page, "suivi-sport-jour");
+}
+
 function appPages(id: string): string[] {
   const routine = sql(
     `select id from public.routines where user_id = '${id}' order by position limit 1;`,
@@ -410,6 +461,7 @@ function appPages(id: string): string[] {
     `/routines/${routine}`,
     `/routines/${routine}/lecture`,
     "/suivi",
+    "/suivi/seances",
     "/suivi/habitudes/nouvelle",
     `/suivi/habitudes/${habit}`,
     "/profil",
@@ -501,6 +553,7 @@ test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
     await setDeviceTheme(page, id, offset === 0 ? "clair-de-lune" : "nuit-etoilee");
     await addPhotos(page, id);
     await addInspirations(page);
+    await addWorkouts(page);
     const pages = appPages(id);
 
     await audit(page, id, matrix(pages, offset));

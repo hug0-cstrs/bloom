@@ -199,7 +199,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 
 ### F12 — Sport, maison *(V2)*
 
-- **Sport** *(hypothèse)* : séance = type (Gym Girl : jambes, haut du corps, cardio…), durée, ressenti, et en option exercices × séries × répétitions × charge.
+- **Sport** : séance = type (jambes, haut du corps, corps entier, cardio, étirements, autre), jour, durée, ressenti, note, et en option exercices × séries × répétitions × charge. Seul le type est obligatoire. Bloom rappelle la dernière fois qu'un exercice a été fait. Noter une séance coche l'habitude Sport du jour (D52).
 - **Repas** *(hypothèse)* : planning de la semaine (midi et soir), avec des recettes favorites facultatives.
 - **Courses** : liste cochable, avec rayons et ajout depuis un repas.
 - **Ménage** : tâches récurrentes de la maison, intégrées au Sunday Reset.
@@ -251,7 +251,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 | Q2 | Le contenu du grimoire est-il rédigé par Laëthitia, pré-rempli, ou les deux ? | Pré-rempli (rédigé avec relecture) + notes personnelles |
 | Q3 | Astrologie : signes et lune seulement, ou thème natal complet ? | Signes et lune en V3 ; thème natal plus tard |
 | Q4 | Un univers change-t-il l'ambiance visuelle ? Peut-on en créer ? | Tranché (D50) : accent de couleur seulement ; création libre |
-| Q5 | Sport : suivi détaillé (séries et charges) ou « séance faite » ? | Séance simple + détail facultatif |
+| Q5 | Sport : suivi détaillé (séries et charges) ou « séance faite » ? | Tranché (D52) : séance simple + détail facultatif |
 | Q6 | Repas : recettes et génération de la liste de courses, ou listes simples ? | Planning simple + ajout manuel aux courses |
 | Q7 | Inspiration : import Pinterest souhaité ? | Non, import depuis la photothèque seulement |
 | Q8 | Le nom « Bloom » est-il définitif ? Y a-t-il une échéance ? | Oui ; pas d'échéance connue |

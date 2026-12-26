@@ -30,6 +30,10 @@ insert into public.universe_items (user_id, universe_id, routine_id) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-5555-4000-8000-000000000001', 'aaaaaaaa-2222-4000-8000-000000000001');
 insert into public.inspirations (id, user_id, width, height) values
   ('aaaaaaaa-6666-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 10, 10);
+insert into public.workouts (id, user_id, workout_date, kind) values
+  ('aaaaaaaa-7777-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', '2026-01-01', 'cardio');
+insert into public.workout_sets (user_id, workout_id, position, exercise) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-7777-4000-8000-000000000001', 0, 'Course');
 insert into public.journal_entries (id, user_id, entry_date) values
   ('aaaaaaaa-3333-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', '2026-01-01');
 insert into public.journal_photos (id, user_id, entry_id, width, height) values
@@ -119,6 +123,8 @@ select throws_ok(q, '42501', null, 'refusé : ' || q) from unnest(array[
   $q$insert into public.universes (user_id, name, accent, illustration) values ('aaaaaaaa-0000-4000-8000-000000000001', 'x', 'sky', 'x')$q$,
   $q$insert into public.inspirations (id, user_id, quote) values ('bbbbbbbb-6666-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'x')$q$,
   $q$insert into public.universe_items (user_id, universe_id, habit_id) values ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-5555-4000-8000-000000000001', 'aaaaaaaa-1111-4000-8000-000000000001')$q$,
+  $q$insert into public.workouts (id, user_id, workout_date, kind) values ('bbbbbbbb-7777-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', '2026-01-02', 'cardio')$q$,
+  $q$insert into public.workout_sets (user_id, workout_id, position, exercise) values ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-7777-4000-8000-000000000001', 1, 'x')$q$,
   $q$insert into public.garden_blooms (user_id, bloomed_on) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-02')$q$,
   $q$insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ('aaaaaaaa-0000-4000-8000-000000000001', 'https://push.example/x', 'p', 'a')$q$,
   $q$insert into public.reminders (user_id, title, time_of_day) values ('aaaaaaaa-0000-4000-8000-000000000001', 'x', '08:00')$q$
@@ -131,6 +137,7 @@ select throws_ok(q, '23503', null, 'rattachement refusé : ' || q) from unnest(a
   $q$insert into public.routine_completions (routine_id, completed_on) values ('aaaaaaaa-2222-4000-8000-000000000001', '2026-01-02')$q$,
   $q$insert into public.journal_photos (id, entry_id, width, height) values ('bbbbbbbb-4444-4000-8000-000000000002', 'aaaaaaaa-3333-4000-8000-000000000001', 10, 10)$q$,
   $q$insert into public.universe_items (universe_id, habit_id) values ('aaaaaaaa-5555-4000-8000-000000000001', 'aaaaaaaa-1111-4000-8000-000000000001')$q$,
+  $q$insert into public.workout_sets (workout_id, position, exercise) values ('aaaaaaaa-7777-4000-8000-000000000001', 1, 'x')$q$,
   $q$select public.increment_habit('aaaaaaaa-1111-4000-8000-000000000001', '2026-01-02')$q$
 ]) q;
 select throws_ok(

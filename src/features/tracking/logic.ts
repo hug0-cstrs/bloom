@@ -1,3 +1,4 @@
+import type { Kind } from "@/features/workouts/logic";
 import { isActiveOn, type LocalDate } from "@/lib/dates";
 import type { Period } from "./period";
 
@@ -13,10 +14,14 @@ export type TrackedHabit = {
   logs: Record<LocalDate, { value: number; target: number }>;
 };
 
+export type TrackedWorkout = { date: LocalDate; kind: Kind; minutes: number | null };
+
 export type TrackingData = {
   checkins: Record<LocalDate, Checkin>;
   water: TrackedHabit | null;
   sport: TrackedHabit | null;
+  /** Séances notées dans la période, la plus récente en premier. */
+  workouts: TrackedWorkout[];
 };
 
 const NBSP = "\u00a0";
@@ -78,15 +83,23 @@ export function waterSummary(period: Period, water: TrackedHabit) {
   };
 }
 
-/** Séances tenues sur la période, et séances prévues par les jours actifs de l'habitude. */
-export function sportSummary(period: Period, sport: TrackedHabit) {
-  return {
-    sessions: period.past.filter((day) => {
-      const log = sport.logs[day];
-      return log !== undefined && log.value >= log.target;
-    }).length,
-    planned: period.days.filter((day) => isActiveOn(sport.days, day)).length,
-  };
+/**
+ * Séances de la période : les jours où l'habitude Sport est tenue, plus celles notées ces jours-là
+ * au-delà de la première ou un jour où elle ne l'est pas. Prévues : ses jours actifs.
+ */
+export function sportSummary(
+  period: Period,
+  sport: TrackedHabit | null,
+  workouts: TrackedWorkout[],
+) {
+  const sessions = period.past.reduce((total, day) => {
+    const log = sport?.logs[day];
+    const held = log !== undefined && log.value >= log.target;
+    const noted = workouts.filter(({ date }) => date === day).length;
+    return total + Math.max(noted, held ? 1 : 0);
+  }, 0);
+  const planned = sport ? period.days.filter((day) => isActiveOn(sport.days, day)).length : 0;
+  return { sessions, planned };
 }
 
 export const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? "s" : ""}`;

@@ -126,6 +126,14 @@ describe("synthèses", () => {
       { "2026-12-14": [1, 1], "2026-12-16": [1, 1], "2026-12-17": [0, 1], "2026-12-20": [1, 1] },
       { days: [1, 3, 5], target: 1 },
     );
-    expect(sportSummary(week, sport)).toEqual({ sessions: 3, planned: 3 });
+    expect(sportSummary(week, sport, [])).toEqual({ sessions: 3, planned: 3 });
+    // Deux séances le même jour comptent deux fois ; celle d'un jour non coché compte aussi.
+    const noted = ["2026-12-14", "2026-12-14", "2026-12-17"].map((date) => ({
+      date,
+      kind: "cardio" as const,
+      minutes: null,
+    }));
+    expect(sportSummary(week, sport, noted)).toEqual({ sessions: 5, planned: 3 });
+    expect(sportSummary(week, null, noted)).toEqual({ sessions: 3, planned: 0 });
   });
 });
