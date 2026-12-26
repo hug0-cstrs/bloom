@@ -57,7 +57,7 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
   `nosniff`, `Cross-Origin-Resource-Policy: same-origin`, `Cache-Control: private, no-cache`.
 - La clé secrète n'efface que les fichiers sans photo depuis un jour et ceux d'un compte supprimé.
 - **Images d'Inspiration** (D51) : mêmes règles et même code (`src/lib/images`), dans un bucket à
-  part ; 120 envois / 15 min, 500 par compte. Le verrou du journal ne les concerne pas.
+  part ; 100 envois / 15 min (le plus que `allow_attempt` accepte), 500 par compte. Le verrou du journal ne les concerne pas.
 
 ### Verrou du journal (D44)
 

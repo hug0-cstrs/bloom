@@ -28,11 +28,13 @@ export function prepareFile(file: File): PreparedFile {
 export function SaveFileLink({
   prepared: { file, url, share },
   title,
+  className = cn(buttonVariants({ size: "lg" }), "w-full"),
   children,
 }: {
   prepared: PreparedFile;
   /** Titre donné à la feuille de partage. */
   title?: string;
+  className?: string;
   children: ReactNode;
 }) {
   async function save(event: MouseEvent<HTMLAnchorElement>) {
@@ -48,12 +50,7 @@ export function SaveFileLink({
   }
 
   return (
-    <a
-      href={url}
-      download={file.name}
-      onClick={save}
-      className={cn(buttonVariants({ size: "lg" }), "w-full")}
-    >
+    <a href={url} download={file.name} onClick={save} className={className}>
       {share ? <ShareIcon aria-hidden="true" /> : <DownloadIcon aria-hidden="true" />}
       {children}
     </a>

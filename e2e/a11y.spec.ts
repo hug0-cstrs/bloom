@@ -276,7 +276,7 @@ async function addInspirations(page: Page) {
   );
   const open = page.getByRole("button", { name: /^Agrandir l'image/ });
   await expect(open).toHaveCount(6, { timeout: 20_000 });
-  await expect(page.getByText("6 images", { exact: true })).toBeVisible();
+  await expect(page.getByText("6 inspirations", { exact: true })).toBeVisible();
   await page.reload();
   await expect
     .poll(() =>
@@ -294,13 +294,61 @@ async function addInspirations(page: Page) {
   await expect(viewer.getByText("Image 2 sur 6")).toBeVisible();
   await expectAccessible(page);
   await screenshot(page, "inspiration-grand");
-  await viewer.getByRole("button", { name: "Supprimer cette image" }).click();
-  await expect(viewer).toBeHidden();
+  await viewer.getByRole("button", { name: "Actions sur cette image" }).click();
+  const sheet = page.getByRole("dialog", { name: "Ton image" });
+  await expect(
+    sheet
+      .getByRole("link", { name: "Télécharger l'image" })
+      .or(sheet.getByRole("link", { name: "Partager" })),
+  ).toBeVisible();
+  await expectAccessible(page);
+  await screenshot(page, "inspiration-actions");
+  await sheet.getByRole("button", { name: "Supprimer" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(open).toHaveCount(5);
   await expectAccessible(page);
   await screenshot(page, "inspiration-supprimee");
   await page.getByRole("button", { name: "Annuler" }).click();
   await expect(open).toHaveCount(6);
+
+  // Des citations, un favori et un rangement : la grille de l'audit les montre.
+  for (const [quote, author] of [
+    ["Cultive le calme comme un jardin secret.", ""],
+    ["Fleuris là où la vie te pose.", "Un carnet retrouvé"],
+  ]) {
+    await page.getByRole("button", { name: "Écrire une citation" }).click();
+    await page.getByRole("textbox", { name: "Citation", exact: true }).fill(quote!);
+    await page.getByLabel("De qui ? (facultatif)").fill(author!);
+    if (author) {
+      await expectAccessible(page);
+      await screenshot(page, "inspiration-ecrire");
+    }
+    await page.getByRole("button", { name: "Ajouter la citation" }).click();
+    await expect(page.getByRole("button", { name: quote! })).toBeVisible();
+    await waitForToast(page, "Citation ajoutée.");
+  }
+
+  const image = page.getByRole("button", { name: "Agrandir l'image 1" });
+  await image.click({ button: "right" });
+  await sheet.getByRole("button", { name: "Ajouter aux favoris" }).click();
+  await expect(page.getByRole("button", { name: "Agrandir l'image 1, favorite" })).toBeVisible();
+  await waitForToast(page, "Ajoutée à tes favoris.");
+  await image.click({ button: "right" });
+  await sheet.getByRole("button", { name: "Ranger dans un univers" }).click();
+  await page.getByRole("checkbox", { name: "Clean Girl" }).click();
+  await expectAccessible(page);
+  await screenshot(page, "inspiration-ranger");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await waitForToast(page, "C'est rangé.");
+  await page.getByRole("group", { name: "Filtrer par univers" }).getByText("Clean Girl").click();
+  await expect(open).toHaveCount(1);
+  await page.getByRole("tab", { name: "Citations" }).click();
+  await expect(page.getByRole("button", { name: /calme/ })).toBeVisible();
+  await expectAccessible(page);
+  await screenshot(page, "inspiration-citations");
+  await page.getByRole("tab", { name: "Favoris" }).click();
+  await expect(open).toHaveCount(1);
+  await expectAccessible(page);
 }
 
 function appPages(id: string): string[] {

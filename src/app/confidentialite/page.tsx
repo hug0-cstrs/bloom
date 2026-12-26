@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version 7 du 26 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 8 du 26 décembre 2026</p>
         </>
       }
     >
@@ -54,7 +54,9 @@ export default function PrivacyPage() {
               ta ville, si tu en choisis une pour la météo, avec une position arrondie à une dizaine
               de kilomètres. Bloom ne lit jamais la position de ton appareil ;
             </li>
-            <li>ce que tu ajoutes : tâches, habitudes, routines, univers et rappels ;</li>
+            <li>
+              ce que tu ajoutes : tâches, habitudes, routines, univers, citations et rappels ;
+            </li>
             <li>
               ce que tu choisis de noter sur toi : humeur, sommeil, journal. Ces informations sont
               sensibles, et rien ne t&apos;oblige à les remplir ;

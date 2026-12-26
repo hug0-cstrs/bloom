@@ -303,9 +303,13 @@
 - **Les univers servent de collections** : la maquette filtre déjà par univers. Une inspiration se range dans autant d'univers qu'on veut (`universe_items`), sans table de collections.
 - **Une table, deux contenus** : une ligne est une image ou une citation, la base refuse un mélange des deux.
 - **Mêmes images que le journal** (D41), même code (`src/lib/images`), bucket à part. Pas d'URL signée, contrairement à ce que prévoyait la roadmap.
-- **500 inspirations par compte** : le stockage gratuit de Supabase est limité à 1 Go, partagé avec le journal. 120 envois par quart d'heure, car on importe souvent beaucoup d'images d'un coup.
+- **500 inspirations par compte** : le stockage gratuit de Supabase est limité à 1 Go, partagé avec le journal. 100 envois par quart d'heure, car on importe souvent beaucoup d'images d'un coup.
 - **Envoi une à une** : une coupure arrête la file avec un seul message, et « Réessayer » renvoie tout ce qui manque.
 - **Grille en deux colonnes**, quatre sur ordinateur, calculée sans script : chaque image rejoint la colonne la plus courte. Une image très étirée y est recadrée, jamais en grand.
 - **« Définir comme fond » vise un univers**, pas l'écran Aujourd'hui, où le texte deviendrait difficile à lire.
 - **Écran vide au départ**, sans image d'exemple : tout ce qui s'y trouve vient de la personne.
 - **Sauvegarde** : les images rejoignent celles du journal (D42).
+- **Trois vues, un seul mur** : « Moodboards » montre tout, images et citations mêlées comme sur la maquette ; « Citations » et « Favoris » en montrent une partie. Le filtre ne propose que les univers qui ont quelque chose dans la vue : aucun ne mène à un écran vide.
+- **Une feuille d'actions**, ouverte par l'appui long ou le clic droit, et par un bouton depuis l'image en grand. Une citation touchée ouvre directement cette feuille, où elle se lit en entier.
+- **Alerte de place** : à partir de 50 places libres, l'écran dit combien il en reste. À 500, il l'explique et ne propose plus d'ajouter. La page de journal complète (6 photos) le dit aussi.
+- **« Annuler » rend tout** : l'inspiration revient avec son favori et ses univers.

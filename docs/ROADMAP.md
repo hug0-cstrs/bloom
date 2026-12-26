@@ -350,8 +350,8 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 - [x] **M12.1** 🔒 🧪 Bucket privé, compte vérifié à chaque image (sans URL signée, D51), type réel et taille contrôlés
 - [x] **M12.2** 🔒 📱 Import photothèque et appareil photo : HEIC converti par l'iPhone, réduction à 1 600 px, métadonnées GPS supprimées ; export, suppression du compte et sauvegarde
-- [ ] **M12.3** Citations, favoris, rangement dans les univers (grille faite avec M12.2)
-- [ ] **M12.4** Menu d'appui long et équivalent accessible
+- [x] **M12.3** Citations, favoris, rangement dans les univers, alerte quand la place vient à manquer
+- [x] **M12.4** Menu d'appui long et équivalent accessible
 
 ## M13 · Sport et maison (F12)
 

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { FULL } from "@/features/inspiration/images";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -94,7 +95,7 @@ describe("POST /api/inspiration/images", () => {
     expect(mocks.uploaded).toEqual([`${USER}/${ID}.jpg`, `${USER}/${ID}-s.jpg`]);
     expect(new Set(mocks.buckets)).toEqual(new Set(["inspirations"]));
     expect(mocks.inserted).toEqual([{ id: ID, user_id: USER, width: 1200, height: 1600 }]);
-    expect(mocks.attempts).toEqual([[`inspiration:${USER}`, 120]]);
+    expect(mocks.attempts).toEqual([[`inspiration:${USER}`, 100]]);
   });
 
   it("refuse sans session, et un fichier qui n'est pas une image", async () => {
@@ -110,9 +111,7 @@ describe("POST /api/inspiration/images", () => {
     mocks.insertError = { code: "54000" };
     const response = await send();
     expect(response.status).toBe(409);
-    expect(await response.json()).toEqual({
-      error: "Tu as déjà 500 inspirations. Supprimes-en une pour continuer.",
-    });
+    expect(await response.json()).toEqual({ error: FULL });
   });
 });
 

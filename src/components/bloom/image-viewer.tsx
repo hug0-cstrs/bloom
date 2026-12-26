@@ -1,7 +1,7 @@
 "use client";
 
-import { ChevronLeftIcon, ChevronRightIcon, Trash2Icon, XIcon } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { Noun } from "@/lib/images/limits";
@@ -13,21 +13,20 @@ export function ImageViewer({
   noun,
   src,
   alt,
-  removeLabel,
+  action,
   journal,
   onClose,
-  onRemove,
 }: {
   images: { id: string; width: number; height: number }[];
   start: number;
   noun: Noun;
   src: (id: string) => string;
   alt: (number: number) => string;
-  removeLabel: string;
+  /** Bouton-icône de l'image montrée, en haut à droite. */
+  action: (id: string) => ReactNode;
   /** Contenu du journal : caché dès que l'app passe en arrière-plan. */
   journal?: boolean;
   onClose: () => void;
-  onRemove: (id: string) => void;
 }) {
   const strip = useRef<HTMLDivElement | null>(null);
   const [current, setCurrent] = useState(Math.min(start, images.length - 1));
@@ -68,14 +67,7 @@ export function ImageViewer({
           <DialogTitle className="flex-1 text-center font-sans text-sm font-semibold tabular-nums">
             {name} {current + 1} sur {images.length}
           </DialogTitle>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={removeLabel}
-            onClick={() => onRemove(shown.id)}
-          >
-            <Trash2Icon strokeWidth={1.75} />
-          </Button>
+          {action(shown.id)}
         </div>
 
         <div

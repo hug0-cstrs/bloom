@@ -92,7 +92,10 @@ describe("ajouter", () => {
     render(show([1, 2, 3, 4].map(photo)));
     await pick("a.jpg", "b.jpg", "c.jpg");
     await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
-    expect(toast.error).toHaveBeenCalledWith("6 photos au plus par page.");
+    expect(toast.error).toHaveBeenCalledWith(
+      "Il ne restait que 2 places : seules les 2 premières photos sont ajoutées.",
+    );
+    expect(screen.getByText("6 photos : la page est complète.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Ajouter une photo" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Prendre une photo" })).toBeNull();
   });

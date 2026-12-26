@@ -68,8 +68,12 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 
 **Inspiration** (une « image » s'« ajoute » et se « supprime », jamais « photo » ni « fichier »)
 - Sous le titre : « Tout ce qui te fait rêver, au même endroit »
-- Aucune image : « Tes images à rêver », puis « Ajouter des images »
-- Suppression : « Image supprimée. » + « Annuler », en haut de l'écran
+- Rien encore : « Tes images à rêver », puis « Ajouter des images » et « Écrire une citation »
+- Onglets : « Moodboards », « Citations », « Favoris » ; aucune citation : « Tes mots à garder »
+- Citation : Bloom pose les guillemets, l'auteur est facultatif (« De qui ? »)
+- Feuille d'actions : « Ajouter aux favoris », « Ranger dans un univers », « Partager », « Supprimer »
+- Suppression : « Image supprimée. » ou « Citation supprimée. » + « Annuler », en haut de l'écran
+- Place : « Il te reste 12 places sur 500. » à partir de 50, puis « Ton mur est complet : 500 inspirations. »
 
 **Jardin** (jamais de fleur « ratée » ni « manquée » : un bouton attend)
 - « 5 jours éclos · 2 bourgeons » ; « Encore 2 habitudes et la fleur du jour s'ouvrira. »

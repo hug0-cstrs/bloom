@@ -26,7 +26,8 @@ function limiterClient(): SupabaseClient<Database> {
 }
 
 /**
- * Compte une tentative et dit si elle est permise : `max` par quart d'heure et par clé.
+ * Compte une tentative et dit si elle est permise : `max` par quart d'heure et par clé,
+ * 100 au plus : au-delà, la base refuse et seul le frein en mémoire agit.
  * Compteurs en base, communs à toutes les instances du serveur (D37). La clé part en
  * empreinte HMAC : la base ne voit ni e-mail ni IP. Ce frein s'ajoute aux limites de
  * Supabase Auth, il ne les remplace pas.

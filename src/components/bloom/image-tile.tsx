@@ -1,7 +1,8 @@
 import { cn } from "cn";
-import { RotateCwIcon, XIcon } from "lucide-react";
+import { RotateCwIcon, StarIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { THE, type Noun } from "@/lib/images/limits";
+import { HOLDABLE, useLongPress } from "@/lib/use-long-press";
 
 export type TileStatus = "saved" | "sending" | "failed";
 
@@ -16,7 +17,9 @@ export function ImageTile({
   number,
   disabled,
   lazy,
+  favorite,
   onOpen,
+  onHold,
   onRetry,
   onAbandon,
 }: {
@@ -27,10 +30,14 @@ export function ImageTile({
   disabled?: boolean;
   /** Ne la charge qu'à l'approche de l'écran. */
   lazy?: boolean;
+  favorite?: boolean;
   onOpen: () => void;
+  /** Appui long ou clic droit. */
+  onHold?: () => void;
   onRetry: () => void;
   onAbandon: () => void;
 }) {
+  const press = useLongPress({ onTap: onOpen, onHold });
   const image = src ? (
     // eslint-disable-next-line @next/next/no-img-element -- privée, déjà réduite : l'optimiseur n'a pas la session.
     <img
@@ -38,6 +45,7 @@ export function ImageTile({
       alt=""
       loading={lazy ? "lazy" : undefined}
       decoding="async"
+      draggable={false}
       className={cn("size-full object-cover", status !== "saved" && "opacity-50")}
     />
   ) : null;
@@ -79,12 +87,17 @@ export function ImageTile({
   return (
     <button
       type="button"
-      aria-label={`Agrandir ${THE[noun]} ${number}`}
+      aria-label={`Agrandir ${THE[noun]} ${number}${favorite ? ", favorite" : ""}`}
       disabled={disabled}
-      onClick={onOpen}
-      className={cn(frame, FOCUS, "block")}
+      {...press}
+      className={cn(frame, FOCUS, onHold && HOLDABLE, "relative block")}
     >
       {image}
+      {favorite && (
+        <span className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-card shadow-soft">
+          <StarIcon aria-hidden="true" className="size-4 fill-gold text-gold" />
+        </span>
+      )}
     </button>
   );
 }
