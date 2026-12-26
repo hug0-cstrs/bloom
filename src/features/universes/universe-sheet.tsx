@@ -26,10 +26,13 @@ export function UniverseSheet({
   open,
   onOpenChange,
   universe,
+  onDeleted,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   universe: UniverseInput;
+  /** Une fois l'univers supprimé. Inutile à la création. */
+  onDeleted?: () => void;
 }) {
   return (
     <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
@@ -39,14 +42,26 @@ export function UniverseSheet({
             <DrawerTitle>{universe.id ? "Modifier l'univers" : "Nouvel univers"}</DrawerTitle>
             <DrawerDescription>Un coin à toi, à l&apos;ambiance que tu choisis.</DrawerDescription>
           </div>
-          <UniverseForm initial={universe} onDone={() => onOpenChange(false)} />
+          <UniverseForm
+            initial={universe}
+            onDone={() => onOpenChange(false)}
+            onDeleted={onDeleted}
+          />
         </div>
       </DrawerContent>
     </Drawer>
   );
 }
 
-function UniverseForm({ initial, onDone }: { initial: UniverseInput; onDone: () => void }) {
+function UniverseForm({
+  initial,
+  onDone,
+  onDeleted,
+}: {
+  initial: UniverseInput;
+  onDone: () => void;
+  onDeleted?: () => void;
+}) {
   const { id } = initial;
   const fieldId = useId();
   const [name, setName] = useState(initial.name);
@@ -57,7 +72,7 @@ function UniverseForm({ initial, onDone }: { initial: UniverseInput; onDone: () 
   const [pending, startTransition] = useTransition();
 
   /** Lance une action, puis referme la feuille avec un message. */
-  function run(action: () => Promise<ActionResult>, done: string) {
+  function run(action: () => Promise<ActionResult>, done: string, then?: () => void) {
     setError("");
     startTransition(async () => {
       const result = await action().catch(() => null);
@@ -67,6 +82,7 @@ function UniverseForm({ initial, onDone }: { initial: UniverseInput; onDone: () 
       }
       toast.success(done);
       onDone();
+      then?.();
     });
   }
 
@@ -150,7 +166,7 @@ function UniverseForm({ initial, onDone }: { initial: UniverseInput; onDone: () 
             label="Supprimer l'univers"
             consequence="Tes routines et tes habitudes restent : seul cet espace disparaît."
             pending={pending}
-            onConfirm={() => run(() => deleteUniverse({ id }), "Univers supprimé.")}
+            onConfirm={() => run(() => deleteUniverse({ id }), "Univers supprimé.", onDeleted)}
           />
         )}
       </div>
