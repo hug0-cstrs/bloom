@@ -339,3 +339,10 @@
 - **Un article coché reste à sa place**, barré : rien ne bouge sous le doigt pendant les courses. « Retirer les articles cochés » les enlève tous, avec « Annuler ».
 - **Les ingrédients ne s'ajoutent jamais seuls** : on choisit. Le même article à une quantité différente est signalé, jamais fusionné ni additionné.
 - **Repas** : la semaine en cours commence à aujourd'hui, les jours passés sont repliés.
+
+### D55 — Ménage · 2026-12
+- **La prochaine fois se compte depuis la dernière**, pas depuis un jour fixe : une tâche faite plus tard que prévu ne laisse rien à rattraper. Jamais faite, c'est le moment.
+- **Rien n'est « en retard »** : la liste dit « C'est le moment » ou « vers le 10 janvier », sans compter les jours dépassés.
+- **Une tâche cochée reste à sa place** pendant la journée, et se décoche. La base ne garde que la dernière fois : l'écran retient celle d'avant tant qu'il est ouvert. Après l'avoir quitté, décocher remet la tâche au moment présent.
+- **L'étape « Ménage express » ne montre que les tâches du moment.** On les modifie dans Maison.
+- **Les idées ne sont jamais ajoutées seules.** « Changer les draps » n'en fait pas partie : c'est déjà une étape du Sunday Reset.

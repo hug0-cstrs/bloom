@@ -1,10 +1,11 @@
 "use client";
 
 import { cn } from "cn";
-import { BookOpenIcon, ChevronDownIcon, PlusIcon } from "lucide-react";
+import { BookOpenIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { BloomCard } from "@/components/bloom/card";
+import { Fold } from "@/components/bloom/fold";
 import { UndoNotice } from "@/components/bloom/undo-notice";
 import { formatLongFr, type LocalDate } from "@/lib/dates";
 import { useRemoval } from "@/lib/use-removal";
@@ -84,16 +85,11 @@ export function MealWeek({
       />
       <ul className={list}>{ahead.map(day)}</ul>
       {past.length > 0 && (
-        <details className="group mt-3">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-xl text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-            Plus tôt cette semaine
-            <ChevronDownIcon
-              aria-hidden="true"
-              className="size-4 transition-transform group-open:rotate-180"
-            />
-          </summary>
-          <ul className={cn(list, "mt-2")}>{past.map(day)}</ul>
-        </details>
+        <div className="mt-3">
+          <Fold title="Plus tôt cette semaine">
+            <ul className={list}>{past.map(day)}</ul>
+          </Fold>
+        </div>
       )}
       <MealSheet
         {...sheet}

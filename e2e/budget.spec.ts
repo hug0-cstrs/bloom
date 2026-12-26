@@ -17,6 +17,7 @@ const PAGES = [
   "/suivi/seances",
   "/maison",
   "/maison/courses",
+  "/maison/menage",
   "/jardin",
   "/bilan",
   "/profil",

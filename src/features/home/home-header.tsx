@@ -6,6 +6,7 @@ import { MySpace } from "@/features/profile/my-space";
 const TABS = [
   { href: "/maison", label: "Repas", subtitle: "Une semaine qui se prépare en douceur" },
   { href: "/maison/courses", label: "Courses", subtitle: "Tout ce qu'il te faut, rayon par rayon" },
+  { href: "/maison/menage", label: "Ménage", subtitle: "Ta maison, à ton rythme" },
 ] as const;
 
 /** En-tête commun aux onglets de « Maison ». */
