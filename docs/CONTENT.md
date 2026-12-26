@@ -99,6 +99,10 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Courses : « Tout ce qu'il te faut, rayon par rayon » ; liste vide : « Rien à acheter » ; tout est coché : « Tout est pris »
 - Ménage : « Ta maison, à ton rythme » ; « C'est le moment », « Plus tard », « vers le 10 janvier », jamais « en retard » ; aucune tâche : « Une maison légère » ; rien à faire : « Rien à faire en ce moment. Profite de ta maison. »
 
+**Hors connexion**
+- Bandeau : « Hors connexion · dernière mise à jour à 8 h 12 », « le 26 décembre à 18 h » un autre jour ; bouton « Réessayer »
+- Autres écrans : « La magie est en pause ☾ », puis « Voir ma journée » et « Voir mes courses »
+
 **Sunday Reset** (guidé, jamais pressé)
 - Carte : « Prépare une semaine toute neuve », puis « À reprendre : Ménage express »
 - Semaine à venir : « Rien de prévu » pour un jour libre, « À planifier » pour les tâches sans date

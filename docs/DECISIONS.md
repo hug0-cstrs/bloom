@@ -346,3 +346,11 @@
 - **Une tâche cochée reste à sa place** pendant la journée, et se décoche. La base ne garde que la dernière fois : l'écran retient celle d'avant tant qu'il est ouvert. Après l'avoir quitté, décocher remet la tâche au moment présent.
 - **L'étape « Ménage express » ne montre que les tâches du moment.** On les modifie dans Maison.
 - **Les idées ne sont jamais ajoutées seules.** « Changer les draps » n'en fait pas partie : c'est déjà une étape du Sunday Reset.
+
+### D56 — Lire sans connexion · 2026-12
+- **Deux écrans seulement** : Aujourd'hui et la liste de courses. Le journal n'est jamais copié, pour ne pas contourner son verrou.
+- **La copie est la page telle qu'envoyée par le serveur**, gardée par `sw.js`. Pas de seconde version de l'écran à écrire, ni de base de données sur l'appareil.
+- **Non chiffrée** : quelqu'un qui a l'appareil déverrouillé peut la lire, comme Bloom ouvert. La clé serait de toute façon sur le même appareil.
+- **Effacée** à la déconnexion, à la suppression du compte, sur l'écran de connexion et dès que le serveur renvoie vers lui.
+- **Réseau trop lent** (5 s) : la copie s'ouvre aussi. En magasin, attendre une page blanche est pire que lire une liste datée.
+- **`experimental.useOffline` de Next.js écarté** : expérimental, il garde les gestes en mémoire seulement et les perd quand l'app se ferme.

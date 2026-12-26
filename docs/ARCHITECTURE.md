@@ -218,7 +218,8 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 
 - `app/manifest.ts` : `display: standalone`, `lang: fr`, icônes de `public/icons/`.
 - **Icônes et écrans de lancement iOS** : dessinés dans `scripts/app-icon.svg`, générés par `node scripts/build-app-icons.mjs`. Un nouvel iPhone = une ligne dans `lib/launch-screens.json`.
-- `public/sw.js` est **écrit à la main** (Serwist est incompatible avec Cache Components). Rôle en V1 : page `/offline` avec ses styles et polices + push. En V2 : mise en cache de la page Aujourd'hui pour une lecture hors ligne.
+- `public/sw.js` est **écrit à la main** (Serwist est incompatible avec Cache Components). Rôle en V1 : page `/offline` avec ses styles et polices + push. En V2 : copies d'Aujourd'hui et des courses.
+- **Copies hors connexion** (D56) : `KeepCopies`, dans les layouts, change à chaque rendu du serveur et demande à `sw.js` de refaire les deux copies (HTML, CSP et fichiers statiques), deux secondes après le dernier geste. Sans réseau, ou s'il met plus de 5 s, `sw.js` ouvre la copie ; `OfflineBanner` la date et la remplace au retour du réseau. `clearLocalData()`, l'écran de connexion et toute redirection les effacent. Une nouvelle page lisible sans connexion s'ajoute à `COPIED_PAGES`.
 - **Mise à jour** : `skipWaiting` + `clients.claim`. Incrémenter `CACHE_VERSION` à chaque modification du fichier.
 - **iOS** : `appleWebApp.capable`, `viewportFit: cover`, safe areas gérées dans `globals.css` et l'AppShell.
 
