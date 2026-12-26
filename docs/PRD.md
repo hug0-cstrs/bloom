@@ -173,7 +173,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 **CA**
 - **Jardin** : 7 emplacements (lundi → dimanche). Une fleur éclot quand au moins 80 % des habitudes actives du jour sont tenues, sinon elle reste en bouton. Elle ne fane jamais. Un jour sans habitude prévue est un jour de repos : le bouton reste fermé.
 - **Bilan hebdo** : habitudes tenues, météo intérieure de chaque jour et celle qui revient le plus, moyennes d'énergie et de sommeil, plus 3 moments du journal. Il s'affiche sous forme de « page de grimoire » exportable en image, sans le journal. Toujours ouvert depuis le jardin, proposé sur Aujourd'hui le dimanche ; les semaines passées se relisent.
-- **Sunday Reset** : mode guidé (bilan → ménage → repas → semaine à venir → intentions). C'est la routine du même nom, que je peux modifier : trois de ses étapes montrent le bilan, la semaine à préparer et un champ pour mes intentions, gardées dans le journal. Aujourd'hui la propose le dimanche, à commencer ou à reprendre ; une fois finie, le bilan prend sa place. Ménage et repas sont de simples étapes à cocher jusqu'à F12.
+- **Sunday Reset** : mode guidé (bilan → ménage → repas → semaine à venir → intentions). C'est la routine du même nom, que je peux modifier : quatre de ses étapes montrent le bilan, les repas à prévoir, la semaine à préparer et un champ pour mes intentions, gardées dans le journal. Aujourd'hui la propose le dimanche, à commencer ou à reprendre ; une fois finie, le bilan prend sa place. Le ménage est une simple étape à cocher jusqu'à M13.4.
 
 ### F9 — Thèmes *(V2 ; Clair de lune dès la V1)*
 
@@ -200,7 +200,8 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 ### F12 — Sport, maison *(V2)*
 
 - **Sport** : séance = type (jambes, haut du corps, corps entier, cardio, étirements, autre), jour, durée, ressenti, note, et en option exercices × séries × répétitions × charge. Seul le type est obligatoire. Bloom rappelle la dernière fois qu'un exercice a été fait. Noter une séance coche l'habitude Sport du jour (D52).
-- **Repas** *(hypothèse)* : planning de la semaine (midi et soir), avec des recettes favorites facultatives.
+- **Maison** (`/maison`) : repas, courses et ménage, ouverts depuis « Mon espace » et le menu de l'ordinateur.
+- **Repas** : planning de la semaine, midi et soir, avec un texte libre ou une de ses recettes. Recettes : nom, ingrédients, préparation, favorite ; seul le nom est obligatoire (D53).
 - **Courses** : liste cochable, avec rayons et ajout depuis un repas.
 - **Ménage** : tâches récurrentes de la maison, intégrées au Sunday Reset.
 
@@ -252,7 +253,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 | Q3 | Astrologie : signes et lune seulement, ou thème natal complet ? | Signes et lune en V3 ; thème natal plus tard |
 | Q4 | Un univers change-t-il l'ambiance visuelle ? Peut-on en créer ? | Tranché (D50) : accent de couleur seulement ; création libre |
 | Q5 | Sport : suivi détaillé (séries et charges) ou « séance faite » ? | Tranché (D52) : séance simple + détail facultatif |
-| Q6 | Repas : recettes et génération de la liste de courses, ou listes simples ? | Planning simple + ajout manuel aux courses |
+| Q6 | Repas : recettes et génération de la liste de courses, ou listes simples ? | Tranché (D53) : planning simple, recettes facultatives, ajout choisi aux courses |
 | Q7 | Inspiration : import Pinterest souhaité ? | Non, import depuis la photothèque seulement |
 | Q8 | Le nom « Bloom » est-il définitif ? Y a-t-il une échéance ? | Oui ; pas d'échéance connue |
 | Q9 | Style d'illustration définitif (aquarelle, gouache, trait fin) ? | Aquarelle, comme l'image de référence |

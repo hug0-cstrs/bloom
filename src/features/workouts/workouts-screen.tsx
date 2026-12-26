@@ -1,5 +1,4 @@
-import { ChevronLeftIcon } from "lucide-react";
-import Link from "next/link";
+import { BackLink } from "@/components/bloom/back-link";
 import { ScreenHeader } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,15 +20,7 @@ export function readCount(value: string | string[] | undefined): number {
 function Header() {
   return (
     <ScreenHeader
-      overline={
-        <Link
-          href="/suivi"
-          className="-ml-3 inline-flex min-h-11 items-center gap-1 rounded-full pr-3 pl-2 hover:bg-muted"
-        >
-          <ChevronLeftIcon aria-hidden="true" className="size-5" />
-          Mon suivi
-        </Link>
-      }
+      overline={<BackLink href="/suivi">Mon suivi</BackLink>}
       title="Mes séances"
       subtitle="Chacune compte, même la plus courte"
     />

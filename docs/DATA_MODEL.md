@@ -101,7 +101,7 @@ Au plus **50 habitudes actives** par compte (déclencheur `habits_enforce_limit`
 | routine_steps | Notes |
 |---|---|
 | routine_id, title (1–120), description (≤ 500), duration_minutes (1–600), position | |
-| opens | `review` (bilan), `planning` (semaine à venir), `intention` (page du journal) ou null : ce que l'étape montre dans le lecteur (D48) |
+| opens | `review` (bilan), `chores` (ménage), `meals` (repas), `planning` (semaine à venir), `intention` (page du journal) ou null : ce que l'étape montre dans le lecteur (D48) |
 
 | routine_completions | Notes |
 |---|---|
@@ -147,6 +147,18 @@ Au plus **50 habitudes actives** par compte (déclencheur `habits_enforce_limit`
 | exercise (1–80), sets (1–99), reps (1–999), weight_kg | une ligne = des séries identiques, « 3 × 10 à 40 kg » ; sans charge = poids du corps |
 
 3 000 séances au plus par compte (`54000`). `save_workout(…)` enregistre la séance et ses exercices en une fois, sous RLS. Nouvelle ou changée de jour, elle porte l'habitude `metric = 'sport'` à son objectif ce jour-là, sans jamais baisser une valeur. `last_exercises()` rend la dernière fois de chaque exercice, sans tenir compte des majuscules.
+
+### `recipes`, `meal_plans`, `shopping_items`, `chores` (D53)
+| Table | Colonnes | Limite par compte |
+|---|---|---|
+| recipes | title (1–120), ingredients (texte, un par ligne, ≤ 4 000), preparation (≤ 10 000), is_favorite | 500 |
+| meal_plans | plan_date, slot (`midi` · `soir`), title (toujours rempli), recipe_id ; **unique (user_id, plan_date, slot)** | 5 000 |
+| shopping_items | label (1–120), aisle (10 rayons), checked_at | 300 |
+| chores | title (1–80), every (`semaine` · `quinzaine` · `mois` · `trimestre`), last_done_on (date locale, null = jamais faite) | 100 |
+
+- Renommer une recette renomme ses repas (trigger). La supprimer les laisse, avec leur nom.
+- `home_enforce_limit()` porte les quatre limites (`54000`) ; remplacer une ligne reste possible à la limite.
+- `id` choisi par l'écran, sauf `meal_plans` : le créneau suffit à ne rien créer en double.
 
 ### `daily_checkins`
 Une ligne par jour : **unique (user_id, checkin_date)**.
@@ -239,10 +251,6 @@ Créer un code : `select private.create_invitation('Prénom');` (affiché une se
 
 | Version | Table | Rôle |
 |---|---|---|
-| V2 | `meal_plans` | date, slot (`midi` · `soir`), title, recipe_id |
-| V2 | `recipes` | title, ingredients (jsonb), steps, is_favorite |
-| V2 | `shopping_items` | label, aisle, checked_at, position |
-| V2 | `chores` | title, days_of_week, last_done_on |
 | V2 | `weekly_reviews` | week_start, summary (jsonb), intentions |
 | V3 | `grimoire_favorites` | slug (fiche MDX), unique (user_id, slug) |
 | V3 | `grimoire_notes` | slug, content |

@@ -1,7 +1,6 @@
-import { ChevronLeftIcon } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink } from "@/components/bloom/back-link";
 import { ScreenHeader } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,15 +14,7 @@ import { findTemplate } from "./templates";
 function EditorHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <ScreenHeader
-      overline={
-        <Link
-          href="/routines"
-          className="-ml-3 inline-flex min-h-11 items-center gap-1 rounded-full pr-3 pl-2 hover:bg-muted"
-        >
-          <ChevronLeftIcon aria-hidden="true" className="size-5" />
-          Mes routines
-        </Link>
-      }
+      overline={<BackLink href="/routines">Mes routines</BackLink>}
       title={title}
       subtitle={subtitle}
     />

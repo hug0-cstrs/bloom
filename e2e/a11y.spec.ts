@@ -179,6 +179,15 @@ async function playSundayReset(page: Page, id: string, offset: number) {
     await next();
     await expect(step).toHaveText(title);
   }
+  await page
+    .getByRole("button", { name: /^Midi\s*Ajouter/ })
+    .last()
+    .click();
+  await page.getByRole("dialog").getByLabel("Au menu").fill("Brunch du dimanche");
+  await page.getByRole("dialog").getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Brunch du dimanche")).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await look(3, "Préparer les repas");
   await next();
   await expect(step).toHaveText("Planifier la semaine");
   await page
@@ -432,6 +441,57 @@ async function addWorkouts(page: Page) {
   await screenshot(page, "suivi-sport-jour");
 }
 
+/** Une recette, posée dans la semaine, puis un repas libre retiré et rendu. */
+async function addMeals(page: Page) {
+  const sheet = page.getByRole("dialog");
+  await page.goto("/maison");
+  await screenshot(page, "repas-vide");
+  await page.getByRole("link", { name: "Mes recettes" }).click();
+  await expect(page.getByRole("heading", { name: "Ton carnet de cuisine est vide" })).toBeVisible();
+  await screenshot(page, "recettes-vide");
+
+  await page.getByRole("button", { name: "Ajouter une recette" }).click();
+  await sheet.getByLabel("Nom").fill("Pâtes au citron");
+  await sheet.getByLabel("Ingrédients").fill("300 g de pâtes\n2 citrons\n1 petit pot de crème");
+  await sheet
+    .getByLabel("Préparation")
+    .fill("Cuis les pâtes.\nMélange la crème et le zeste.\nAjoute le jus au dernier moment.");
+  await expectAccessible(page);
+  await screenshot(page, "recette-feuille");
+  await sheet.getByRole("button", { name: "Ajouter la recette" }).click();
+  await waitForToast(page, "Recette ajoutée.");
+  const star = page.getByRole("button", { name: "Recette favorite : Pâtes au citron" });
+  await star.click();
+  await expect(star).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "Pâtes au citron" }).click();
+  await expect(page.getByRole("listitem").getByText("2 citrons")).toBeVisible();
+
+  await page.goto("/maison");
+  const midi = page.getByRole("button", { name: /^Midi\s*Ajouter/ }).first();
+  await midi.click();
+  await expect(sheet.getByRole("button", { name: "Pâtes au citron" })).toBeVisible();
+  await expectAccessible(page);
+  await screenshot(page, "repas-feuille");
+  await sheet.getByRole("button", { name: "Pâtes au citron" }).click();
+  await sheet.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByRole("link", { name: "Voir la recette : Pâtes au citron" })).toBeVisible();
+  await expect(sheet).toHaveCount(0);
+
+  await page
+    .getByRole("button", { name: /^Soir\s*Ajouter/ })
+    .first()
+    .click();
+  await sheet.getByLabel("Au menu").fill("Soupe et tartines");
+  await sheet.getByRole("button", { name: "Enregistrer" }).click();
+  const soup = page.getByRole("button", { name: /^Soir\s*Soupe et tartines/ });
+  await soup.click();
+  await sheet.getByRole("button", { name: "Retirer ce repas" }).click();
+  await expect(soup).toHaveCount(0);
+  await screenshot(page, "repas-retire");
+  await page.getByRole("button", { name: "Annuler" }).click();
+  await expect(soup).toBeVisible();
+}
+
 function appPages(id: string): string[] {
   const routine = sql(
     `select id from public.routines where user_id = '${id}' order by position limit 1;`,
@@ -450,6 +510,7 @@ function appPages(id: string): string[] {
       where h.user_id = '${id}'
       on conflict do nothing;
   `);
+  const recipe = sql(`select id from public.recipes where user_id = '${id}' limit 1;`);
   const universe = sql(`select id from public.universes where user_id = '${id}' and position = 0;`);
   return [
     "/",
@@ -462,6 +523,9 @@ function appPages(id: string): string[] {
     `/routines/${routine}/lecture`,
     "/suivi",
     "/suivi/seances",
+    "/maison",
+    "/maison/recettes",
+    `/maison/recettes/${recipe}`,
     "/suivi/habitudes/nouvelle",
     `/suivi/habitudes/${habit}`,
     "/profil",
@@ -554,6 +618,7 @@ test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
     await addPhotos(page, id);
     await addInspirations(page);
     await addWorkouts(page);
+    await addMeals(page);
     const pages = appPages(id);
 
     await audit(page, id, matrix(pages, offset));

@@ -128,8 +128,11 @@ describe("modèles", () => {
 
   it("les modèles de départ sont ceux que crée la base", () => {
     const dir = join(process.cwd(), "supabase/migrations");
-    const file = readdirSync(dir).find((name) => name.endsWith("_routine_steps_opens.sql"));
-    const sql = readFileSync(join(dir, file!), "utf8");
+    // La dernière migration qui les définit.
+    const sql = readdirSync(dir)
+      .sort()
+      .map((name) => readFileSync(join(dir, name), "utf8"))
+      .findLast((text) => text.includes("function public.seed_defaults()"))!;
     const seeded = [
       ...sql.matchAll(
         /\(\d, '([^']+)', '(\w+)', '\w+', '(\{[\d,]*\})'(?:::smallint\[\])?, \$j\$(\[[^$]+\])\$j\$/g,

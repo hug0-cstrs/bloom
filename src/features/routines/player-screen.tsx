@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IntentionStep } from "@/features/journal/intention-step";
+import { MealsStep } from "@/features/meals/meals-step";
 import { WeekStep } from "@/features/planning/week-step";
 import { getProfile } from "@/features/profile/queries";
 import { ReviewStep } from "@/features/review/review-step";
@@ -22,7 +23,7 @@ export async function RoutinePlayerScreen({
   // Un nouveau jour repart de la progression enregistrée pour ce jour-là.
   const guides = Object.fromEntries(
     routine.steps.flatMap(({ opens }) =>
-      opens
+      opens && opens !== "chores"
         ? [
             [
               opens,
@@ -40,6 +41,7 @@ export async function RoutinePlayerScreen({
 function Guide({ opens, date, timeZone }: { opens: StepGuide; date: LocalDate; timeZone: string }) {
   const { told, ahead } = resetWeeks(date);
   if (opens === "review") return <ReviewStep monday={told[0]!} today={date} />;
+  if (opens === "meals") return <MealsStep days={ahead} today={date} />;
   if (opens === "planning") return <WeekStep days={ahead} today={date} timeZone={timeZone} />;
   return <IntentionStep date={date} />;
 }

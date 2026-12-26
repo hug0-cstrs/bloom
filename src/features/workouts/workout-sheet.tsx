@@ -4,8 +4,8 @@ import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 import { CHIP, PICKER, pickOne } from "@/components/bloom/choice";
+import { FormSheet } from "@/components/bloom/form-sheet";
 import { Button } from "@/components/ui/button";
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -54,17 +54,14 @@ export function WorkoutSheet({
   workout: Workout | null;
 }) {
   return (
-    <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="mx-auto max-w-md data-[swipe-direction=down]:rounded-t-4xl">
-        <div className="space-y-6 overflow-y-auto overscroll-contain px-6 pt-6 pb-safe-6">
-          <div>
-            <DrawerTitle>{workout ? "Modifier la séance" : "Nouvelle séance"}</DrawerTitle>
-            <DrawerDescription>Seul le type compte, le reste est facultatif.</DrawerDescription>
-          </div>
-          <WorkoutForm initial={workout} onDone={() => onOpenChange(false)} {...form} />
-        </div>
-      </DrawerContent>
-    </Drawer>
+    <FormSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={workout ? "Modifier la séance" : "Nouvelle séance"}
+      description="Seul le type compte, le reste est facultatif."
+    >
+      <WorkoutForm initial={workout} onDone={() => onOpenChange(false)} {...form} />
+    </FormSheet>
   );
 }
 

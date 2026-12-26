@@ -5,9 +5,9 @@ import { useId, useState, useTransition, type FormEvent, type ReactNode } from "
 import { toast } from "sonner";
 import { pickOne } from "@/components/bloom/choice";
 import { ConfirmDelete } from "@/components/bloom/confirm-delete";
+import { FormSheet } from "@/components/bloom/form-sheet";
 import { Illustration } from "@/components/bloom/illustration";
 import { Button } from "@/components/ui/button";
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -39,21 +39,14 @@ export function UniverseSheet({
   onDeleted?: () => void;
 }) {
   return (
-    <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="mx-auto max-w-md data-[swipe-direction=down]:rounded-t-4xl">
-        <div className="space-y-6 overflow-y-auto overscroll-contain px-6 pt-6 pb-safe-6">
-          <div>
-            <DrawerTitle>{universe.id ? "Modifier l'univers" : "Nouvel univers"}</DrawerTitle>
-            <DrawerDescription>Un coin à toi, à l&apos;ambiance que tu choisis.</DrawerDescription>
-          </div>
-          <UniverseForm
-            initial={universe}
-            onDone={() => onOpenChange(false)}
-            onDeleted={onDeleted}
-          />
-        </div>
-      </DrawerContent>
-    </Drawer>
+    <FormSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={universe.id ? "Modifier l'univers" : "Nouvel univers"}
+      description="Un coin à toi, à l'ambiance que tu choisis."
+    >
+      <UniverseForm initial={universe} onDone={() => onOpenChange(false)} onDeleted={onDeleted} />
+    </FormSheet>
   );
 }
 
