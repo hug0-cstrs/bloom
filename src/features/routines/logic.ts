@@ -29,12 +29,10 @@ export const MOMENT_ILLUSTRATIONS: Record<Moment, IllustrationName> = {
   autre: "jardin-fleurs",
 };
 
-/**
- * Dit dans le formulaire ce qu'une étape ouvre, même une fois renommée. « Ménage express » n'a pas
- * encore de contenu : elle se coche simplement, jusqu'à M13.4.
- */
-export const GUIDE_HINTS: Partial<Record<StepGuide, string>> = {
+/** Dit dans le formulaire ce qu'une étape ouvre, même une fois renommée. */
+export const GUIDE_HINTS: Record<StepGuide, string> = {
   review: "Cette étape montre le bilan de ta semaine.",
+  chores: "Cette étape montre le ménage du moment.",
   meals: "Cette étape montre tes repas de la semaine.",
   planning: "Cette étape montre ta semaine à venir.",
   intention: "Cette étape garde tes intentions dans ton journal.",

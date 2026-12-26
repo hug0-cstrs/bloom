@@ -25,9 +25,12 @@ it("une étape renommée garde ce qu'elle ouvre, une étape ajoutée n'ouvre rie
   render(<RoutineForm initial={ROUTINE} />);
   const first = screen.getByLabelText("Étape 1");
   expect(first).toHaveAccessibleDescription("Cette étape montre le bilan de ta semaine.");
-  expect(screen.getByLabelText("Étape 2")).not.toHaveAccessibleDescription();
+  expect(screen.getByLabelText("Étape 2")).toHaveAccessibleDescription(
+    "Cette étape montre le ménage du moment.",
+  );
   fireEvent.change(first, { target: { value: "Ma semaine" } });
   fireEvent.click(screen.getByRole("button", { name: "Ajouter une étape" }));
+  expect(screen.getByLabelText("Étape 3")).not.toHaveAccessibleDescription();
   fireEvent.change(screen.getByLabelText("Étape 3"), { target: { value: "Bain" } });
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "Enregistrer" })));
   const { steps } = mocks.saveRoutine.mock.calls[0]![0] as RoutineInput;
