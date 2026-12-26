@@ -31,6 +31,13 @@ function addContent(id: string) {
     )
     insert into public.workout_sets (user_id, workout_id, position, exercise)
       select user_id, id, 0, 'Course' from w;
+    insert into public.recipes (id, user_id, title) values (gen_random_uuid(), '${id}', 'Soupe');
+    insert into public.meal_plans (user_id, plan_date, slot, title)
+      values ('${id}', '2026-12-20', 'soir', 'Soupe');
+    insert into public.shopping_items (id, user_id, label, aisle)
+      values (gen_random_uuid(), '${id}', 'Poireaux', 'fruits_legumes');
+    insert into public.chores (id, user_id, title, every)
+      values (gen_random_uuid(), '${id}', 'Vitres', 'mois');
     insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
       values ('${id}', 'https://push.example/${id}', '${DEVICE_KEY}', '${DEVICE_KEY}');
   `);
@@ -49,6 +56,10 @@ function rowsLeft(id: string): number {
         + (select count(*) from public.push_subscriptions where user_id = '${id}')
         + (select count(*) from public.workouts where user_id = '${id}')
         + (select count(*) from public.workout_sets where user_id = '${id}')
+        + (select count(*) from public.recipes where user_id = '${id}')
+        + (select count(*) from public.meal_plans where user_id = '${id}')
+        + (select count(*) from public.shopping_items where user_id = '${id}')
+        + (select count(*) from public.chores where user_id = '${id}')
         + (select count(*) from public.habits where user_id = '${id}');
     `),
   );
@@ -173,6 +184,12 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
     ]);
     expect(data.journalPhotos).toHaveLength(1);
     expect(data.workouts).toHaveLength(1);
+    expect([data.recipes, data.mealPlans, data.shoppingItems, data.chores]).toEqual([
+      [expect.objectContaining({ title: "Soupe" })],
+      [expect.objectContaining({ slot: "soir", title: "Soupe" })],
+      [expect.objectContaining({ label: "Poireaux" })],
+      [expect.objectContaining({ title: "Vitres", every: "mois" })],
+    ]);
     expect(data.workoutSets[0]).toMatchObject({ exercise: "Course", sets: 1 });
     expect(images).toEqual([
       `photos/${data.journalPhotos[0].id}.jpg`,
