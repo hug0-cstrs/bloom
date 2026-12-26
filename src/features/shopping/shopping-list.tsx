@@ -1,10 +1,9 @@
 "use client";
 
-import { cn } from "cn";
-import { PencilIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { startTransition, useId, useOptimistic, useRef, useState, type FormEvent } from "react";
 import { BloomCard } from "@/components/bloom/card";
-import { CheckCircle } from "@/components/bloom/check-circle";
+import { CheckRow } from "@/components/bloom/check-row";
 import { EmptyState } from "@/components/bloom/layout";
 import { UndoNotice } from "@/components/bloom/undo-notice";
 import { Button } from "@/components/ui/button";
@@ -88,9 +87,12 @@ export function ShoppingList({ items }: { items: ShoppingItem[] }) {
                   <BloomCard className="mt-3 py-2 pr-2">
                     <ul className="divide-y divide-border/60">
                       {inAisle.map((item) => (
-                        <ItemRow
+                        <CheckRow
                           key={item.id}
-                          item={item}
+                          label={item.label}
+                          checked={item.checkedAt !== null}
+                          // Pas encore enregistré : la base ne le connaît pas encore.
+                          disabled={item.createdAt === ""}
                           onCheck={(next) => check(item.id, next)}
                           onEdit={() => setSheet({ item, open: true })}
                         />
@@ -160,44 +162,5 @@ function AddItem({ onAdd }: { onAdd: (label: string) => Promise<boolean> }) {
         </Button>
       </div>
     </form>
-  );
-}
-
-function ItemRow({
-  item: { label, checkedAt, createdAt },
-  onCheck,
-  onEdit,
-}: {
-  item: ShoppingItem;
-  onCheck: (checked: boolean) => void;
-  onEdit: () => void;
-}) {
-  // Pas encore enregistré : la base ne le connaît pas, il ne se coche pas encore.
-  const saving = createdAt === "";
-  return (
-    <li className="flex items-center gap-1">
-      <label className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 py-2">
-        <CheckCircle checked={checkedAt !== null} onCheckedChange={onCheck} disabled={saving} />
-        <span
-          className={cn(
-            "min-w-0 wrap-anywhere",
-            checkedAt !== null && "text-muted-foreground line-through",
-          )}
-        >
-          {label}
-        </span>
-      </label>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`Modifier : ${label}`}
-        aria-haspopup="dialog"
-        disabled={saving}
-        onClick={onEdit}
-        className="text-muted-foreground"
-      >
-        <PencilIcon aria-hidden="true" className="size-4" />
-      </Button>
-    </li>
   );
 }
