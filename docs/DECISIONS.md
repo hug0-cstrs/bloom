@@ -324,3 +324,11 @@
 - **Une ligne par exercice**, pas par série : « 3 × 10 à 40 kg » se saisit d'un coup. Pour des séries différentes, on ajoute une ligne.
 - **Ni courbe ni record** : Bloom rappelle la dernière fois, et propose de la reprendre. Rien ne compare, rien ne presse.
 - **Supprimer sans question**, avec « Annuler » : la séance revient entière.
+
+### D53 — La maison · 2026-12
+- **Un seul écran, `/maison`**, pour les repas, les courses et le ménage. La barre du bas ne change pas : il s'ouvre depuis « Mon espace » et le menu de l'ordinateur.
+- **Un repas est un texte.** La recette est un plus : le nom du plat est toujours gardé, même si elle est supprimée.
+- **Ingrédients en texte, un par ligne** : ils s'écrivent et se collent tels quels. Pas de quantités à découper, donc pas de calcul de portions.
+- **Un créneau = un repas** : en écrire un autre le remplace. Retirer se fait sans question, avec « Annuler » ; supprimer une recette pose la question.
+- **Sunday Reset** (complète D48) : « Préparer les repas » montre la semaine à remplir. Une étape déjà renommée ne change pas.
+- **Écrans vides au départ** : rien n'est créé à sa place.

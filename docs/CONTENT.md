@@ -92,6 +92,11 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Ressenti : « Rude », « Exigeante », « Juste bien », « Légère », « Pleine d'élan »
 - Rappel : « Dernière fois, le 14 avril : 3 × 10 à 40 kg », puis « Reprendre »
 
+**Maison**
+- Sous le titre : « Une semaine qui se prépare en douceur »
+- Repas libre : « Un plat, des restes, un dîner dehors : écris ce que tu veux. »
+- Aucune recette : « Ton carnet de cuisine est vide »
+
 **Sunday Reset** (guidé, jamais pressé)
 - Carte : « Prépare une semaine toute neuve », puis « À reprendre : Ménage express »
 - Semaine à venir : « Rien de prévu » pour un jour libre, « À planifier » pour les tâches sans date
