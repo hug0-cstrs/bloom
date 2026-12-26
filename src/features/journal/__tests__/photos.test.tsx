@@ -7,11 +7,11 @@ import type { Photo } from "../photos";
 const mocks = vi.hoisted(() => ({
   deletePhoto: vi.fn(),
   restorePhoto: vi.fn(),
-  preparePhoto: vi.fn(),
+  prepareImage: vi.fn(),
   refresh: vi.fn(),
 }));
 vi.mock("../actions", () => mocks);
-vi.mock("../prepare-photo", () => mocks);
+vi.mock("@/lib/images/prepare", () => mocks);
 vi.mock("next/navigation", () => {
   const router = { refresh: mocks.refresh };
   return { useRouter: () => router };
@@ -46,10 +46,11 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.stubGlobal("fetch", send);
   createPage.mockResolvedValue(true);
-  mocks.preparePhoto.mockImplementation(async (file: File) => ({
+  mocks.prepareImage.mockImplementation(async (file: File) => ({
     photo: file,
     thumb: file,
     preview: `data:image/jpeg,${file.name}`,
+    ratio: 4 / 3,
   }));
   mocks.deletePhoto.mockResolvedValue({ ok: true });
   mocks.restorePhoto.mockResolvedValue({ ok: true });
@@ -105,7 +106,7 @@ describe("ajouter", () => {
     expect(toast.error).toHaveBeenCalledOnce();
     await act(async () => fireEvent.click(retry));
     expect(sentId(1)).toBe(sentId(0));
-    expect(mocks.preparePhoto).toHaveBeenCalledOnce();
+    expect(mocks.prepareImage).toHaveBeenCalledOnce();
     expect(mocks.refresh).toHaveBeenCalledOnce();
   });
 
@@ -128,7 +129,7 @@ describe("ajouter", () => {
   });
 
   it("explique une image illisible, et passe à la suivante", async () => {
-    mocks.preparePhoto.mockRejectedValueOnce(new Error("EncodingError"));
+    mocks.prepareImage.mockRejectedValueOnce(new Error("EncodingError"));
     send.mockImplementation(async () => accepted());
     render(show());
     await pick("abimee.jpg", "ciel.jpg");

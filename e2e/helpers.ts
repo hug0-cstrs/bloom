@@ -29,11 +29,15 @@ export async function signIn(page: Page, path: string) {
 }
 
 /** Par le bouton, comme une personne. Avant l'hydratation il ne répond pas encore : on réessaie. */
-export async function pickPhotos(page: Page, files: string | string[]) {
+export async function pickPhotos(
+  page: Page,
+  files: string | string[],
+  button = "Ajouter une photo",
+) {
   await expect(async () => {
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser", { timeout: 1000 }),
-      page.getByRole("button", { name: "Ajouter une photo" }).click(),
+      page.getByRole("button", { name: button }).click(),
     ]);
     await chooser.setFiles(files);
   }).toPass();

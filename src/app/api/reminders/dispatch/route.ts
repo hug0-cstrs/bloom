@@ -1,16 +1,16 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { after, NextResponse } from "next/server";
 import { getCronSecret } from "@/lib/env.server";
+import { removeOrphanImages } from "@/lib/images/store";
 import { logError } from "@/lib/log";
 import { deliveryReport, mapLimit, sendPush } from "@/lib/push/server";
-import { removeOrphanPhotos } from "@/features/journal/photo-store";
 import { notificationTitle, reminderUrl } from "@/features/reminders/logic";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Envois simultanés au plus : assez pour tenir la minute, sans rafale vers les services push. */
 const PARALLEL_SENDS = 10;
 
-/** Minute de chaque heure où passe aussi le nettoyage des photos : aucune autre horloge à régler. */
+/** Minute de chaque heure où passe aussi le nettoyage des images : aucune autre horloge à régler. */
 const CLEANUP_MINUTE = 17;
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest();
@@ -34,8 +34,8 @@ export async function POST(request: Request) {
   // Après la réponse : un rappel n'attend jamais le nettoyage.
   if (new Date().getUTCMinutes() === CLEANUP_MINUTE) {
     after(() =>
-      removeOrphanPhotos(supabase).catch((cleanupError: unknown) =>
-        logError("Removing orphan photos failed", cleanupError),
+      removeOrphanImages(supabase).catch((cleanupError: unknown) =>
+        logError("Removing orphan images failed", cleanupError),
       ),
     );
   }
