@@ -1,6 +1,8 @@
 import { Suspense, type ReactNode } from "react";
 import { Sidebar, TabBar } from "@/components/bloom/app-shell";
 import { PageBackdrop } from "@/components/bloom/layout";
+import { KeepCopies } from "@/components/pwa/keep-copies";
+import { OfflineBanner } from "@/components/pwa/offline-banner";
 import { Toaster } from "@/components/ui/sonner";
 import { JournalLockKeeper } from "@/features/journal/lock-screen";
 import { RemindersIntro } from "@/features/onboarding/reminders-intro";
@@ -21,6 +23,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <PageBackdrop />
       <RefreshOnReturn />
       <Suspense>
+        <KeepCopies />
+      </Suspense>
+      <Suspense>
         <JournalLockKeeper />
       </Suspense>
       <Suspense>
@@ -32,6 +37,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           tabIndex={-1}
           className="mx-auto min-h-dvh max-w-[480px] px-5 pb-safe-32 outline-none lg:max-w-6xl lg:px-10 lg:pb-12"
         >
+          <OfflineBanner />
           {children}
         </main>
       </div>

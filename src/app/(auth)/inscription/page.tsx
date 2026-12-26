@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BloomCard } from "@/components/bloom/card";
+import { ForgetCopies } from "@/components/pwa/copies";
 import { SignUpForm } from "@/features/auth/forms";
 import { AuthScreen } from "@/features/auth/screen";
 
@@ -20,6 +21,7 @@ export default function SignUpPage() {
         </>
       }
     >
+      <ForgetCopies />
       <BloomCard className="p-6">
         <SignUpForm />
       </BloomCard>

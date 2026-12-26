@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version 10 du 26 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 11 du 27 décembre 2026</p>
         </>
       }
     >
@@ -161,6 +161,13 @@ export default function PrivacyPage() {
             Quand tu écris dans ton journal, le texte pas encore enregistré reste sur ton appareil,
             pour ne rien perdre sans connexion. Il en est effacé dès qu&apos;il est enregistré, ou
             quand tu te déconnectes.
+          </p>
+          <p>
+            Pour s&apos;ouvrir sans connexion, Bloom garde aussi sur ton appareil une copie
+            d&apos;Aujourd&apos;hui et de ta liste de courses. Elle ne contient aucune page de ton
+            journal. Elle n&apos;est pas chiffrée : comme Bloom ouvert, elle peut être lue par
+            quelqu&apos;un qui aurait ton appareil déverrouillé en main. Elle est effacée quand tu
+            te déconnectes.
           </p>
         </Section>
         <Section title="Tes droits">
