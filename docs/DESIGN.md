@@ -102,6 +102,8 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.** Catalogue in
 | `SegmentNav` | Onglets en pilule qui changent d'adresse (2 ou 3) |
 | `FormSheet` | Feuille du bas : titre, phrase, formulaire |
 | `UndoNotice` | « … supprimé. » + « Annuler », avec `useRemoval` |
+| `CheckRow` | Ligne de liste : case, nom, détail, crayon |
+| `Fold` | Partie secondaire repliée derrière son titre |
 | `QuickAddSheet` | Feuille du ＋ (shadcn `Drawer`) |
 | `MoodWeatherPicker` | 6 icônes météo animées, sélection unique |
 | `MoonPhase` | Illustration de la phase + nom + signe |

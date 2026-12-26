@@ -173,7 +173,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 **CA**
 - **Jardin** : 7 emplacements (lundi → dimanche). Une fleur éclot quand au moins 80 % des habitudes actives du jour sont tenues, sinon elle reste en bouton. Elle ne fane jamais. Un jour sans habitude prévue est un jour de repos : le bouton reste fermé.
 - **Bilan hebdo** : habitudes tenues, météo intérieure de chaque jour et celle qui revient le plus, moyennes d'énergie et de sommeil, plus 3 moments du journal. Il s'affiche sous forme de « page de grimoire » exportable en image, sans le journal. Toujours ouvert depuis le jardin, proposé sur Aujourd'hui le dimanche ; les semaines passées se relisent.
-- **Sunday Reset** : mode guidé (bilan → ménage → repas → semaine à venir → intentions). C'est la routine du même nom, que je peux modifier : quatre de ses étapes montrent le bilan, les repas à prévoir, la semaine à préparer et un champ pour mes intentions, gardées dans le journal. Aujourd'hui la propose le dimanche, à commencer ou à reprendre ; une fois finie, le bilan prend sa place. Le ménage est une simple étape à cocher jusqu'à M13.4.
+- **Sunday Reset** : mode guidé (bilan → ménage → repas → semaine à venir → intentions). C'est la routine du même nom, que je peux modifier : cinq de ses étapes montrent le bilan, le ménage du moment, les repas à prévoir, la semaine à préparer et un champ pour mes intentions, gardées dans le journal. Aujourd'hui la propose le dimanche, à commencer ou à reprendre ; une fois finie, le bilan prend sa place.
 
 ### F9 — Thèmes *(V2 ; Clair de lune dès la V1)*
 
@@ -203,7 +203,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 - **Maison** (`/maison`) : repas, courses et ménage, ouverts depuis « Mon espace » et le menu de l'ordinateur.
 - **Repas** : planning de la semaine, midi et soir, avec un texte libre ou une de ses recettes. Recettes : nom, ingrédients, préparation, favorite ; seul le nom est obligatoire (D53).
 - **Courses** : liste cochable, groupée par rayon. Bloom propose le rayon d'après le nom, on peut le changer. Les ingrédients viennent d'une recette ou de tous les repas à venir de la semaine ; ceux qui sont déjà dans la liste sont signalés et pas cochés d'avance (D54).
-- **Ménage** : tâches récurrentes de la maison, intégrées au Sunday Reset.
+- **Ménage** : tâches qui reviennent chaque semaine, toutes les 2 semaines, chaque mois ou tous les 3 mois. Quand une tâche revient, c'est « le moment », jamais un retard. On la coche dans Maison ou dans l'étape « Ménage express » du Sunday Reset ; elle n'apparaît pas sur Aujourd'hui. Quelques idées s'ajoutent d'un geste, rien n'est créé d'avance (D55).
 
 ### F13 — Grimoire *(V3)*
 

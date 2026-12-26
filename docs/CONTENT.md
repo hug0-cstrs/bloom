@@ -97,6 +97,7 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Repas libre : « Un plat, des restes, un dîner dehors : écris ce que tu veux. »
 - Aucune recette : « Ton carnet de cuisine est vide »
 - Courses : « Tout ce qu'il te faut, rayon par rayon » ; liste vide : « Rien à acheter » ; tout est coché : « Tout est pris »
+- Ménage : « Ta maison, à ton rythme » ; « C'est le moment », « Plus tard », « vers le 10 janvier », jamais « en retard » ; aucune tâche : « Une maison légère » ; rien à faire : « Rien à faire en ce moment. Profite de ta maison. »
 
 **Sunday Reset** (guidé, jamais pressé)
 - Carte : « Prépare une semaine toute neuve », puis « À reprendre : Ménage express »
