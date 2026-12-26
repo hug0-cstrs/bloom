@@ -25,6 +25,12 @@ function addContent(id: string) {
   sql(`
     insert into public.journal_entries (user_id, entry_date, content)
       values ('${id}', '2026-12-20', 'Une page rien que pour moi');
+    with w as (
+      insert into public.workouts (id, user_id, workout_date, kind)
+        values (gen_random_uuid(), '${id}', '2026-12-20', 'cardio') returning id, user_id
+    )
+    insert into public.workout_sets (user_id, workout_id, position, exercise)
+      select user_id, id, 0, 'Course' from w;
     insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
       values ('${id}', 'https://push.example/${id}', '${DEVICE_KEY}', '${DEVICE_KEY}');
   `);
@@ -41,6 +47,8 @@ function rowsLeft(id: string): number {
         + (select count(*) from public.inspirations where user_id = '${id}')
         + (select count(*) from storage.objects where name like '${id}/%')
         + (select count(*) from public.push_subscriptions where user_id = '${id}')
+        + (select count(*) from public.workouts where user_id = '${id}')
+        + (select count(*) from public.workout_sets where user_id = '${id}')
         + (select count(*) from public.habits where user_id = '${id}');
     `),
   );
@@ -164,6 +172,8 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
       "Une page rien que pour moi",
     ]);
     expect(data.journalPhotos).toHaveLength(1);
+    expect(data.workouts).toHaveLength(1);
+    expect(data.workoutSets[0]).toMatchObject({ exercise: "Course", sets: 1 });
     expect(images).toEqual([
       `photos/${data.journalPhotos[0].id}.jpg`,
       `inspirations/${data.inspirations[0].id}.jpg`,
