@@ -4,6 +4,8 @@ import { BloomCard } from "@/components/bloom/card";
 import { ScreenHeader } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AddIngredients } from "@/features/shopping/add-ingredients";
+import { getShopping } from "@/features/shopping/queries";
 import { ingredientList } from "./logic";
 import { getRecipe } from "./queries";
 import { EditRecipe, FavoriteRecipe } from "./recipe-tools";
@@ -11,7 +13,8 @@ import { EditRecipe, FavoriteRecipe } from "./recipe-tools";
 const back = <BackLink href="/maison/recettes">Mes recettes</BackLink>;
 
 export async function RecipeScreen({ params }: Pick<PageProps<"/maison/recettes/[id]">, "params">) {
-  const recipe = await getRecipe((await params).id);
+  const { id } = await params;
+  const [recipe, listed] = await Promise.all([getRecipe(id), getShopping()]);
   if (!recipe) notFound();
   const ingredients = ingredientList(recipe.ingredients);
   return (
@@ -30,13 +33,19 @@ export async function RecipeScreen({ params }: Pick<PageProps<"/maison/recettes/
         <BloomCard>
           <h2 className="type-section">Ingrédients</h2>
           {ingredients.length > 0 ? (
-            <ul className="mt-3 divide-y divide-border/60">
-              {ingredients.map((line, index) => (
-                <li key={index} className="py-2 wrap-anywhere">
-                  {line}
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="mt-3 mb-4 divide-y divide-border/60">
+                {ingredients.map((line, index) => (
+                  <li key={index} className="py-2 wrap-anywhere">
+                    {line}
+                  </li>
+                ))}
+              </ul>
+              <AddIngredients
+                recipes={[{ id, title: recipe.title, times: 1, ingredients }]}
+                listed={listed.map(({ label }) => label)}
+              />
+            </>
           ) : (
             <p className="mt-2 text-muted-foreground">Pas encore notés.</p>
           )}

@@ -22,6 +22,7 @@ export type Meal = {
   recipeId: string | null;
 };
 export type RecipeName = { id: string; title: string; favorite: boolean };
+export type RecipeSummary = RecipeName & { ingredients: string[] };
 export type Recipe = RecipeName & { ingredients: string; preparation: string };
 
 /** Semaine demandée par l'adresse, du lundi au dimanche ; sinon celle d'aujourd'hui. */
@@ -59,6 +60,29 @@ export function ingredientList(ingredients: string): string[] {
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+}
+
+/** Seulement le nom : le reste n'a pas à partir vers l'écran. */
+export const recipeName = ({ id, title, favorite }: RecipeName): RecipeName => ({
+  id,
+  title,
+  favorite,
+});
+
+/**
+ * Recettes des repas à venir, chacune une fois, dans l'ordre des jours. Sans ingrédient noté, il
+ * n'y a rien à acheter.
+ */
+export function recipesToBuy(meals: Meal[], recipes: RecipeSummary[], today: LocalDate) {
+  const ahead = meals
+    .filter(({ date }) => date >= today)
+    .toSorted((a, b) => a.date.localeCompare(b.date) || a.slot.localeCompare(b.slot));
+  return [...new Set(ahead.map(({ recipeId }) => recipeId))].flatMap((id) => {
+    const recipe = recipes.find((item) => item.id === id);
+    if (!recipe?.ingredients.length) return [];
+    const times = ahead.filter(({ recipeId }) => recipeId === id).length;
+    return [{ id: recipe.id, title: recipe.title, times, ingredients: recipe.ingredients }];
+  });
 }
 
 /** Recettes dont le nom contient ce qui est tapé, dans leur ordre. Rien de tapé : les premières. */

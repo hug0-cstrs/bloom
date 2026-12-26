@@ -4,7 +4,8 @@ import { BloomCard } from "@/components/bloom/card";
 import { EmptyState, ScreenHeader } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getRecipes, type RecipeSummary } from "./queries";
+import { recipeName, type RecipeSummary } from "./logic";
+import { getRecipes } from "./queries";
 import { AddRecipe, FavoriteRecipe } from "./recipe-tools";
 
 function Header() {
@@ -46,7 +47,8 @@ export async function RecipesScreen() {
 }
 
 function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
-  const { id, title, ingredients } = recipe;
+  const { id, title } = recipe;
+  const ingredients = recipe.ingredients.length;
   return (
     <li>
       <BloomCard className="relative flex items-center gap-2 py-3 pr-3 transition-[scale] duration-200 ease-soft active:scale-98">
@@ -66,7 +68,7 @@ function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
             </p>
           )}
         </div>
-        <FavoriteRecipe recipe={recipe} className="relative z-10" />
+        <FavoriteRecipe recipe={recipeName(recipe)} className="relative z-10" />
       </BloomCard>
     </li>
   );

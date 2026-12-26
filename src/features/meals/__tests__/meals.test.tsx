@@ -5,6 +5,7 @@ import {
   ingredientList,
   matchRecipes,
   readWeek,
+  recipesToBuy,
   weekHref,
   weekLabel,
   type Meal,
@@ -79,7 +80,42 @@ describe("semaine et recettes", () => {
   });
 });
 
+it("rassemble les recettes des repas à venir, chacune une fois", () => {
+  const recipes = RECIPES.map((recipe) => ({ ...recipe, ingredients: ["Sel"] }));
+  const meal = (date: string, slot: Meal["slot"], recipeId: string | null): Meal => ({
+    date,
+    slot,
+    title: "x",
+    recipeId,
+  });
+  const meals = [
+    meal("2026-12-25", "midi", "r1"),
+    meal("2026-12-23", "soir", "r2"),
+    meal("2026-12-24", "midi", "r1"),
+    meal("2026-12-22", "midi", "r1"),
+    meal("2026-12-24", "soir", null),
+  ];
+  expect(recipesToBuy(meals, recipes, TODAY)).toEqual([
+    { id: "r2", title: "Pâtes au citron", times: 1, ingredients: ["Sel"] },
+    { id: "r1", title: "Soupe à l'oignon", times: 2, ingredients: ["Sel"] },
+  ]);
+  const bare = recipes.map((recipe) => ({ ...recipe, ingredients: [] }));
+  expect(recipesToBuy(meals, bare, TODAY)).toEqual([]);
+});
+
 describe("repas", () => {
+  it("commence à aujourd'hui, et replie les jours passés", () => {
+    const { rerender } = render(week());
+    const [first, last] = screen.getAllByRole("list").filter((list) => list.matches(".grid"));
+    expect(first).toHaveTextContent(/^mercredi 23 décembreAujourd'hui/);
+    expect(first!.children).toHaveLength(5);
+    expect(last!.closest("details")).not.toHaveAttribute("open");
+    expect(last!.children).toHaveLength(2);
+    // Une autre semaine se montre en entier.
+    rerender(<MealWeek days={WEEK} meals={MEALS} recipes={RECIPES} today="2026-12-28" />);
+    expect(screen.queryByText("Plus tôt cette semaine")).not.toBeInTheDocument();
+  });
+
   it("montre chaque jour, midi et soir, et mène à la recette", () => {
     render(week());
     expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(7);

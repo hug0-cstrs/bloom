@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BloomCard } from "@/components/bloom/card";
 import { Constellation } from "@/components/bloom/constellation";
 import { ScreenHeader } from "@/components/bloom/layout";
+import { SegmentNav } from "@/components/bloom/segment-nav";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HabitsSection, HabitsSkeleton } from "@/features/habits/habit-list";
@@ -177,24 +178,15 @@ function PeriodNav({ period, today }: { period: Period; today: LocalDate }) {
       >
         <ChevronLeftIcon aria-hidden="true" className="size-5" />
       </Link>
-      <nav aria-label="Vue" className="flex-1">
-        <ul className="grid grid-cols-3 rounded-full bg-glass p-1 shadow-soft backdrop-blur-xl">
-          {VIEWS.map((view) => (
-            <li key={view}>
-              <Link
-                href={periodHref(view, period.anchor, today)}
-                aria-current={view === period.view ? "page" : undefined}
-                className={cn(
-                  "grid min-h-11 place-items-center rounded-full text-[0.9375rem] text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:shadow-soft",
-                  FOCUS,
-                )}
-              >
-                {VIEW_LABELS[view]}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <SegmentNav
+        label="Vue"
+        className="flex-1"
+        items={VIEWS.map((view) => ({
+          href: periodHref(view, period.anchor, today),
+          label: VIEW_LABELS[view],
+          current: view === period.view,
+        }))}
+      />
       {period.next ? (
         <Link
           href={periodHref(period.view, period.next, today)}

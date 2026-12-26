@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { BookOpenIcon, PlusIcon } from "lucide-react";
+import { BookOpenIcon, ChevronDownIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { BloomCard } from "@/components/bloom/card";
@@ -38,6 +38,26 @@ export function MealWeek({
     onRestore: saveMeal,
   });
 
+  // Semaine en cours : aujourd'hui en premier, les jours passés à portée de main.
+  const past = days.includes(today) ? days.filter((date) => date < today) : [];
+  const ahead = days.slice(past.length);
+  const list = plain ? "space-y-4" : "grid gap-3 lg:grid-cols-2";
+
+  const day = (date: LocalDate) => (
+    <li key={date} aria-current={date === today ? "date" : undefined}>
+      {plain ? (
+        <>
+          <DayTitle date={date} today={today} />
+          {slots(date)}
+        </>
+      ) : (
+        <BloomCard className="pt-4 pb-2">
+          <DayTitle date={date} today={today} />
+          {slots(date)}
+        </BloomCard>
+      )}
+    </li>
+  );
   const slots = (date: LocalDate) => (
     <ul className="divide-y divide-border/60">
       {SLOTS.map((slot) => {
@@ -62,23 +82,19 @@ export function MealWeek({
         pending={pending}
         onUndo={removed ? undo : undefined}
       />
-      <ul className={plain ? "space-y-4" : "grid gap-3 lg:grid-cols-2"}>
-        {days.map((date) => (
-          <li key={date} aria-current={date === today ? "date" : undefined}>
-            {plain ? (
-              <>
-                <DayTitle date={date} today={today} />
-                {slots(date)}
-              </>
-            ) : (
-              <BloomCard className="pt-4 pb-2">
-                <DayTitle date={date} today={today} />
-                {slots(date)}
-              </BloomCard>
-            )}
-          </li>
-        ))}
-      </ul>
+      <ul className={list}>{ahead.map(day)}</ul>
+      {past.length > 0 && (
+        <details className="group mt-3">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-xl text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            Plus tôt cette semaine
+            <ChevronDownIcon
+              aria-hidden="true"
+              className="size-4 transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <ul className={cn(list, "mt-2")}>{past.map(day)}</ul>
+        </details>
+      )}
       <MealSheet
         {...sheet}
         onOpenChange={(open) => setSheet((current) => ({ ...current, open }))}
