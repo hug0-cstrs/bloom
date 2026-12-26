@@ -175,10 +175,29 @@ async function playSundayReset(page: Page, id: string, offset: number) {
   await expect(page).toHaveURL(url);
   await expect(page.getByRole("link", { name: "Lire le bilan complet" })).toBeVisible();
   await look(0, "Bilan de la semaine");
-  for (const title of ["Changer les draps", "Ménage express", "Préparer les repas"]) {
+  for (const title of ["Changer les draps", "Ménage express"]) {
     await next();
     await expect(step).toHaveText(title);
   }
+  await screenshot(page, "reset-menage-vide");
+  for (const title of ["Passer l'aspirateur", "Laver les vitres"]) {
+    await page.getByRole("button", { name: new RegExp(`^${title}`) }).click();
+    await expect(page.getByRole("checkbox", { name: title })).toBeEnabled();
+  }
+  await page.getByRole("checkbox", { name: "Passer l'aspirateur" }).click();
+  await expect(page.getByText("Fait aujourd'hui")).toBeVisible();
+  // La coche s'affiche avant d'être enregistrée.
+  await expect
+    .poll(() =>
+      sql(
+        `select count(*) from public.chores where user_id = '${id}' and last_done_on is not null;`,
+      ),
+    )
+    .toBe("1");
+  await look(2, "Ménage express");
+  await expect(page.getByRole("checkbox", { name: "Passer l'aspirateur" })).toBeChecked();
+  await next();
+  await expect(step).toHaveText("Préparer les repas");
   await page
     .getByRole("button", { name: /^Midi\s*Ajouter/ })
     .last()
@@ -539,6 +558,35 @@ async function addShopping(page: Page) {
   await expect(juice).toBeChecked();
 }
 
+/** Le ménage noté pendant le Sunday Reset se retrouve dans « Maison », et se complète. */
+async function addChores(page: Page) {
+  const sheet = page.getByRole("dialog");
+  const now = page.getByRole("region", { name: "C'est le moment" });
+  await page.goto("/maison");
+  await page
+    .getByRole("navigation", { name: "Maison" })
+    .getByRole("link", { name: "Ménage" })
+    .click();
+  await expect(page).toHaveURL("/maison/menage");
+  await expect(now.getByRole("checkbox", { name: "Passer l'aspirateur" })).toBeChecked();
+
+  await page.getByRole("button", { name: "Ajouter une tâche" }).click();
+  await sheet.getByLabel("Tâche").fill("Nettoyer le balcon");
+  await sheet.getByRole("button", { name: "Chaque mois" }).click();
+  await expectAccessible(page);
+  await screenshot(page, "menage-feuille");
+  await sheet.getByRole("button", { name: "Ajouter la tâche" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(now.getByRole("checkbox", { name: "Nettoyer le balcon" })).toBeEnabled();
+
+  await page.getByRole("button", { name: "Modifier : Laver les vitres" }).click();
+  await sheet.getByRole("button", { name: "Supprimer la tâche" }).click();
+  await expect(page.getByRole("checkbox", { name: "Laver les vitres" })).toHaveCount(0);
+  await screenshot(page, "menage-supprime");
+  await page.getByRole("button", { name: "Annuler" }).click();
+  await expect(now.getByRole("checkbox", { name: "Laver les vitres" })).toBeVisible();
+}
+
 function appPages(id: string): string[] {
   const routine = sql(
     `select id from public.routines where user_id = '${id}' order by position limit 1;`,
@@ -572,6 +620,7 @@ function appPages(id: string): string[] {
     "/suivi/seances",
     "/maison",
     "/maison/courses",
+    "/maison/menage",
     "/maison/recettes",
     `/maison/recettes/${recipe}`,
     "/suivi/habitudes/nouvelle",
@@ -668,6 +717,11 @@ test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
     await addWorkouts(page);
     await addMeals(page);
     await addShopping(page);
+    await addChores(page);
+    sql(`
+      insert into public.chores (id, user_id, title, every, last_done_on)
+      values (gen_random_uuid(), '${id}', 'Nettoyer le frigo', 'mois', current_date - 5);
+    `);
     const pages = appPages(id);
 
     await audit(page, id, matrix(pages, offset));
