@@ -104,7 +104,8 @@ select is((select count(*) from public.routine_steps), 28::bigint, 'vingt-huit �
 select is(pg_temp.steps((select id from public.routines where name = 'Sport')),
   'Échauffement:10 Séance:- Étirements:10 Protéines / collation:- Note de ressenti:-', 'étapes du sport, avec durées');
 select is((select string_agg(title || ':' || opens, ' ' order by position) from public.routine_steps where opens is not null),
-  'Bilan de la semaine:review Planifier la semaine:planning Intentions:intention', 'trois étapes guidées, dans le Sunday Reset');
+  'Bilan de la semaine:review Ménage express:chores Préparer les repas:meals Planifier la semaine:planning Intentions:intention',
+  'cinq étapes guidées, dans le Sunday Reset');
 select is((select string_agg(name || '/' || target_per_day || '/' || coalesce(metric, '-') || '/' || days_of_week::text, ' ' order by position) from public.habits),
   'Hydratation/8/water/{} Lecture/10/-/{} Méditation/1/-/{} Sport/1/sport/{1,3,5}', 'quatre habitudes, Sport marquée pour sa carte');
 select is(public.seed_defaults(), false, 'deuxième appel : rien de plus');

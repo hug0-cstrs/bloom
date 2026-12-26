@@ -20,6 +20,7 @@ declare
   v_universe uuid := gen_random_uuid();
   v_image uuid := gen_random_uuid();
   v_workout uuid := gen_random_uuid();
+  v_recipe uuid := gen_random_uuid();
 begin
   insert into public.tasks (user_id, title) values (p_user, 'Tâche');
   insert into public.habits (id, user_id, name) values (v_habit, p_user, 'Habitude');
@@ -36,6 +37,10 @@ begin
   update public.universes set cover_id = v_image where id = v_universe;
   insert into public.workouts (id, user_id, workout_date, kind) values (v_workout, p_user, '2026-01-01', 'cardio');
   insert into public.workout_sets (user_id, workout_id, position, exercise) values (p_user, v_workout, 0, 'Course');
+  insert into public.recipes (id, user_id, title) values (v_recipe, p_user, 'Recette');
+  insert into public.meal_plans (user_id, plan_date, slot, title, recipe_id) values (p_user, '2026-01-01', 'midi', 'Recette', v_recipe);
+  insert into public.shopping_items (id, user_id, label, aisle) values (gen_random_uuid(), p_user, 'Tomates', 'autre');
+  insert into public.chores (id, user_id, title, every) values (gen_random_uuid(), p_user, 'Vitres', 'mois');
   insert into public.journal_entries (id, user_id, entry_date, content) values (v_entry, p_user, '2026-01-01', 'Secret');
   insert into public.journal_photos (id, user_id, entry_id, width, height) values (gen_random_uuid(), p_user, v_entry, 10, 10);
   insert into public.journal_passkeys (user_id, credential_id, public_key, device)

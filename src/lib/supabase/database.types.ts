@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "daily_checkins": {
+            "chores": {
+                  Row: {
+                    "created_at": string,"every": string,"id": string,"last_done_on": string | null,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"every": string,"id": string,"last_done_on"?: string | null,"title": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"every"?: string,"id"?: string,"last_done_on"?: string | null,"title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"daily_checkins": {
                   Row: {
                     "checkin_date": string,"energy": number | null,"id": string,"mood": string | null,"sleep_minutes": number | null,"updated_at": string,"user_id": string
                   }
@@ -147,6 +161,26 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
+                },"meal_plans": {
+                  Row: {
+                    "created_at": string,"id": string,"plan_date": string,"recipe_id": string | null,"slot": string,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"plan_date": string,"recipe_id"?: string | null,"slot": string,"title": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"plan_date"?: string,"recipe_id"?: string | null,"slot"?: string,"title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meal_plans_recipe_fkey"
+      columns: ["recipe_id","user_id"]
+isOneToOne: false
+      referencedRelation: "recipes"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "auto_night": boolean,"birth_date": string | null,"city": string | null,"city_lat": number | null,"city_lon": number | null,"created_at": string,"defaults_seeded_at": string | null,"display_name": string | null,"id": string,"journal_lock": boolean,"theme": string,"timezone": string,"updated_at": string
@@ -171,6 +205,20 @@ isOneToOne: false
                   }
                   Update: {
                     "auth"?: string,"created_at"?: string,"endpoint"?: string,"failure_count"?: number,"id"?: string,"last_success_at"?: string | null,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"recipes": {
+                  Row: {
+                    "created_at": string,"id": string,"ingredients": string,"is_favorite": boolean,"preparation": string,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id": string,"ingredients"?: string,"is_favorite"?: boolean,"preparation"?: string,"title": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"ingredients"?: string,"is_favorite"?: boolean,"preparation"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -239,6 +287,20 @@ isOneToOne: false
                   }
                   Update: {
                     "created_at"?: string,"days_of_week"?: (number)[],"icon"?: string | null,"id"?: string,"moment"?: string,"name"?: string,"position"?: number,"scheduled_time"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"shopping_items": {
+                  Row: {
+                    "aisle": string,"checked_at": string | null,"created_at": string,"id": string,"label": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aisle": string,"checked_at"?: string | null,"created_at"?: string,"id": string,"label": string,"user_id"?: string
+                  }
+                  Update: {
+                    "aisle"?: string,"checked_at"?: string | null,"created_at"?: string,"id"?: string,"label"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
