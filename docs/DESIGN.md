@@ -98,6 +98,10 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.** Catalogue in
 | `ScreenHeader` | Titre Fraunces + sous-titre + illustration de fond + action à droite |
 | `BloomCard` | Carte de base : `rounded-3xl`, `shadow-soft`, variantes `solid`, `glass` et `tinted` (sky, lavender, gold, orchid) |
 | `SectionHeader` | Overline + titre + lien « Tout voir » |
+| `BackLink` | Retour, dans l'`overline` de `ScreenHeader` |
+| `SegmentNav` | Onglets en pilule qui changent d'adresse (2 ou 3) |
+| `FormSheet` | Feuille du bas : titre, phrase, formulaire |
+| `UndoNotice` | « … supprimé. » + « Annuler », avec `useRemoval` |
 | `QuickAddSheet` | Feuille du ＋ (shadcn `Drawer`) |
 | `MoodWeatherPicker` | 6 icônes météo animées, sélection unique |
 | `MoonPhase` | Illustration de la phase + nom + signe |

@@ -332,3 +332,10 @@
 - **Un créneau = un repas** : en écrire un autre le remplace. Retirer se fait sans question, avec « Annuler » ; supprimer une recette pose la question.
 - **Sunday Reset** (complète D48) : « Préparer les repas » montre la semaine à remplir. Une étape déjà renommée ne change pas.
 - **Écrans vides au départ** : rien n'est créé à sa place.
+
+### D54 — Liste de courses · 2026-12
+- **Une seule liste**, groupée par rayon, dans l'ordre d'un magasin.
+- **Le rayon est deviné d'après des mots connus**, sur l'appareil : instantané, sans service extérieur. Le premier mot reconnu l'emporte (« jus d'orange » : Boissons). Un mot inconnu va dans « Autre », et le rayon se change toujours.
+- **Un article coché reste à sa place**, barré : rien ne bouge sous le doigt pendant les courses. « Retirer les articles cochés » les enlève tous, avec « Annuler ».
+- **Les ingrédients ne s'ajoutent jamais seuls** : on choisit. Le même article à une quantité différente est signalé, jamais fusionné ni additionné.
+- **Repas** : la semaine en cours commence à aujourd'hui, les jours passés sont repliés.

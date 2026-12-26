@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
 import type { LocalDate } from "@/lib/dates";
-import { ingredientList, type Meal, type Recipe, type RecipeName } from "./logic";
+import { ingredientList, type Meal, type Recipe, type RecipeSummary } from "./logic";
 
 /** Repas prévus ces jours-là. */
 export async function getMeals(days: LocalDate[]): Promise<Meal[]> {
@@ -21,8 +21,6 @@ export async function getMeals(days: LocalDate[]): Promise<Meal[]> {
   }));
 }
 
-export type RecipeSummary = RecipeName & { ingredients: number };
-
 /** Recettes du compte : les favorites d'abord, puis par ordre alphabétique. */
 export async function getRecipes(): Promise<RecipeSummary[]> {
   const { supabase, userId } = await requireUser();
@@ -36,7 +34,7 @@ export async function getRecipes(): Promise<RecipeSummary[]> {
       id: row.id,
       title: row.title,
       favorite: row.is_favorite,
-      ingredients: ingredientList(row.ingredients).length,
+      ingredients: ingredientList(row.ingredients),
     }))
     .sort(
       (a, b) => Number(b.favorite) - Number(a.favorite) || a.title.localeCompare(b.title, "fr"),

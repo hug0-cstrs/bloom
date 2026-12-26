@@ -96,6 +96,7 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Sous le titre : « Une semaine qui se prépare en douceur »
 - Repas libre : « Un plat, des restes, un dîner dehors : écris ce que tu veux. »
 - Aucune recette : « Ton carnet de cuisine est vide »
+- Courses : « Tout ce qu'il te faut, rayon par rayon » ; liste vide : « Rien à acheter » ; tout est coché : « Tout est pris »
 
 **Sunday Reset** (guidé, jamais pressé)
 - Carte : « Prépare une semaine toute neuve », puis « À reprendre : Ménage express »

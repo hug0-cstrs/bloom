@@ -144,7 +144,7 @@ it("range les recettes : favorites d'abord, puis l'alphabet français", async ()
   }));
   const recipes = await getRecipes();
   expect(recipes.map(({ title }) => title)).toEqual(["Soupe", "Éclair", "Fondant", "Tarte"]);
-  expect(recipes.at(-1)).toMatchObject({ ingredients: 2, favorite: false });
+  expect(recipes.at(-1)).toMatchObject({ ingredients: ["Pommes", "Pâte"], favorite: false });
 });
 
 it("lit une recette du compte, ou rien", async () => {

@@ -202,7 +202,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 - **Sport** : séance = type (jambes, haut du corps, corps entier, cardio, étirements, autre), jour, durée, ressenti, note, et en option exercices × séries × répétitions × charge. Seul le type est obligatoire. Bloom rappelle la dernière fois qu'un exercice a été fait. Noter une séance coche l'habitude Sport du jour (D52).
 - **Maison** (`/maison`) : repas, courses et ménage, ouverts depuis « Mon espace » et le menu de l'ordinateur.
 - **Repas** : planning de la semaine, midi et soir, avec un texte libre ou une de ses recettes. Recettes : nom, ingrédients, préparation, favorite ; seul le nom est obligatoire (D53).
-- **Courses** : liste cochable, avec rayons et ajout depuis un repas.
+- **Courses** : liste cochable, groupée par rayon. Bloom propose le rayon d'après le nom, on peut le changer. Les ingrédients viennent d'une recette ou de tous les repas à venir de la semaine ; ceux qui sont déjà dans la liste sont signalés et pas cochés d'avance (D54).
 - **Ménage** : tâches récurrentes de la maison, intégrées au Sunday Reset.
 
 ### F13 — Grimoire *(V3)*

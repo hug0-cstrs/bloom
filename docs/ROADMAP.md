@@ -358,7 +358,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 - [x] **M13.1** 🧪 Séances, détail facultatif exercices × séries × charge, carte Sport du suivi
 - [x] **M13.2** 🧪 Repas de la semaine et recettes favorites
-- [ ] **M13.3** Courses par rayon, ajout depuis un repas
+- [x] **M13.3** 🧪 Courses par rayon, ajout depuis un repas
 - [ ] **M13.4** Ménage récurrent, relié au Sunday Reset
 
 ## M14 · Hors ligne

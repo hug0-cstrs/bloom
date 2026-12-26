@@ -1,49 +1,57 @@
 import { cn } from "cn";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
-import { ScreenHeader } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MySpace } from "@/features/profile/my-space";
+import { HomeHeader } from "@/features/home/home-header";
 import { getProfile } from "@/features/profile/queries";
-import { addLocalDays, todayLocal, type LocalDate } from "@/lib/dates";
-import { FIRST_DAY, LAST_DAY, readWeek, weekHref, weekLabel, weekSpan } from "./logic";
+import { AddIngredients } from "@/features/shopping/add-ingredients";
+import { getShopping } from "@/features/shopping/queries";
+import { addLocalDays, formatLongFr, todayLocal, type LocalDate } from "@/lib/dates";
+import {
+  FIRST_DAY,
+  LAST_DAY,
+  readWeek,
+  recipeName,
+  recipesToBuy,
+  weekHref,
+  weekLabel,
+  weekSpan,
+} from "./logic";
 import { MealWeek } from "./meal-week";
 import { getMeals, getRecipes } from "./queries";
-
-function Header() {
-  return (
-    <ScreenHeader
-      overline="Tes repas"
-      title="Maison"
-      subtitle="Une semaine qui se prépare en douceur"
-      action={<MySpace />}
-    />
-  );
-}
 
 export async function MealsScreen({ searchParams }: Pick<PageProps<"/maison">, "searchParams">) {
   const [{ semaine }, { timeZone }] = await Promise.all([searchParams, getProfile()]);
   const today = todayLocal(timeZone);
   const days = readWeek(semaine, today);
-  const [meals, recipes] = await Promise.all([getMeals(days), getRecipes()]);
+  const [meals, recipes, listed] = await Promise.all([getMeals(days), getRecipes(), getShopping()]);
+  const toBuy = recipesToBuy(meals, recipes, today);
   return (
     <>
-      <Header />
+      <HomeHeader current="Repas" overline={formatLongFr(today)} />
       <WeekNav days={days} today={today} />
-      <div className="mt-5 space-y-5">
-        <MealWeek key={days[0]} days={days} meals={meals} recipes={recipes} today={today} />
+      <div className="mt-5 flex flex-wrap gap-2">
         <Link
           href="/maison/recettes"
-          className={buttonVariants({
-            variant: "outline",
-            size: "lg",
-            className: "w-full bg-card",
-          })}
+          className={buttonVariants({ variant: "outline", className: "bg-card" })}
         >
+          <BookOpenIcon aria-hidden="true" />
           Mes recettes
         </Link>
+        {toBuy.length > 0 && (
+          <AddIngredients recipes={toBuy} listed={listed.map(({ label }) => label)} />
+        )}
+      </div>
+      <div className="mt-4">
+        <MealWeek
+          key={days[0]}
+          days={days}
+          meals={meals}
+          recipes={recipes.map(recipeName)}
+          today={today}
+        />
       </div>
     </>
   );
@@ -111,7 +119,7 @@ function WeekArrow({
 export function MealsSkeleton() {
   return (
     <>
-      <Header />
+      <HomeHeader current="Repas" overline={<Skeleton className="h-4 w-40" />} />
       <SkeletonGroup>
         <Skeleton className="mx-auto h-12 w-44 rounded-full" />
         <div className="mt-5 grid gap-3 lg:grid-cols-2">
