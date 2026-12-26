@@ -14,7 +14,7 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 | `reauthenticate` | mot de passe, adresse, suppression du compte | Mot de passe revérifié sur une session jetable ; 5 essais / 15 min (3 pour la suppression) ; identifiant comparé à celui de la session |
 | `allowFromIp` / `allowAttempt` | connexion, inscription, mots de passe oubliés, confirmations | Limites par IP et par IP + adresse, communes à toutes les instances (D37) |
 | `getClaims()` + limite | `/api/export`, `/api/push/subscribe`, `/api/push/test` | 401 sans session, 429 au-delà de la limite |
-| `getClaims()` + contenu relu | `/api/journal/photos` | Voir « Photos du journal » |
+| `getClaims()` + contenu relu | `/api/journal/photos`, `/api/inspiration/images` | Voir « Photos du journal » |
 | Secret partagé | `/api/reminders/dispatch` | Comparaison en temps constant (`timingSafeEqual` sur des empreintes) |
 
 - L'adresse d'un appareil de notification passe par une liste blanche (FCM, Apple,
@@ -56,6 +56,8 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 - `/api/journal/photos/<id>` : `getClaims()` et filtre sur le compte avant tout, 304 compris.
   `nosniff`, `Cross-Origin-Resource-Policy: same-origin`, `Cache-Control: private, no-cache`.
 - La clé secrète n'efface que les fichiers sans photo depuis un jour et ceux d'un compte supprimé.
+- **Images d'Inspiration** (D51) : mêmes règles et même code (`src/lib/images`), dans un bucket à
+  part ; 120 envois / 15 min, 500 par compte. Le verrou du journal ne les concerne pas.
 
 ### Verrou du journal (D44)
 

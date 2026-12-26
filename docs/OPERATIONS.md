@@ -42,9 +42,9 @@ Chaque nuit, le workflow exporte la base, **la restaure dans une base jetable et
 chaque table**, puis chiffre et envoie le fichier. La CI rejoue la même restauration sur
 les données de démo à chaque PR.
 
-### Photos du journal (D42)
+### Photos du journal et images d'Inspiration (D42)
 
-La même nuit, chaque photo pas encore sauvegardée est chiffrée et rangée dans `photos/`. À
+La même nuit, chaque image pas encore sauvegardée est chiffrée et rangée dans `photos/`. À
 régler une fois, sans passer par un terminal :
 
 1. Supabase, projet `bloom` → **Storage → S3 → Access keys → New access key**, nommée
@@ -53,7 +53,7 @@ régler une fois, sans passer par un terminal :
    - `STORAGE_S3_URL` : l'*endpoint* de la même page, qui finit par `/storage/v1/s3` ;
    - `STORAGE_S3_KEY_ID` : l'*Access key ID* ;
    - `STORAGE_S3_SECRET` : la *Secret access key*.
-3. Lancer **Backup** à la main : il doit finir par « Every journal photo is in the backups ».
+3. Lancer **Backup** à la main : il doit finir par « Every photo is in the backups ».
 
 Ces clés ouvrent tous les fichiers du projet : en cas de doute, les révoquer sur la même page
 et en créer d'autres. Si le workflow échoue avec « some photos are not », la base est bien

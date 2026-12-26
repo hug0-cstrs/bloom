@@ -348,9 +348,9 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 ## M12 · Inspiration (F11)
 
-- [ ] **M12.1** 🔒 🧪 Bucket privé, URL signées courtes, type réel et taille contrôlés
-- [ ] **M12.2** 🔒 📱 Import photothèque : HEIC, compression ≤ 2000 px, métadonnées GPS supprimées
-- [ ] **M12.3** Grille masonry, collections, citations, favoris
+- [x] **M12.1** 🔒 🧪 Bucket privé, compte vérifié à chaque image (sans URL signée, D51), type réel et taille contrôlés
+- [x] **M12.2** 🔒 📱 Import photothèque et appareil photo : HEIC converti par l'iPhone, réduction à 1 600 px, métadonnées GPS supprimées ; export, suppression du compte et sauvegarde
+- [ ] **M12.3** Citations, favoris, rangement dans les univers (grille faite avec M12.2)
 - [ ] **M12.4** Menu d'appui long et équivalent accessible
 
 ## M13 · Sport et maison (F12)

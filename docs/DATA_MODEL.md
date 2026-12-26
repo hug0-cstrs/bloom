@@ -120,9 +120,19 @@ Au plus **50 habitudes actives** par compte (déclencheur `habits_enforce_limit`
 | universe_items | Notes |
 |---|---|
 | universe_id | l'univers, du même compte (clé étrangère composée) |
-| routine_id **ou** habit_id | un seul des deux, du même compte ; unique par univers |
+| routine_id, habit_id **ou** inspiration_id | un seul des trois, du même compte ; unique par univers |
 
-20 univers au plus par compte. Un lien disparaît avec son univers, sa routine ou son habitude ; supprimer un univers ne touche à rien d'autre. `set_universe_items(universe_id, routine_ids, habit_ids)` remplace tout le contenu en une fois, garde le lien d'une habitude archivée et ignore un identifiant inconnu.
+20 univers au plus par compte. Un lien disparaît avec son univers, sa routine ou son habitude ; supprimer un univers ne touche à rien d'autre. `set_universe_items(universe_id, routine_ids, habit_ids)` remplace tout le contenu en une fois, garde le lien d'une habitude archivée et ceux des inspirations, et ignore un identifiant inconnu. `universes.cover_id` : image d'Inspiration choisie comme couverture ; `null`, ou image supprimée : l'aquarelle.
+
+### `inspirations` (D51)
+| Colonne | Notes |
+|---|---|
+| id | uuid choisi par l'écran, sert aussi de nom de fichier |
+| width, height | une image : dimensions relues par le serveur |
+| quote (≤ 280), author (≤ 80) | une citation : le texte, l'auteur facultatif. Une ligne est une image **ou** une citation |
+| is_favorite | favori |
+
+500 inspirations au plus par compte (trigger, code `54000`). Fichiers dans le bucket privé `inspirations`, mêmes règles que les photos du journal.
 
 ### `daily_checkins`
 Une ligne par jour : **unique (user_id, checkin_date)**.
@@ -159,7 +169,7 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 
 - 6 photos par page et 1 000 par compte (trigger).
 - Les fichiers sont dans le bucket privé `journal-photos` : JPEG, 2 Mo au plus. Un compte lit et ajoute dans son dossier ; il ne modifie ni n'efface aucun fichier.
-- `private.photo_orphans` et `claim_orphan_photos(p_limit)` (`service_role` seulement) : fichiers vus sans photo depuis plus d'un jour, à effacer par l'API de stockage.
+- `private.photo_orphans` et `claim_orphan_photos(p_limit, p_bucket)` (`service_role` seulement), pour les deux espaces d'images : fichiers vus sans image depuis plus d'un jour, à effacer par l'API de stockage.
 
 ### `journal_passkeys` (D45)
 | Colonne | Type | Notes |
@@ -215,8 +225,6 @@ Créer un code : `select private.create_invitation('Prénom');` (affiché une se
 
 | Version | Table | Rôle |
 |---|---|---|
-| V2 | `collections` | collections de l'inspiration, à relier aux univers (`universe_items`) |
-| V2 | `inspiration_items` | kind (`image` · `quote`), storage_path, quote_text, collection_id, position |
 | V2 | `workouts` | date, type, duration, feeling, notes |
 | V2 | `workout_sets` | workout_id, exercise, set_index, reps, weight_kg |
 | V2 | `meal_plans` | date, slot (`midi` · `soir`), title, recipe_id |
