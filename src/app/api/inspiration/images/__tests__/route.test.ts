@@ -95,7 +95,7 @@ describe("POST /api/inspiration/images", () => {
     expect(mocks.uploaded).toEqual([`${USER}/${ID}.jpg`, `${USER}/${ID}-s.jpg`]);
     expect(new Set(mocks.buckets)).toEqual(new Set(["inspirations"]));
     expect(mocks.inserted).toEqual([{ id: ID, user_id: USER, width: 1200, height: 1600 }]);
-    expect(mocks.attempts).toEqual([[`inspiration:${USER}`, 120]]);
+    expect(mocks.attempts).toEqual([[`inspiration:${USER}`, 100]]);
   });
 
   it("refuse sans session, et un fichier qui n'est pas une image", async () => {

@@ -303,7 +303,7 @@
 - **Les univers servent de collections** : la maquette filtre déjà par univers. Une inspiration se range dans autant d'univers qu'on veut (`universe_items`), sans table de collections.
 - **Une table, deux contenus** : une ligne est une image ou une citation, la base refuse un mélange des deux.
 - **Mêmes images que le journal** (D41), même code (`src/lib/images`), bucket à part. Pas d'URL signée, contrairement à ce que prévoyait la roadmap.
-- **500 inspirations par compte** : le stockage gratuit de Supabase est limité à 1 Go, partagé avec le journal. 120 envois par quart d'heure, car on importe souvent beaucoup d'images d'un coup.
+- **500 inspirations par compte** : le stockage gratuit de Supabase est limité à 1 Go, partagé avec le journal. 100 envois par quart d'heure, car on importe souvent beaucoup d'images d'un coup.
 - **Envoi une à une** : une coupure arrête la file avec un seul message, et « Réessayer » renvoie tout ce qui manque.
 - **Grille en deux colonnes**, quatre sur ordinateur, calculée sans script : chaque image rejoint la colonne la plus courte. Une image très étirée y est recadrée, jamais en grand.
 - **« Définir comme fond » vise un univers**, pas l'écran Aujourd'hui, où le texte deviendrait difficile à lire.
