@@ -134,6 +134,20 @@ Au plus **50 habitudes actives** par compte (déclencheur `habits_enforce_limit`
 
 500 inspirations au plus par compte (trigger, code `54000`). Fichiers dans le bucket privé `inspirations`, mêmes règles que les photos du journal.
 
+### `workouts`, `workout_sets` (D52)
+| workouts | Notes |
+|---|---|
+| id | choisi par l'écran : renvoyer la même séance ne la crée pas en double |
+| workout_date, kind | `jambes` · `haut` · `complet` · `cardio` · `etirements` · `autre` |
+| duration_minutes (1–600), feeling (1–5), note (≤ 500) | facultatifs |
+
+| workout_sets | Notes |
+|---|---|
+| workout_id, position (0–29) | **unique (workout_id, position)** : 30 lignes au plus par séance |
+| exercise (1–80), sets (1–99), reps (1–999), weight_kg | une ligne = des séries identiques, « 3 × 10 à 40 kg » ; sans charge = poids du corps |
+
+3 000 séances au plus par compte (`54000`). `save_workout(…)` enregistre la séance et ses exercices en une fois, sous RLS. Nouvelle ou changée de jour, elle porte l'habitude `metric = 'sport'` à son objectif ce jour-là, sans jamais baisser une valeur. `last_exercises()` rend la dernière fois de chaque exercice, sans tenir compte des majuscules.
+
 ### `daily_checkins`
 Une ligne par jour : **unique (user_id, checkin_date)**.
 
@@ -225,8 +239,6 @@ Créer un code : `select private.create_invitation('Prénom');` (affiché une se
 
 | Version | Table | Rôle |
 |---|---|---|
-| V2 | `workouts` | date, type, duration, feeling, notes |
-| V2 | `workout_sets` | workout_id, exercise, set_index, reps, weight_kg |
 | V2 | `meal_plans` | date, slot (`midi` · `soir`), title, recipe_id |
 | V2 | `recipes` | title, ingredients (jsonb), steps, is_favorite |
 | V2 | `shopping_items` | label, aisle, checked_at, position |

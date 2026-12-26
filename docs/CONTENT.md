@@ -87,6 +87,11 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Aucune habitude tenue : « Une semaine à ton rythme » ; rien de noté : « Une page encore blanche »
 - Image : « Garder en image », avec ce qu'elle montre et « Jamais ton journal. »
 
+**Séances** (jamais « entraînement » ni « performance »)
+- Sous le titre : « Chacune compte, même la plus courte » ; aucune : « Ta première séance t'attend »
+- Ressenti : « Rude », « Exigeante », « Juste bien », « Légère », « Pleine d'élan »
+- Rappel : « Dernière fois, le 14 avril : 3 × 10 à 40 kg », puis « Reprendre »
+
 **Sunday Reset** (guidé, jamais pressé)
 - Carte : « Prépare une semaine toute neuve », puis « À reprendre : Ménage express »
 - Semaine à venir : « Rien de prévu » pour un jour libre, « À planifier » pour les tâches sans date

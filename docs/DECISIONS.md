@@ -316,3 +316,11 @@
 - **Ajouter depuis un univers** : quand le mur montre un univers, l'image ou la citation ajoutée y est rangée, et l'écran le dit. Ranger dix images une par une serait décourageant.
 - **Couverture** : l'image remplace l'aquarelle sur la carte et la page de l'univers. Elle n'a pas besoin d'y être rangée. Choisir une aquarelle dans « Modifier l'univers » la retire ; l'image reste dans Inspiration.
 - **Page d'un univers** : ses six dernières inspirations, avec les mêmes gestes que sur le mur, puis « Tout voir ».
+
+### D52 — Séances de sport · 2026-12
+- **Noter une séance coche l'habitude Sport du jour** : un seul geste. La supprimer ne la décoche pas, aucune fleur du jardin ne se perd ; la modifier ne recoche pas une habitude décochée à la main. Sans habitude Sport, la séance est gardée quand même.
+- **La base s'en charge** (`save_workout`), dans la même transaction que la séance : jamais l'une sans l'autre.
+- **Compte de la carte Sport** (complète D29) : chaque séance notée compte, et un jour coché sans séance notée compte pour une.
+- **Une ligne par exercice**, pas par série : « 3 × 10 à 40 kg » se saisit d'un coup. Pour des séries différentes, on ajoute une ligne.
+- **Ni courbe ni record** : Bloom rappelle la dernière fois, et propose de la reprendre. Rien ne compare, rien ne presse.
+- **Supprimer sans question**, avec « Annuler » : la séance revient entière.
