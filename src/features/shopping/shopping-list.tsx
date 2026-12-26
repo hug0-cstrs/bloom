@@ -155,7 +155,7 @@ function AddItem({ onAdd }: { onAdd: (label: string) => Promise<boolean> }) {
           enterKeyHint="done"
           className="bg-card"
         />
-        <Button type="submit" size="icon-lg" aria-label="Ajouter à la liste">
+        <Button type="submit" size="icon-lg" aria-label="Ajouter à la liste" className="size-12">
           <PlusIcon aria-hidden="true" />
         </Button>
       </div>
