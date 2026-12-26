@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version 8 du 26 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 9 du 26 décembre 2026</p>
         </>
       }
     >
@@ -58,8 +58,8 @@ export default function PrivacyPage() {
               ce que tu ajoutes : tâches, habitudes, routines, univers, citations et rappels ;
             </li>
             <li>
-              ce que tu choisis de noter sur toi : humeur, sommeil, journal. Ces informations sont
-              sensibles, et rien ne t&apos;oblige à les remplir ;
+              ce que tu choisis de noter sur toi : humeur, sommeil, séances de sport, journal. Ces
+              informations sont sensibles, et rien ne t&apos;oblige à les remplir ;
             </li>
             <li>
               les photos que tu poses dans ton journal et les images que tu gardes dans Inspiration.

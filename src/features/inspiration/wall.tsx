@@ -2,6 +2,7 @@ import { EllipsisIcon } from "lucide-react";
 import { useState } from "react";
 import type { Choice } from "@/components/bloom/choice-list";
 import { ImageViewer } from "@/components/bloom/image-viewer";
+import { UndoNotice } from "@/components/bloom/undo-notice";
 import { Button } from "@/components/ui/button";
 import { imageUrl, type Inspiration } from "./images";
 import { InspirationSheet, type SheetTools } from "./inspiration-sheet";
@@ -11,31 +12,14 @@ import type { Wall } from "./use-wall";
 export function WallNotice({ wall, sending = 0 }: { wall: Wall; sending?: number }) {
   const { removed, pending, undo } = wall;
   const gone = removed?.kind === "quote" ? "Citation supprimée." : "Image supprimée.";
+  const busy = sending > 0 && (sending === 1 ? "Envoi de l'image…" : `Envoi de ${sending} images…`);
   return (
-    <>
-      {/* Reste en haut de l'écran : on supprime souvent au milieu d'une longue grille. */}
-      <div className="sticky top-0 z-10 pt-safe-2 empty:hidden">
-        {(sending > 0 || removed) && (
-          <div className="mb-4 flex min-h-13 items-center justify-between gap-3 rounded-full border border-border/60 bg-card py-1 pr-2 pl-5 text-sm shadow-soft">
-            <p aria-hidden="true">
-              {sending > 0
-                ? sending === 1
-                  ? "Envoi de l'image…"
-                  : `Envoi de ${sending} images…`
-                : gone}
-            </p>
-            {removed && sending === 0 && (
-              <Button variant="secondary" size="sm" disabled={pending} onClick={undo}>
-                Annuler
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
-      <p role="status" className="sr-only">
-        {sending > 0 ? "Envoi en cours" : removed && gone}
-      </p>
-    </>
+    <UndoNotice
+      text={busy || (removed && gone)}
+      spoken={busy ? "Envoi en cours" : removed && gone}
+      pending={pending}
+      onUndo={removed && !busy ? undo : undefined}
+    />
   );
 }
 

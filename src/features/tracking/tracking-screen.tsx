@@ -10,7 +10,15 @@ import { HabitsSection, HabitsSkeleton } from "@/features/habits/habit-list";
 import { getHabitOverview, type HabitSummary } from "@/features/habits/queries";
 import { MySpace } from "@/features/profile/my-space";
 import { getProfile } from "@/features/profile/queries";
-import { formatWeekdayFr, isoDow, todayLocal, WEEKDAYS, type LocalDate } from "@/lib/dates";
+import { KIND_LABELS } from "@/features/workouts/logic";
+import {
+  formatWeekdayFr,
+  isActiveOn,
+  isoDow,
+  todayLocal,
+  WEEKDAYS,
+  type LocalDate,
+} from "@/lib/dates";
 import { EnergyCard, SleepCard, WaterCard, type ChartData } from "./cards";
 import {
   energySummary,
@@ -20,6 +28,7 @@ import {
   sportSummary,
   waterSummary,
   type TrackedHabit,
+  type TrackedWorkout,
 } from "./logic";
 import { periodHref, readPeriod, VIEW_LABELS, VIEWS, type Period } from "./period";
 import { getTracking } from "./queries";
@@ -125,7 +134,7 @@ export async function TrackingScreen({ searchParams }: { searchParams: Promise<S
           value={data.checkins[period.anchor]?.energy ?? null}
           average={energy.average}
         />
-        <SportCard period={period} sport={data.sport} span={words.span} />
+        <SportCard period={period} sport={data.sport} workouts={data.workouts} span={words.span} />
       </div>
 
       {best && (
@@ -202,79 +211,116 @@ function PeriodNav({ period, today }: { period: Period; today: LocalDate }) {
   );
 }
 
+/** Séances de la période. Toute la carte mène à « Mes séances », où elles se notent. */
 function SportCard({
   period,
   sport,
+  workouts,
   span,
 }: {
   period: Period;
   sport: TrackedHabit | null;
+  workouts: TrackedWorkout[];
   span: string;
 }) {
-  const header = (
-    <div className="flex items-center justify-between gap-2">
-      <h2 id="suivi-sport" className="font-sans text-[0.9375rem] font-semibold">
-        Sport
-      </h2>
-      <TimerIcon aria-hidden="true" strokeWidth={1.5} className="size-5" />
+  return (
+    <BloomCard
+      role="region"
+      aria-labelledby="suivi-sport"
+      className="relative flex flex-col gap-3 transition-[scale] duration-200 ease-soft active:scale-98"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="suivi-sport" className="font-sans text-[0.9375rem] font-semibold">
+          Sport
+        </h2>
+        <TimerIcon aria-hidden="true" strokeWidth={1.5} className="size-5" />
+      </div>
+      {period.view === "jour" ? (
+        <SportDay day={period.anchor} sport={sport} workouts={workouts} />
+      ) : (
+        <SportSpan period={period} sport={sport} workouts={workouts} span={span} />
+      )}
+      <Link
+        href="/suivi/seances"
+        className="mt-auto inline-flex items-center gap-1 text-sm font-semibold outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+      >
+        Mes séances
+        <ChevronRightIcon aria-hidden="true" className="size-4" />
+      </Link>
+    </BloomCard>
+  );
+}
+
+function SportDay({
+  day,
+  sport,
+  workouts,
+}: {
+  day: LocalDate;
+  sport: TrackedHabit | null;
+  workouts: TrackedWorkout[];
+}) {
+  const log = sport?.logs[day];
+  const done = workouts.length > 0 || (log !== undefined && log.value >= log.target);
+  const planned = sport !== null && isActiveOn(sport.days, day);
+  return (
+    <div>
+      <p className="font-display text-2xl/8">
+        {done ? "Séance faite" : planned ? "Pas encore" : "Jour de repos"}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        {workouts.length > 0
+          ? workouts
+              .map(({ kind, minutes }) =>
+                [KIND_LABELS[kind], minutes && `${minutes}\u00a0min`].filter(Boolean).join(", "),
+              )
+              .join(" · ")
+          : done
+            ? `Bravo, ${formatWeekdayFr(day)} est tenu.`
+            : sport?.name}
+      </p>
     </div>
   );
-  if (!sport) {
-    return (
-      <BloomCard role="region" aria-labelledby="suivi-sport" className="flex flex-col gap-3">
-        {header}
-        <p className="text-sm text-muted-foreground">
-          Choisis l&apos;habitude qui compte tes séances dans son formulaire.
-        </p>
-      </BloomCard>
-    );
-  }
+}
 
-  if (period.view === "jour") {
-    const log = sport.logs[period.anchor];
-    const done = log !== undefined && log.value >= log.target;
-    const active = sport.days.length === 0 || sport.days.includes(isoDow(period.anchor));
-    return (
-      <BloomCard role="region" aria-labelledby="suivi-sport" className="flex flex-col gap-3">
-        {header}
-        <p className="font-display text-2xl/8">
-          {done ? "Séance faite" : active ? "Pas encore" : "Jour de repos"}
-        </p>
-        <p className="text-sm text-muted-foreground">
-          {done ? `Bravo, ${formatWeekdayFr(period.anchor)} est tenu.` : sport.name}
-        </p>
-      </BloomCard>
-    );
-  }
-
-  const { sessions, planned } = sportSummary(period, sport);
+function SportSpan({
+  period,
+  sport,
+  workouts,
+  span,
+}: {
+  period: Period;
+  sport: TrackedHabit | null;
+  workouts: TrackedWorkout[];
+  span: string;
+}) {
+  const { sessions, planned } = sportSummary(period, sport, workouts);
   const segments = Math.max(planned, sessions);
   return (
-    <BloomCard role="region" aria-labelledby="suivi-sport" className="flex flex-col gap-3">
-      {header}
+    <>
       <div>
         <p className="font-display text-2xl/8">{plural(sessions, "séance")}</p>
         <p className="text-sm text-muted-foreground">{span}</p>
       </div>
-      {segments > 0 && (
-        <div aria-hidden="true" className="flex gap-1.5">
-          {Array.from({ length: segments }, (_, index) => (
-            <span
-              key={index}
-              className={cn(
-                "h-1.5 flex-1 rounded-full",
-                index < sessions ? "bg-sky" : "bg-foreground/10",
-              )}
-            />
-          ))}
-        </div>
-      )}
       {planned > 0 && (
-        <p className="sr-only">
-          {sessions} sur {planned} prévues
-        </p>
+        <>
+          <div aria-hidden="true" className="flex gap-1.5">
+            {Array.from({ length: segments }, (_, index) => (
+              <span
+                key={index}
+                className={cn(
+                  "h-1.5 flex-1 rounded-full",
+                  index < sessions ? "bg-sky" : "bg-foreground/10",
+                )}
+              />
+            ))}
+          </div>
+          <p className="sr-only">
+            {sessions} sur {planned} prévues
+          </p>
+        </>
       )}
-    </BloomCard>
+    </>
   );
 }
 

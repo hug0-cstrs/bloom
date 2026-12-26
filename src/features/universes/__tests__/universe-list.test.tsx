@@ -117,7 +117,8 @@ describe("EditUniverse", () => {
     illustration: MAGIC.illustration,
     cover: COVER,
   };
-  const { cover: _, ...kept } = universe;
+  const kept: Partial<typeof universe> = { ...universe };
+  delete kept.cover;
 
   it("modifie l'univers sans quitter sa page", async () => {
     render(<EditUniverse universe={universe} />);
