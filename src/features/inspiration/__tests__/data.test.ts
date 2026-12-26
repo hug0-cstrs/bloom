@@ -178,6 +178,8 @@ it("n'écrit rien sans session ni avec des valeurs invalides", async () => {
     restoreInspiration({ ...IMAGE, width: 0 }),
     restoreInspiration({ ...QUOTE, quote: "a".repeat(281) }),
     saveQuote({ id: ID, quote: "  ", author: "" }),
+    saveQuote({ id: ID, quote: "«   »", author: "" }),
+    saveQuote({ id: ID, quote: `«${" ".repeat(500_000)}`, author: "" }),
     saveQuote({ id: ID, quote: "Oui", author: "a".repeat(81) }),
     setInspirationUniverses({ id: ID, universes: ["ciel"] }),
     setInspirationUniverses({ id: ID, universes: Array(21).fill(OTHER) }),

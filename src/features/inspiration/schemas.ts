@@ -7,7 +7,12 @@ const side = z.int().min(1).max(4096);
 /** Bloom pose les guillemets : ceux qui entourent déjà le texte sont retirés. */
 const quote = z
   .string()
-  .transform((text) => text.trim().replace(/^[«“"]\s*([^«»“”"]+?)\s*[»”"]$/, "$1"))
+  // Bornée avant toute recherche, avec de la place pour des guillemets et des espaces autour.
+  .max(MAX_QUOTE + 20)
+  .transform((text) => {
+    const trimmed = text.trim();
+    return (/^[«“"]([^«»“”"]+)[»”"]$/.exec(trimmed)?.[1] ?? trimmed).trim();
+  })
   .pipe(z.string().min(1).max(MAX_QUOTE));
 const author = z
   .string()
