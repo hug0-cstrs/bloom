@@ -11,6 +11,8 @@ type Common = {
   favorite: boolean;
   /** Univers où elle est rangée. */
   universes: string[];
+  /** Univers dont elle est la couverture. */
+  covers: string[];
 };
 export type InspirationImage = Common & { kind: "image"; width: number; height: number };
 export type InspirationQuote = Common & { kind: "quote"; quote: string; author: string };
@@ -28,6 +30,9 @@ export function placesNote(places: number): string | null {
 }
 
 export const quoted = (quote: string) => `«\u00a0${quote}\u00a0»`;
+
+/** Le mur, limité aux inspirations d'un univers. */
+export const wallHref = (universe: string) => `/inspiration?univers=${universe}`;
 
 export const IMAGES_URL = "/api/inspiration/images";
 

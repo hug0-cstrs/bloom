@@ -27,13 +27,20 @@ export const FavoriteSchema = z.object({ id, favorite: z.boolean() });
 export const PlaceSchema = z.object({ id, universes });
 
 /** `id` choisi par l'écran : renvoyer la même citation ne la crée pas en double. */
-export const SaveQuoteSchema = z.object({ id, quote, author });
+export const SaveQuoteSchema = z.object({
+  id,
+  quote,
+  author,
+  /** Univers où ranger une nouvelle citation. */
+  universe: id.nullable(),
+});
 
 const kept = {
   id,
   createdAt: z.iso.datetime({ offset: true }),
   favorite: z.boolean(),
   universes,
+  covers: universes,
 };
 /** Inspiration supprimée, gardée par l'écran le temps de pouvoir annuler. */
 export const RestoreSchema = z.discriminatedUnion("kind", [

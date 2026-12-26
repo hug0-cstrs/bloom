@@ -4,7 +4,10 @@ import illustrations from "@/lib/illustrations.json";
 import { deleteUniverse, saveUniverse, setUniverseItems } from "../actions";
 import { ACCENTS, PICTURES, toAccent, toPicture, universeDetail } from "../look";
 import { getUniverse, getUniverses } from "../queries";
-import type { UniverseInput } from "../schemas";
+import type { SaveUniverseSchema } from "../schemas";
+import type { z } from "zod";
+
+type UniverseInput = z.input<typeof SaveUniverseSchema>;
 
 type Call = { method: string; args: unknown[] };
 type Answer = { data?: unknown; error: object | null };
@@ -57,6 +60,7 @@ const UNIVERSE: UniverseInput = {
   tagline: "  ",
   accent: "gold",
   illustration: "inspiration-tasse",
+  keepCover: true,
 };
 const ROW = {
   name: "Dimanche",
@@ -94,6 +98,12 @@ describe("saveUniverse", () => {
       ["id", ID],
       ["user_id", "user-1"],
     ]);
+  });
+
+  it("rend sa place à l'aquarelle quand elle est choisie", async () => {
+    mocks.answers.push({ data: { id: ID }, error: null });
+    await saveUniverse({ ...UNIVERSE, id: ID, keepCover: false });
+    expect(argsOf("update")).toEqual([[{ ...ROW, cover_id: null }]]);
   });
 
   it("dit quand l'univers a disparu ou quand il y en a trop", async () => {
@@ -183,6 +193,7 @@ describe("getUniverse", () => {
       data: {
         ...ROW,
         id: ID,
+        cover_id: HABIT,
         universe_items: [
           { routine_id: ROUTINE, habit_id: null },
           { routine_id: null, habit_id: HABIT },
@@ -191,7 +202,7 @@ describe("getUniverse", () => {
       error: null,
     });
     expect(await getUniverse(ID)).toEqual({
-      universe: { ...ROW, id: ID, tagline: "" },
+      universe: { ...ROW, id: ID, tagline: "", cover: HABIT },
       routineIds: [ROUTINE],
       habitIds: [HABIT],
     });
@@ -209,7 +220,7 @@ describe("getUniverse", () => {
   });
 });
 
-it("getUniverses compte les routines et les habitudes actives", async () => {
+it("getUniverses compte ce qui est rangé et garde les trois dernières images", async () => {
   mocks.answers.push({
     data: [
       {
@@ -217,11 +228,24 @@ it("getUniverses compte les routines et les habitudes actives", async () => {
         id: ID,
         accent: "turquoise",
         illustration: "aquarelle-retirée",
+        cover_id: null,
         universe_items: [
           { routine_id: "r1", habits: null },
           { routine_id: "r2", habits: null },
           { routine_id: null, habits: { archived_at: null } },
           { routine_id: null, habits: { archived_at: "2026-12-01T08:00:00Z" } },
+          ...[3, 1, 4, 2].map((day) => ({
+            routine_id: null,
+            habits: null,
+            inspiration_id: `image-${day}`,
+            inspirations: { width: 1200, created_at: `2026-12-0${day}T08:00:00Z` },
+          })),
+          {
+            routine_id: null,
+            habits: null,
+            inspiration_id: "citation",
+            inspirations: { width: null, created_at: "2026-12-09T08:00:00Z" },
+          },
         ],
       },
     ],
@@ -234,8 +258,11 @@ it("getUniverses compte les routines et les habitudes actives", async () => {
       tagline: "",
       accent: "lavender",
       illustration: "jardin-fleurs",
+      cover: null,
       routines: 2,
       habits: 1,
+      inspirations: 5,
+      latest: ["image-4", "image-3", "image-2"],
     },
   ]);
 });
@@ -262,11 +289,11 @@ describe("apparence", () => {
   });
 
   it.each([
-    [0, 0, "À composer"],
-    [1, 0, "1\u00a0routine"],
-    [0, 2, "2\u00a0habitudes"],
-    [3, 1, "3\u00a0routines · 1\u00a0habitude"],
-  ])("%i routines et %i habitudes : « %s »", (routines, habits, text) => {
-    expect(universeDetail(routines, habits)).toBe(text);
+    [0, 0, 0, "À composer"],
+    [1, 0, 0, "1\u00a0routine"],
+    [0, 2, 1, "2\u00a0habitudes · 1\u00a0inspiration"],
+    [3, 0, 12, "3\u00a0routines · 12\u00a0inspirations"],
+  ])("%i routines, %i habitudes, %i inspirations : « %s »", (routines, habits, images, text) => {
+    expect(universeDetail(routines, habits, images)).toBe(text);
   });
 });

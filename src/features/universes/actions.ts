@@ -9,11 +9,11 @@ const LIMIT = "Tu as déjà 20 univers. Supprimes-en un pour en créer un autre.
 
 export const saveUniverse = authedAction(
   SaveUniverseSchema,
-  async ({ id, ...values }, { supabase, userId }): Promise<void> => {
+  async ({ id, keepCover, ...values }, { supabase, userId }): Promise<void> => {
     if (id) {
       const { data, error } = await supabase
         .from("universes")
-        .update(values)
+        .update(keepCover ? values : { ...values, cover_id: null })
         .eq("id", id)
         .eq("user_id", userId)
         .select("id")

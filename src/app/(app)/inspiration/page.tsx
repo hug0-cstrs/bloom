@@ -4,10 +4,10 @@ import { InspirationScreen, InspirationSkeleton } from "@/features/inspiration/i
 
 export const metadata: Metadata = { title: "Inspiration" };
 
-export default function InspirationPage() {
+export default function InspirationPage({ searchParams }: PageProps<"/inspiration">) {
   return (
     <Suspense fallback={<InspirationSkeleton />}>
-      <InspirationScreen />
+      <InspirationScreen searchParams={searchParams} />
     </Suspense>
   );
 }

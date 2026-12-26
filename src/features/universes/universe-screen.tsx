@@ -3,7 +3,6 @@ import { CheckIcon, ChevronLeftIcon, PlayIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BloomCard } from "@/components/bloom/card";
-import { Illustration } from "@/components/bloom/illustration";
 import { EmptyState } from "@/components/bloom/layout";
 import { ProgressRing } from "@/components/bloom/progress-ring";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
@@ -11,6 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { HabitRow } from "@/features/habits/habit-row";
 import type { HabitColor } from "@/features/habits/icons";
 import { getActiveHabits } from "@/features/habits/queries";
+import { getInspirations } from "@/features/inspiration/queries";
+import { UniverseInspirations } from "@/features/inspiration/universe-inspirations";
 import { getProfile } from "@/features/profile/queries";
 import { routineDetail } from "@/features/routines/logic";
 import { getRoutines, type RoutineSummary } from "@/features/routines/queries";
@@ -19,6 +20,7 @@ import { ComposeUniverse } from "./compose-universe";
 import { EditUniverse } from "./edit-universe";
 import { ACCENTS, universeDetail } from "./look";
 import { getUniverse } from "./queries";
+import { UniversePicture } from "./universe-picture";
 
 const FOCUS =
   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
@@ -26,10 +28,11 @@ const FOCUS =
 export async function UniverseScreen({ params }: Pick<PageProps<"/univers/[id]">, "params">) {
   const [{ id }, { timeZone }] = await Promise.all([params, getProfile()]);
   const today = todayLocal(timeZone);
-  const [world, allRoutines, allHabits] = await Promise.all([
+  const [world, allRoutines, allHabits, { inspirations: wall, universes }] = await Promise.all([
     getUniverse(id),
     getRoutines(today),
     getActiveHabits(today),
+    getInspirations(),
   ]);
   if (!world) notFound();
 
@@ -38,17 +41,18 @@ export async function UniverseScreen({ params }: Pick<PageProps<"/univers/[id]">
   const habits = allHabits.filter((habit) => world.habitIds.includes(habit.id));
   const planned = habits.filter((habit) => habit.planned);
   const resting = habits.filter((habit) => !habit.planned);
-  const empty = routines.length === 0 && habits.length === 0;
+  const inspirations = wall.filter((item) => item.universes.includes(universe.id));
+  const uncomposed = routines.length === 0 && habits.length === 0;
 
   return (
     <>
       <header className="relative lg:grid lg:grid-cols-[1fr_26rem] lg:items-center lg:gap-10 lg:pt-10 lg:pb-8">
         {/* Sur téléphone, l'aquarelle monte sous la barre d'état et se fond dans la page. */}
         <div className="-mx-5 max-lg:mask-b-from-45% max-lg:mask-b-to-100% min-[481px]:max-lg:mask-x-from-85% min-[481px]:max-lg:mask-x-to-100% lg:order-last lg:mx-0">
-          <Illustration
-            name={universe.illustration}
+          <UniversePicture
+            cover={universe.cover}
+            illustration={universe.illustration}
             priority
-            sizes="(min-width: 480px) 480px, 100vw"
             className="aspect-4/3 w-full object-cover lg:rounded-3xl lg:shadow-soft"
           />
         </div>
@@ -77,18 +81,18 @@ export async function UniverseScreen({ params }: Pick<PageProps<"/univers/[id]">
                 ACCENTS[universe.accent],
               )}
             >
-              {universeDetail(routines.length, habits.length)}
+              {universeDetail(routines.length, habits.length, inspirations.length)}
             </p>
           </div>
         </div>
       </header>
 
       <div className="space-y-6">
-        {empty && (
+        {uncomposed && inspirations.length === 0 && (
           <BloomCard>
             <EmptyState
               title="Cet univers n'attend que toi"
-              description="Choisis les routines et les habitudes qui lui ressemblent."
+              description="Choisis ce qui lui ressemble : une routine, une habitude, une image."
             />
           </BloomCard>
         )}
@@ -118,11 +122,17 @@ export async function UniverseScreen({ params }: Pick<PageProps<"/univers/[id]">
             )}
           </div>
         )}
+        <UniverseInspirations
+          key="inspirations"
+          universe={universe.id}
+          inspirations={inspirations}
+          universes={universes}
+        />
         {/* Toujours à la même place : la feuille se referme en douceur quand l'univers se remplit. */}
         <ComposeUniverse
           key="compose"
           id={universe.id}
-          primary={empty}
+          primary={uncomposed}
           routines={allRoutines.map(({ id, name }) => ({
             id,
             name,

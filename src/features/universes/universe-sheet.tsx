@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckIcon } from "lucide-react";
-import { useId, useState, useTransition, type FormEvent } from "react";
+import { useId, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { pickOne } from "@/components/bloom/choice";
 import { ConfirmDelete } from "@/components/bloom/confirm-delete";
@@ -12,11 +12,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ColorField } from "@/features/habits/color-field";
+import { imageUrl } from "@/features/inspiration/images";
 import type { ActionResult } from "@/lib/actions";
 import { OFFLINE } from "@/lib/notify";
 import { deleteUniverse, saveUniverse } from "./actions";
 import { PICTURES } from "./look";
-import { MAX_NAME, MAX_TAGLINE, type UniverseInput } from "./schemas";
+import { MAX_NAME, MAX_TAGLINE, type UniverseDraft } from "./schemas";
+
+/** Dans la liste des aquarelles : l'image d'Inspiration en couverture. */
+const COVER = "cover";
 
 /**
  * Feuille de création et de modification. `universe` reste rempli pendant la fermeture,
@@ -30,7 +34,7 @@ export function UniverseSheet({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  universe: UniverseInput;
+  universe: UniverseDraft;
   /** Une fois l'univers supprimé. Inutile à la création. */
   onDeleted?: () => void;
 }) {
@@ -58,7 +62,7 @@ function UniverseForm({
   onDone,
   onDeleted,
 }: {
-  initial: UniverseInput;
+  initial: UniverseDraft;
   onDone: () => void;
   onDeleted?: () => void;
 }) {
@@ -68,8 +72,11 @@ function UniverseForm({
   const [tagline, setTagline] = useState(initial.tagline);
   const [accent, setAccent] = useState(initial.accent);
   const [illustration, setIllustration] = useState(initial.illustration);
+  const [keepCover, setKeepCover] = useState(initial.cover !== null);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+
+  const picture = keepCover ? COVER : illustration;
 
   /** Lance une action, puis referme la feuille avec un message. */
   function run(action: () => Promise<ActionResult>, done: string, then?: () => void) {
@@ -93,7 +100,7 @@ function UniverseForm({
       return;
     }
     run(
-      () => saveUniverse({ id, name, tagline, accent, illustration }),
+      () => saveUniverse({ id, name, tagline, accent, illustration, keepCover }),
       id ? "Univers enregistré." : "Univers créé.",
     );
   }
@@ -127,28 +134,27 @@ function UniverseForm({
       <ColorField value={accent} onChange={setAccent} />
 
       <fieldset className="min-w-0">
-        <legend className="mb-3 text-sm font-semibold">Aquarelle</legend>
+        <legend className="mb-3 text-sm font-semibold">
+          {initial.cover ? "Image" : "Aquarelle"}
+        </legend>
         <ToggleGroup
-          value={[illustration]}
-          onValueChange={pickOne(illustration, setIllustration)}
+          value={[picture]}
+          onValueChange={pickOne(picture, (next: typeof picture) => {
+            setKeepCover(next === COVER);
+            if (next !== COVER) setIllustration(next);
+          })}
           className="grid w-full grid-cols-3 gap-3"
         >
-          {PICTURES.map((picture) => (
-            <ToggleGroupItem
-              key={picture.name}
-              value={picture.name}
-              aria-label={picture.label}
-              className="relative aspect-4/3 h-auto w-full rounded-2xl p-0 ring-offset-2 ring-offset-popover focus-visible:outline-2 focus-visible:outline-offset-4 aria-pressed:ring-2 aria-pressed:ring-ring"
-            >
-              <Illustration
-                name={picture.name}
-                sizes="130px"
-                className="size-full rounded-2xl border border-border/60 object-cover"
-              />
-              <span className="absolute top-1.5 left-1.5 hidden size-5 place-items-center rounded-full bg-primary text-primary-foreground group-aria-pressed/toggle:grid">
-                <CheckIcon aria-hidden="true" className="size-3" />
-              </span>
-            </ToggleGroupItem>
+          {initial.cover && (
+            <PictureItem value={COVER} label="Ton image">
+              {/* eslint-disable-next-line @next/next/no-img-element -- privée, déjà réduite : l'optimiseur n'a pas la session. */}
+              <img src={imageUrl(initial.cover, "vignette")} alt="" className={PICTURE} />
+            </PictureItem>
+          )}
+          {PICTURES.map(({ name, label }) => (
+            <PictureItem key={name} value={name} label={label}>
+              <Illustration name={name} sizes="130px" className={PICTURE} />
+            </PictureItem>
           ))}
         </ToggleGroup>
       </fieldset>
@@ -164,12 +170,37 @@ function UniverseForm({
           <ConfirmDelete
             name={initial.name}
             label="Supprimer l'univers"
-            consequence="Tes routines et tes habitudes restent : seul cet espace disparaît."
+            consequence="Tes routines, tes habitudes et tes inspirations restent : seul cet espace disparaît."
             pending={pending}
             onConfirm={() => run(() => deleteUniverse({ id }), "Univers supprimé.", onDeleted)}
           />
         )}
       </div>
     </form>
+  );
+}
+
+const PICTURE = "size-full rounded-2xl border border-border/60 object-cover";
+
+function PictureItem({
+  value,
+  label,
+  children,
+}: {
+  value: string;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <ToggleGroupItem
+      value={value}
+      aria-label={label}
+      className="relative aspect-4/3 h-auto w-full rounded-2xl p-0 ring-offset-2 ring-offset-popover focus-visible:outline-2 focus-visible:outline-offset-4 aria-pressed:ring-2 aria-pressed:ring-ring"
+    >
+      {children}
+      <span className="absolute top-1.5 left-1.5 hidden size-5 place-items-center rounded-full bg-primary text-primary-foreground group-aria-pressed/toggle:grid">
+        <CheckIcon aria-hidden="true" className="size-3" />
+      </span>
+    </ToggleGroupItem>
   );
 }

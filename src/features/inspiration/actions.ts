@@ -1,8 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { ActionError, authedAction, type ActionContext } from "@/lib/actions";
-import { attachInspiration } from "./attach";
+import { ActionError, authedAction } from "@/lib/actions";
+import { attachInspiration, placeInspiration } from "./attach";
 import {
   FavoriteSchema,
   InspirationIdSchema,
@@ -25,10 +25,15 @@ export const deleteInspiration = authedAction(
   },
 );
 
-/** Remet l'inspiration et ses univers. Un univers supprimé entre-temps est ignoré. */
+const GONE = "Cet univers ou cette inspiration n'existe plus.";
+
+/**
+ * Remet l'inspiration, ses univers et ses couvertures. Un univers supprimé entre-temps est
+ * ignoré, une couverture choisie entre-temps est gardée.
+ */
 export const restoreInspiration = authedAction(
   RestoreSchema,
-  async ({ id, createdAt, favorite, universes, ...item }, context) => {
+  async ({ id, createdAt, favorite, universes, covers, ...item }, context) => {
     const { supabase, userId } = context;
     const content =
       item.kind === "image"
@@ -49,11 +54,20 @@ export const restoreInspiration = authedAction(
         .eq("user_id", userId)
         .in("id", universes);
       if (error) throw error;
-      await place(
+      await placeInspiration(
         context,
         id,
         data.map((universe) => universe.id),
       );
+    }
+    if (item.kind === "image" && covers.length > 0) {
+      const { error } = await supabase
+        .from("universes")
+        .update({ cover_id: id })
+        .eq("user_id", userId)
+        .in("id", covers)
+        .is("cover_id", null);
+      if (error) throw error;
     }
     refresh();
   },
@@ -75,7 +89,8 @@ export const setInspirationFavorite = authedAction(
 /** Crée la citation ou la modifie. */
 export const saveQuote = authedAction(
   SaveQuoteSchema,
-  async ({ id, ...text }, { supabase, userId }) => {
+  async ({ id, universe, ...text }, context) => {
+    const { supabase, userId } = context;
     // Modifier d'abord : la limite de 500 ne concerne que les nouvelles.
     const { data, error } = await supabase
       .from("inspirations")
@@ -89,6 +104,8 @@ export const saveQuote = authedAction(
     if (!data) {
       const problem = await attachInspiration(supabase, { ...text, id, user_id: userId });
       if (problem) throw new ActionError(problem);
+      // Univers supprimé entre-temps : la citation est gardée, sans rangement.
+      if (universe) await placeInspiration(context, id, [universe]);
     }
     refresh();
   },
@@ -100,7 +117,7 @@ export const setInspirationUniverses = authedAction(
   async ({ id, universes }, context) => {
     const { supabase, userId } = context;
     // Ajouter avant de retirer : une coupure entre les deux ne fait rien perdre.
-    await place(context, id, universes);
+    if (!(await placeInspiration(context, id, universes))) throw new ActionError(GONE);
     const others = supabase
       .from("universe_items")
       .delete()
@@ -114,14 +131,37 @@ export const setInspirationUniverses = authedAction(
   },
 );
 
-async function place({ supabase, userId }: ActionContext, id: string, universes: string[]) {
-  if (universes.length === 0) return;
-  const { error } = await supabase.from("universe_items").upsert(
-    universes.map((universe_id) => ({ universe_id, inspiration_id: id, user_id: userId })),
-    { onConflict: "universe_id,inspiration_id", ignoreDuplicates: true },
-  );
-  if (error?.code === "23503") {
-    throw new ActionError("Cet univers ou cette inspiration n'existe plus.");
-  }
-  if (error) throw error;
-}
+/** Met l'image en couverture de ces univers, et seulement ceux-là. */
+export const setInspirationCovers = authedAction(
+  PlaceSchema,
+  async ({ id, universes }, { supabase, userId }) => {
+    const image = await supabase
+      .from("inspirations")
+      .select("id")
+      .eq("id", id)
+      .eq("user_id", userId)
+      .is("quote", null)
+      .maybeSingle();
+    if (image.error) throw image.error;
+    if (!image.data) throw new ActionError(GONE);
+
+    if (universes.length > 0) {
+      const { error } = await supabase
+        .from("universes")
+        .update({ cover_id: id })
+        .eq("user_id", userId)
+        .in("id", universes);
+      if (error) throw error;
+    }
+    const others = supabase
+      .from("universes")
+      .update({ cover_id: null })
+      .eq("user_id", userId)
+      .eq("cover_id", id);
+    const { error } = await (universes.length > 0
+      ? others.not("id", "in", `(${universes.join(",")})`)
+      : others);
+    if (error) throw error;
+    refresh();
+  },
+);

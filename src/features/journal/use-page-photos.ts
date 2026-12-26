@@ -23,7 +23,6 @@ export function usePagePhotos({
   const { uploads, add, retry, forget } = useUploads({
     endpoint: PHOTOS_URL,
     noun: "photo",
-    fields: { entry },
     before: createPage,
   });
   const removal = useRemoval<Photo>({
@@ -52,7 +51,7 @@ export function usePagePhotos({
 
   function addToPage(files: File[]) {
     if (files.length > places) toast.error(onlySome(places, "photo"));
-    void add(files.slice(0, places));
+    void add(files.slice(0, places), { entry });
   }
 
   function remove(id: string) {

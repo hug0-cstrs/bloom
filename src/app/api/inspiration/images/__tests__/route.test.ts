@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   attempts: [] as [string, number][],
   found: null as object | null,
   insertError: null as object | null,
+  placeError: null as object | null,
+  placed: [] as object[],
   tables: [] as string[],
   buckets: [] as string[],
   uploaded: [] as string[],
@@ -27,6 +29,7 @@ vi.mock("@/lib/supabase/server", () => {
     is: filter,
     maybeSingle: async () => ({ data: mocks.found, error: null }),
     insert: async (row: object) => (mocks.inserted.push(row), { error: mocks.insertError }),
+    upsert: async (rows: object[]) => (mocks.placed.push(...rows), { error: mocks.placeError }),
   };
   const files = {
     upload: async (path: string) => (mocks.uploaded.push(path), { error: null }),
@@ -59,8 +62,9 @@ const jpeg = (width: number, height: number) =>
     ]),
   ]);
 
-function send(photo: Blob = jpeg(1200, 1600)) {
+function send(photo: Blob = jpeg(1200, 1600), universe?: string) {
   const body = new FormData();
+  if (universe) body.set("universe", universe);
   body.set("id", ID);
   body.set("photo", photo);
   body.set("thumb", jpeg(360, 480));
@@ -80,6 +84,8 @@ beforeEach(() => {
     attempts: [],
     found: { id: ID },
     insertError: null,
+    placeError: null,
+    placed: [],
     tables: [],
     buckets: [],
     uploaded: [],
@@ -96,6 +102,17 @@ describe("POST /api/inspiration/images", () => {
     expect(new Set(mocks.buckets)).toEqual(new Set(["inspirations"]));
     expect(mocks.inserted).toEqual([{ id: ID, user_id: USER, width: 1200, height: 1600 }]);
     expect(mocks.attempts).toEqual([[`inspiration:${USER}`, 100]]);
+  });
+
+  it("la range dans l'univers affiché, et la garde s'il n'existe plus", async () => {
+    const universe = "6b1d9c40-2f3e-4a5b-9c8d-7e6f5a4b3c2d";
+    expect((await send(undefined, universe)).status).toBe(200);
+    expect(mocks.placed).toEqual([{ universe_id: universe, inspiration_id: ID, user_id: USER }]);
+    mocks.placeError = { code: "23503" };
+    expect((await send(undefined, universe)).status).toBe(200);
+    mocks.placeError = { code: "08006" };
+    expect((await send(undefined, universe)).status).toBe(500);
+    expect((await send(undefined, "magie")).status).toBe(400);
   });
 
   it("refuse sans session, et un fichier qui n'est pas une image", async () => {

@@ -8,6 +8,8 @@ import { prepareImage, type PreparedImage } from "./prepare";
 /** Une image choisie sur l'appareil. `sent` : rangée, l'écran va la reprendre du serveur. */
 type Upload = {
   id: string;
+  /** Envoyés avec elle, les mêmes à chaque essai. */
+  fields: Record<string, string>;
   /** Gardés jusqu'à l'envoi seulement : plusieurs grandes images pèsent lourd en mémoire. */
   file: File | null;
   prepared: PreparedImage | null;
@@ -44,13 +46,10 @@ async function post(
 export function useUploads({
   endpoint,
   noun,
-  fields = {},
   before,
 }: {
   endpoint: string;
   noun: Noun;
-  /** Champs envoyés avec chaque image. */
-  fields?: Record<string, string>;
   /** À réussir avant le premier envoi. */
   before?: () => Promise<boolean>;
 }) {
@@ -69,7 +68,7 @@ export function useUploads({
       forget(id);
       toast.error(`Cette ${noun} n'a pas pu être lue. Essaie avec une autre.`);
     };
-    for (const [index, { id, file, prepared: ready }] of queue.entries()) {
+    for (const [index, { id, fields, file, prepared: ready }] of queue.entries()) {
       const prepared = ready ?? (file && (await prepareImage(file).catch(() => null)));
       if (!prepared) {
         skip(id);
@@ -97,9 +96,10 @@ export function useUploads({
     }
   }
 
-  function add(files: File[]) {
+  function add(files: File[], fields: Record<string, string> = {}) {
     const chosen = files.map((file) => ({
       id: crypto.randomUUID(),
+      fields,
       file,
       prepared: null,
       preview: null,

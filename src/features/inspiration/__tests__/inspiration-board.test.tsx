@@ -11,11 +11,13 @@ import {
   type InspirationQuote,
 } from "../images";
 import { InspirationBoard } from "../inspiration-board";
+import { UniverseInspirations } from "../universe-inspirations";
 
 const mocks = vi.hoisted(() => ({
   deleteInspiration: vi.fn(),
   restoreInspiration: vi.fn(),
   saveQuote: vi.fn(),
+  setInspirationCovers: vi.fn(),
   setInspirationFavorite: vi.fn(),
   setInspirationUniverses: vi.fn(),
   prepareImage: vi.fn(),
@@ -36,6 +38,7 @@ const image = (index: number): InspirationImage => ({
   createdAt: "2026-12-26T07:15:00+00:00",
   favorite: false,
   universes: [],
+  covers: [],
   kind: "image",
 });
 const quote: InspirationQuote = {
@@ -46,6 +49,7 @@ const quote: InspirationQuote = {
   createdAt: "2026-12-26T08:00:00+00:00",
   favorite: false,
   universes: [],
+  covers: [],
 };
 const MAGIE = { id: "6b1d9c40-2f3e-4a5b-9c8d-7e6f5a4b3c2d", name: "Magie" };
 const NATURE = { id: "7b1d9c40-2f3e-4a5b-9c8d-7e6f5a4b3c2d", name: "Nature" };
@@ -95,6 +99,7 @@ beforeEach(() => {
     mocks.deleteInspiration,
     mocks.restoreInspiration,
     mocks.saveQuote,
+    mocks.setInspirationCovers,
     mocks.setInspirationFavorite,
     mocks.setInspirationUniverses,
   ]) {
@@ -250,11 +255,32 @@ describe("onglets et univers", () => {
     expect(seen()).toHaveLength(1);
   });
 
-  it("revient à la vue complète pour montrer une image ajoutée", async () => {
+  it("range dans l'univers affiché ce qu'on y ajoute", async () => {
     render(board(all));
     fireEvent.click(screen.getByRole("button", { name: "Magie" }));
+    expect(screen.getByText(/^Ce que tu ajoutes ici rejoint «\sMagie\s»\.$/)).toBeInTheDocument();
     await pick("ciel.jpg");
-    expect(document.querySelectorAll(".lg\\:hidden li")).toHaveLength(4);
+    expect((send.mock.calls[0]![1]!.body as FormData).get("universe")).toBe(MAGIE.id);
+    expect(document.querySelectorAll(".lg\\:hidden li")).toHaveLength(2);
+    // Vue complète : rien n'est rangé à sa place.
+    fireEvent.click(screen.getByRole("button", { name: "Tout" }));
+    await pick("robe.jpg");
+    expect((send.mock.calls[1]![1]!.body as FormData).get("universe")).toBeNull();
+    expect(document.querySelectorAll(".lg\\:hidden li")).toHaveLength(5);
+  });
+
+  it("s'ouvre sur l'univers d'où l'on vient, même vide", () => {
+    render(<InspirationBoard inspirations={all} universes={[MAGIE, NATURE]} start={MAGIE.id} />);
+    expect(seen()).toEqual(["Agrandir l'image 1"]);
+    fireEvent.click(screen.getByRole("button", { name: "Tout" }));
+    expect(seen()).toHaveLength(3);
+  });
+
+  it("invite à remplir un univers vide", () => {
+    render(<InspirationBoard inspirations={[]} universes={[MAGIE]} start={MAGIE.id} />);
+    expect(
+      screen.getByRole("heading", { name: "Cet univers attend ses images" }),
+    ).toBeInTheDocument();
   });
 
   it("invite quand un onglet est vide", () => {
@@ -323,6 +349,24 @@ describe("la feuille d'une inspiration", () => {
       id: quote.id,
       quote: "Respire.",
       author: "Un jardinier",
+      universe: null,
+    });
+  });
+
+  it("met une image en couverture, jamais une citation", async () => {
+    const words = render(board([quote]));
+    fireEvent.click(phone().getByRole("button", { name: /Fleuris/ }));
+    expect(screen.queryByRole("button", { name: "Mettre en couverture" })).toBeNull();
+    words.unmount();
+    render(board([{ ...image(1), covers: [MAGIE.id] }]));
+    fireEvent.contextMenu(phone().getByRole("button", { name: "Agrandir l'image 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mettre en couverture" }));
+    expect(screen.getByRole("checkbox", { name: "Magie" })).toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Nature" }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Enregistrer" })));
+    expect(mocks.setInspirationCovers).toHaveBeenCalledExactlyOnceWith({
+      id: image(1).id,
+      universes: [MAGIE.id, NATURE.id],
     });
   });
 
@@ -353,6 +397,36 @@ it("écrit une citation, et garde le même identifiant après une coupure", asyn
   expect(screen.getByRole("alert")).toHaveTextContent(/Pas de connexion/);
   await submit();
   const [first, second] = mocks.saveQuote.mock.calls.map(([input]) => input);
-  expect(first).toEqual({ id: expect.any(String), quote: "Respire.", author: "" });
+  expect(first).toEqual({ id: expect.any(String), quote: "Respire.", author: "", universe: null });
   expect(second).toEqual(first);
+});
+
+describe("la page d'un univers", () => {
+  const section = (inspirations: Inspiration[]) => (
+    <UniverseInspirations
+      universe={MAGIE.id}
+      inspirations={inspirations}
+      universes={[MAGIE, NATURE]}
+    />
+  );
+
+  it("montre les six dernières, et mène au mur de cet univers", () => {
+    render(section(many(8)));
+    expect(phone().getAllByRole("button")).toHaveLength(6);
+    expect(screen.getByRole("link", { name: "Tout voir : Mes inspirations" })).toHaveAttribute(
+      "href",
+      `/inspiration?univers=${MAGIE.id}`,
+    );
+    // En grand, on passe de l'une à l'autre parmi toutes celles de l'univers.
+    fireEvent.click(phone().getByRole("button", { name: "Agrandir l'image 6" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Image 6 sur 8");
+  });
+
+  it("invite à en ajouter", () => {
+    render(section([]));
+    expect(screen.getByRole("link", { name: "Ajouter des inspirations" })).toHaveAttribute(
+      "href",
+      `/inspiration?univers=${MAGIE.id}`,
+    );
+  });
 });
