@@ -492,6 +492,53 @@ async function addMeals(page: Page) {
   await expect(soup).toBeVisible();
 }
 
+/** Les ingrédients de la semaine vont dans la liste, puis quelques articles écrits à la main. */
+async function addShopping(page: Page) {
+  const sheet = page.getByRole("dialog");
+  await page.goto("/maison");
+  await page
+    .getByRole("navigation", { name: "Maison" })
+    .getByRole("link", { name: "Courses" })
+    .click();
+  await expect(page).toHaveURL("/maison/courses");
+  await expect(page.getByRole("heading", { name: "Rien à acheter" })).toBeVisible();
+  await screenshot(page, "courses-vide");
+
+  const field = page.getByLabel("Ajouter un article");
+  for (const label of ["Citrons", "Jus de pomme", "Papier toilette", "Cadeau pour Zoé"]) {
+    await field.fill(label);
+    await field.press("Enter");
+    await expect(page.getByRole("checkbox", { name: label })).toBeEnabled();
+  }
+  await expect(page.getByRole("region", { name: "Boissons" })).toContainText("Jus de pomme");
+
+  await page.goto("/maison");
+  await page.getByRole("button", { name: "Ajouter aux courses" }).click();
+  await expect(sheet.getByRole("checkbox", { name: /^2 citrons/ })).not.toBeChecked();
+  await expect(sheet.getByRole("checkbox", { name: "300 g de pâtes" })).toBeChecked();
+  await expectAccessible(page);
+  await screenshot(page, "courses-ingredients");
+  await sheet.getByRole("button", { name: "Ajouter 2 articles" }).click();
+  await waitForToast(page, "2 articles ajoutés.");
+
+  await page.goto("/maison/courses");
+  await page.getByRole("button", { name: "Modifier : Cadeau pour Zoé" }).click();
+  await expectAccessible(page);
+  await screenshot(page, "courses-feuille");
+  await sheet.getByRole("button", { name: "Entretien" }).click();
+  await sheet.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Entretien" })).toContainText("Cadeau pour Zoé");
+
+  const juice = page.getByRole("checkbox", { name: "Jus de pomme" });
+  await juice.click();
+  await page.getByRole("button", { name: "Retirer l'article coché" }).click();
+  await expect(juice).toHaveCount(0);
+  await screenshot(page, "courses-retire");
+  await page.getByRole("button", { name: "Annuler" }).click();
+  await expect(juice).toBeChecked();
+}
+
 function appPages(id: string): string[] {
   const routine = sql(
     `select id from public.routines where user_id = '${id}' order by position limit 1;`,
@@ -524,6 +571,7 @@ function appPages(id: string): string[] {
     "/suivi",
     "/suivi/seances",
     "/maison",
+    "/maison/courses",
     "/maison/recettes",
     `/maison/recettes/${recipe}`,
     "/suivi/habitudes/nouvelle",
@@ -619,6 +667,7 @@ test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
     await addInspirations(page);
     await addWorkouts(page);
     await addMeals(page);
+    await addShopping(page);
     const pages = appPages(id);
 
     await audit(page, id, matrix(pages, offset));
