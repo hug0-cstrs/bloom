@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import type { TileStatus } from "@/components/bloom/image-tile";
+import { onlySome } from "@/lib/images/limits";
 import { useUploads } from "@/lib/images/use-uploads";
 import { useRemoval } from "@/lib/use-removal";
 import { deletePhoto, restorePhoto } from "./actions";
@@ -50,7 +51,7 @@ export function usePagePhotos({
   const places = Math.max(0, MAX_PHOTOS - tiles.length);
 
   function addToPage(files: File[]) {
-    if (files.length > places) toast.error(`${MAX_PHOTOS} photos au plus par page.`);
+    if (files.length > places) toast.error(onlySome(places, "photo"));
     void add(files.slice(0, places));
   }
 

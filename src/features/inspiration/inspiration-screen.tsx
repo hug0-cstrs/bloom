@@ -3,8 +3,8 @@ import { ScreenHeader } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MySpace } from "@/features/profile/my-space";
-import { ImageBoard } from "./image-board";
-import { getImages } from "./queries";
+import { InspirationBoard } from "./inspiration-board";
+import { getInspirations } from "./queries";
 
 function InspirationHeader({ overline }: { overline: ReactNode }) {
   return (
@@ -19,12 +19,14 @@ function InspirationHeader({ overline }: { overline: ReactNode }) {
 }
 
 export async function InspirationScreen() {
-  const images = await getImages();
-  const count = images.length;
+  const { inspirations, universes } = await getInspirations();
+  const count = inspirations.length;
   return (
     <>
-      <InspirationHeader overline={count > 0 && (count > 1 ? `${count} images` : "1 image")} />
-      <ImageBoard images={images} />
+      <InspirationHeader
+        overline={count > 0 && (count > 1 ? `${count} inspirations` : "1 inspiration")}
+      />
+      <InspirationBoard inspirations={inspirations} universes={universes} />
     </>
   );
 }
@@ -34,7 +36,8 @@ export function InspirationSkeleton() {
     <>
       <InspirationHeader overline={<Skeleton className="h-4 w-24" />} />
       <SkeletonGroup>
-        <Skeleton className="mb-5 h-11 w-48 rounded-full" />
+        <Skeleton className="mb-4 h-14 w-full max-w-md rounded-full" />
+        <Skeleton className="mb-4 h-11 w-48 rounded-full" />
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
           {["h-56", "h-40", "h-40", "h-56"].map((height, tile) => (
             <Skeleton key={tile} className={`${height} rounded-2xl`} />

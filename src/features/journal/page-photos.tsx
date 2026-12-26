@@ -1,11 +1,12 @@
 "use client";
 
+import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { ImagePicker } from "@/components/bloom/image-picker";
 import { ImageTile } from "@/components/bloom/image-tile";
 import { ImageViewer } from "@/components/bloom/image-viewer";
 import { Button } from "@/components/ui/button";
-import { photoUrl, type Photo } from "./photos";
+import { MAX_PHOTOS, photoUrl, type Photo } from "./photos";
 import { usePagePhotos } from "./use-page-photos";
 
 export function PagePhotos({
@@ -49,8 +50,12 @@ export function PagePhotos({
       )}
 
       <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2">
-        {places > 0 && (
+        {places > 0 ? (
           <ImagePicker noun="photo" label="Ajouter une photo" disabled={disabled} onPick={add} />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {MAX_PHOTOS} photos : la page est complète.
+          </p>
         )}
         <p role="status" className="text-sm text-muted-foreground empty:hidden">
           {sending > 0
@@ -73,13 +78,21 @@ export function PagePhotos({
           noun="photo"
           src={(id) => photoUrl(id, "photo")}
           alt={(number) => `Photo ${number} de la page`}
-          removeLabel="Retirer cette photo"
+          action={(id) => (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Retirer cette photo"
+              onClick={() => {
+                setOpened(null);
+                remove(id);
+              }}
+            >
+              <Trash2Icon strokeWidth={1.75} />
+            </Button>
+          )}
           journal
           onClose={() => setOpened(null)}
-          onRemove={(id) => {
-            setOpened(null);
-            remove(id);
-          }}
         />
       )}
     </section>

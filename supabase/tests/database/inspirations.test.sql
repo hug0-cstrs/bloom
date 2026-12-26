@@ -70,6 +70,11 @@ select throws_ok(
     values ('aaaaaaaa-5555-4000-8000-000000000001', 'cccccccc-0000-4000-8000-000000000001')$$,
   '23505', null, 'une seule fois par univers');
 select lives_ok(
+  $$insert into public.universe_items (universe_id, inspiration_id)
+    values ('aaaaaaaa-5555-4000-8000-000000000001', 'cccccccc-0000-4000-8000-000000000001')
+    on conflict (universe_id, inspiration_id) do nothing$$,
+  'ranger de nouveau au même endroit ne gêne pas');
+select lives_ok(
   $$select public.set_universe_items('aaaaaaaa-5555-4000-8000-000000000001', '{}', '{}')$$,
   'univers vidé de ses routines et habitudes');
 select is(

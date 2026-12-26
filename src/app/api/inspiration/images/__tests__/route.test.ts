@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { FULL } from "@/features/inspiration/images";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -110,9 +111,7 @@ describe("POST /api/inspiration/images", () => {
     mocks.insertError = { code: "54000" };
     const response = await send();
     expect(response.status).toBe(409);
-    expect(await response.json()).toEqual({
-      error: "Tu as déjà 500 inspirations. Supprimes-en une pour continuer.",
-    });
+    expect(await response.json()).toEqual({ error: FULL });
   });
 });
 

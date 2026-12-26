@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { attachImage } from "@/features/inspiration/attach-image";
+import { attachInspiration } from "@/features/inspiration/attach";
 import { receiveImage } from "@/lib/images/http";
 
 /** Ajoute une image à Inspiration (D51). */
@@ -11,6 +11,6 @@ export function POST(request: Request) {
     limit: { key: "inspiration", max: 120 },
     fields: z.object({}),
     attach: (image, _, { supabase, userId }) =>
-      attachImage(supabase, { ...image, user_id: userId }),
+      attachInspiration(supabase, { ...image, user_id: userId }),
   });
 }

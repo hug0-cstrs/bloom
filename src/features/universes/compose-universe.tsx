@@ -2,16 +2,16 @@
 
 import { ListChecksIcon } from "lucide-react";
 import Link from "next/link";
-import { useId, useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
+import { ChoiceList, toggled, type Choice } from "@/components/bloom/choice-list";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { OFFLINE } from "@/lib/notify";
 import { setUniverseItems } from "./actions";
 
-type Choice = { id: string; name: string; chosen: boolean };
-type Choices = { id: string; routines: Choice[]; habits: Choice[] };
+type Item = Choice & { chosen: boolean };
+type Choices = { id: string; routines: Item[]; habits: Item[] };
 
 /** Bouton et feuille où l'on coche ce que l'univers rassemble, enregistré en une seule fois. */
 export function ComposeUniverse({ primary, ...choices }: Choices & { primary: boolean }) {
@@ -51,18 +51,13 @@ function ComposeForm({ id, routines, habits, onDone }: Choices & { onDone: () =>
   const [pending, startTransition] = useTransition();
 
   function toggle(item: string, checked: boolean) {
-    setChosen((current) => {
-      const next = new Set(current);
-      if (checked) next.add(item);
-      else next.delete(item);
-      return next;
-    });
+    setChosen((current) => toggled(current, item, checked));
   }
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    const pick = (choices: Choice[]) =>
+    const pick = (choices: Item[]) =>
       choices.flatMap((choice) => (chosen.has(choice.id) ? [choice.id] : []));
     startTransition(async () => {
       const result = await setUniverseItems({
@@ -108,43 +103,5 @@ function ComposeForm({ id, routines, habits, onDone }: Choices & { onDone: () =>
         </Button>
       </div>
     </form>
-  );
-}
-
-function ChoiceList({
-  title,
-  choices,
-  chosen,
-  onToggle,
-}: {
-  title: string;
-  choices: Choice[];
-  chosen: ReadonlySet<string>;
-  onToggle: (id: string, checked: boolean) => void;
-}) {
-  const fieldId = useId();
-  if (choices.length === 0) return null;
-  return (
-    <fieldset className="min-w-0">
-      <legend className="text-sm font-semibold">{title}</legend>
-      <ul className="mt-1 divide-y divide-border/60">
-        {choices.map(({ id, name }) => (
-          <li key={id} className="flex items-center gap-3">
-            <label
-              htmlFor={`${fieldId}-${id}`}
-              className="flex min-h-13 min-w-0 flex-1 cursor-pointer items-center py-2 wrap-anywhere"
-            >
-              {name}
-            </label>
-            <Checkbox
-              id={`${fieldId}-${id}`}
-              checked={chosen.has(id)}
-              onCheckedChange={(checked) => onToggle(id, checked)}
-              className="size-6 rounded-sm after:-inset-2.75 data-checked:border-gold data-checked:bg-gold data-checked:text-gold-foreground dark:data-checked:bg-gold"
-            />
-          </li>
-        ))}
-      </ul>
-    </fieldset>
   );
 }
