@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { OFFLINE } from "@/lib/notify";
 import { saveItem } from "./actions";
-import { AISLE_LABELS, AISLES } from "./aisles";
+import { AISLE_LABELS, AISLES, suggestAisle } from "./aisles";
 import { MAX_LABEL, type ShoppingItem } from "./schemas";
 
 type FormProps = { onRemove: (item: ShoppingItem) => void };
@@ -43,7 +43,9 @@ function ItemForm({
 }: FormProps & { item: ShoppingItem; onDone: () => void }) {
   const fieldId = useId();
   const [label, setLabel] = useState(item.label);
-  const [aisle, setAisle] = useState(item.aisle);
+  // Le rayon suit le nom, sauf si elle l'a choisi : ici, ou lors d'une modification précédente.
+  const [chosen, setChosen] = useState(item.aisle === suggestAisle(item.label) ? null : item.aisle);
+  const aisle = chosen ?? suggestAisle(label);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -82,7 +84,7 @@ function ItemForm({
         <legend className="mb-3 text-sm font-semibold">Rayon</legend>
         <ToggleGroup
           value={[aisle]}
-          onValueChange={pickOne(aisle, setAisle)}
+          onValueChange={pickOne(aisle, setChosen)}
           className="flex w-full flex-wrap gap-2"
         >
           {AISLES.map((value) => (

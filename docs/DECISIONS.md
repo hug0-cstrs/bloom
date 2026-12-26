@@ -335,7 +335,7 @@
 
 ### D54 — Liste de courses · 2026-12
 - **Une seule liste**, groupée par rayon, dans l'ordre d'un magasin.
-- **Le rayon est deviné d'après des mots connus**, sur l'appareil : instantané, sans service extérieur. Le premier mot reconnu l'emporte (« jus d'orange » : Boissons). Un mot inconnu va dans « Autre », et le rayon se change toujours.
+- **Le rayon est deviné d'après des mots connus**, sur l'appareil : instantané, sans service extérieur. Le premier mot reconnu l'emporte (« jus d'orange » : Boissons). Un mot inconnu va dans « Autre », et le rayon se change toujours. Si on renomme l'article, le rayon suit le nouveau nom, sauf s'il a été choisi à la main.
 - **Un article coché reste à sa place**, barré : rien ne bouge sous le doigt pendant les courses. « Retirer les articles cochés » les enlève tous, avec « Annuler ».
 - **Les ingrédients ne s'ajoutent jamais seuls** : on choisit. Le même article à une quantité différente est signalé, jamais fusionné ni additionné.
 - **Repas** : la semaine en cours commence à aujourd'hui, les jours passés sont repliés.

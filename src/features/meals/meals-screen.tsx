@@ -22,6 +22,9 @@ import {
 import { MealWeek } from "./meal-week";
 import { getMeals, getRecipes } from "./queries";
 
+/** Sur téléphone, les deux boutons tiennent sur une ligne : sans icône, à toute la largeur. */
+const ACTION = "max-sm:grow max-sm:px-4 max-sm:[&_svg]:hidden";
+
 export async function MealsScreen({ searchParams }: Pick<PageProps<"/maison">, "searchParams">) {
   const [{ semaine }, { timeZone }] = await Promise.all([searchParams, getProfile()]);
   const today = todayLocal(timeZone);
@@ -35,13 +38,17 @@ export async function MealsScreen({ searchParams }: Pick<PageProps<"/maison">, "
       <div className="mt-5 flex flex-wrap gap-2">
         <Link
           href="/maison/recettes"
-          className={buttonVariants({ variant: "outline", className: "bg-card" })}
+          className={buttonVariants({ variant: "outline", className: ["bg-card", ACTION] })}
         >
           <BookOpenIcon aria-hidden="true" />
           Mes recettes
         </Link>
         {toBuy.length > 0 && (
-          <AddIngredients recipes={toBuy} listed={listed.map(({ label }) => label)} />
+          <AddIngredients
+            recipes={toBuy}
+            listed={listed.map(({ label }) => label)}
+            className={ACTION}
+          />
         )}
       </div>
       <div className="mt-4">

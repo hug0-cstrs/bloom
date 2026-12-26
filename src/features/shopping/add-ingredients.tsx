@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { ShoppingBasketIcon } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -21,7 +22,7 @@ type FormProps = {
 };
 
 /** Bouton et feuille : choisir, parmi les ingrédients, ceux qui manquent. */
-export function AddIngredients(props: FormProps) {
+export function AddIngredients({ className, ...props }: FormProps & { className?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -29,7 +30,7 @@ export function AddIngredients(props: FormProps) {
         variant="outline"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="bg-card"
+        className={cn("bg-card", className)}
       >
         <ShoppingBasketIcon aria-hidden="true" />
         Ajouter aux courses
