@@ -344,7 +344,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 - [x] **M11.1** 🔒 🧪 `universes` et `universe_items`, RLS et tests
 - [x] **M11.2** Écran « Mes univers » : créer, renommer, supprimer, accent
-- [ ] **M11.3** Page d'un univers : routines, habitudes, inspirations
+- [x] **M11.3** Page d'un univers : routines et habitudes (les inspirations la rejoignent avec M12)
 
 ## M12 · Inspiration (F11)
 
