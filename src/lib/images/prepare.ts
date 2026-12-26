@@ -1,27 +1,34 @@
-import { MAX_PHOTO_BYTES, PHOTO_SIDE, THUMB_SIDE } from "./photos";
+import { IMAGE_SIDE, MAX_IMAGE_BYTES, THUMB_SIDE } from "./limits";
 
-export type PreparedPhoto = {
+export type PreparedImage = {
   photo: Blob;
   thumb: Blob;
   /** Vignette à montrer tout de suite, pendant l'envoi. */
   preview: string;
+  /** Largeur divisée par hauteur. */
+  ratio: number;
 };
 
 const QUALITIES = [0.82, 0.7, 0.55];
 
 /**
- * Réduit une photo sur l'appareil, avant tout envoi. La redessiner la remet dans le bon sens et
+ * Réduit une image sur l'appareil, avant tout envoi. La redessiner la remet dans le bon sens et
  * laisse de côté ses métadonnées, dont la position GPS. Échoue si l'image est illisible.
  */
-export async function preparePhoto(file: Blob): Promise<PreparedPhoto> {
+export async function prepareImage(file: Blob): Promise<PreparedImage> {
   const url = URL.createObjectURL(file);
   try {
     const image = new Image();
     image.src = url;
     await image.decode();
-    const photo = await encode(draw(image, PHOTO_SIDE));
+    const photo = await encode(draw(image, IMAGE_SIDE));
     const thumb = await encode(draw(image, THUMB_SIDE));
-    return { photo, thumb, preview: await toDataUrl(thumb) };
+    return {
+      photo,
+      thumb,
+      preview: await toDataUrl(thumb),
+      ratio: image.naturalWidth / image.naturalHeight,
+    };
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -48,9 +55,9 @@ async function encode(canvas: HTMLCanvasElement): Promise<Blob> {
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/jpeg", quality),
     );
-    if (blob && blob.size <= MAX_PHOTO_BYTES) return blob;
+    if (blob && blob.size <= MAX_IMAGE_BYTES) return blob;
   }
-  throw new Error("Photo too heavy");
+  throw new Error("Image too heavy");
 }
 
 function toDataUrl(blob: Blob): Promise<string> {

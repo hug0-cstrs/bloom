@@ -4,7 +4,8 @@ const SOURCE = "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 
 const mocks = vi.hoisted(() => ({
   due: [] as object[],
-  orphans: [] as string[],
+  /** Fichiers à effacer, par espace de stockage. */
+  orphans: {} as Record<string, string[]>,
   sendPush: vi.fn(),
   remove: vi.fn(),
   after: [] as (() => Promise<void>)[],
@@ -22,16 +23,18 @@ vi.mock("@/lib/push/server", async (importOriginal) => ({
 }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
-    rpc: async (name: string) => ({
+    rpc: async (name: string, args: { p_bucket?: string }) => ({
       data:
         name === "claim_due_reminders"
           ? mocks.due
           : name === "claim_orphan_photos"
-            ? mocks.orphans
+            ? (mocks.orphans[args.p_bucket!] ?? [])
             : 0,
       error: null,
     }),
-    storage: { from: () => ({ remove: mocks.remove }) },
+    storage: {
+      from: (bucket: string) => ({ remove: (names: string[]) => mocks.remove(bucket, names) }),
+    },
     from: (table: string) => ({
       select: () => ({
         in: async () => ({
@@ -91,17 +94,20 @@ describe("POST /api/reminders/dispatch", () => {
     ]);
   });
 
-  it("une fois par heure, efface les fichiers restés sans photo", async () => {
+  it("une fois par heure, efface les fichiers restés sans image", async () => {
     mocks.due = [];
     await call("secret-de-test");
     expect(mocks.after).toEqual([]);
 
     vi.setSystemTime(new Date("2026-12-25T08:17:00Z"));
-    mocks.orphans = ["compte/photo.jpg"];
+    mocks.orphans = { "journal-photos": ["compte/photo.jpg"], inspirations: ["compte/ciel.jpg"] };
     expect((await call("secret-de-test")).status).toBe(200);
     expect(mocks.remove).not.toHaveBeenCalled();
     await mocks.after[0]!();
-    expect(mocks.remove).toHaveBeenCalledExactlyOnceWith(["compte/photo.jpg"]);
+    expect(mocks.remove.mock.calls).toEqual([
+      ["journal-photos", ["compte/photo.jpg"]],
+      ["inspirations", ["compte/ciel.jpg"]],
+    ]);
   });
 
   it("refuse un mauvais secret, sans rien envoyer", async () => {

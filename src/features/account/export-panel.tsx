@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { prepareFile, SaveFileLink, type PreparedFile } from "@/components/bloom/save-file";
 import { Button } from "@/components/ui/button";
+import { imageUrl } from "@/features/inspiration/images";
 import { photoUrl } from "@/features/journal/photos";
 import { OFFLINE } from "@/lib/notify";
 import { zip } from "@/lib/zip";
@@ -24,21 +25,30 @@ function sizeLabel(bytes: number): string {
   return kilobytes < 1024 ? `${kilobytes} Ko` : `${Math.round(kilobytes / 1024)} Mo`;
 }
 
-/** Photos lues en même temps pendant la préparation. */
-const PARALLEL_PHOTOS = 4;
+/** Images lues en même temps pendant la préparation. */
+const PARALLEL_IMAGES = 4;
 
-/** Les données seules ou, s'il y a des photos, une archive avec les données et les images. */
-async function withPhotos(data: Blob, name: string): Promise<File> {
-  const { journalPhotos } = JSON.parse(await data.text()) as { journalPhotos: { id: string }[] };
-  if (journalPhotos.length === 0) return new File([data], name, { type: "application/json" });
+/** Les données seules ou, s'il y a des images, une archive avec les données et les images. */
+async function withImages(data: Blob, name: string): Promise<File> {
+  const { journalPhotos, inspirations } = JSON.parse(await data.text()) as {
+    journalPhotos: { id: string }[];
+    inspirations: { id: string; quote: string | null }[];
+  };
+  const images = [
+    ...journalPhotos.map(({ id }) => ({ name: `photos/${id}.jpg`, url: photoUrl(id, "photo") })),
+    ...inspirations
+      .filter(({ quote }) => quote === null)
+      .map(({ id }) => ({ name: `inspirations/${id}.jpg`, url: imageUrl(id, "photo") })),
+  ];
+  if (images.length === 0) return new File([data], name, { type: "application/json" });
 
   const files = [{ name, data }];
-  for (let from = 0; from < journalPhotos.length; from += PARALLEL_PHOTOS) {
-    const batch = journalPhotos.slice(from, from + PARALLEL_PHOTOS).map(async ({ id }) => {
-      const response = await fetch(photoUrl(id, "photo"));
+  for (let from = 0; from < images.length; from += PARALLEL_IMAGES) {
+    const batch = images.slice(from, from + PARALLEL_IMAGES).map(async (image) => {
+      const response = await fetch(image.url);
       if (response.status === 404) return []; // Retirée pendant la préparation.
-      if (!response.ok) throw new Error(`Photo refused: ${response.status}`);
-      return [{ name: `photos/${id}.jpg`, data: await response.blob() }];
+      if (!response.ok) throw new Error(`Image refused: ${response.status}`);
+      return [{ name: image.name, data: await response.blob() }];
     });
     files.push(...(await Promise.all(batch)).flat());
   }
@@ -64,7 +74,7 @@ export function ExportPanel({ className }: { className?: string }) {
       if (!response.ok) throw new Error(`Export refused: ${response.status}`);
       const disposition = response.headers.get("content-disposition") ?? "";
       const name = /filename="([\w.-]+)"/.exec(disposition)?.[1] ?? FALLBACK_NAME;
-      const file = await withPhotos(await response.blob(), name);
+      const file = await withImages(await response.blob(), name);
       setPrepared(prepareFile(file));
       setStatus("idle");
     } catch {

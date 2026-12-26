@@ -38,6 +38,7 @@ function rowsLeft(id: string): number {
         + (select count(*) from public.profiles where id = '${id}')
         + (select count(*) from public.journal_entries where user_id = '${id}')
         + (select count(*) from public.journal_photos where user_id = '${id}')
+        + (select count(*) from public.inspirations where user_id = '${id}')
         + (select count(*) from storage.objects where name like '${id}/%')
         + (select count(*) from public.push_subscriptions where user_id = '${id}')
         + (select count(*) from public.habits where user_id = '${id}');
@@ -132,6 +133,9 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
     await page.goto(`/journal/${randomUUID()}`);
     await pickPhotos(page, "e2e/fixtures/photo-gps.jpg");
     await expect(page.getByRole("button", { name: "Agrandir la photo 1" })).toBeVisible();
+    await page.goto("/inspiration");
+    await pickPhotos(page, "e2e/fixtures/photo-gps.jpg", "Ajouter des images");
+    await expect(page.getByRole("button", { name: "Agrandir l'image 1" })).toBeVisible();
     await page.goto("/profil");
 
     // Export : les données lisibles et les photos, sans les clés de l'appareil.
@@ -144,7 +148,7 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
     expect(download.suggestedFilename()).toMatch(/^bloom-export-\d{4}-\d{2}-\d{2}\.zip$/);
     const archive = await download.path();
     const unzip = (...args: string[]) => execFileSync("unzip", args).toString();
-    const [json, photo] = unzip("-Z1", archive).trim().split("\n") as [string, string];
+    const [json, ...images] = unzip("-Z1", archive).trim().split("\n") as [string, ...string[]];
     unzip("-tq", archive); // Échoue si un fichier de l'archive est abîmé.
     const text = unzip("-p", archive, json);
     expect(text).not.toContain(DEVICE_KEY);
@@ -160,7 +164,10 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
       "Une page rien que pour moi",
     ]);
     expect(data.journalPhotos).toHaveLength(1);
-    expect(photo).toBe(`photos/${data.journalPhotos[0].id}.jpg`);
+    expect(images).toEqual([
+      `photos/${data.journalPhotos[0].id}.jpg`,
+      `inspirations/${data.inspirations[0].id}.jpg`,
+    ]);
     expect(data.notificationDevices).toHaveLength(1);
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toBeHidden();

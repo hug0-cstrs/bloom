@@ -12,12 +12,6 @@ type Section = { title: string; teaser: string; text: string; illustration: Illu
  * page arrive : Next.js préfère toujours une route précise à celle-ci.
  */
 const SECTIONS: Record<string, Section> = {
-  inspiration: {
-    title: "Inspiration",
-    teaser: "Tes images à rêver",
-    text: "Bientôt, des tableaux pour rassembler tout ce qui t'inspire.",
-    illustration: "inspiration-coiffeuse",
-  },
   grimoire: {
     title: "Grimoire",
     teaser: "Le livre s'ouvrira bientôt",

@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { ActionError, authedAction } from "@/lib/actions";
 import { toEntryType } from "./entry-types";
 import { requireOpenJournal } from "./lock";
-import { attachPhoto } from "./photo-store";
+import { attachPhoto } from "./attach-photo";
 import { findByKeyword, findEntries } from "./queries";
 import {
   EntryIdSchema,

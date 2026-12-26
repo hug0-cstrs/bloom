@@ -298,3 +298,14 @@
 - **Habitude archivée** : elle ne compte plus dans l'univers, mais y garde sa place.
 - **Sa page sert à agir** : lancer une routine, cocher une habitude du jour. Les routines y sont en lignes sans image, car l'aquarelle de l'univers est souvent déjà la leur. L'accent colore la pastille et les boutons de lecture.
 - **Composer** se fait dans une feuille à cocher, enregistrée en une fois (`set_universe_items`) ; modifier et supprimer se font depuis la page.
+
+### D51 — Inspiration · 2026-12
+- **Les univers servent de collections** : la maquette filtre déjà par univers. Une inspiration se range dans autant d'univers qu'on veut (`universe_items`), sans table de collections.
+- **Une table, deux contenus** : une ligne est une image ou une citation, la base refuse un mélange des deux.
+- **Mêmes images que le journal** (D41), même code (`src/lib/images`), bucket à part. Pas d'URL signée, contrairement à ce que prévoyait la roadmap.
+- **500 inspirations par compte** : le stockage gratuit de Supabase est limité à 1 Go, partagé avec le journal. 120 envois par quart d'heure, car on importe souvent beaucoup d'images d'un coup.
+- **Envoi une à une** : une coupure arrête la file avec un seul message, et « Réessayer » renvoie tout ce qui manque.
+- **Grille en deux colonnes**, quatre sur ordinateur, calculée sans script : chaque image rejoint la colonne la plus courte. Une image très étirée y est recadrée, jamais en grand.
+- **« Définir comme fond » vise un univers**, pas l'écran Aujourd'hui, où le texte deviendrait difficile à lire.
+- **Écran vide au départ**, sans image d'exemple : tout ce qui s'y trouve vient de la personne.
+- **Sauvegarde** : les images rejoignent celles du journal (D42).

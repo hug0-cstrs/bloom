@@ -66,6 +66,11 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Habitude non prévue ce jour-là : « Au repos aujourd'hui : Sport. », jamais « manquée »
 - Suppression : « Tes routines et tes habitudes restent : seul cet espace disparaît. »
 
+**Inspiration** (une « image » s'« ajoute » et se « supprime », jamais « photo » ni « fichier »)
+- Sous le titre : « Tout ce qui te fait rêver, au même endroit »
+- Aucune image : « Tes images à rêver », puis « Ajouter des images »
+- Suppression : « Image supprimée. » + « Annuler », en haut de l'écran
+
 **Jardin** (jamais de fleur « ratée » ni « manquée » : un bouton attend)
 - « 5 jours éclos · 2 bourgeons » ; « Encore 2 habitudes et la fleur du jour s'ouvrira. »
 - Jour sans habitude : « Rien de prévu aujourd'hui : ton jardin se repose. »

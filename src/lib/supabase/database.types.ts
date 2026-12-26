@@ -85,6 +85,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"inspirations": {
+                  Row: {
+                    "author": string | null,"created_at": string,"height": number | null,"id": string,"is_favorite": boolean,"quote": string | null,"user_id": string,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author"?: string | null,"created_at"?: string,"height"?: number | null,"id": string,"is_favorite"?: boolean,"quote"?: string | null,"user_id"?: string,"width"?: number | null
+                  }
+                  Update: {
+                    "author"?: string | null,"created_at"?: string,"height"?: number | null,"id"?: string,"is_favorite"?: boolean,"quote"?: string | null,"user_id"?: string,"width"?: number | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"journal_entries": {
                   Row: {
                     "answers": (string)[],"content": string,"created_at": string,"entry_date": string,"entry_type": string,"id": string,"is_favorite": boolean,"keywords": (string)[],"mood": string | null,"search": unknown,"title": string | null,"updated_at": string,"user_id": string
@@ -245,14 +259,14 @@ isOneToOne: false
                   ]
                 },"universe_items": {
                   Row: {
-                    "created_at": string,"habit_id": string | null,"id": string,"routine_id": string | null,"universe_id": string,"user_id": string
+                    "created_at": string,"habit_id": string | null,"id": string,"inspiration_id": string | null,"routine_id": string | null,"universe_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"habit_id"?: string | null,"id"?: string,"routine_id"?: string | null,"universe_id": string,"user_id"?: string
+                    "created_at"?: string,"habit_id"?: string | null,"id"?: string,"inspiration_id"?: string | null,"routine_id"?: string | null,"universe_id": string,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"habit_id"?: string | null,"id"?: string,"routine_id"?: string | null,"universe_id"?: string,"user_id"?: string
+                    "created_at"?: string,"habit_id"?: string | null,"id"?: string,"inspiration_id"?: string | null,"routine_id"?: string | null,"universe_id"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -260,6 +274,12 @@ isOneToOne: false
       columns: ["habit_id","user_id"]
 isOneToOne: false
       referencedRelation: "habits"
+      referencedColumns: ["id","user_id"]
+    },{
+      foreignKeyName: "universe_items_inspiration_fkey"
+      columns: ["inspiration_id","user_id"]
+isOneToOne: false
+      referencedRelation: "inspirations"
       referencedColumns: ["id","user_id"]
     },{
       foreignKeyName: "universe_items_routine_fkey"
@@ -277,17 +297,23 @@ isOneToOne: false
                   ]
                 },"universes": {
                   Row: {
-                    "accent": string,"created_at": string,"id": string,"illustration": string,"name": string,"position": number,"tagline": string | null,"user_id": string
+                    "accent": string,"cover_id": string | null,"created_at": string,"id": string,"illustration": string,"name": string,"position": number,"tagline": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent": string,"created_at"?: string,"id"?: string,"illustration": string,"name": string,"position"?: number,"tagline"?: string | null,"user_id"?: string
+                    "accent": string,"cover_id"?: string | null,"created_at"?: string,"id"?: string,"illustration": string,"name": string,"position"?: number,"tagline"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "accent"?: string,"created_at"?: string,"id"?: string,"illustration"?: string,"name"?: string,"position"?: number,"tagline"?: string | null,"user_id"?: string
+                    "accent"?: string,"cover_id"?: string | null,"created_at"?: string,"id"?: string,"illustration"?: string,"name"?: string,"position"?: number,"tagline"?: string | null,"user_id"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "universes_cover_fkey"
+      columns: ["cover_id","user_id"]
+isOneToOne: false
+      referencedRelation: "inspirations"
+      referencedColumns: ["id","user_id"]
+    }
                   ]
                 }
           }
@@ -327,7 +353,7 @@ isOneToOne: false
         isSetofReturn: true
       } },
 "claim_orphan_photos":
-{ Args: { "p_limit"?: number }; Returns: string[]
+{ Args: { "p_bucket"?: string,"p_limit"?: number }; Returns: string[]
                            },
 "garden_days":
 { Args: { "p_from": string,"p_to": string,"p_user": string }; Returns: {

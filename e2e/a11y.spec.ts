@@ -256,6 +256,53 @@ async function addPhotos(page: Page, id: string) {
   await screenshot(page, "journal-photos-liste");
 }
 
+/** Une première image, la grille, l'image en grand, puis une suppression annulée. */
+async function addInspirations(page: Page) {
+  await page.goto("/inspiration");
+  await expect(page.getByRole("heading", { name: "Tes images à rêver" })).toBeVisible();
+  await expectAccessible(page);
+  await screenshot(page, "inspiration-vide");
+  await pickPhotos(
+    page,
+    [
+      "inspiration-tasse",
+      "routine-matin",
+      "amethyste",
+      "inspiration-coiffeuse",
+      "connexion-ciel",
+      "grimoire-livre",
+    ].map((name) => `public/illustrations/${name}.webp`),
+    "Ajouter des images",
+  );
+  const open = page.getByRole("button", { name: /^Agrandir l'image/ });
+  await expect(open).toHaveCount(6, { timeout: 20_000 });
+  await expect(page.getByText("6 images", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect
+    .poll(() =>
+      page
+        .locator("li img:visible")
+        .evaluateAll(
+          (all) => all.filter((img) => (img as HTMLImageElement).naturalWidth > 0).length,
+        ),
+    )
+    .toBeGreaterThanOrEqual(4);
+  await screenshot(page, "inspiration-grille");
+
+  await page.getByRole("button", { name: "Agrandir l'image 2" }).click();
+  const viewer = page.getByRole("dialog");
+  await expect(viewer.getByText("Image 2 sur 6")).toBeVisible();
+  await expectAccessible(page);
+  await screenshot(page, "inspiration-grand");
+  await viewer.getByRole("button", { name: "Supprimer cette image" }).click();
+  await expect(viewer).toBeHidden();
+  await expect(open).toHaveCount(5);
+  await expectAccessible(page);
+  await screenshot(page, "inspiration-supprimee");
+  await page.getByRole("button", { name: "Annuler" }).click();
+  await expect(open).toHaveCount(6);
+}
+
 function appPages(id: string): string[] {
   const routine = sql(
     `select id from public.routines where user_id = '${id}' order by position limit 1;`,
@@ -375,6 +422,7 @@ test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
     await playSundayReset(page, id, offset);
     await setDeviceTheme(page, id, offset === 0 ? "clair-de-lune" : "nuit-etoilee");
     await addPhotos(page, id);
+    await addInspirations(page);
     const pages = appPages(id);
 
     await audit(page, id, matrix(pages, offset));

@@ -1,6 +1,6 @@
-// Reads or writes files of a Supabase bucket through its S3 endpoint (D42).
-// Usage: node storage.mjs get|put|delete <bucket> < list
-// The list has one "path<TAB>local file" per line. Needs STORAGE_S3_URL, STORAGE_S3_REGION,
+// Reads or writes files of the Supabase storage through its S3 endpoint (D42).
+// Usage: node storage.mjs get|put|delete < list
+// The list has one "bucket/path<TAB>local file" per line. Needs STORAGE_S3_URL, STORAGE_S3_REGION,
 // STORAGE_S3_KEY_ID and STORAGE_S3_SECRET. Signed here because curl signs differently from one
 // version to the next. Never prints a path: the workflow logs are public.
 import { createHash, createHmac } from "node:crypto";
@@ -10,10 +10,10 @@ import { text } from "node:stream/consumers";
 const PARALLEL = 6;
 const TRIES = 3;
 
-const [action, bucket] = process.argv.slice(2);
+const [action] = process.argv.slice(2);
 const { STORAGE_S3_URL, STORAGE_S3_REGION, STORAGE_S3_KEY_ID, STORAGE_S3_SECRET } = process.env;
 const method = { get: "GET", put: "PUT", delete: "DELETE" }[action];
-if (!method || !bucket) fail("Usage: node storage.mjs get|put|delete <bucket> < list");
+if (!method) fail("Usage: node storage.mjs get|put|delete < list");
 if (!STORAGE_S3_URL || !STORAGE_S3_REGION || !STORAGE_S3_KEY_ID || !STORAGE_S3_SECRET) {
   fail("Photo storage not configured: STORAGE_S3_URL, STORAGE_S3_KEY_ID or STORAGE_S3_SECRET");
 }
@@ -51,7 +51,7 @@ function sign(url, body) {
 
 /** Returns what went wrong, or null. */
 async function transfer(path, file) {
-  const url = new URL(`${STORAGE_S3_URL}/${bucket}/${path}`);
+  const url = new URL(`${STORAGE_S3_URL}/${path}`);
   const body = method === "PUT" ? await readFile(file) : "";
   let problem = null;
   for (let attempt = 1; attempt <= TRIES; attempt++) {

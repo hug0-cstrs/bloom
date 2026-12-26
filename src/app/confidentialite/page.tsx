@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version 6 du 24 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 7 du 26 décembre 2026</p>
         </>
       }
     >
@@ -60,9 +60,9 @@ export default function PrivacyPage() {
               sensibles, et rien ne t&apos;oblige à les remplir ;
             </li>
             <li>
-              les photos que tu poses dans ton journal. Elles sont réduites sur ton appareil avant
-              l&apos;envoi, et la position ou le modèle de téléphone qu&apos;elles contiennent sont
-              retirés ;
+              les photos que tu poses dans ton journal et les images que tu gardes dans Inspiration.
+              Elles sont réduites sur ton appareil avant l&apos;envoi, et la position ou le modèle
+              de téléphone qu&apos;elles contiennent sont retirés ;
             </li>
             <li>
               si tu actives les notifications, l&apos;adresse d&apos;envoi de chaque appareil et le
@@ -137,8 +137,8 @@ export default function PrivacyPage() {
             qui ne reçoit plus les notifications depuis longtemps est retiré de lui-même.
           </p>
           <p>
-            Une photo que tu retires disparaît tout de suite de Bloom. Son fichier est effacé un
-            jour ou deux plus tard, pour que tu puisses annuler.
+            Une photo ou une image que tu retires disparaît tout de suite de Bloom. Son fichier est
+            effacé un jour ou deux plus tard, pour que tu puisses annuler.
           </p>
           <p>
             Pour ne rien perdre en cas de panne, une copie chiffrée de la base et de tes photos est

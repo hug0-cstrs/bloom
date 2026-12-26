@@ -74,7 +74,7 @@ jobs:
             --command 'set session_replication_role = replica' --file "$dump" > /dev/null
           scripts/backup/check-restore.sh "$dump" "$db" --show-counts
       # Same scripts as the daily backup, against the local storage and a local repository (D42).
-      - name: Back up, lose and restore journal photos
+      - name: Back up, lose and restore photos
         run: |
           sudo apt-get install --yes --no-install-recommends age > /dev/null
           scripts/backup/rehearse-photos.sh

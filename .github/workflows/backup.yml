@@ -6,7 +6,7 @@ name: Backup
 #   2. Restore the data into a throwaway Supabase built from our migrations, and check
 #      that every table holds the same number of rows as the dump.
 #   3. Encrypt with age for AGE_RECIPIENT (public key; the private key stays offline).
-#   4. Add the journal photos not saved yet, one encrypted file each (D42), and push it all to
+#   4. Add the images not saved yet (journal, inspiration), one encrypted file each (D42), to
 #      the private repository hug0-cstrs/bloom-backups (scripts/backup/store.sh).
 # Plain files only live on this throwaway runner and are never printed: this repository
 # is public, so are these logs (no row data, no counts, error codes only).

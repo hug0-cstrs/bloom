@@ -16,7 +16,7 @@ Next.js 16 sur Vercel ─────────────── public/sw.js
 Supabase (région Europe)
   · Auth (e-mail + mot de passe)
   · Postgres + RLS (une ligne = une utilisatrice)
-  · Storage (bucket privé « inspiration », V2)
+  · Storage (buckets privés `journal-photos` et `inspirations`)
   · pg_cron ── chaque minute ──► POST /api/reminders/dispatch ──► Web Push ──► iPhone
 ```
 
@@ -126,7 +126,7 @@ export async function getTodayPriorities(localDate: string) {
 ```
 
 - **`"use cache"`** est réservé au contenu non personnel (fiches du grimoire, données de lune d'un jour donné), avec `cacheLife` adapté.
-- **TanStack Query** n'est **pas** le mode par défaut. Il sert aux listes chargées côté client (infinite scroll de l'inspiration) ou aux données à rafraîchir en arrière-plan.
+- **TanStack Query** n'est **pas** le mode par défaut. Il sert aux listes chargées côté client ou aux données à rafraîchir en arrière-plan. Inspiration n'en a pas besoin : 500 lignes au plus, lues d'un coup, et des images chargées à l'approche de l'écran.
 
 ## 5. Modifier des données
 
@@ -238,11 +238,11 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 ## 13. Images et illustrations
 
 - Les illustrations sont dans `public/illustrations/<nom>[-nuit][-800].{avif,webp}`, générées par `scripts/build-illustrations.mjs` et affichées par `<Illustration>`, qui suit le thème en CSS : seule l'image visible est téléchargée.
-- **Photos du journal** (D41) : bucket privé `journal-photos`, chemins `<user_id>/<uuid>.jpg` et `<user_id>/<uuid>-s.jpg` (vignette). Les policies Storage limitent l'accès à son propre dossier.
-  - Envoi : `prepare-photo.ts` réduit l'image sur l'appareil, puis `POST /api/journal/photos` relit le JPEG (`jpeg.ts`), retire ses métadonnées, range les fichiers et crée la ligne.
-  - Lecture : `GET /api/journal/photos/<id>` (`?taille=vignette`), toujours après vérification du compte. Aucune URL Supabase n'arrive dans le navigateur : la CSP garde `img-src 'self'`.
-  - Fichiers sans photo : retirés par le dispatch, une fois par heure (`removeOrphanPhotos`).
-- Les images d'inspiration (V2, M12) suivront le même chemin, dans leur propre bucket.
+- **Images personnelles** (D41, D51) : un bucket privé par domaine, `journal-photos` et `inspirations`, chemins `<user_id>/<uuid>.jpg` et `<user_id>/<uuid>-s.jpg` (vignette). Les policies Storage limitent l'accès à son propre dossier.
+  - Envoi : `useUploads` réduit chaque image sur l'appareil (`prepare.ts`) et les envoie une à une ; `receiveImage` relit le JPEG (`jpeg.ts`), retire ses métadonnées, range les fichiers et crée la ligne. Le tout dans `src/lib/images/`, commun à `/api/journal/photos` et `/api/inspiration/images`.
+  - Lecture : `serveImage`, `GET <route>/<id>` (`?taille=vignette`), toujours après vérification du compte. Aucune URL Supabase n'arrive dans le navigateur : la CSP garde `img-src 'self'`.
+  - Affichage : `<ImagePicker>`, `<ImageTile>` et `<ImageViewer>` (`components/bloom`).
+  - Fichiers sans image : retirés par le dispatch, une fois par heure (`removeOrphanImages`).
 
 ## 14. Erreurs, logs, observabilité
 
