@@ -1,34 +1,23 @@
 "use client";
 
-import { EllipsisIcon, QuoteIcon } from "lucide-react";
-import { startTransition, useOptimistic, useState } from "react";
+import { QuoteIcon } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { BloomCard } from "@/components/bloom/card";
 import { CHIP, pickOne } from "@/components/bloom/choice";
 import type { Choice } from "@/components/bloom/choice-list";
 import { ImagePicker } from "@/components/bloom/image-picker";
-import { ImageViewer } from "@/components/bloom/image-viewer";
 import { EmptyState } from "@/components/bloom/layout";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { onlySome } from "@/lib/images/limits";
 import { useUploads } from "@/lib/images/use-uploads";
-import { succeeds } from "@/lib/notify";
-import { useRemoval } from "@/lib/use-removal";
-import { deleteInspiration, restoreInspiration, setInspirationFavorite } from "./actions";
-import {
-  IMAGES_URL,
-  imageUrl,
-  MAX_INSPIRATIONS,
-  placesNote,
-  quoteRatio,
-  tileRatio,
-  type Inspiration,
-} from "./images";
-import { InspirationGrid, More, type Tile } from "./inspiration-grid";
-import { InspirationSheet, type SheetTools } from "./inspiration-sheet";
+import { IMAGES_URL, MAX_INSPIRATIONS, placesNote, tileRatio, type Inspiration } from "./images";
+import { InspirationGrid, More, toTile, type Tile } from "./inspiration-grid";
 import { NewQuote } from "./quote-form";
+import { useWall } from "./use-wall";
+import { WallLayers, WallNotice } from "./wall";
 
 /** Inspirations montrées d'abord, puis à chaque fois que la fin de la grille approche. */
 const BATCH = 24;
@@ -41,32 +30,40 @@ const TABS = {
 type Tab = keyof typeof TABS;
 const TAB_NAMES = Object.keys(TABS) as Tab[];
 
+const NOTHING_YET: Record<Tab, { title: string; description: string }> = {
+  moodboards: {
+    title: "Cet univers attend ses images",
+    description: "Ajoute ici ce qui lui ressemble.",
+  },
+  citations: {
+    title: "Tes mots à garder",
+    description: "Une phrase lue, entendue, ou de toi\u00a0: elle aura sa place ici.",
+  },
+  favoris: {
+    title: "Pas encore de favori",
+    description: "Garde le doigt sur une inspiration pour l'ajouter à tes favoris.",
+  },
+};
+
 /** Filtre par univers : aucun. */
 const ALL = "tout";
 
 export function InspirationBoard({
   inspirations,
   universes,
+  start,
 }: {
   inspirations: Inspiration[];
   universes: Choice[];
+  /** Univers à montrer d'abord, même s'il est encore vide. */
+  start?: string;
 }) {
   const { uploads, add, retry, forget } = useUploads({ endpoint: IMAGES_URL, noun: "image" });
-  const { removed, pending, remove, undo } = useRemoval<Inspiration>({
-    onRemove: ({ id }) => deleteInspiration({ id }),
-    onRestore: restoreInspiration,
-  });
-  const [items, showFavorite] = useOptimistic(
-    inspirations,
-    (all, { id, favorite }: { id: string; favorite: boolean }) =>
-      all.map((item) => (item.id === id ? { ...item, favorite } : item)),
-  );
+  const wall = useWall(inspirations, forget);
+  const { items } = wall;
   const [tab, setTab] = useState<Tab>("moodboards");
-  const [filter, setFilter] = useState(ALL);
+  const [filter, setFilter] = useState(start ?? ALL);
   const [shown, setShown] = useState(BATCH);
-  /** Les images de la vue au moment de l'ouverture : la suite ne change pas pendant qu'on glisse. */
-  const [viewed, setViewed] = useState<{ start: number; ids: string[] } | null>(null);
-  const [held, setHeld] = useState<{ item: Inspiration; open: boolean } | null>(null);
   const [writing, setWriting] = useState(false);
 
   const saved = new Set(inspirations.map(({ id }) => id));
@@ -74,86 +71,47 @@ export function InspirationBoard({
   const sending = waiting.filter(({ status }) => status !== "failed").length;
   const places = MAX_INSPIRATIONS - inspirations.length - waiting.length;
   const note = placesNote(places);
-  const empty = inspirations.length + waiting.length === 0;
 
   const inTab = items.filter(TABS[tab].has);
-  // Seulement les univers qui ont quelque chose à montrer ici : aucun filtre ne mène à du vide.
-  const filled = universes.filter(({ id }) => inTab.some((item) => item.universes.includes(id)));
-  const universe = filled.some(({ id }) => id === filter) ? filter : ALL;
-  const chosen =
-    universe === ALL ? inTab : inTab.filter((item) => item.universes.includes(universe));
+  // Seulement les univers qui ont quelque chose à montrer ici, et celui d'où l'on vient.
+  const filled = universes.filter(
+    ({ id }) => id === start || inTab.some((item) => item.universes.includes(id)),
+  );
+  /** L'univers affiché : ce qu'on ajoute y est rangé. */
+  const world = filled.find(({ id }) => id === filter);
+  const chosen = world ? inTab.filter((item) => item.universes.includes(world.id)) : inTab;
+  const empty = !world && inspirations.length + waiting.length === 0;
 
   const previews = new Map(uploads.map(({ id, preview }) => [id, preview]));
+  const arriving =
+    tab === "moodboards"
+      ? waiting.filter(({ fields }) => !world || fields.universe === world.id)
+      : [];
   const tiles: Tile[] = [
     // La dernière choisie en premier, comme une fois enregistrées : rien ne change de place.
-    ...(tab === "moodboards" && universe === ALL ? waiting.toReversed() : []).map(
-      ({ id, preview, ratio, status }) => ({
-        kind: "image" as const,
-        id,
-        src: preview,
-        ratio: tileRatio(ratio),
-        status: status === "failed" ? ("failed" as const) : ("sending" as const),
-        favorite: false,
-      }),
-    ),
-    ...chosen.map((item) =>
-      item.kind === "quote"
-        ? { kind: item.kind, id: item.id, ratio: quoteRatio(item), item }
-        : {
-            kind: item.kind,
-            id: item.id,
-            src: previews.get(item.id) ?? imageUrl(item.id, "vignette"),
-            ratio: tileRatio(item.width / item.height),
-            status: "saved" as const,
-            favorite: item.favorite,
-          },
-    ),
+    ...arriving.toReversed().map(({ id, preview, ratio, status }) => ({
+      kind: "image" as const,
+      id,
+      src: preview,
+      ratio: tileRatio(ratio),
+      status: status === "failed" ? ("failed" as const) : ("sending" as const),
+      favorite: false,
+    })),
+    ...chosen.map((item) => toTile(item, previews.get(item.id))),
   ];
 
-  /** Revient à la vue où la nouvelle inspiration va apparaître. */
-  function showAll(next: Tab) {
+  /** Va à la vue où la nouvelle inspiration apparaît, dans le même univers. */
+  function show(next: Tab) {
     setTab(next);
-    setFilter(ALL);
+    setFilter(world?.id ?? ALL);
     setShown(BATCH);
   }
 
   function pick(files: File[]) {
     if (files.length > places) toast.error(onlySome(places, "image"));
-    showAll("moodboards");
-    void add(files.slice(0, places));
+    show("moodboards");
+    void add(files.slice(0, places), world && { universe: world.id });
   }
-
-  function hold({ id }: Tile) {
-    const item = items.find((candidate) => candidate.id === id);
-    if (item) setHeld({ item, open: true });
-  }
-
-  function open(tile: Tile) {
-    if (tile.kind === "quote") return hold(tile);
-    const ids = chosen.flatMap(({ kind, id }) => (kind === "image" ? [id] : []));
-    setViewed({ start: ids.indexOf(tile.id), ids });
-  }
-
-  const tools: SheetTools = {
-    universes,
-    onFavorite: ({ id, favorite }) =>
-      startTransition(async () => {
-        showFavorite({ id, favorite: !favorite });
-        if (await succeeds(setInspirationFavorite({ id, favorite: !favorite }))) {
-          toast.success(favorite ? "Retirée de tes favoris." : "Ajoutée à tes favoris.");
-        }
-      }),
-    onRemove(item) {
-      setViewed(null);
-      remove(item, () => forget(item.id));
-    },
-  };
-
-  const images = (viewed?.ids ?? []).flatMap((id) => {
-    const item = items.find((candidate) => candidate.id === id);
-    return item?.kind === "image" ? [item] : [];
-  });
-  const gone = removed?.kind === "quote" ? "Citation supprimée." : "Image supprimée.";
 
   const picker = <ImagePicker noun="image" label="Ajouter des images" onPick={pick} />;
   const write = (label: "always" | "wide") => (
@@ -170,28 +128,7 @@ export function InspirationBoard({
 
   return (
     <>
-      {/* Reste en haut de l'écran : on supprime souvent au milieu d'une longue grille. */}
-      <div className="sticky top-0 z-10 pt-safe-2 empty:hidden">
-        {(sending > 0 || removed) && (
-          <div className="mb-4 flex min-h-13 items-center justify-between gap-3 rounded-full border border-border/60 bg-card py-1 pr-2 pl-5 text-sm shadow-soft">
-            <p aria-hidden="true">
-              {sending > 0
-                ? sending === 1
-                  ? "Envoi de l'image…"
-                  : `Envoi de ${sending} images…`
-                : gone}
-            </p>
-            {removed && sending === 0 && (
-              <Button variant="secondary" size="sm" disabled={pending} onClick={undo}>
-                Annuler
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
-      <p role="status" className="sr-only">
-        {sending > 0 ? "Envoi en cours" : removed && gone}
-      </p>
+      <WallNotice wall={wall} sending={sending} />
 
       {empty ? (
         <BloomCard>
@@ -231,8 +168,8 @@ export function InspirationBoard({
             {filled.length > 0 && (
               <ToggleGroup
                 aria-label="Filtrer par univers"
-                value={[universe]}
-                onValueChange={pickOne(universe, (id: string) => {
+                value={[world?.id ?? ALL]}
+                onValueChange={pickOne(world?.id ?? ALL, (id: string) => {
                   setFilter(id);
                   setShown(BATCH);
                 })}
@@ -257,12 +194,18 @@ export function InspirationBoard({
               </div>
             )}
 
+            {world && places > 0 && tab !== "favoris" && (
+              <p className="text-sm wrap-anywhere text-muted-foreground">
+                Ce que tu ajoutes ici rejoint «&nbsp;{world.name}&nbsp;».
+              </p>
+            )}
+
             {tiles.length > 0 ? (
               <section aria-label="Mes inspirations">
                 <InspirationGrid
                   tiles={tiles.slice(0, shown)}
-                  onOpen={open}
-                  onHold={hold}
+                  onOpen={({ id }) => wall.open(id, chosen)}
+                  onHold={({ id }) => wall.hold(id)}
                   onRetry={retry}
                   onAbandon={forget}
                 />
@@ -272,69 +215,20 @@ export function InspirationBoard({
               </section>
             ) : (
               <BloomCard>
-                {tab === "citations" ? (
-                  <EmptyState
-                    title="Tes mots à garder"
-                    description="Une phrase lue, entendue, ou de toi : elle aura sa place ici."
-                  />
-                ) : (
-                  <EmptyState
-                    title="Pas encore de favori"
-                    description="Garde le doigt sur une inspiration pour l'ajouter à tes favoris."
-                  />
-                )}
+                <EmptyState {...NOTHING_YET[tab]} />
               </BloomCard>
             )}
           </TabsContent>
         </Tabs>
       )}
 
-      {viewed && images.length > 0 && (
-        <ImageViewer
-          images={images}
-          start={viewed.start}
-          noun="image"
-          src={(id) => imageUrl(id, "photo")}
-          alt={(number) => `Inspiration ${number}`}
-          action={(id) => (
-            <ViewerActions item={images.find((image) => image.id === id)!} {...tools} />
-          )}
-          onClose={() => setViewed(null)}
-        />
-      )}
-      {held && (
-        <InspirationSheet
-          // L'état à jour tant qu'elle existe ; supprimée, la feuille se referme sans se vider.
-          item={items.find(({ id }) => id === held.item.id) ?? held.item}
-          open={held.open}
-          onOpenChange={(open) => setHeld({ ...held, open })}
-          {...tools}
-        />
-      )}
+      <WallLayers wall={wall} universes={universes} />
       <NewQuote
         open={writing}
         onOpenChange={setWriting}
-        onAdded={() => showAll(tab === "citations" ? tab : "moodboards")}
+        universe={world?.id ?? null}
+        onAdded={() => show(tab)}
       />
-    </>
-  );
-}
-
-/** Dans la fenêtre de l'image, pour que la feuille s'ouvre par-dessus sans la refermer. */
-function ViewerActions({ item, ...tools }: SheetTools & { item: Inspiration }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label="Actions sur cette image"
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-      >
-        <EllipsisIcon />
-      </Button>
-      <InspirationSheet item={item} open={open} onOpenChange={setOpen} {...tools} />
     </>
   );
 }

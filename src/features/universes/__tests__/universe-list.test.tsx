@@ -22,9 +22,14 @@ const MAGIC: UniverseSummary = {
   tagline: "Clair de lune et rituels",
   accent: "orchid",
   illustration: "routine-soir",
+  cover: null,
   routines: 1,
   habits: 2,
+  inspirations: 0,
+  latest: [],
 };
+const COVER = "9a0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f61";
+const images = () => [...document.querySelectorAll("img")].map((img) => img.getAttribute("src"));
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
 beforeEach(() => {
@@ -45,6 +50,20 @@ describe("UniverseList", () => {
     );
     expect(card.getByText("Clair de lune et rituels")).toBeInTheDocument();
     expect(card.getByText(/^1\sroutine · 2\shabitudes$/)).toHaveClass("bg-orchid");
+  });
+
+  it("montre ses dernières images, et la sienne en couverture", () => {
+    render(
+      <UniverseList
+        universes={[{ ...MAGIC, cover: COVER, inspirations: 12, latest: ["a", "b"] }]}
+      />,
+    );
+    expect(screen.getByText(/· 12\sinspirations$/)).toBeInTheDocument();
+    expect(images()).toEqual([
+      `/api/inspiration/images/${COVER}`,
+      "/api/inspiration/images/a?taille=vignette",
+      "/api/inspiration/images/b?taille=vignette",
+    ]);
   });
 
   it("invite à créer le premier", () => {
@@ -73,6 +92,7 @@ describe("UniverseList", () => {
       tagline: "",
       accent: "gold",
       illustration: "inspiration-tasse",
+      keepCover: false,
     });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
@@ -95,7 +115,9 @@ describe("EditUniverse", () => {
     tagline: MAGIC.tagline,
     accent: MAGIC.accent,
     illustration: MAGIC.illustration,
+    cover: COVER,
   };
+  const { cover: _, ...kept } = universe;
 
   it("modifie l'univers sans quitter sa page", async () => {
     render(<EditUniverse universe={universe} />);
@@ -103,8 +125,30 @@ describe("EditUniverse", () => {
     fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Lune" } });
     press("Enregistrer");
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Univers enregistré."));
-    expect(actions.saveUniverse).toHaveBeenCalledExactlyOnceWith({ ...universe, name: "Lune" });
+    expect(actions.saveUniverse).toHaveBeenCalledExactlyOnceWith({
+      ...kept,
+      name: "Lune",
+      keepCover: true,
+    });
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("revient à une aquarelle à la place de l'image en couverture", async () => {
+    render(<EditUniverse universe={universe} />);
+    press("Modifier l'univers");
+    expect(screen.getByRole("button", { name: "Ton image" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    press("Tasse fumante");
+    press("Enregistrer");
+    await waitFor(() =>
+      expect(actions.saveUniverse).toHaveBeenCalledExactlyOnceWith({
+        ...kept,
+        illustration: "inspiration-tasse",
+        keepCover: false,
+      }),
+    );
   });
 
   it("demande avant de supprimer, rassure sur ce qui reste, puis revient à la liste", async () => {
@@ -112,7 +156,9 @@ describe("EditUniverse", () => {
     press("Modifier l'univers");
     press("Supprimer l'univers");
     expect(await screen.findByText("Supprimer « Magie » ?")).toBeInTheDocument();
-    expect(screen.getByText(/Tes routines et tes habitudes restent/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Tes routines, tes habitudes et tes inspirations restent/),
+    ).toBeInTheDocument();
     expect(document.querySelector('[data-slot="dialog-overlay"]')).toBeInTheDocument();
     expect(actions.deleteUniverse).not.toHaveBeenCalled();
     press("Supprimer");

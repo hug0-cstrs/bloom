@@ -349,6 +349,36 @@ async function addInspirations(page: Page) {
   await page.getByRole("tab", { name: "Favoris" }).click();
   await expect(open).toHaveCount(1);
   await expectAccessible(page);
+
+  // La couverture d'un univers, puis sa page et son mur.
+  await image.click({ button: "right" });
+  await sheet.getByRole("button", { name: "Mettre en couverture" }).click();
+  await page.getByRole("checkbox", { name: "Clean Girl" }).click();
+  await screenshot(page, "inspiration-couverture");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await waitForToast(page, "Couverture enregistrée.");
+  await page.goto("/univers");
+  await expect(page.getByText(/· 1\sinspiration$/)).toBeVisible();
+  await page.getByRole("link", { name: "Clean Girl" }).click();
+  await expect(page.getByRole("heading", { name: "Mes inspirations" })).toBeVisible();
+  await expect(open).toHaveCount(1);
+  await page.getByRole("button", { name: "Modifier l'univers" }).click();
+  await expect(page.getByRole("button", { name: "Ton image" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expectAccessible(page);
+  await screenshot(page, "univers-modifier-couverture");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("link", { name: "Tout voir : Mes inspirations" }).click();
+  await expect(page).toHaveURL(/\/inspiration\?univers=/);
+  await expect(page.getByText(/^Ce que tu ajoutes ici rejoint/)).toBeVisible();
+  await pickPhotos(page, "public/illustrations/routine-skincare.webp", "Ajouter des images");
+  await expect(open).toHaveCount(2, { timeout: 20_000 });
+  await expect(page.getByText("9 inspirations", { exact: true })).toBeVisible();
+  await expectAccessible(page);
+  await screenshot(page, "inspiration-univers");
 }
 
 function appPages(id: string): string[] {

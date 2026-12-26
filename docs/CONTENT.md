@@ -60,18 +60,19 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 
 **Univers** (un « monde intérieur », jamais une catégorie)
 - Départ : « Clean Girl », « Gym Girl », « Wellness », « Magie », « Nature », chacun avec sa phrase d'ambiance ; tout se renomme
-- Carte : « 2 routines · 3 habitudes », ou « À composer »
+- Carte : « 2 routines · 12 inspirations », ou « À composer »
 - Aucun univers : « Ton premier univers t'attend »
 - Univers vide : « Cet univers n'attend que toi », puis « Composer cet univers »
 - Habitude non prévue ce jour-là : « Au repos aujourd'hui : Sport. », jamais « manquée »
-- Suppression : « Tes routines et tes habitudes restent : seul cet espace disparaît. »
+- Suppression : « Tes routines, tes habitudes et tes inspirations restent : seul cet espace disparaît. »
 
 **Inspiration** (une « image » s'« ajoute » et se « supprime », jamais « photo » ni « fichier »)
 - Sous le titre : « Tout ce qui te fait rêver, au même endroit »
 - Rien encore : « Tes images à rêver », puis « Ajouter des images » et « Écrire une citation »
 - Onglets : « Moodboards », « Citations », « Favoris » ; aucune citation : « Tes mots à garder »
 - Citation : Bloom pose les guillemets, l'auteur est facultatif (« De qui ? »)
-- Feuille d'actions : « Ajouter aux favoris », « Ranger dans un univers », « Partager », « Supprimer »
+- Feuille d'actions : « Ajouter aux favoris », « Ranger dans un univers », « Mettre en couverture », « Partager », « Supprimer »
+- Univers affiché : « Ce que tu ajoutes ici rejoint « Magie ». » ; vide : « Cet univers attend ses images »
 - Suppression : « Image supprimée. » ou « Citation supprimée. » + « Annuler », en haut de l'écran
 - Place : « Il te reste 12 places sur 500. » à partir de 50, puis « Ton mur est complet : 500 inspirations. »
 

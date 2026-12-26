@@ -23,7 +23,7 @@ export async function getInspirations(): Promise<{
       .order("id"),
     supabase
       .from("universes")
-      .select("id, name")
+      .select("id, name, cover_id")
       .eq("user_id", userId)
       .order("position")
       .order("created_at"),
@@ -38,12 +38,13 @@ export async function getInspirations(): Promise<{
         createdAt: row.created_at,
         favorite: row.is_favorite,
         universes: row.universe_items.map((item) => item.universe_id),
+        covers: universes.data.flatMap((universe) => (universe.cover_id === id ? universe.id : [])),
       };
       return quote === null
         ? // La base l'impose : sans citation, les dimensions sont là.
           { ...common, kind: "image", width: width!, height: height! }
         : { ...common, kind: "quote", quote, author: author ?? "" };
     }),
-    universes: universes.data,
+    universes: universes.data.map(({ id, name }) => ({ id, name })),
   };
 }

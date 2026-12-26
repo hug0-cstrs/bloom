@@ -344,7 +344,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 - [x] **M11.1** 🔒 🧪 `universes` et `universe_items`, RLS et tests
 - [x] **M11.2** Écran « Mes univers » : créer, renommer, supprimer, accent
-- [x] **M11.3** Page d'un univers : routines et habitudes (les inspirations la rejoignent avec M12)
+- [x] **M11.3** Page d'un univers : routines, habitudes et inspirations
 
 ## M12 · Inspiration (F11)
 
@@ -352,6 +352,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 - [x] **M12.2** 🔒 📱 Import photothèque et appareil photo : HEIC converti par l'iPhone, réduction à 1 600 px, métadonnées GPS supprimées ; export, suppression du compte et sauvegarde
 - [x] **M12.3** Citations, favoris, rangement dans les univers, alerte quand la place vient à manquer
 - [x] **M12.4** Menu d'appui long et équivalent accessible
+- [x] **M12.5** Inspirations sur la page et la carte d'un univers, image en couverture
 
 ## M13 · Sport et maison (F12)
 

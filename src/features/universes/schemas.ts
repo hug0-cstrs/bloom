@@ -16,6 +16,8 @@ export const SaveUniverseSchema = z.object({
     .transform((text) => text || null),
   accent: z.enum(HABIT_COLORS.map((color) => color.name)),
   illustration: z.enum(PICTURES.map((picture) => picture.name)),
+  /** Faux : l'aquarelle reprend la place de l'image en couverture. */
+  keepCover: z.boolean(),
 });
 
 export const UniverseIdSchema = z.object({ id: z.uuid() });
@@ -27,4 +29,7 @@ export const UniverseItemsSchema = z.object({
   habits: z.array(z.uuid()).max(500),
 });
 
-export type UniverseInput = z.input<typeof SaveUniverseSchema>;
+/** Ce que l'écran montre d'un univers. `cover` : image d'Inspiration, à la place de l'aquarelle. */
+export type UniverseDraft = Omit<z.input<typeof SaveUniverseSchema>, "keepCover"> & {
+  cover: string | null;
+};

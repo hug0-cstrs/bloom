@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { PencilIcon, SparklesIcon, StarIcon, Trash2Icon } from "lucide-react";
+import { ImageIcon, PencilIcon, SparklesIcon, StarIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -9,7 +9,8 @@ import { ChoiceList, toggled, type Choice } from "@/components/bloom/choice-list
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { OFFLINE } from "@/lib/notify";
-import { setInspirationUniverses } from "./actions";
+import type { ActionResult } from "@/lib/actions";
+import { setInspirationCovers, setInspirationUniverses } from "./actions";
 import { imageUrl, quoted, type Inspiration } from "./images";
 import { QuoteForm } from "./quote-form";
 import { ShareImage, ShareQuote } from "./share";
@@ -56,10 +57,33 @@ function Steps({
   onFavorite,
   onRemove,
 }: SheetTools & { item: Inspiration; onDone: () => void }) {
-  const [step, setStep] = useState<"menu" | "universes" | "quote">("menu");
+  const [step, setStep] = useState<"menu" | "universes" | "cover" | "quote">("menu");
 
   if (step === "universes") {
-    return <PlaceForm item={item} universes={universes} onDone={onDone} />;
+    return (
+      <UniversesForm
+        title="Ranger dans un univers"
+        description="Une inspiration peut vivre dans plusieurs univers."
+        done="C'est rangé."
+        initial={item.universes}
+        universes={universes}
+        onSave={(chosen) => setInspirationUniverses({ id: item.id, universes: chosen })}
+        onDone={onDone}
+      />
+    );
+  }
+  if (step === "cover") {
+    return (
+      <UniversesForm
+        title="Mettre en couverture"
+        description="Ton image remplace l'aquarelle des univers choisis."
+        done="Couverture enregistrée."
+        initial={item.covers}
+        universes={universes}
+        onSave={(chosen) => setInspirationCovers({ id: item.id, universes: chosen })}
+        onDone={onDone}
+      />
+    );
   }
   if (step === "quote" && item.kind === "quote") {
     return (
@@ -118,6 +142,14 @@ function Steps({
             Ranger dans un univers
           </Button>
         </li>
+        {item.kind === "image" && (
+          <li>
+            <Button variant="ghost" className={ROW} onClick={() => setStep("cover")}>
+              <ImageIcon aria-hidden="true" />
+              Mettre en couverture
+            </Button>
+          </li>
+        )}
         {item.kind === "quote" && (
           <li>
             <Button variant="ghost" className={ROW} onClick={() => setStep("quote")}>
@@ -151,16 +183,26 @@ function Steps({
   );
 }
 
-function PlaceForm({
-  item,
+/** Coche des univers, enregistrés en une seule fois. */
+function UniversesForm({
+  title,
+  description,
+  done,
+  initial,
   universes,
+  onSave,
   onDone,
 }: {
-  item: Inspiration;
+  title: string;
+  description: string;
+  /** Message une fois enregistré. */
+  done: string;
+  initial: string[];
   universes: Choice[];
+  onSave: (chosen: string[]) => Promise<ActionResult<unknown>>;
   onDone: () => void;
 }) {
-  const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set(item.universes));
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set(initial));
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -168,15 +210,13 @@ function PlaceForm({
     event.preventDefault();
     setError("");
     startTransition(async () => {
-      const result = await setInspirationUniverses({
-        id: item.id,
-        universes: universes.flatMap(({ id }) => (chosen.has(id) ? [id] : [])),
-      }).catch(() => null);
+      const ids = universes.flatMap(({ id }) => (chosen.has(id) ? [id] : []));
+      const result = await onSave(ids).catch(() => null);
       if (!result?.ok) {
         setError(result?.error ?? OFFLINE);
         return;
       }
-      toast.success("C'est rangé.");
+      toast.success(done);
       onDone();
     });
   }
@@ -184,9 +224,9 @@ function PlaceForm({
   const header = (
     <div className="px-6 pt-6 pb-4">
       <DrawerTitle ref={focus} tabIndex={-1} className="outline-none">
-        Ranger dans un univers
+        {title}
       </DrawerTitle>
-      <DrawerDescription>Une inspiration peut vivre dans plusieurs univers.</DrawerDescription>
+      <DrawerDescription>{description}</DrawerDescription>
     </div>
   );
 
@@ -195,9 +235,7 @@ function PlaceForm({
       <>
         {header}
         <div className="space-y-6 px-6 pb-safe-6">
-          <p className="text-muted-foreground">
-            Crée d&apos;abord un univers pour l&apos;y ranger.
-          </p>
+          <p className="text-muted-foreground">Crée d&apos;abord un univers.</p>
           <Link href="/univers" className={buttonVariants({ size: "lg" })}>
             Voir mes univers
           </Link>

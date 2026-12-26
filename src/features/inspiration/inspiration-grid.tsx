@@ -4,20 +4,44 @@ import { useCallback } from "react";
 import { ImageTile, type TileStatus } from "@/components/bloom/image-tile";
 import { Button } from "@/components/ui/button";
 import { HOLDABLE, useLongPress } from "@/lib/use-long-press";
-import { quoted, toColumns, type InspirationQuote } from "./images";
+import {
+  imageUrl,
+  quoted,
+  quoteRatio,
+  tileRatio,
+  toColumns,
+  type Inspiration,
+  type InspirationQuote,
+} from "./images";
 
 export type Tile = { id: string; ratio: number } & (
   | { kind: "image"; src: string | null; status: TileStatus; favorite: boolean }
   | { kind: "quote"; item: InspirationQuote }
 );
 
+/** `preview` : l'aperçu déjà affiché reste en place, rien ne clignote après l'envoi. */
+export function toTile(item: Inspiration, preview?: string | null): Tile {
+  const { id, favorite } = item;
+  if (item.kind === "quote") return { kind: "quote", id, ratio: quoteRatio(item), item };
+  return {
+    kind: "image",
+    id,
+    src: preview ?? imageUrl(id, "vignette"),
+    ratio: tileRatio(item.width / item.height),
+    status: "saved",
+    favorite,
+  };
+}
+
 type GridTools = {
-  /** Image : en grand. Citation : sa feuille, où elle se lit en entier. */
   onOpen: (tile: Tile) => void;
   onHold: (tile: Tile) => void;
-  onRetry: () => void;
-  onAbandon: (id: string) => void;
+  /** Pour les images en route seulement. */
+  onRetry?: () => void;
+  onAbandon?: (id: string) => void;
 };
+
+const NOTHING = () => undefined;
 
 /** Deux grilles, dont une seule affichée : la mise en page ne dépend d'aucun script. */
 export function InspirationGrid({ tiles, ...tools }: GridTools & { tiles: Tile[] }) {
@@ -35,8 +59,8 @@ function Columns({
   className,
   onOpen,
   onHold,
-  onRetry,
-  onAbandon,
+  onRetry = NOTHING,
+  onAbandon = NOTHING,
 }: GridTools & { tiles: Tile[]; count: number; className: string }) {
   const images = tiles.filter(({ kind }) => kind === "image");
   const numbers = new Map(images.map(({ id }, index) => [id, index + 1]));

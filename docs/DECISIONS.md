@@ -312,4 +312,7 @@
 - **Trois vues, un seul mur** : « Moodboards » montre tout, images et citations mêlées comme sur la maquette ; « Citations » et « Favoris » en montrent une partie. Le filtre ne propose que les univers qui ont quelque chose dans la vue : aucun ne mène à un écran vide.
 - **Une feuille d'actions**, ouverte par l'appui long ou le clic droit, et par un bouton depuis l'image en grand. Une citation touchée ouvre directement cette feuille, où elle se lit en entier.
 - **Alerte de place** : à partir de 50 places libres, l'écran dit combien il en reste. À 500, il l'explique et ne propose plus d'ajouter. La page de journal complète (6 photos) le dit aussi.
-- **« Annuler » rend tout** : l'inspiration revient avec son favori et ses univers.
+- **« Annuler » rend tout** : l'inspiration revient avec son favori, ses univers et ses couvertures, sauf si une autre couverture a été choisie entre-temps.
+- **Ajouter depuis un univers** : quand le mur montre un univers, l'image ou la citation ajoutée y est rangée, et l'écran le dit. Ranger dix images une par une serait décourageant.
+- **Couverture** : l'image remplace l'aquarelle sur la carte et la page de l'univers. Elle n'a pas besoin d'y être rangée. Choisir une aquarelle dans « Modifier l'univers » la retire ; l'image reste dans Inspiration.
+- **Page d'un univers** : ses six dernières inspirations, avec les mêmes gestes que sur le mur, puis « Tout voir ».

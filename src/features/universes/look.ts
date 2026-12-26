@@ -31,10 +31,14 @@ export const toAccent = (name: string): HabitColor =>
 
 const plural = (count: number, word: string) => `${count}\u00a0${word}${count > 1 ? "s" : ""}`;
 
-/** « 3 routines · 2 habitudes » ; ce qui manque ne s'affiche pas. */
-export function universeDetail(routines: number, habits: number): string {
+/** « 3 routines · 12 inspirations » ; ce qui manque ne s'affiche pas. */
+export function universeDetail(routines: number, habits: number, inspirations: number): string {
   return (
-    [routines && plural(routines, "routine"), habits && plural(habits, "habitude")]
+    [
+      routines && plural(routines, "routine"),
+      habits && plural(habits, "habitude"),
+      inspirations && plural(inspirations, "inspiration"),
+    ]
       .filter(Boolean)
       .join(" · ") || "À composer"
   );

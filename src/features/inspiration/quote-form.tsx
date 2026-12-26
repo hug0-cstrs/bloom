@@ -14,11 +14,14 @@ import { MAX_AUTHOR, MAX_QUOTE, type InspirationQuote } from "./images";
 /** Feuille où l'on écrit une nouvelle citation. */
 export function NewQuote({
   open,
+  universe,
   onOpenChange,
   onAdded,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Univers où la ranger. */
+  universe: string | null;
   onAdded: () => void;
 }) {
   return (
@@ -30,6 +33,7 @@ export function NewQuote({
             <DrawerDescription>Une phrase lue, entendue, ou de toi.</DrawerDescription>
           </div>
           <QuoteForm
+            universe={universe}
             onDone={() => {
               onOpenChange(false);
               onAdded();
@@ -41,7 +45,15 @@ export function NewQuote({
   );
 }
 
-export function QuoteForm({ item, onDone }: { item?: InspirationQuote; onDone: () => void }) {
+export function QuoteForm({
+  item,
+  universe = null,
+  onDone,
+}: {
+  item?: InspirationQuote;
+  universe?: string | null;
+  onDone: () => void;
+}) {
   const fieldId = useId();
   // Le même identifiant à chaque essai : après une coupure, la citation n'est pas en double.
   const [id] = useState(() => item?.id ?? crypto.randomUUID());
@@ -58,7 +70,7 @@ export function QuoteForm({ item, onDone }: { item?: InspirationQuote; onDone: (
     }
     setError("");
     startTransition(async () => {
-      const result = await saveQuote({ id, quote, author }).catch(() => null);
+      const result = await saveQuote({ id, quote, author, universe }).catch(() => null);
       if (!result?.ok) {
         setError(result?.error ?? OFFLINE);
         return;

@@ -4,6 +4,7 @@ import {
   deleteInspiration,
   restoreInspiration,
   saveQuote,
+  setInspirationCovers,
   setInspirationFavorite,
   setInspirationUniverses,
 } from "../actions";
@@ -43,14 +44,23 @@ vi.mock("@/lib/auth/session", () => ({
 
 const ID = "3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f60";
 const OTHER = "6b1d9c40-2f3e-4a5b-9c8d-7e6f5a4b3c2d";
+const QUOTE_ID = "4c1d9c40-2f3e-4a5b-9c8d-7e6f5a4b3c2d";
 const COMMON = { id: ID, createdAt: "2026-12-26T07:15:00+00:00", favorite: true };
-const IMAGE = { ...COMMON, kind: "image" as const, width: 1200, height: 1600, universes: [] };
+const IMAGE = {
+  ...COMMON,
+  kind: "image" as const,
+  width: 1200,
+  height: 1600,
+  universes: [],
+  covers: [],
+};
 const QUOTE = {
   ...COMMON,
   kind: "quote" as const,
   quote: "Fleuris là où tu es plantée.",
   author: "",
   universes: [OTHER],
+  covers: [],
 };
 const LINK = { universe_id: OTHER, inspiration_id: ID, user_id: "user-1" };
 const ONCE = { onConflict: "universe_id,inspiration_id", ignoreDuplicates: true };
@@ -71,13 +81,22 @@ it("lit les inspirations du compte, leurs univers et les noms de ceux-ci", async
   mocks.first.push({
     data: [
       { ...none, ...row, width: 1200, height: 1600, universe_items: [] },
-      { ...none, ...row, quote: QUOTE.quote, universe_items: [{ universe_id: OTHER }] },
+      {
+        ...none,
+        ...row,
+        id: QUOTE_ID,
+        quote: QUOTE.quote,
+        universe_items: [{ universe_id: OTHER }],
+      },
     ],
     error: null,
   });
-  mocks.answer.data = [{ id: OTHER, name: "Magie" }];
+  mocks.answer.data = [{ id: OTHER, name: "Magie", cover_id: ID }];
   expect(await getInspirations()).toEqual({
-    inspirations: [IMAGE, QUOTE],
+    inspirations: [
+      { ...IMAGE, covers: [OTHER] },
+      { ...QUOTE, id: QUOTE_ID },
+    ],
     universes: [{ id: OTHER, name: "Magie" }],
   });
   expect(mocks.calls.filter(([method]) => method === "eq")).toEqual(
@@ -134,16 +153,22 @@ it("change le favori d'une inspiration du compte", async () => {
 });
 
 it("crée la citation, sans doubler ses guillemets", async () => {
-  expect((await saveQuote({ id: ID, quote: " « Respire. » ", author: " " })).ok).toBe(true);
+  expect(
+    (await saveQuote({ id: ID, quote: " « Respire. » ", author: " ", universe: null })).ok,
+  ).toBe(true);
   has("insert", { id: ID, quote: "Respire.", author: null, user_id: "user-1" });
   mocks.answer.error = null;
-  expect((await saveQuote({ id: ID, quote: '"Oui" et "non"', author: "A" })).ok).toBe(true);
+  expect(
+    (await saveQuote({ id: ID, quote: '"Oui" et "non"', author: "A", universe: null })).ok,
+  ).toBe(true);
   has("insert", { id: ID, quote: '"Oui" et "non"', author: "A", user_id: "user-1" });
 });
 
 it("modifie la citation sans la recréer, même quand le mur est complet", async () => {
   mocks.answer.data = { id: ID };
-  expect((await saveQuote({ id: ID, quote: "Respire.", author: "Moi" })).ok).toBe(true);
+  expect((await saveQuote({ id: ID, quote: "Respire.", author: "Moi", universe: null })).ok).toBe(
+    true,
+  );
   has("update", { quote: "Respire.", author: "Moi" });
   has("eq", "user_id", "user-1");
   has("not", "quote", "is", null);
@@ -172,15 +197,67 @@ it("range dans les univers choisis avant de quitter les autres", async () => {
   });
 });
 
+it("range une nouvelle citation dans l'univers affiché, jamais une citation modifiée", async () => {
+  const input = { id: ID, quote: "Respire.", author: "", universe: OTHER };
+  mocks.first.push({ data: null, error: null });
+  expect((await saveQuote(input)).ok).toBe(true);
+  has("upsert", [LINK], ONCE);
+  mocks.calls.length = 0;
+  mocks.answer.data = { id: ID };
+  expect((await saveQuote(input)).ok).toBe(true);
+  expect(mocks.calls.some(([method]) => method === "upsert")).toBe(false);
+});
+
+it("met une image en couverture des univers choisis, et de ceux-là seulement", async () => {
+  mocks.first.push({ data: { id: ID }, error: null });
+  expect((await setInspirationCovers({ id: ID, universes: [OTHER] })).ok).toBe(true);
+  expect(mocks.calls).toEqual([
+    ["from", "inspirations"],
+    ["select", "id"],
+    ["eq", "id", ID],
+    ["eq", "user_id", "user-1"],
+    ["is", "quote", null],
+    ["maybeSingle"],
+    ["from", "universes"],
+    ["update", { cover_id: ID }],
+    ["eq", "user_id", "user-1"],
+    ["in", "id", [OTHER]],
+    ["from", "universes"],
+    ["update", { cover_id: null }],
+    ["eq", "user_id", "user-1"],
+    ["eq", "cover_id", ID],
+    ["not", "id", "in", `(${OTHER})`],
+  ]);
+});
+
+it("refuse en couverture une citation ou l'image d'un autre compte", async () => {
+  expect(await setInspirationCovers({ id: ID, universes: [OTHER] })).toEqual({
+    ok: false,
+    error: "Cet univers ou cette inspiration n'existe plus.",
+  });
+  expect(mocks.calls.some(([method]) => method === "update")).toBe(false);
+});
+
+it("rend une couverture sans écraser celle choisie entre-temps", async () => {
+  expect((await restoreInspiration({ ...IMAGE, covers: [OTHER] })).ok).toBe(true);
+  has("update", { cover_id: ID });
+  has("in", "id", [OTHER]);
+  has("is", "cover_id", null);
+  mocks.calls.length = 0;
+  // Une citation n'a pas de fichier : elle ne devient jamais une couverture.
+  expect((await restoreInspiration({ ...QUOTE, universes: [], covers: [OTHER] })).ok).toBe(true);
+  expect(mocks.calls.some(([method]) => method === "update")).toBe(false);
+});
+
 it("n'écrit rien sans session ni avec des valeurs invalides", async () => {
   const invalid = [
     deleteInspiration({ id: "ciel" }),
     restoreInspiration({ ...IMAGE, width: 0 }),
     restoreInspiration({ ...QUOTE, quote: "a".repeat(281) }),
-    saveQuote({ id: ID, quote: "  ", author: "" }),
-    saveQuote({ id: ID, quote: "«   »", author: "" }),
-    saveQuote({ id: ID, quote: `«${" ".repeat(500_000)}`, author: "" }),
-    saveQuote({ id: ID, quote: "Oui", author: "a".repeat(81) }),
+    saveQuote({ id: ID, quote: "  ", author: "", universe: null }),
+    saveQuote({ id: ID, quote: "«   »", author: "", universe: null }),
+    saveQuote({ id: ID, quote: `«${" ".repeat(500_000)}`, author: "", universe: null }),
+    saveQuote({ id: ID, quote: "Oui", author: "a".repeat(81), universe: null }),
     setInspirationUniverses({ id: ID, universes: ["ciel"] }),
     setInspirationUniverses({ id: ID, universes: Array(21).fill(OTHER) }),
   ];
@@ -190,8 +267,9 @@ it("n'écrit rien sans session ni avec des valeurs invalides", async () => {
     deleteInspiration({ id: ID }),
     restoreInspiration(IMAGE),
     setInspirationFavorite({ id: ID, favorite: true }),
-    saveQuote({ id: ID, quote: "Oui", author: "" }),
+    saveQuote({ id: ID, quote: "Oui", author: "", universe: null }),
     setInspirationUniverses({ id: ID, universes: [OTHER] }),
+    setInspirationCovers({ id: ID, universes: [OTHER] }),
   ];
   expect((await Promise.all(signedOut)).some(({ ok }) => ok)).toBe(false);
   expect(mocks.calls).toEqual([]);

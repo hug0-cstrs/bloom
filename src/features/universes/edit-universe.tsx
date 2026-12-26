@@ -4,11 +4,11 @@ import { PencilIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { UniverseInput } from "./schemas";
+import type { UniverseDraft } from "./schemas";
 import { UniverseSheet } from "./universe-sheet";
 
 /** Bouton de la page d'un univers : nom, phrase, couleur, aquarelle, ou suppression. */
-export function EditUniverse({ universe }: { universe: UniverseInput }) {
+export function EditUniverse({ universe }: { universe: UniverseDraft }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   return (

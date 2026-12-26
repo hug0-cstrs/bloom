@@ -18,15 +18,22 @@ function InspirationHeader({ overline }: { overline: ReactNode }) {
   );
 }
 
-export async function InspirationScreen() {
-  const { inspirations, universes } = await getInspirations();
+export async function InspirationScreen({
+  searchParams,
+}: Pick<PageProps<"/inspiration">, "searchParams">) {
+  const [{ inspirations, universes }, { univers }] = await Promise.all([
+    getInspirations(),
+    searchParams,
+  ]);
+  const start = universes.find(({ id }) => id === univers)?.id;
   const count = inspirations.length;
   return (
     <>
       <InspirationHeader
         overline={count > 0 && (count > 1 ? `${count} inspirations` : "1 inspiration")}
       />
-      <InspirationBoard inspirations={inspirations} universes={universes} />
+      {/* `key` : venir d'un autre univers repart de sa vue. */}
+      <InspirationBoard key={start} {...{ inspirations, universes, start }} />
     </>
   );
 }
