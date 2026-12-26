@@ -197,7 +197,9 @@ export function InspirationBoard({
         <BloomCard>
           <EmptyState
             title="Tes images à rêver"
-            description="Une lumière, une tenue, une phrase : garde ici ce qui te fait envie."
+            description={
+              "Une lumière, une tenue, une phrase\u00a0: garde ici ce qui te fait envie."
+            }
             illustration="inspiration-coiffeuse"
             action={
               <div className="flex flex-wrap items-center justify-center gap-3">
@@ -224,67 +226,66 @@ export function InspirationBoard({
             ))}
           </TabsList>
 
-          {TAB_NAMES.map((name) => (
-            <TabsContent key={name} value={name} className="space-y-4 text-base">
-              {filled.length > 0 && (
-                <ToggleGroup
-                  aria-label="Filtrer par univers"
-                  value={[universe]}
-                  onValueChange={pickOne(universe, (id: string) => {
-                    setFilter(id);
-                    setShown(BATCH);
-                  })}
-                  className="-mx-5 w-auto scroll-px-5 scrollbar-none overflow-x-auto rounded-none px-5 py-1.5 lg:mx-0 lg:flex-wrap lg:px-0"
-                >
-                  {[{ id: ALL, name: "Tout" }, ...filled].map((choice) => (
-                    <ToggleGroupItem key={choice.id} value={choice.id} className={CHIP}>
-                      {choice.name}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-              )}
-              {note && (
-                <p className="rounded-2xl border border-border/60 bg-card px-4 py-3 text-sm">
-                  {note}
-                </p>
-              )}
-              {places > 0 && name !== "favoris" && (
-                <div className="flex flex-wrap items-center gap-3">
-                  {name === "moodboards" && picker}
-                  {write(name === "citations" ? "always" : "wide")}
-                </div>
-              )}
+          {/* Un seul panneau : avec un par onglet, l'ancien resterait un instant sous le nouveau. */}
+          <TabsContent value={tab} className="space-y-4 text-base">
+            {filled.length > 0 && (
+              <ToggleGroup
+                aria-label="Filtrer par univers"
+                value={[universe]}
+                onValueChange={pickOne(universe, (id: string) => {
+                  setFilter(id);
+                  setShown(BATCH);
+                })}
+                className="-mx-5 w-auto scroll-px-5 scrollbar-none overflow-x-auto rounded-none px-5 py-1.5 lg:mx-0 lg:flex-wrap lg:px-0"
+              >
+                {[{ id: ALL, name: "Tout" }, ...filled].map((choice) => (
+                  <ToggleGroupItem key={choice.id} value={choice.id} className={CHIP}>
+                    {choice.name}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            )}
+            {note && (
+              <p className="rounded-2xl border border-border/60 bg-card px-4 py-3 text-sm">
+                {note}
+              </p>
+            )}
+            {places > 0 && tab !== "favoris" && (
+              <div className="flex flex-wrap items-center gap-3">
+                {tab === "moodboards" && picker}
+                {write(tab === "citations" ? "always" : "wide")}
+              </div>
+            )}
 
-              {tiles.length > 0 ? (
-                <section aria-label="Mes inspirations">
-                  <InspirationGrid
-                    tiles={tiles.slice(0, shown)}
-                    onOpen={open}
-                    onHold={hold}
-                    onRetry={retry}
-                    onAbandon={forget}
+            {tiles.length > 0 ? (
+              <section aria-label="Mes inspirations">
+                <InspirationGrid
+                  tiles={tiles.slice(0, shown)}
+                  onOpen={open}
+                  onHold={hold}
+                  onRetry={retry}
+                  onAbandon={forget}
+                />
+                {tiles.length > shown && (
+                  <More key={shown} onMore={() => setShown((count) => count + BATCH)} />
+                )}
+              </section>
+            ) : (
+              <BloomCard>
+                {tab === "citations" ? (
+                  <EmptyState
+                    title="Tes mots à garder"
+                    description="Une phrase lue, entendue, ou de toi : elle aura sa place ici."
                   />
-                  {tiles.length > shown && (
-                    <More key={shown} onMore={() => setShown((count) => count + BATCH)} />
-                  )}
-                </section>
-              ) : (
-                <BloomCard>
-                  {name === "citations" ? (
-                    <EmptyState
-                      title="Tes mots à garder"
-                      description="Une phrase lue, entendue, ou de toi : elle aura sa place ici."
-                    />
-                  ) : (
-                    <EmptyState
-                      title="Pas encore de favori"
-                      description="Garde le doigt sur une inspiration pour l'ajouter à tes favoris."
-                    />
-                  )}
-                </BloomCard>
-              )}
-            </TabsContent>
-          ))}
+                ) : (
+                  <EmptyState
+                    title="Pas encore de favori"
+                    description="Garde le doigt sur une inspiration pour l'ajouter à tes favoris."
+                  />
+                )}
+              </BloomCard>
+            )}
+          </TabsContent>
         </Tabs>
       )}
 

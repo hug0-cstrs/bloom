@@ -232,6 +232,8 @@ describe("onglets et univers", () => {
     render(board(all));
     expect(seen()).toHaveLength(3);
     fireEvent.click(screen.getByRole("tab", { name: "Citations" }));
+    expect(document.querySelectorAll('[role="tabpanel"]')).toHaveLength(1);
+    expect(screen.getByRole("tabpanel", { name: "Citations" })).toBeInTheDocument();
     expect(seen()).toEqual(["«\u00a0Fleuris là où tu es plantée.\u00a0»Un jardinier"]);
     fireEvent.click(screen.getByRole("tab", { name: "Favoris" }));
     expect(seen()).toEqual(["Agrandir l'image 1, favorite"]);
