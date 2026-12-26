@@ -13,6 +13,9 @@ import {
   waitForToast,
 } from "./helpers";
 
+// Des centaines de pages par parcours : leur déroulé pèserait trop lourd.
+test.use({ trace: "off" });
+
 /**
  * Audit d'accessibilité de la V1 (M7.1) : chaque écran, dans les trois thèmes, aux
  * deux tailles. axe, rien qui dépasse, titre de page, puis une capture gardée par la
