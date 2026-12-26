@@ -136,6 +136,38 @@ describe("Mes courses", () => {
     expect(mocks.addItems).toHaveBeenCalledExactlyOnceWith({ items: [ITEMS[2], ITEMS[3]] });
   });
 
+  it("le rayon suit le nouveau nom", async () => {
+    render(<ShoppingList items={[item("p", "Pain")]} />);
+    press("Modifier : Pain");
+    fireEvent.change(screen.getByLabelText("Article"), { target: { value: "Poulet" } });
+    expect(screen.getByRole("button", { name: "Viandes et poissons" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await submit("Enregistrer");
+    expect(mocks.saveItem).toHaveBeenCalledExactlyOnceWith({
+      id: "p",
+      label: "Poulet",
+      aisle: "viandes_poissons",
+    });
+  });
+
+  it.each([
+    ["avant", "surgeles", (): void => undefined],
+    ["dans la feuille", "boulangerie", (): void => void press("Surgelés")],
+  ] as const)("un rayon choisi %s ne bouge plus", async (_when, aisle, choose) => {
+    render(<ShoppingList items={[item("p", "Pain", { aisle })]} />);
+    press("Modifier : Pain");
+    choose();
+    fireEvent.change(screen.getByLabelText("Article"), { target: { value: "Poulet" } });
+    await submit("Enregistrer");
+    expect(mocks.saveItem).toHaveBeenCalledExactlyOnceWith({
+      id: "p",
+      label: "Poulet",
+      aisle: "surgeles",
+    });
+  });
+
   it("change le rayon, ou retire un seul article", async () => {
     render(<ShoppingList items={ITEMS} />);
     press("Modifier : Tomates");
