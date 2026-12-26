@@ -2,6 +2,7 @@ import {
   BookOpenIcon,
   CalendarIcon,
   ClockIcon,
+  HouseIcon,
   ImageIcon,
   MoonIcon,
   SettingsIcon,
@@ -18,6 +19,7 @@ const PLANNING = { href: "/planning", label: "Planning", icon: CalendarIcon };
 const ROUTINES = { href: "/routines", label: "Routines", icon: ClockIcon };
 const TRACKING = { href: "/suivi", label: "Suivi", icon: TrendingUpIcon };
 const JOURNAL = { href: "/journal", label: "Journal", icon: BookOpenIcon };
+const HOME = { href: "/maison", label: "Maison", icon: HouseIcon };
 const WORLDS = { href: "/univers", label: "Univers", icon: SparkleIcon };
 const INSPIRATION = { href: "/inspiration", label: "Inspiration", icon: ImageIcon };
 const GRIMOIRE = { href: "/grimoire", label: "Grimoire", icon: MoonIcon };
@@ -36,6 +38,7 @@ export const SECTIONS: NavItem[] = [
   PLANNING,
   ROUTINES,
   TRACKING,
+  HOME,
   JOURNAL,
   WORLDS,
   INSPIRATION,
@@ -43,7 +46,7 @@ export const SECTIONS: NavItem[] = [
 ];
 
 /** Feuille « Mon espace » : ce que la barre d'onglets ne montre pas. */
-export const MORE: NavItem[] = [ROUTINES, TRACKING, WORLDS, INSPIRATION, SETTINGS];
+export const MORE: NavItem[] = [ROUTINES, TRACKING, HOME, WORLDS, INSPIRATION, SETTINGS];
 
 export function isActive(href: string, pathname: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);

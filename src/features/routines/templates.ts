@@ -88,8 +88,8 @@ export const TEMPLATES: RoutineTemplate[] = [
     steps: [
       step("Bilan de la semaine", null, "review"),
       step("Changer les draps"),
-      step("Ménage express"),
-      step("Préparer les repas"),
+      step("Ménage express", null, "chores"),
+      step("Préparer les repas", null, "meals"),
       step("Planifier la semaine", null, "planning"),
       step("Intentions", null, "intention"),
     ],

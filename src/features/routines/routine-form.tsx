@@ -210,6 +210,7 @@ export function RoutineForm({ initial }: { initial: RoutineInput }) {
           {(step) => {
             const index = steps.findIndex(({ key }) => key === step.key);
             const base = `${fieldId}-step-${step.key}`;
+            const hint = step.opens && GUIDE_HINTS[step.opens];
             return (
               <BloomCard className="space-y-3 p-4">
                 <div className="space-y-1.5">
@@ -227,11 +228,11 @@ export function RoutineForm({ initial }: { initial: RoutineInput }) {
                     maxLength={120}
                     autoComplete="off"
                     enterKeyHint="done"
-                    aria-describedby={step.opens ? `${base}-opens` : undefined}
+                    aria-describedby={hint ? `${base}-opens` : undefined}
                   />
-                  {step.opens && (
+                  {hint && (
                     <p id={`${base}-opens`} className="text-sm text-muted-foreground">
-                      {GUIDE_HINTS[step.opens]}
+                      {hint}
                     </p>
                   )}
                 </div>

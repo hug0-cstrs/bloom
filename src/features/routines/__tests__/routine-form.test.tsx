@@ -16,7 +16,7 @@ const ROUTINE: RoutineInput = {
   days: [7],
   steps: [
     { title: "Bilan de la semaine", description: null, durationMinutes: null, opens: "review" },
-    { title: "Ménage express", description: null, durationMinutes: null, opens: null },
+    { title: "Ménage express", description: null, durationMinutes: null, opens: "chores" },
   ],
 };
 
@@ -33,7 +33,7 @@ it("une étape renommée garde ce qu'elle ouvre, une étape ajoutée n'ouvre rie
   const { steps } = mocks.saveRoutine.mock.calls[0]![0] as RoutineInput;
   expect(steps.map(({ title, opens }) => [title, opens])).toEqual([
     ["Ma semaine", "review"],
-    ["Ménage express", null],
+    ["Ménage express", "chores"],
     ["Bain", null],
   ]);
 });
