@@ -22,8 +22,12 @@ photo="$PWD/e2e/fixtures/photo-gps.jpg"
 account="00000000-0000-4000-8000-$(printf '%012d' $$)"
 first="$account/11111111-1111-4111-8111-111111111111"
 second="$account/22222222-2222-4222-8222-222222222222"
-files() { printf "%s.jpg\t$1\n%s-s.jpg\t$1\n" "$first" "$first" "$second" "$second"; }
-storage() { node "$here/storage.mjs" "$1" journal-photos; }
+# One photo of the journal, one image of Inspiration.
+files() {
+  printf "%s.jpg\t$1\n%s-s.jpg\t$1\n" \
+    "journal-photos/$first" "journal-photos/$first" "inspirations/$second" "inspirations/$second"
+}
+storage() { node "$here/storage.mjs" "$1"; }
 sql() { psql "$1" --no-psqlrc --quiet --variable ON_ERROR_STOP=1 --command "$2" > /dev/null; }
 clean() {
   files - | storage delete 2> /dev/null || true
@@ -34,13 +38,16 @@ trap clean EXIT
 step() { echo "ok   $1"; }
 stop() { echo "::error::Rehearsal: $1"; exit 1; }
 
-# The list must match the real table, not only the copy used below.
+# The list must match the real tables, not only the copies used below.
 psql "$DB_URL" --no-psqlrc --quiet --variable ON_ERROR_STOP=1 \
   --file "$here/photo-files.sql" > /dev/null
 sql "$DB_URL" "create database $scratch"
 sql "$db" "create table public.journal_photos (id uuid primary key, user_id uuid not null)"
-sql "$db" "insert into public.journal_photos values
-  ('${first#*/}', '$account'), ('${second#*/}', '$account')"
+sql "$db" "create table public.inspirations (id uuid primary key, user_id uuid not null, quote text)"
+sql "$db" "insert into public.journal_photos values ('${first#*/}', '$account')"
+# A quote has no file: it must not be asked for.
+sql "$db" "insert into public.inspirations values
+  ('${second#*/}', '$account', null), (gen_random_uuid(), '$account', 'quote')"
 files "$photo" | storage put
 
 mkdir "$work/dump"
@@ -73,7 +80,7 @@ for file in "$work"/back-*; do cmp --silent "$file" "$photo" || stop "a restored
 [ "$(find "$work" -maxdepth 1 -name 'back-*' | wc -l)" = 4 ] || stop "a photo did not come back"
 step "photos lost, then restored identical"
 
-sql "$db" "delete from public.journal_photos where id = '${second#*/}'"
+sql "$db" "delete from public.inspirations where id = '${second#*/}'"
 save 2026-01-03T0217Z || { cat "$work/log"; stop "third save"; }
 [ "$(stored)" = 4 ] || stop "a removed photo must stay while a kept dump needs it"
 save 2026-01-04T0217Z || { cat "$work/log"; stop "fourth save"; }

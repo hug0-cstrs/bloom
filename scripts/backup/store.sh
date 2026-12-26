@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Encrypts a dump and the journal photos, and pushes them to the backups repository (D37, D42).
+# Encrypts a dump and the images of Bloom, and pushes them to the backups repository (D37, D42).
 # Usage: store.sh <dump dir> <restored database url> <backups git url>
 # Needs AGE_RECIPIENT, and STORAGE_S3_* for the photos (storage.mjs).
 #
@@ -50,4 +50,4 @@ if [ "$photos" = failed ]; then
   echo "::error::The database is saved, but some photos are not"
   exit 1
 fi
-echo "Every journal photo is in the backups"
+echo "Every photo is in the backups"

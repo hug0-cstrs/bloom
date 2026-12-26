@@ -27,7 +27,7 @@ awk -F '\t' -v dir="$work/plain" '
 ' "$work/stored" "$work/wanted" > "$work/missing"
 result=0
 if [ -s "$work/missing" ]; then
-  node "$here/storage.mjs" get journal-photos < "$work/missing" || result=1
+  node "$here/storage.mjs" get < "$work/missing" || result=1
 fi
 
 # 2. Encrypt, then drop the plain file at once.

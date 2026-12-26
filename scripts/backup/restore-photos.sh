@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the journal photos back into a Supabase project, once its database is restored (D42).
+# Puts the images back (journal, inspiration) into a Supabase project, once its database is restored (D42).
 # Usage: restore-photos.sh <database url> <clone of bloom-backups> <age private key file>
 # Needs STORAGE_S3_* of the target project (storage.mjs). Safe to run again.
 set -euo pipefail
@@ -26,10 +26,10 @@ while IFS=$'\t' read -r path name; do
 done < "$work/wanted"
 
 if [ -f "$work/found" ]; then
-  node "$here/storage.mjs" put journal-photos < "$work/found"
+  node "$here/storage.mjs" put < "$work/found"
 fi
 if [ "$missing" -gt 0 ]; then
   echo "::error::$missing files are not in this backup"
   exit 1
 fi
-echo "Every journal photo is back."
+echo "Every photo is back."
