@@ -383,6 +383,10 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
       await expect(page.getByRole("radio", { name: "Pluie" })).toBeChecked();
       await expect(page.getByRole("checkbox", { name: "Finir le dossier" })).toBeChecked();
       await expect(page.getByText(/^3 gestes gardés/)).toBeVisible();
+      // Le planning du jour n'est sur l'accueil que sur ordinateur.
+      await expect(
+        page.getByRole("listitem").filter({ hasText: /Modifier : Finir le dossier.*accomplie/ }),
+      ).toHaveCount(isMobile ? 0 : 1);
     }
     await expectAccessible(page);
     await screenshot(page, "hors-connexion-gestes");
@@ -391,7 +395,9 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await page.goto("/maison/courses");
     await expect(page.getByText(/^Hors connexion · /)).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: "Maison" })).toBeVisible();
+    await expect(page.getByText("1 article à prendre")).toBeVisible();
     await page.getByRole("checkbox", { name: "Tomates cerises" }).click();
+    await expect(page.getByText("Tout est pris")).toBeVisible();
     await expect(page.getByRole("checkbox", { name: "Tomates cerises" })).toBeChecked();
     await expect(page.getByText(/^4 gestes gardés/)).toBeVisible();
     await screenshot(page, "hors-connexion-courses");
