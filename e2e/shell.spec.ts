@@ -344,8 +344,8 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
   const water = page.getByRole("button", { name: /^Hydratation/ });
 
   await test.step("la journée et les courses se lisent sans connexion", async () => {
-    sql(`insert into shopping_items (user_id, label, aisle)
-         values (${demo}, 'Tomates cerises', 'fruits_legumes')`);
+    sql(`insert into shopping_items (id, user_id, label, aisle)
+         values (gen_random_uuid(), ${demo}, 'Tomates cerises', 'fruits_legumes')`);
     await page.goto("/maison/courses");
     await expect(page.getByRole("checkbox", { name: "Tomates cerises" })).toBeVisible();
     await expect.poll(copies).toEqual(["bloom-copy-1:/", "bloom-copy-1:/maison/courses"]);
