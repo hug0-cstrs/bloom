@@ -354,3 +354,11 @@
 - **Effacée** à la déconnexion, à la suppression du compte, sur l'écran de connexion et dès que le serveur renvoie vers lui.
 - **Réseau trop lent** (5 s) : la copie s'ouvre aussi. En magasin, attendre une page blanche est pire que lire une liste datée.
 - **`experimental.useOffline` de Next.js écarté** : expérimental, il garde les gestes en mémoire seulement et les perd quand l'app se ferme.
+
+### D57 — Noter sans connexion · 2026-12
+- **Les gestes en un tap seulement** : humeur, eau et habitudes, sommeil, énergie, tâches et courses cochées. Écrire, créer ou supprimer demande le réseau et le dit.
+- **Tout geste passe par la file**, même en ligne : écrit sur l'appareil, puis envoyé. Un réseau qui se coupe en route, ou l'app qui se ferme, ne perd plus rien.
+- **Chaque geste porte un numéro**. Une habitude garde les cent derniers reçus pour sa journée (`habit_logs.taps`) : un verre renvoyé ne compte qu'une fois. Les autres gestes fixent une valeur, les renvoyer ne change rien. Pas de table à part : le contrôle et l'addition se font sur la même ligne, donc ensemble.
+- **La copie d'un autre jour ne se note pas**, sinon hier recevrait les verres d'aujourd'hui. Les courses font exception : la liste vaut pour tous les jours.
+- **Pas d'envoi en arrière-plan** : iOS ne le permet pas. Les gestes partent quand Bloom est ouvert.
+- **Le dernier envoi l'emporte** si deux appareils notent la même chose. Un geste jamais accepté est abandonné après huit erreurs du serveur, ou trente jours.

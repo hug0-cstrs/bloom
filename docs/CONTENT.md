@@ -101,6 +101,8 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 
 **Hors connexion**
 - Bandeau : « Hors connexion · dernière mise à jour à 8 h 12 », « le 26 décembre à 18 h » un autre jour ; bouton « Réessayer »
+- Gestes en attente : « 1 geste gardé, envoyé au retour du réseau », « 3 gestes gardés, envoyés… ». Réseau présent mais muet : « Connexion difficile »
+- Copie d'un autre jour : « Cette page est celle d'un autre jour. Tu pourras y noter au retour du réseau. »
 - Autres écrans : « La magie est en pause ☾ », puis « Voir ma journée » et « Voir mes courses »
 
 **Sunday Reset** (guidé, jamais pressé)

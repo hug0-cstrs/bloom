@@ -229,7 +229,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 |---|---|
 | **Compatibilité** | iOS 17+ Safari en mode installé (cible principale), Safari et Chrome desktop récents |
 | **Performance** | LCP < 2,5 s (4G), INP < 200 ms, CLS < 0,05, animations à 60 fps sur iPhone ; JS client par route le plus léger possible |
-| **Hors ligne** | V1 : page hors ligne élégante. V2 : Aujourd'hui et la liste de courses se lisent sans connexion, avec l'heure de leur dernière mise à jour (D56) |
+| **Hors ligne** | V1 : page hors ligne élégante. V2 : Aujourd'hui et la liste de courses se lisent sans connexion, avec l'heure de leur dernière mise à jour (D56) ; humeur, eau, habitudes, sommeil, énergie, tâches et courses s'y notent, et partent au retour du réseau (D57) |
 | **Sécurité** | RLS sur toutes les tables, secrets côté serveur uniquement, validation Zod de toutes les entrées, auth revérifiée dans chaque action |
 | **Confidentialité** | Supabase en région Europe, aucun tracker ni analytics tiers, aucune donnée personnelle dans les logs, export et suppression possibles |
 | **Accessibilité** | WCAG 2.2 AA : contraste, focus, labels, `prefers-reduced-motion` respecté |
