@@ -362,3 +362,11 @@
 - **La copie d'un autre jour ne se note pas**, sinon hier recevrait les verres d'aujourd'hui. Les courses font exception : la liste vaut pour tous les jours.
 - **Pas d'envoi en arrière-plan** : iOS ne le permet pas. Les gestes partent quand Bloom est ouvert.
 - **Le dernier envoi l'emporte** si deux appareils notent la même chose. Un geste jamais accepté est abandonné après huit erreurs du serveur, ou trente jours.
+
+### D58 — Grimoire : 48 fiches contrôlées par le build · 2026-12
+- **48 fiches au départ** (12 pierres, 12 plantes, 8 rituels, 8 saisons, 8 récits), une PR par chapitre. Peu de fiches, mais vérifiées et relues.
+- **Quatre dépendances** : `@next/mdx`, `@mdx-js/loader`, `@mdx-js/react`, `@types/mdx`. Elles servent au build ; rien n'en part sur le téléphone. La description d'une fiche est un `export`, ce qui évite deux greffons pour lire du YAML.
+- **Précautions dans la description, pas dans le texte** : le build peut les exiger, et une règle corrigée l'est partout.
+- **« Côté science » sur chaque fiche**, y compris pour dire qu'aucune étude ne montre d'effet.
+- **Rien de vide** : astrologie, lune et tirage du jour arrivent avec leurs lots.
+- **Une aquarelle par pierre et par plante** ; en attendant, le symbole du chapitre.

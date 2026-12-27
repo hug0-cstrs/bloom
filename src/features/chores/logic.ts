@@ -1,4 +1,4 @@
-import { foldKeyword } from "@/features/journal/keywords";
+import { fold } from "@/lib/fold";
 import { addLocalDays, addLocalMonths, type LocalDate } from "@/lib/dates";
 
 /** Mêmes limites que la base. */
@@ -50,6 +50,6 @@ const IDEAS: { title: string; every: Every }[] = [
 
 /** Les idées qui ne sont pas déjà dans ses tâches. */
 export function choreIdeas(chores: Pick<Chore, "title">[]) {
-  const known = new Set(chores.map(({ title }) => foldKeyword(title)));
-  return IDEAS.filter(({ title }) => !known.has(foldKeyword(title)));
+  const known = new Set(chores.map(({ title }) => fold(title)));
+  return IDEAS.filter(({ title }) => !known.has(fold(title)));
 }

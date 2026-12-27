@@ -13,7 +13,8 @@ import {
   sameText,
   toEntryText,
 } from "../logic";
-import { addKeywords, foldKeyword, suggestKeywords } from "../keywords";
+import { fold } from "@/lib/fold";
+import { addKeywords, suggestKeywords } from "../keywords";
 import { createEntrySession } from "../session";
 
 const { saveEntry } = vi.hoisted(() => ({ saveEntry: vi.fn() }));
@@ -101,8 +102,8 @@ describe("texte d'une page", () => {
 
 describe("mots-clés", () => {
   it("compare sans accents ni majuscules, comme la base", () => {
-    expect(foldKeyword("ÉTÉ")).toBe("ete");
-    expect(foldKeyword("Œuvre")).toBe("oeuvre");
+    expect(fold("ÉTÉ")).toBe("ete");
+    expect(fold("Œuvre")).toBe("oeuvre");
   });
 
   it("nettoie, sépare aux virgules, sans doublon ni dépassement", () => {

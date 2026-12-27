@@ -105,6 +105,10 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Copie d'un autre jour : « Cette page est celle d'un autre jour. Tu pourras y noter au retour du réseau. »
 - Autres écrans : « La magie est en pause ☾ », puis « Voir ma journée » et « Voir mes courses »
 
+**Grimoire** (des « chapitres » et des « fiches »)
+- Accueil : « Bibliothèque nocturne » ; recherche : « Une pierre, une envie… » ; sans résultat : « Rien avec ces mots »
+- Fiche : « Dans la tradition », « Usages symboliques », « Côté science », « En toute sécurité »
+
 **Sunday Reset** (guidé, jamais pressé)
 - Carte : « Prépare une semaine toute neuve », puis « À reprendre : Ménage express »
 - Semaine à venir : « Rien de prévu » pour un jour libre, « À planifier » pour les tâches sans date
@@ -183,7 +187,7 @@ Ce sont des propositions modifiables et supprimables.
 ### 6.1 Principes
 
 1. **Tradition ≠ science.** Les propriétés des pierres, plantes et astres sont présentées comme **« traditionnellement attribuées »**, **« dans la tradition »**, **« symbolise »**. Jamais « guérit », « soigne », « traite » ou « prouvé ».
-2. **Sécurité d'abord.** Toute fiche qui touche le corps (plantes, huiles essentielles, encens, bougies, bains rituels) a un **bloc `<Precautions>` obligatoire**.
+2. **Sécurité d'abord.** Toute fiche qui touche le corps (plantes, huiles essentielles, encens, bougies, bains rituels) a des **précautions obligatoires**.
 3. **Respect des cultures.** Les pratiques venant d'une culture précise sont présentées avec leur origine, sans appropriation caricaturale.
 4. **Créations originales.** Les textes sont écrits pour Bloom. Pas de copie de livres ou de sites, pas de citation longue.
 5. **Contenu présenté comme une inspiration, pas une prescription.** Le ton reste léger et ouvert.
@@ -191,23 +195,18 @@ Ce sont des propositions modifiables et supprimables.
 ### 6.2 Structure d'une fiche (MDX)
 
 ```mdx
----
-title: Améthyste
-rubrique: pierres-cristaux        # rituels | pierres-cristaux | astrologie | plantes | magie-folklore | nature-saisons
-slug: amethyste
-summary: Pierre violette associée au calme et à l'intuition dans la tradition.
-tags: [violet, calme, sommeil, intuition]
-correspondances:
-  couleur: violet
-  element: air
-  chakra: troisième œil
-  planete: Jupiter
-illustration: /illustrations/grimoire/amethyste.webp
-precautions: false               # true obligatoire pour plantes / huiles / encens / bains
----
+export const fiche = {
+  title: "Améthyste",
+  subtitle: "Quartz violet", // ce que c'est, sans poésie
+  summary: "La pierre du calme, associée au soir et à l'intuition.",
+  tags: ["violette", "sommeil"], // mots qu'on pourrait chercher
+  correspondences: { Couleur: "violet", Élément: "air" },
+  illustration: "amethyste", // facultatif : sinon, le symbole du chapitre
+  precautions: { risks: ["pierre"], notes: ["Ce qui est propre à cette fiche."] },
+};
 
 <Tradition>
-Dans la tradition, l'améthyste est associée à…
+Ce qu'on raconte, d'où ça vient, ce que ça symbolise.
 </Tradition>
 
 ## Usages symboliques
@@ -215,16 +214,26 @@ Dans la tradition, l'améthyste est associée à…
 
 ## Entretien
 …
+
+<Science>
+Ce qu'on sait, et ce qu'aucune étude ne montre.
+</Science>
 ```
+
+- Chapitres (dossiers) : `rituels`, `pierres-cristaux`, `plantes`, `magie-folklore`, `nature-saisons`.
+- Un fait historique ou scientifique se vérifie avant d'être écrit. Une symbolique récente est dite récente.
 
 ### 6.3 Bloc de précautions (plantes et huiles essentielles)
 
-Le bloc doit couvrir au minimum :
+`risks` choisit les textes communs, écrits une fois dans `features/grimoire/precautions.ts` : `pierre`, `plante`, `huile`, `feu`, `bain`. Ils s'affichent sous « En toute sécurité ». Le champ est obligatoire, même vide, et le build refuse une fiche qui parle de bougie, d'encens, de tisane, de bain ou d'huile essentielle sans le risque qui va avec.
+
+Les textes couvrent au minimum :
 - Ne remplace pas un avis médical. En cas de traitement, de maladie ou de doute, demander à un médecin ou à un pharmacien.
 - Déconseillé pendant la grossesse et l'allaitement, et chez l'enfant, sauf avis médical.
 - Huiles essentielles : **jamais pures sur la peau ni par voie orale**, test d'allergie au pli du coude, éloigner des yeux, garder hors de portée des enfants et des animaux (certaines sont toxiques pour les chats et les chiens).
 - Plantes : bien identifier la plante (risque de confusion avec des espèces toxiques), ne pas consommer une plante cueillie sans certitude.
 - Bougies et encens : ne jamais laisser sans surveillance, aérer la pièce.
+- Pierres : jamais dans une eau qu'on boit, loin des jeunes enfants et des animaux, jamais de collier à un bébé.
 
 Le texte de ce bloc est relu à chaque nouvelle fiche concernée.
 

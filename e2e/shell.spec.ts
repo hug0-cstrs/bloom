@@ -17,7 +17,7 @@ async function chooseTheme(page: Page, label: string, id: string) {
 }
 
 test("connexion, navigation, thème et déconnexion", async ({ page, context, isMobile }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(150_000);
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => {
@@ -59,6 +59,34 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
       await expect(page).toHaveTitle(link === "Aujourd'hui" ? "Bloom" : `${title} · Bloom`);
       await expectAccessible(page);
     }
+  });
+
+  await test.step("le grimoire se cherche et se lit", async () => {
+    await page.goto("/grimoire");
+    await expect(page.getByRole("link", { name: "Pierres et cristaux" })).toBeVisible();
+    await screenshot(page, "grimoire");
+    await page.getByRole("searchbox").fill("violettes");
+    await expect(page.getByText("1 fiche trouvée")).toBeVisible();
+    await expectAccessible(page);
+    await screenshot(page, "grimoire-recherche");
+    await page.getByRole("link", { name: "Améthyste" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Améthyste" })).toBeVisible();
+    await expect(page).toHaveTitle("Améthyste · Bloom");
+    for (const name of ["Dans la tradition", "Côté science", "En toute sécurité"]) {
+      await expect(page.getByRole("heading", { name })).toBeVisible();
+    }
+    await page
+      .getByRole("heading", { name: "En toute sécurité" })
+      .evaluate((title) => title.scrollIntoView({ block: "center", behavior: "instant" }));
+    await screenshot(page, "grimoire-precautions");
+    await page.goto("/grimoire/pierres-cristaux/pierre-inconnue");
+    await expect(page.getByText("Ce sentier ne mène nulle part")).toBeVisible();
+    await page.goto("/grimoire/pierres-cristaux/amethyste");
+    await page.getByRole("link", { name: "Pierres et cristaux" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Pierres et cristaux" }),
+    ).toBeVisible();
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(12);
   });
 
   if (isMobile) {

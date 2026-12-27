@@ -1,54 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BloomCard } from "@/components/bloom/card";
-import type { IllustrationName } from "@/components/bloom/illustration";
-import { EmptyState, ScreenHeader } from "@/components/bloom/layout";
-import { MySpace } from "@/features/profile/my-space";
 
-type Section = { title: string; teaser: string; text: string; illustration: IllustrationName };
+export const metadata: Metadata = { title: "Page introuvable" };
 
-/**
- * Sections annoncées mais pas encore construites. Retire une entrée quand sa vraie
- * page arrive : Next.js préfère toujours une route précise à celle-ci.
- */
-const SECTIONS: Record<string, Section> = {
-  grimoire: {
-    title: "Grimoire",
-    teaser: "Le livre s'ouvrira bientôt",
-    text: "Lune, plantes et pierres : ses pages s'écrivent encore.",
-    illustration: "grimoire-livre",
-  },
-};
-
-async function findSection({ params }: PageProps<"/[...section]">): Promise<Section | undefined> {
-  const { section } = await params;
-  const [slug = "", ...rest] = section;
-  return rest.length === 0 && Object.hasOwn(SECTIONS, slug) ? SECTIONS[slug] : undefined;
-}
-
-export async function generateMetadata(props: PageProps<"/[...section]">): Promise<Metadata> {
-  return { title: (await findSection(props))?.title ?? "Page introuvable" };
-}
-
-export default async function ComingSoonPage(props: PageProps<"/[...section]">) {
-  const section = await findSection(props);
-  if (!section) notFound();
-
-  return (
-    <>
-      <ScreenHeader
-        illustration="theme"
-        overline="Bientôt"
-        title={section.title}
-        action={<MySpace />}
-      />
-      <BloomCard>
-        <EmptyState
-          title={section.teaser}
-          description={section.text}
-          illustration={section.illustration}
-        />
-      </BloomCard>
-    </>
-  );
+/** Toute adresse inconnue, avec la barre de navigation autour. */
+export default function UnknownPage() {
+  notFound();
 }

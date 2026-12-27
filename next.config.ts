@@ -1,4 +1,7 @@
+import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { checkGrimoire } from "./content/grimoire/check";
 
 // La CSP est posée par `src/proxy.ts`, car elle change à chaque requête.
 const securityHeaders = [
@@ -39,4 +42,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const withMDX = createMDX();
+
+export default function config(phase: string): NextConfig {
+  if (phase === PHASE_PRODUCTION_BUILD) {
+    const problems = checkGrimoire();
+    if (problems.length > 0) throw new Error(`Grimoire à corriger :\n${problems.join("\n")}`);
+  }
+  return withMDX(nextConfig);
+}

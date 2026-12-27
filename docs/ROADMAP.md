@@ -372,11 +372,16 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 ## M15 · Grimoire (F13)
 
-- [ ] **M15.1** 🧪 MDX, frontmatter validé au build ; précautions manquantes = build en échec
-- [ ] **M15.2** Accueil, 7 rubriques, recherche insensible aux accents
-- [ ] **M15.3** Fiche, `<Tradition>`, `<Precautions>`, `<Correspondances>`
+- [x] **M15.1** 🧪 MDX, frontmatter validé au build ; précautions manquantes = build en échec
+- [x] **M15.2** Accueil, 7 rubriques, recherche insensible aux accents
+- [x] **M15.3** Fiche, `<Tradition>`, `<Precautions>`, `<Correspondances>`
 - [ ] **M15.4** 🔒 🧪 Favoris et notes personnelles
-- [ ] **M15.5** Rédaction et relecture, une PR par rubrique
+- [ ] **M15.5** Rédaction et relecture, une PR par rubrique (48 fiches, D58)
+  - [x] Pierres et cristaux (12)
+  - [ ] Plantes et herboristerie (12)
+  - [ ] Rituels et intentions (8)
+  - [ ] Nature et saisons (8)
+  - [ ] Magie et folklore (8)
 
 ## M16 · Lune
 

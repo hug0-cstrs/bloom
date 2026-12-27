@@ -209,6 +209,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 
 **CA**
 - 7 rubriques : Rituels et intentions, Pierres et cristaux, Astrologie, Plantes et herboristerie, Magie et folklore, Journal spirituel (lien vers le journal), Nature et saisons.
+- Un chapitre apparaît quand ses fiches sont écrites : jamais de « bientôt » (D58).
 - Les fiches sont du contenu éditorial versionné dans le repo (voir `ARCHITECTURE.md`), avec recherche et favoris.
 - **Chaque fiche distingue tradition et science.** Les fiches plantes et huiles essentielles ont un **bloc de précautions obligatoire** (voir `CONTENT.md`).
 - **Page Lune** : phase, illumination, signe lunaire, prochaines nouvelle et pleine lune, calendrier mensuel, rituel suggéré.

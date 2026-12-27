@@ -1,4 +1,4 @@
-import { foldKeyword } from "@/features/journal/keywords";
+import { fold } from "@/lib/fold";
 import { addLocalDays, formatDayMonthFr, isLocalDate, weekDays, type LocalDate } from "@/lib/dates";
 
 export const SLOTS = ["midi", "soir"] as const;
@@ -87,6 +87,6 @@ export function recipesToBuy(meals: Meal[], recipes: RecipeSummary[], today: Loc
 
 /** Recettes dont le nom contient ce qui est tapé, dans leur ordre. Rien de tapé : les premières. */
 export function matchRecipes(recipes: RecipeName[], typed: string, limit = 8): RecipeName[] {
-  const query = foldKeyword(typed.trim());
-  return recipes.filter(({ title }) => foldKeyword(title).includes(query)).slice(0, limit);
+  const query = fold(typed.trim());
+  return recipes.filter(({ title }) => fold(title).includes(query)).slice(0, limit);
 }
