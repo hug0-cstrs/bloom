@@ -47,7 +47,7 @@ export function ScreenHeader({
           aria-hidden="true"
           data-moment={moment}
           className={cn(
-            "absolute -inset-x-5 top-0 -bottom-10 -z-10 bg-(image:--header-image) bg-cover bg-position-(--header-position) opacity-(--header-opacity)",
+            "absolute -inset-x-5 top-(--header-top,0px) -bottom-10 -z-10 bg-(image:--header-image) bg-cover bg-position-(--header-position) opacity-(--header-opacity)",
             HEADER_FADE,
             // Écran large : le titre, à gauche, reste sur un fond calme.
             "lg:-inset-x-10 lg:mask-l-from-35% lg:mask-l-to-85%",
@@ -57,7 +57,7 @@ export function ScreenHeader({
       {illustration && illustration !== "theme" && (
         <div
           aria-hidden="true"
-          className={cn("absolute -inset-x-5 top-0 -bottom-10 -z-10", HEADER_FADE)}
+          className={cn("absolute -inset-x-5 top-(--header-top,0px) -bottom-10 -z-10", HEADER_FADE)}
         >
           <Illustration
             name={illustration}

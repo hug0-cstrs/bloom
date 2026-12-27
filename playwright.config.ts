@@ -18,6 +18,8 @@ export default defineConfig({
     // Sans animation, l'audit axe mesure les couleurs finales.
     contextOptions: { reducedMotion: "reduce" },
     screenshot: "only-on-failure",
+    // Un échec garde tout son déroulé : une page figée ne laisse pas de capture.
+    trace: { mode: "retain-on-failure", screenshots: false, sources: false },
   },
   projects: [
     {

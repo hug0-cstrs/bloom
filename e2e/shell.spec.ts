@@ -16,12 +16,14 @@ async function chooseTheme(page: Page, label: string, id: string) {
   await expect(radio).toBeHidden();
 }
 
-test("connexion, navigation, thème et déconnexion", async ({ page, isMobile }) => {
+test("connexion, navigation, thème et déconnexion", async ({ page, context, isMobile }) => {
+  test.setTimeout(90_000);
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => {
-    // Le navigateur signale lui-même la page introuvable, demandée exprès.
-    if (message.type() === "error" && !message.text().includes("404")) {
+    // Le navigateur signale lui-même la page introuvable et la coupure, demandées exprès.
+    const expected = /404|ERR_INTERNET_DISCONNECTED|Failed to fetch/;
+    if (message.type() === "error" && !expected.test(message.text())) {
       problems.push(message.text());
     }
   });
@@ -291,6 +293,13 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     await expectAccessible(page);
     await chooseTheme(page, "Nuit étoilée", "nuit-etoilee");
     await expectAccessible(page);
+    // Le réseau tombe pendant qu'on lit : le bandeau arrive, puis repart.
+    await context.setOffline(true);
+    await expect(page.getByText("Hors connexion", { exact: true })).toBeVisible();
+    await expectAccessible(page);
+    await screenshot(page, "hors-connexion-nuit");
+    await context.setOffline(false);
+    await expect(page.getByText("Hors connexion", { exact: true })).toHaveCount(0);
   });
 
   await test.step("le thème est déjà dans la page envoyée par le serveur", async () => {
@@ -308,6 +317,53 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     await expect(page).toHaveURL("/");
   });
 
+  const copies = () =>
+    page.evaluate(async () =>
+      (await caches.keys()).filter((name) => name.startsWith("bloom-copy")).sort(),
+    );
+
+  await test.step("la journée et les courses se lisent sans connexion", async () => {
+    await expect.poll(copies).toEqual(["bloom-copy-1:/", "bloom-copy-1:/maison/courses"]);
+    // Elles se refont deux secondes après le dernier geste : ici, le choix du thème.
+    const saved = () =>
+      page.evaluate(async () => {
+        const pages = ["/", "/maison/courses"].map(async (path) => {
+          const cache = await caches.open(`bloom-copy-1:${path}`);
+          const html = await (await cache.match(path))?.text();
+          return html?.match(/data-theme="([^"]+)"/)?.[1];
+        });
+        return Promise.all(pages);
+      });
+    await expect.poll(saved, { timeout: 15_000 }).toEqual(["clair-de-lune", "clair-de-lune"]);
+    await context.setOffline(true);
+    await page.goto("/");
+    await expect(page.getByText(/^Hors connexion · dernière mise à jour à /)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Laëthitia");
+    await expectAccessible(page);
+    await screenshot(page, "hors-connexion-accueil");
+    // La copie est vivante : ses scripts et ses feuilles s'ouvrent aussi.
+    await page.getByRole("button", { name: "Mon espace" }).click();
+    await expect(page.getByRole("radio", { name: "Clair de lune" })).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await page.goto("/maison/courses");
+    await expect(page.getByText(/^Hors connexion · /)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Maison" })).toBeVisible();
+    await screenshot(page, "hors-connexion-courses");
+
+    await page.goto("/journal");
+    await expect(page.getByRole("heading", { name: "La magie est en pause" })).toBeVisible();
+    await screenshot(page, "hors-connexion-pause");
+    await page.getByRole("link", { name: "Voir ma journée" }).click();
+    await expect(page.getByText(/^Hors connexion · /)).toBeVisible();
+
+    // Au retour du réseau, la vraie page remplace la copie.
+    await context.setOffline(false);
+    await expect(page.getByText(/^Hors connexion/)).toHaveCount(0, { timeout: 15_000 });
+    await expect(page.locator('meta[name="bloom-copy"]')).toHaveCount(0);
+  });
+
   await test.step("la déconnexion referme l'app", async () => {
     await page.getByRole("button", { name: "Mon espace" }).click();
     await page.getByRole("button", { name: "Me déconnecter" }).click();
@@ -316,6 +372,12 @@ test("connexion, navigation, thème et déconnexion", async ({ page, isMobile })
     await expect(page).toHaveURL("/connexion");
     await page.goto("/journal");
     await expect(page).toHaveURL("/connexion?suite=%2Fjournal");
+    // Rien de la journée ne reste lisible sur l'appareil.
+    expect(await copies()).toEqual([]);
+    await context.setOffline(true);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "La magie est en pause" })).toBeVisible();
+    await context.setOffline(false);
   });
 
   expect(problems).toEqual([]);

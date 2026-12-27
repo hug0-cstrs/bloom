@@ -333,6 +333,14 @@
   opacity: 0;
 }
 
+/* Sous le bandeau hors connexion, déjà placé sous la barre d'état : l'en-tête ne la compte pas
+   une seconde fois, et son image monte toujours jusqu'en haut de l'écran. */
+[data-offline-banner]:not(:empty) ~ header,
+[data-offline-banner]:not(:empty) ~ * header {
+  --safe-top: 0px;
+  --header-top: calc(-6rem - env(safe-area-inset-top));
+}
+
 /* En-tête d'Aujourd'hui selon le moment. Nuit étoilée garde son ciel : son texte clair
    demande une image sombre. */
 [data-theme="clair-de-lune"] [data-moment="afternoon"] {
@@ -419,7 +427,7 @@
 }
 
 @utility pt-safe-* {
-  padding-top: calc(env(safe-area-inset-top) + --spacing(--value(integer)));
+  padding-top: calc(var(--safe-top, env(safe-area-inset-top)) + --spacing(--value(integer)));
 }
 
 @utility pb-safe-* {

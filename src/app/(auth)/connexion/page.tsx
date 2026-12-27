@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BloomCard } from "@/components/bloom/card";
 import { MoonIcon, SparkleIcon } from "@/components/bloom/icons";
+import { ForgetCopies } from "@/components/pwa/copies";
 import { SignInForm } from "@/features/auth/forms";
 import { AuthScreen } from "@/features/auth/screen";
 
@@ -25,6 +26,7 @@ export default function SignInPage({ searchParams }: PageProps<"/connexion">) {
         </>
       }
     >
+      <ForgetCopies />
       <BloomCard className="space-y-5 p-6">
         <h1 className="flex items-center gap-2 type-section">
           Bon retour parmi nous

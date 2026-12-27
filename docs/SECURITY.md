@@ -79,6 +79,14 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
   d'ajouter. Un certificat d'appareil est refusé avant lecture : sa vérification ferait appeler au
   serveur une adresse choisie par l'expéditeur (SSRF).
 
+### Copies hors connexion (D56)
+
+- Aujourd'hui et les courses, en clair dans le stockage du navigateur ; jamais le journal. La liste
+  des pages est fixée dans `sw.js` : un message ne peut pas en ajouter.
+- Effacées à la déconnexion, à la suppression du compte, sur l'écran de connexion et à toute
+  redirection. Une copie commencée avant l'effacement est jetée.
+- Chaque copie garde sa CSP et son nonce : un script injecté y reste bloqué.
+
 ### En-têtes (vérifiés en production)
 
 - CSP avec nonce par requête et `strict-dynamic`, `connect-src 'self'`,
