@@ -17,7 +17,7 @@ export function GrimoireSearch({ pages, children }: { pages: FoundPage[]; childr
     <>
       <SearchField
         label="Rechercher dans le grimoire"
-        placeholder="Une pierre, une couleur, une envie…"
+        placeholder="Une pierre, une envie…"
         maxLength={60}
         value={text}
         onChange={setText}

@@ -37,7 +37,7 @@ function read(chapter: ChapterSlug): GrimoirePage[] {
 
 /** Lu et validé une seule fois, au chargement : une fiche mal remplie arrête le build. */
 const LIBRARY = (Object.keys(CHAPTERS) as ChapterSlug[])
-  .map((slug) => ({ slug, ...CHAPTERS[slug], pages: read(slug) }))
+  .map((slug) => ({ slug, ...CHAPTERS[slug], intro: fr(CHAPTERS[slug].intro), pages: read(slug) }))
   .filter(({ pages }) => pages.length > 0);
 export type FilledChapter = (typeof LIBRARY)[number];
 

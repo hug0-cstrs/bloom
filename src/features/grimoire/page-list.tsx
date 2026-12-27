@@ -17,23 +17,20 @@ export function PageList({ pages, heading }: { pages: FoundPage[]; heading: "h2"
             key={href}
             className="relative flex items-center gap-4 rounded-3xl border border-border/60 bg-card p-4 text-card-foreground shadow-soft transition-[scale] duration-200 ease-soft active:scale-98"
           >
-            {illustration ? (
-              <Illustration
-                name={illustration}
-                sizes="56px"
-                className="size-14 shrink-0 rounded-2xl object-cover"
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "grid size-14 shrink-0 place-items-center rounded-2xl",
-                  TINTS[tint].badge,
-                )}
-              >
+            {/* Un seul bloc : les formats d'une image compteraient sinon dans l'espacement. */}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl",
+                TINTS[tint].soft,
+              )}
+            >
+              {illustration ? (
+                <Illustration name={illustration} sizes="56px" className="size-14 object-cover" />
+              ) : (
                 <Icon className="size-6" strokeWidth={1.5} />
-              </span>
-            )}
+              )}
+            </span>
             <div className="min-w-0 flex-1">
               <Heading className="font-display text-lg/6 font-medium">
                 {/* Le lien couvre toute la carte. */}

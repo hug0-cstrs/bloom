@@ -53,7 +53,7 @@ export function PageScreen({ page }: { page: GrimoirePage }) {
               <li
                 key={name}
                 className={cn(
-                  "rounded-full px-3.5 py-1.5 text-sm font-medium",
+                  "rounded-full border border-foreground/15 px-3.5 py-1.5 text-sm font-medium",
                   CHIPS[index % CHIPS.length],
                 )}
               >

@@ -34,7 +34,8 @@ export function GrimoireScreen() {
         <div
           aria-hidden="true"
           className={cn(
-            "absolute -inset-x-5 top-(--header-top,0px) -z-10 h-72 lg:-inset-x-10",
+            // L'image s'efface juste sous « Bibliothèque nocturne », quelle que soit l'encoche.
+            "absolute -inset-x-5 top-(--header-top,0px) bottom-16 -z-10 lg:-inset-x-10",
             HEADER_FADE,
           )}
         >
@@ -49,7 +50,7 @@ export function GrimoireScreen() {
           <MySpace />
         </div>
         {/* Le titre se pose sous le livre, là où l'image s'est fondue dans la page. */}
-        <p className="mt-40 type-overline">Bibliothèque nocturne</p>
+        <p className="mt-44 type-overline">Bibliothèque nocturne</p>
         <h1 className="mt-1 type-display">Grimoire</h1>
       </header>
       <GrimoireSearch pages={chapters.flatMap(({ pages }) => pages.map(toFound))}>

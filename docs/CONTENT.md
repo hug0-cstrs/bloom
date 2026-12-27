@@ -106,7 +106,7 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 - Autres écrans : « La magie est en pause ☾ », puis « Voir ma journée » et « Voir mes courses »
 
 **Grimoire** (des « chapitres » et des « fiches »)
-- Accueil : « Bibliothèque nocturne » ; recherche : « Une pierre, une couleur, une envie… » ; sans résultat : « Rien avec ces mots »
+- Accueil : « Bibliothèque nocturne » ; recherche : « Une pierre, une envie… » ; sans résultat : « Rien avec ces mots »
 - Fiche : « Dans la tradition », « Usages symboliques », « Côté science », « En toute sécurité »
 
 **Sunday Reset** (guidé, jamais pressé)

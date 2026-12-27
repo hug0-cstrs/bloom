@@ -56,10 +56,22 @@ export const CHAPTERS = {
 
 export type ChapterSlug = keyof typeof CHAPTERS;
 
-/** Dégradé et liseré, comme sur la maquette. */
-export const TINTS: Record<Tint, { card: string; badge: string }> = {
-  orchid: { card: "border-l-orchid from-orchid/35", badge: "bg-orchid text-orchid-foreground" },
-  lavender: { card: "border-l-lavender from-lavender", badge: "bg-lavender text-foreground" },
-  sky: { card: "border-l-sky from-sky/60", badge: "bg-sky text-foreground" },
-  gold: { card: "border-l-gold from-gold/30", badge: "bg-gold text-gold-foreground" },
+/** Dégradé et liseré des cartes, comme sur la maquette ; pastille de l'icône ; fond discret. */
+export const TINTS: Record<Tint, { card: string; badge: string; soft: string }> = {
+  orchid: {
+    card: "border-l-orchid from-orchid/35",
+    badge: "bg-orchid text-orchid-foreground",
+    soft: "bg-orchid/25",
+  },
+  lavender: {
+    card: "border-l-orchid/60 from-lavender",
+    badge: "bg-card text-card-foreground",
+    soft: "bg-lavender",
+  },
+  sky: { card: "border-l-sky from-sky/60", badge: "bg-sky text-foreground", soft: "bg-sky/60" },
+  gold: {
+    card: "border-l-gold from-gold/30",
+    badge: "bg-gold text-gold-foreground",
+    soft: "bg-gold/25",
+  },
 };
