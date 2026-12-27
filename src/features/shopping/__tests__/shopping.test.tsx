@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WithOutbox } from "@/features/offline/__tests__/with-outbox";
 import { AddIngredients } from "../add-ingredients";
 import { AISLE_LABELS, itemKey, suggestAisle } from "../aisles";
+import { ItemsLeft } from "../items-left";
 import type { ShoppingItem } from "../schemas";
 import { ShoppingList } from "../shopping-list";
 
@@ -222,5 +223,24 @@ describe("depuis une recette", () => {
     press("Ajouter aux courses");
     expect(screen.getByText("Déjà dans ta liste : poireau")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Rien à ajouter" })).toBeDisabled();
+  });
+});
+
+describe("ItemsLeft", () => {
+  it("suit les coches avant même leur envoi", async () => {
+    // Le réseau ne répond pas.
+    mocks.checkItem.mockReturnValue(new Promise(() => undefined));
+    render(
+      <>
+        <ItemsLeft items={ITEMS} />
+        <ShoppingList items={ITEMS} />
+      </>,
+      { wrapper: WithOutbox },
+    );
+    expect(screen.getByText(/^2 articles à prendre/)).toBeInTheDocument();
+    await act(async () => fireEvent.click(screen.getByRole("checkbox", { name: "Yaourts" })));
+    expect(screen.getByText(/^1 article à prendre/)).toBeInTheDocument();
+    await act(async () => fireEvent.click(screen.getByRole("checkbox", { name: "Tomates" })));
+    expect(screen.getByText(/^Tout est pris/)).toBeInTheDocument();
   });
 });

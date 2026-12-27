@@ -9,12 +9,13 @@ import { UndoNotice } from "@/components/bloom/undo-notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { push, usePending } from "@/features/offline/use-outbox";
+import { push } from "@/features/offline/use-outbox";
 import { succeeds } from "@/lib/notify";
 import { useRemoval } from "@/lib/use-removal";
 import { addItems, removeItems } from "./actions";
 import { AISLE_LABELS, AISLES, suggestAisle } from "./aisles";
 import { ItemSheet } from "./item-sheet";
+import { useTicked } from "./items-left";
 import { MAX_LABEL, type ShoppingItem } from "./schemas";
 
 const plural = (count: number) => `${count} article${count > 1 ? "s" : ""}`;
@@ -25,13 +26,8 @@ export function ShoppingList({ items }: { items: ShoppingItem[] }) {
     item: null,
     open: false,
   });
-  const pending = usePending("item");
   const [known, show] = useOptimistic(items, (current, added: ShoppingItem) => [...current, added]);
-  const shown = known.map((item) => {
-    const ticked = pending.find(({ input }) => input.id === item.id);
-    if (!ticked) return item;
-    return { ...item, checkedAt: ticked.input.checked ? new Date(ticked.at).toISOString() : null };
-  });
+  const shown = useTicked(known);
   const {
     removed,
     pending: removing,

@@ -1,21 +1,15 @@
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HomeHeader } from "@/features/home/home-header";
+import { ItemsLeft } from "./items-left";
 import { getShopping } from "./queries";
 import { ShoppingList } from "./shopping-list";
 
 export async function ShoppingScreen() {
   const items = await getShopping();
-  const left = items.filter(({ checkedAt }) => checkedAt === null).length;
   return (
     <>
-      <HomeHeader
-        current="Courses"
-        overline={
-          items.length > 0 &&
-          (left === 0 ? "Tout est pris" : `${left} article${left > 1 ? "s" : ""} à prendre`)
-        }
-      />
+      <HomeHeader current="Courses" overline={items.length > 0 && <ItemsLeft items={items} />} />
       <ShoppingList items={items} />
     </>
   );

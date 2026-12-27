@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Task } from "@/features/tasks/schemas";
+import { push, reset } from "@/features/offline/use-outbox";
 import { DayPlanCard } from "../day-plan-card";
 import { routineLink, sortPlan, type PlanItem } from "../logic";
 
@@ -92,5 +93,22 @@ describe("DayPlanCard", () => {
   it("accueille une journée libre", () => {
     render(<DayPlanCard items={[]} />);
     expect(screen.getByText("Journée libre comme l’air.")).toBeInTheDocument();
+  });
+
+  it("barre une tâche cochée ailleurs, avant même son envoi", async () => {
+    const task: Task = {
+      id: "t1",
+      title: "Courses",
+      notes: null,
+      dueDate: "2026-12-21",
+      dueTime: null,
+      isPriority: false,
+      done: false,
+    };
+    render(<DayPlanCard items={[item("Courses", null, { id: "t1", task })]} />);
+    expect(screen.getByRole("listitem")).not.toHaveTextContent("accomplie");
+    act(() => void push("task", { id: "t1", done: true }));
+    expect(screen.getByRole("listitem")).toHaveTextContent("accomplie");
+    act(reset);
   });
 });
