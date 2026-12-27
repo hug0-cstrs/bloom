@@ -12,7 +12,7 @@ export type ThemeIllustrations = { garden?: IllustrationName; night?: Illustrati
 const MOBILE_WIDTH = 800;
 
 /** Aquarelles claires sans version de nuit : adoucies en Nuit étoilée. */
-const DAYLIGHT: readonly FileName[] = ["jardin-chaumiere", "lettre"];
+const DAYLIGHT: readonly FileName[] = ["amethyste", "jardin-chaumiere", "lettre"];
 
 function nightVersion(name: IllustrationName): FileName | undefined {
   const night = `${name}-nuit`;

@@ -1,0 +1,26 @@
+import { z } from "zod";
+import illustrations from "@/lib/illustrations.json";
+import type { IllustrationName } from "@/components/bloom/illustration";
+import { RISKS } from "./precautions";
+
+const text = (max: number) => z.string().trim().min(1).max(max);
+
+/** `export const fiche` de chaque fichier de `content/grimoire`. Une erreur arrête le build. */
+export const pageSchema = z.strictObject({
+  title: text(40),
+  /** Sous le titre : ce que c'est, sans poésie. */
+  subtitle: text(60),
+  summary: text(120),
+  /** Mots qu'on pourrait chercher et qui ne sont pas déjà dans le titre ou le résumé. */
+  tags: z.array(text(30)).min(2).max(10),
+  correspondences: z.record(text(20), text(40)).default({}),
+  illustration: z
+    .custom<IllustrationName>((name) => typeof name === "string" && name in illustrations)
+    .optional(),
+  /** Toujours écrit, même vide : l'auteur s'est posé la question. */
+  precautions: z.strictObject({
+    risks: z.array(z.enum(RISKS)),
+    notes: z.array(text(200)).max(3).default([]),
+  }),
+});
+export type PageInfo = z.infer<typeof pageSchema>;
