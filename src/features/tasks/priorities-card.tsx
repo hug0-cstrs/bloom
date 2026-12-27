@@ -3,16 +3,14 @@
 import { cn } from "cn";
 import { PlusIcon } from "lucide-react";
 import { motion } from "motion/react";
-import { startTransition, useOptimistic } from "react";
 import { BloomCard } from "@/components/bloom/card";
 import { CheckCircle } from "@/components/bloom/check-circle";
 import { SectionHeader } from "@/components/bloom/layout";
 import { Button } from "@/components/ui/button";
+import { useOutbox, usePending } from "@/features/offline/use-outbox";
 import { formatTimeFr } from "@/lib/format-time";
 import type { LocalDate } from "@/lib/dates";
 import { spring } from "@/lib/motion";
-import { succeeds } from "@/lib/notify";
-import { toggleTask } from "./actions";
 import { MAX_PRIORITIES } from "./logic";
 import type { Task } from "./schemas";
 import { useTaskSheet } from "./task-sheet";
@@ -23,18 +21,12 @@ const TIDY_UP = { layout: { ...spring.ui, delay: 0.45 } };
 export function PrioritiesCard({ date, tasks }: { date: LocalDate; tasks: Task[] }) {
   const fresh = { dueDate: date, isPriority: true };
   const { openSheet, sheet } = useTaskSheet(fresh);
-  const [shown, setShown] = useOptimistic(
-    tasks,
-    (current, { id, done }: { id: string; done: boolean }) =>
-      current.map((task) => (task.id === id ? { ...task, done } : task)),
-  );
-
-  function toggle(id: string, done: boolean) {
-    startTransition(async () => {
-      setShown({ id, done });
-      await succeeds(toggleTask({ id, done }));
-    });
-  }
+  const { push } = useOutbox();
+  const pending = usePending("task");
+  const shown = tasks.map((task) => ({
+    ...task,
+    done: pending.find(({ input }) => input.id === task.id)?.input.done ?? task.done,
+  }));
 
   if (shown.length === 0) {
     return (
@@ -67,7 +59,7 @@ export function PrioritiesCard({ date, tasks }: { date: LocalDate; tasks: Task[]
               <CheckCircle
                 aria-label={task.title}
                 checked={task.done}
-                onCheckedChange={(next) => toggle(task.id, next)}
+                onCheckedChange={(next) => push("task", { id: task.id, done: next })}
               />
               <button
                 type="button"

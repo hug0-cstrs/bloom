@@ -9,16 +9,15 @@ import { UndoNotice } from "@/components/bloom/undo-notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useOutbox, usePending } from "@/features/offline/use-outbox";
 import { succeeds } from "@/lib/notify";
 import { useRemoval } from "@/lib/use-removal";
-import { addItems, checkItem, removeItems } from "./actions";
+import { addItems, removeItems } from "./actions";
 import { AISLE_LABELS, AISLES, suggestAisle } from "./aisles";
 import { ItemSheet } from "./item-sheet";
 import { MAX_LABEL, type ShoppingItem } from "./schemas";
 
 const plural = (count: number) => `${count} article${count > 1 ? "s" : ""}`;
-
-type Change = { add: ShoppingItem } | { id: string; checkedAt: string | null };
 
 /** La liste par rayon. Un article coché reste à sa place, barré, jusqu'à ce qu'on le retire. */
 export function ShoppingList({ items }: { items: ShoppingItem[] }) {
@@ -26,14 +25,20 @@ export function ShoppingList({ items }: { items: ShoppingItem[] }) {
     item: null,
     open: false,
   });
-  const [shown, change] = useOptimistic(items, (current, next: Change) =>
-    "add" in next
-      ? [...current, next.add]
-      : current.map((item) =>
-          item.id === next.id ? { ...item, checkedAt: next.checkedAt } : item,
-        ),
-  );
-  const { removed, pending, remove, undo } = useRemoval<ShoppingItem[]>({
+  const { push } = useOutbox();
+  const pending = usePending("item");
+  const [known, show] = useOptimistic(items, (current, added: ShoppingItem) => [...current, added]);
+  const shown = known.map((item) => {
+    const ticked = pending.find(({ input }) => input.id === item.id);
+    if (!ticked) return item;
+    return { ...item, checkedAt: ticked.input.checked ? new Date(ticked.at).toISOString() : null };
+  });
+  const {
+    removed,
+    pending: removing,
+    remove,
+    undo,
+  } = useRemoval<ShoppingItem[]>({
     onRemove: (gone) => removeItems({ ids: gone.map(({ id }) => id) }),
     onRestore: (gone) => addItems({ items: gone }),
   });
@@ -44,24 +49,17 @@ export function ShoppingList({ items }: { items: ShoppingItem[] }) {
     const item = { id: crypto.randomUUID(), label, aisle: suggestAisle(label) };
     return new Promise((resolve) =>
       startTransition(async () => {
-        change({ add: { ...item, checkedAt: null, createdAt: "" } });
+        show({ ...item, checkedAt: null, createdAt: "" });
         resolve(await succeeds(addItems({ items: [item] })));
       }),
     );
-  }
-
-  function check(id: string, next: boolean) {
-    startTransition(async () => {
-      change({ id, checkedAt: next ? "maintenant" : null });
-      await succeeds(checkItem({ id, checked: next }));
-    });
   }
 
   return (
     <>
       <UndoNotice
         text={removed && `${plural(removed.length)} retiré${removed.length > 1 ? "s" : ""}.`}
-        pending={pending}
+        pending={removing}
         onUndo={removed ? undo : undefined}
       />
       <div className="space-y-6">
@@ -93,7 +91,7 @@ export function ShoppingList({ items }: { items: ShoppingItem[] }) {
                           checked={item.checkedAt !== null}
                           // Pas encore enregistré : la base ne le connaît pas encore.
                           disabled={item.createdAt === ""}
-                          onCheck={(next) => check(item.id, next)}
+                          onCheck={(next) => push("item", { id: item.id, checked: next })}
                           onEdit={() => setSheet({ item, open: true })}
                         />
                       ))}
@@ -108,7 +106,7 @@ export function ShoppingList({ items }: { items: ShoppingItem[] }) {
           <Button
             variant="outline"
             size="lg"
-            disabled={pending}
+            disabled={removing}
             onClick={() => remove(checked)}
             className="w-full bg-card"
           >

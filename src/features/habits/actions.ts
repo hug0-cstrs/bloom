@@ -4,15 +4,20 @@ import { refresh } from "next/cache";
 import { ActionError, authedAction, type ActionContext } from "@/lib/actions";
 import { HabitIdSchema, IncrementHabitSchema, SaveHabitSchema } from "./schemas";
 
+const GONE = "Cette habitude n'existe plus.";
+
 /** L'addition est faite par la base : deux taps simultanés comptent pour deux. */
 export const incrementHabit = authedAction(
   IncrementHabitSchema,
-  async ({ id, date, delta, goal }, { supabase, userId }): Promise<{ bloomed: boolean }> => {
+  async ({ id, date, delta, goal, tap }, { supabase, userId }): Promise<{ bloomed: boolean }> => {
     const { error } = await supabase.rpc("increment_habit", {
       p_habit_id: id,
       p_date: date,
       p_delta: delta,
+      p_tap: tap,
     });
+    // Supprimée depuis un autre appareil.
+    if (error?.code === "23503") throw new ActionError(GONE);
     if (error) throw error;
     refresh();
     if (!goal) return { bloomed: false };
@@ -27,7 +32,6 @@ export const incrementHabit = authedAction(
   },
 );
 
-const GONE = "Cette habitude n'existe plus.";
 const LIMIT = "Tu as déjà 50 habitudes actives. Archive celles qui ne te servent plus.";
 
 export const saveHabit = authedAction(

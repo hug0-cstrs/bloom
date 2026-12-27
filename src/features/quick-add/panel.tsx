@@ -12,24 +12,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  startTransition,
-  useId,
-  useOptimistic,
-  useRef,
-  useState,
-  useTransition,
-  type FormEvent,
-} from "react";
+import { useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MoodPicker } from "@/features/checkins/mood-picker";
 import type { MoodId } from "@/features/checkins/moods";
-import { addToHabit } from "@/features/habits/add";
 import { HabitRow } from "@/features/habits/habit-row";
-import { clampValue } from "@/features/habits/logic";
 import type { Habit } from "@/features/habits/queries";
 import { TapUndo } from "@/features/habits/tap-undo";
+import { useAddToHabit, usePendingValue } from "@/features/habits/use-add";
 import { newEntryPath } from "@/features/journal/logic";
 import { saveReminder } from "@/features/reminders/actions";
 import { describeSchedule } from "@/features/reminders/logic";
@@ -60,18 +51,13 @@ export function QuickAddPanel({
   const router = useRouter();
   const [section, setSection] = useState<Section | null>(null);
 
-  const [glasses, addGlass] = useOptimistic(water?.value ?? 0, (current, delta: number) =>
-    clampValue(current + delta),
-  );
+  const add = useAddToHabit(date);
+  const valueOf = usePendingValue(date);
+  const glasses = water ? valueOf(water) : 0;
   const [canUndoGlass, setCanUndoGlass] = useState(false);
 
   function changeWater(delta: 1 | -1) {
-    if (!water) return;
-    setCanUndoGlass(delta === 1);
-    startTransition(async () => {
-      addGlass(delta);
-      if (!(await addToHabit({ ...water, value: glasses }, date, delta))) setCanUndoGlass(false);
-    });
+    if (water && add({ ...water, value: glasses }, delta)) setCanUndoGlass(delta === 1);
   }
 
   const toggle = (id: Section) => ({

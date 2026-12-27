@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Habit } from "@/features/habits/queries";
+import { WithOutbox } from "@/features/offline/__tests__/with-outbox";
 import { QuickAddPanel } from "../panel";
 import { QuickAdd } from "../quick-add";
 
@@ -11,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   saveReminder: vi.fn(),
 }));
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
 const { toast } = vi.hoisted(() => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
 }));
@@ -44,6 +45,7 @@ function setup(props: Partial<Parameters<typeof QuickAddPanel>[0]> = {}) {
     <QuickAdd>
       <QuickAddPanel date={DATE} mood={null} water={WATER} habits={[READING]} {...props} />
     </QuickAdd>,
+    { wrapper: WithOutbox },
   );
   fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
 }
@@ -126,6 +128,7 @@ describe("tuiles", () => {
       date: DATE,
       delta: 1,
       goal: true,
+      tap: expect.any(String),
     });
     await waitFor(() => expect(toast.success).toHaveBeenCalledOnce());
 
@@ -136,6 +139,7 @@ describe("tuiles", () => {
       date: DATE,
       delta: -1,
       goal: false,
+      tap: expect.any(String),
     });
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: "Annuler" })).not.toBeInTheDocument(),

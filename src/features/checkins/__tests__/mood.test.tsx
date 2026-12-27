@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { WithOutbox } from "@/features/offline/__tests__/with-outbox";
 import { setMood } from "../actions";
 import { MoodPicker } from "../mood-picker";
 
@@ -10,6 +11,10 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ refresh: mocks.refresh }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock("sonner", () => ({ toast: { error: mocks.toastError } }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
@@ -59,7 +64,7 @@ describe("MoodPicker", () => {
   const question = "Comment te sens-tu ce soir ?";
 
   it("propose les six météos, aucune choisie au départ", () => {
-    render(<MoodPicker date={DATE} mood={null} question={question} />);
+    render(<MoodPicker date={DATE} mood={null} question={question} />, { wrapper: WithOutbox });
     expect(screen.getByRole("radiogroup", { name: "Météo intérieure" })).toBeInTheDocument();
     expect(screen.getAllByRole("radio").map((radio) => radio.textContent)).toEqual([
       "Soleil",
@@ -73,18 +78,19 @@ describe("MoodPicker", () => {
     expect(screen.getByText(question)).toBeInTheDocument();
   });
 
-  it("montre le choix avant la réponse du serveur, puis revient en arrière en cas d'erreur", async () => {
-    let answer: (value: { error: object }) => void = () => undefined;
+  it("montre le choix avant la réponse du serveur, puis suit ses données", async () => {
+    let answer: (value: { error: object | null }) => void = () => undefined;
     mocks.upsert.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    render(<MoodPicker date={DATE} mood="soleil" question={question} />);
+    render(<MoodPicker date={DATE} mood="soleil" question={question} />, { wrapper: WithOutbox });
 
     fireEvent.click(screen.getByRole("radio", { name: "Pluie" }));
     await waitFor(() => expect(screen.getByRole("radio", { name: "Pluie" })).toBeChecked());
     await waitFor(() => expect(mocks.upsert).toHaveBeenCalledOnce());
     expect(mocks.toastError).not.toHaveBeenCalled();
 
-    answer({ error: { code: "XX000" } });
+    answer({ error: null });
+    // Enregistrée : l'écran suit de nouveau les données du serveur.
     await waitFor(() => expect(screen.getByRole("radio", { name: "Soleil" })).toBeChecked());
-    expect(mocks.toastError).toHaveBeenCalledOnce();
+    expect(mocks.toastError).not.toHaveBeenCalled();
   });
 });

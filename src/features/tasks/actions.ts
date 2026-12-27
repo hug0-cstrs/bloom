@@ -77,10 +77,12 @@ export const updateTask = authedAction(UpdateTaskSchema, async ({ id, ...task },
   refresh();
 });
 
-export const toggleTask = authedAction(ToggleTaskSchema, async ({ id, done }, context) => {
+export const toggleTask = authedAction(ToggleTaskSchema, async ({ id, done, at }, context) => {
+  // Jamais dans l'avenir, même si l'horloge de l'appareil avance.
+  const completed = new Date(Math.min(Date.now(), at ? Date.parse(at) : Infinity)).toISOString();
   const { data, error } = await context.supabase
     .from("tasks")
-    .update({ completed_at: done ? new Date().toISOString() : null })
+    .update({ completed_at: done ? completed : null })
     .eq("id", id)
     .eq("user_id", context.userId)
     .select("id")

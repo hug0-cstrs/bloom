@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { WithOutbox } from "@/features/offline/__tests__/with-outbox";
 import type { Reminder } from "@/features/reminders/schemas";
 import type { Task } from "@/features/tasks/schemas";
 import { PlanningBoard } from "../board";
@@ -29,6 +30,7 @@ const reminders = vi.hoisted(() => ({
 }));
 vi.mock("@/features/reminders/actions", () => reminders);
 vi.mock("@/features/tasks/actions", () => actions);
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast }));
 
 const WEEK = [14, 15, 16, 17, 18, 19, 20];
@@ -84,6 +86,7 @@ function setup(
       next="2026-12-27"
       target={target}
     />,
+    { wrapper: WithOutbox },
   );
 }
 
@@ -250,7 +253,11 @@ describe("PlanningBoard", () => {
     const box = screen.getByRole("checkbox", { name: "Trier les photos" });
     fireEvent.click(box);
     await waitFor(() => expect(box).toBeChecked());
-    expect(actions.toggleTask).toHaveBeenCalledExactlyOnceWith({ id: "t2", done: true });
+    expect(actions.toggleTask).toHaveBeenCalledExactlyOnceWith({
+      id: "t2",
+      done: true,
+      at: expect.any(String),
+    });
     answer({ ok: false, error: "Raté." });
     await waitFor(() => expect(box).not.toBeChecked());
     expect(toast.error).toHaveBeenCalledWith("Raté.");

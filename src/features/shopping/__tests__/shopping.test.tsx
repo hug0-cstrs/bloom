@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { WithOutbox } from "@/features/offline/__tests__/with-outbox";
 import { AddIngredients } from "../add-ingredients";
 import { AISLE_LABELS, itemKey, suggestAisle } from "../aisles";
 import type { ShoppingItem } from "../schemas";
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => ({
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("../actions", () => mocks);
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast }));
 
 const item = (id: string, label: string, change: Partial<ShoppingItem> = {}): ShoppingItem => ({
@@ -79,7 +81,7 @@ describe("rayon proposé", () => {
 
 describe("Mes courses", () => {
   it("range par rayon, dans l'ordre du magasin", () => {
-    render(<ShoppingList items={ITEMS} />);
+    render(<ShoppingList items={ITEMS} />, { wrapper: WithOutbox });
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
       "Fruits et légumes",
       "Crèmerie et frais",
@@ -90,7 +92,7 @@ describe("Mes courses", () => {
   });
 
   it("ajoute à la suite, dans le bon rayon ; le curseur reste dans le champ", async () => {
-    render(<ShoppingList items={[]} />);
+    render(<ShoppingList items={[]} />, { wrapper: WithOutbox });
     expect(screen.getByRole("heading", { name: "Rien à acheter" })).toBeInTheDocument();
     const field = screen.getByLabelText("Ajouter un article");
     await submit("Ajouter à la liste");
@@ -106,7 +108,7 @@ describe("Mes courses", () => {
 
   it("rend le texte quand l'ajout échoue", async () => {
     mocks.addItems.mockRejectedValue(new Error("réseau"));
-    render(<ShoppingList items={ITEMS} />);
+    render(<ShoppingList items={ITEMS} />, { wrapper: WithOutbox });
     const field = screen.getByLabelText("Ajouter un article");
     fireEvent.change(field, { target: { value: "Poireaux" } });
     await submit("Ajouter à la liste");
@@ -118,7 +120,7 @@ describe("Mes courses", () => {
   it("coche tout de suite, et revient en arrière si ça échoue", async () => {
     let answer: (result: { ok: boolean; error?: string }) => void = () => undefined;
     mocks.checkItem.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    render(<ShoppingList items={ITEMS} />);
+    render(<ShoppingList items={ITEMS} />, { wrapper: WithOutbox });
     const tomatoes = screen.getByRole("checkbox", { name: "Tomates" });
     await act(async () => fireEvent.click(tomatoes));
     expect(mocks.checkItem).toHaveBeenCalledExactlyOnceWith({ id: "b", checked: true });
@@ -128,7 +130,7 @@ describe("Mes courses", () => {
   });
 
   it("retire les articles cochés, avec un retour possible", async () => {
-    render(<ShoppingList items={ITEMS} />);
+    render(<ShoppingList items={ITEMS} />, { wrapper: WithOutbox });
     await submit("Retirer les 2 articles cochés");
     expect(mocks.removeItems).toHaveBeenCalledExactlyOnceWith({ ids: ["c", "d"] });
     expect(screen.getByRole("status")).toHaveTextContent("2 articles retirés.");
@@ -137,7 +139,7 @@ describe("Mes courses", () => {
   });
 
   it("le rayon suit le nouveau nom", async () => {
-    render(<ShoppingList items={[item("p", "Pain")]} />);
+    render(<ShoppingList items={[item("p", "Pain")]} />, { wrapper: WithOutbox });
     press("Modifier : Pain");
     fireEvent.change(screen.getByLabelText("Article"), { target: { value: "Poulet" } });
     expect(screen.getByRole("button", { name: "Viandes et poissons" })).toHaveAttribute(
@@ -156,7 +158,7 @@ describe("Mes courses", () => {
     ["avant", "surgeles", (): void => undefined],
     ["dans la feuille", "boulangerie", (): void => void press("Surgelés")],
   ] as const)("un rayon choisi %s ne bouge plus", async (_when, aisle, choose) => {
-    render(<ShoppingList items={[item("p", "Pain", { aisle })]} />);
+    render(<ShoppingList items={[item("p", "Pain", { aisle })]} />, { wrapper: WithOutbox });
     press("Modifier : Pain");
     choose();
     fireEvent.change(screen.getByLabelText("Article"), { target: { value: "Poulet" } });
@@ -169,7 +171,7 @@ describe("Mes courses", () => {
   });
 
   it("change le rayon, ou retire un seul article", async () => {
-    render(<ShoppingList items={ITEMS} />);
+    render(<ShoppingList items={ITEMS} />, { wrapper: WithOutbox });
     press("Modifier : Tomates");
     expect(screen.getByRole("button", { name: "Fruits et légumes" })).toHaveAttribute(
       "aria-pressed",

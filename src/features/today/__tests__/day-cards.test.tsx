@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HabitChip } from "@/components/bloom/habit-chip";
 import { incrementHabit } from "@/features/habits/actions";
 import { HabitRow } from "@/features/habits/habit-row";
+import { WithOutbox } from "@/features/offline/__tests__/with-outbox";
 import { reachesGoal } from "@/features/habits/logic";
 import { routineMoment } from "@/features/routines/logic";
 import { ResetCard } from "@/features/routines/reset-card";
@@ -20,6 +21,10 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock("sonner", () => ({ toast: { error: mocks.toastError, success: mocks.toastSuccess } }));
 vi.mock("@/lib/supabase/server", () => {
   const query = {
@@ -73,6 +78,14 @@ describe("toggleTask", () => {
     expect((await toggleTask({ id: ID, done: true })).ok).toBe(false);
     expect(mocks.update).not.toHaveBeenCalled();
   });
+});
+
+it("toggleTask garde le moment du geste, jamais dans l'avenir", async () => {
+  await toggleTask({ id: ID, done: true, at: "2026-12-20T08:00:00.000Z" });
+  expect(mocks.update).toHaveBeenLastCalledWith({ completed_at: "2026-12-20T08:00:00.000Z" });
+  await toggleTask({ id: ID, done: true, at: "2999-01-01T00:00:00.000Z" });
+  const { completed_at } = mocks.update.mock.lastCall![0] as { completed_at: string };
+  expect(Date.parse(completed_at)).toBeLessThanOrEqual(Date.now());
 });
 
 describe("incrementHabit", () => {
@@ -139,10 +152,10 @@ describe("PrioritiesCard", () => {
     { ...base, id: OTHER_ID, title: "Acheter des fleurs", dueTime: null },
   ];
 
-  it("compte, range la tâche cochée en bas, et revient en arrière en cas d'échec", async () => {
-    let answer: (value: { data: null; error: object }) => void = () => undefined;
+  it("compte, range la tâche cochée en bas, et revient en arrière en cas de refus", async () => {
+    let answer: (value: { data: null; error: object | null }) => void = () => undefined;
     mocks.updated.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    render(<PrioritiesCard date={DATE} tasks={tasks} />);
+    render(<PrioritiesCard date={DATE} tasks={tasks} />, { wrapper: WithOutbox });
     expect(screen.getByText("0/2 accomplie")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("checkbox", { name: /dentiste/ }));
@@ -153,13 +166,13 @@ describe("PrioritiesCard", () => {
       "Modifier : Appeler le dentiste10\u00A0h\u00A030",
     ]);
 
-    answer({ data: null, error: { code: "XX000" } });
+    answer({ data: null, error: null });
     await waitFor(() => expect(screen.getByText("0/2 accomplie")).toBeInTheDocument());
-    expect(mocks.toastError).toHaveBeenCalledOnce();
+    expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith("Cette tâche n'existe plus.");
   });
 
   it("propose une priorité du jour quand il n'y en a pas", async () => {
-    render(<PrioritiesCard date={DATE} tasks={[]} />);
+    render(<PrioritiesCard date={DATE} tasks={[]} />, { wrapper: WithOutbox });
     fireEvent.click(screen.getByRole("button", { name: "Choisir une priorité" }));
     expect(await screen.findByLabelText("Date")).toHaveValue(DATE);
     expect(screen.getByRole("switch", { name: "Prioritaire" })).toBeChecked();
@@ -167,7 +180,9 @@ describe("PrioritiesCard", () => {
 
   it("n'en propose plus au-delà de trois", () => {
     const third = { ...base, id: "3", title: "Lire", dueTime: null };
-    const { rerender } = render(<PrioritiesCard date={DATE} tasks={tasks} />);
+    const { rerender } = render(<PrioritiesCard date={DATE} tasks={tasks} />, {
+      wrapper: WithOutbox,
+    });
     expect(screen.getByRole("button", { name: "Ajouter une priorité" })).toBeInTheDocument();
     rerender(<PrioritiesCard date={DATE} tasks={[...tasks, third]} />);
     expect(screen.queryByRole("button", { name: "Ajouter une priorité" })).toBeNull();
@@ -238,7 +253,10 @@ describe("HabitRow", () => {
   const habit = { id: ID, icon: null, color: "sky", unit: null, isWater: false };
 
   it("compte chaque tap et fête l'objectif atteint", async () => {
-    render(<HabitRow date={DATE} habits={[{ ...habit, name: "Lecture", target: 10, value: 9 }]} />);
+    render(
+      <HabitRow date={DATE} habits={[{ ...habit, name: "Lecture", target: 10, value: 9 }]} />,
+      { wrapper: WithOutbox },
+    );
     fireEvent.click(screen.getByRole("button", { name: /^Lecture 9\/10/ }));
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledOnce());
     expect(mocks.toastSuccess).toHaveBeenCalledWith("La fleur du jour est éclose 🌸");
@@ -250,7 +268,10 @@ describe("HabitRow", () => {
 
   it("n'annonce pas une fleur encore en bouton", async () => {
     mocks.updated.mockResolvedValue({ data: null, error: null });
-    render(<HabitRow date={DATE} habits={[{ ...habit, name: "Lecture", target: 10, value: 9 }]} />);
+    render(
+      <HabitRow date={DATE} habits={[{ ...habit, name: "Lecture", target: 10, value: 9 }]} />,
+      { wrapper: WithOutbox },
+    );
     fireEvent.click(screen.getByRole("button", { name: /^Lecture 9\/10/ }));
     await waitFor(() =>
       expect(mocks.toastSuccess).toHaveBeenCalledWith("Bien joué, ton jardin grandit 🌱"),
@@ -265,7 +286,7 @@ describe("HabitRow", () => {
   );
 
   it("un tap de trop s'annule, même celui qui atteint l'objectif", async () => {
-    const { rerender } = render(lecture(9));
+    const { rerender } = render(lecture(9), { wrapper: WithOutbox });
     expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^Lecture/ }));
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledOnce());
@@ -276,23 +297,25 @@ describe("HabitRow", () => {
       fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
     });
     expect(mocks.rpc.mock.calls.map(([, args]) => args)).toEqual([
-      { p_habit_id: ID, p_date: DATE, p_delta: 1 },
-      { p_habit_id: ID, p_date: DATE, p_delta: -1 },
+      { p_habit_id: ID, p_date: DATE, p_delta: 1, p_tap: expect.any(String) },
+      { p_habit_id: ID, p_date: DATE, p_delta: -1, p_tap: expect.any(String) },
     ]);
     expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
     expect(screen.getByRole("status")).toHaveTextContent(/appuie longtemps pour corriger/);
   });
 
-  it("un tap refusé n'offre rien à annuler", async () => {
-    mocks.rpc.mockResolvedValue({ error: { code: "XX000" } });
-    render(lecture(3));
+  it("un tap refusé est retiré, et le dit", async () => {
+    mocks.rpc.mockResolvedValue({ error: { code: "23503" } });
+    render(lecture(3), { wrapper: WithOutbox });
     fireEvent.click(screen.getByRole("button", { name: /^Lecture/ }));
-    await waitFor(() => expect(mocks.toastError).toHaveBeenCalledOnce());
-    expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
+    await waitFor(() =>
+      expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith("Cette habitude n'existe plus."),
+    );
+    expect(await screen.findByRole("button", { name: /^Lecture 3\/10/ })).toBeInTheDocument();
   });
 
   const openDetail = async (value: number) => {
-    render(lecture(value));
+    render(lecture(value), { wrapper: WithOutbox });
     fireEvent.click(screen.getByRole("button", { name: "Détail : Lecture" }));
     return within(await screen.findByRole("dialog", { name: "Lecture" }));
   };
@@ -331,6 +354,7 @@ describe("HabitRow", () => {
   it("une habitude unique déjà faite ouvre le détail au lieu de compter double", async () => {
     render(
       <HabitRow date={DATE} habits={[{ ...habit, name: "Méditation", target: 1, value: 1 }]} />,
+      { wrapper: WithOutbox },
     );
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /^Méditation 1\/1/ }));

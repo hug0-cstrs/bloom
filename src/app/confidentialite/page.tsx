@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version 11 du 27 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 12 du 27 décembre 2026</p>
         </>
       }
     >
@@ -168,6 +168,12 @@ export default function PrivacyPage() {
             journal. Elle n&apos;est pas chiffrée : comme Bloom ouvert, elle peut être lue par
             quelqu&apos;un qui aurait ton appareil déverrouillé en main. Elle est effacée quand tu
             te déconnectes.
+          </p>
+          <p>
+            Ce que tu notes ou coches d&apos;un geste (humeur, eau, habitudes, sommeil, énergie,
+            tâches, courses) attend aussi sur ton appareil, non chiffré, jusqu&apos;à son
+            enregistrement. Sans connexion, il y reste 30 jours au plus. Il est effacé dès
+            qu&apos;il est enregistré, ou quand tu te déconnectes.
           </p>
         </Section>
         <Section title="Tes droits">

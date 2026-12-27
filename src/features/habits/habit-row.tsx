@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useId, useOptimistic, useState } from "react";
+import { useId, useState } from "react";
 import { BloomCard } from "@/components/bloom/card";
 import { Counter } from "@/components/bloom/counter";
 import { HabitChip } from "@/components/bloom/habit-chip";
@@ -9,11 +9,11 @@ import { EmptyState } from "@/components/bloom/layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import type { LocalDate } from "@/lib/dates";
-import { addToHabit } from "./add";
 import { HabitIcon } from "./icons";
-import { clampValue, MAX_VALUE } from "./logic";
+import { MAX_VALUE } from "./logic";
 import type { Habit } from "./queries";
 import { TapUndo } from "./tap-undo";
+import { useAddToHabit, usePendingValue } from "./use-add";
 
 /** Habitudes du jour : un tap ajoute 1 et propose d'annuler, un appui long ouvre le détail. */
 export function HabitRow({
@@ -29,33 +29,21 @@ export function HabitRow({
   const [openId, setOpenId] = useState<string | null>(null);
   // Garde le contenu de la feuille pendant qu'elle se referme.
   const [detailId, setDetailId] = useState<string | null>(null);
-  const [shown, add] = useOptimistic(
-    habits,
-    (current, { id, delta }: { id: string; delta: number }) =>
-      current.map((habit) =>
-        habit.id === id ? { ...habit, value: clampValue(habit.value + delta) } : habit,
-      ),
-  );
+  const add = useAddToHabit(date);
+  const valueOf = usePendingValue(date);
+  const shown = habits.map((habit) => ({ ...habit, value: valueOf(habit) }));
   /** Habitude du dernier tap, tant qu'il peut s'annuler. */
   const [tappedId, setTappedId] = useState<string | null>(null);
   const tapped = shown.find((habit) => habit.id === tappedId);
   const detail = shown.find((habit) => habit.id === detailId);
 
-  function change(habit: Habit, delta: number) {
-    startTransition(async () => {
-      add({ id: habit.id, delta });
-      if (!(await addToHabit(habit, date, delta))) setTappedId(null);
-    });
-  }
-
   function tap(habit: Habit) {
-    setTappedId(habit.id);
-    change(habit, 1);
+    if (add(habit, 1)) setTappedId(habit.id);
   }
 
   function undo() {
     setTappedId(null);
-    if (tapped) change(tapped, -1);
+    if (tapped) add(tapped, -1);
   }
 
   function open(habit: Habit) {
@@ -113,7 +101,7 @@ export function HabitRow({
                 max={MAX_VALUE}
                 decreaseLabel="Retirer 1"
                 increaseLabel="Ajouter 1"
-                onValueChange={(next) => change(detail, next - detail.value)}
+                onValueChange={(next) => add(detail, next - detail.value)}
                 className="mx-auto max-w-64"
               />
               {/* Chaque + ou − est déjà enregistré : « Terminé » ne fait que fermer. */}
@@ -127,7 +115,7 @@ export function HabitRow({
                     <Button
                       variant="ghost"
                       onClick={() => {
-                        change(detail, detail.target - detail.value);
+                        add(detail, detail.target - detail.value);
                         setOpenId(null);
                       }}
                     >
