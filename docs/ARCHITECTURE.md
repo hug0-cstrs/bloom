@@ -37,9 +37,9 @@ src/
 │   │   ├── suivi/
 │   │   ├── journal/                 # liste ; une page s'ouvre dans (focus)/journal/[id]/
 │   │   ├── univers/   inspiration/                      (V2)
-│   │   ├── grimoire/  grimoire/[rubrique]/[slug]/  grimoire/lune/   (V3)
+│   │   ├── grimoire/  grimoire/[chapter]/[slug]/  grimoire/lune/   (V3)
 │   │   ├── parametres/
-│   │   ├── [...section]/            # sections « bientôt » et adresses inconnues
+│   │   ├── [...section]/            # adresses inconnues, avec la navigation autour
 │   │   └── template.tsx  error.tsx  not-found.tsx
 │   ├── api/push/subscribe/route.ts
 │   ├── api/reminders/dispatch/route.ts
@@ -75,7 +75,7 @@ src/
 │   ├── launch-screens.json          # tailles d'iPhone des écrans de lancement
 │   └── themes.ts  theme-choice.ts  theme-cookie.ts   # thèmes, nuit automatique, copie sur l'appareil
 ├── proxy.ts
-content/grimoire/<rubrique>/<slug>.mdx   # V3
+content/grimoire/<chapitre>/<slug>.mdx   # fiches, listées dans index.ts, contrôlées par check.ts
 public/illustrations/                   # aquarelles, `-nuit` en Nuit étoilée (WebP/AVIF)
 supabase/migrations/  supabase/seed.sql  supabase/snippets/
 ```
@@ -233,8 +233,11 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 
 ## 12. Contenu du grimoire (V3)
 
-- Les fiches sont des fichiers **MDX versionnés** : `content/grimoire/<rubrique>/<slug>.mdx`, avec un frontmatter typé et validé par Zod au build (voir `CONTENT.md`).
-- Le rendu passe par `@next/mdx` (dépendance à ajouter en V3), avec des composants MDX du design system (`<Precautions>`, `<Tradition>`, `<Correspondances>`).
+- Les fiches sont des fichiers **MDX versionnés** : `content/grimoire/<chapitre>/<slug>.mdx`. Chacune exporte `fiche`, sa description (voir `CONTENT.md` § 6.2). **Ajouter une fiche** : le fichier, plus une ligne dans `content/grimoire/index.ts`.
+- **Deux contrôles arrêtent le build** : `check.ts`, lancé par `next.config.ts`, lit le texte (précautions, blocs, promesses d'effet, oubli dans l'index) ; `features/grimoire/library.ts` valide `fiche` avec Zod.
+- Le rendu passe par `@next/mdx` et `src/mdx-components.tsx` (`<Tradition>`, `<Science>`, typographie française). Les précautions et les correspondances viennent de `fiche`, pas du texte.
+- Tout reste sur le serveur. La recherche n'envoie à l'appareil que les titres, les résumés et les mots proches, puis filtre sur place.
+- Un chapitre sans fiche ne s'affiche pas.
 - Les **favoris** et **notes personnelles** sont en base (`grimoire_favorites`, `grimoire_notes`) et référencent le `slug`.
 
 ## 13. Images et illustrations

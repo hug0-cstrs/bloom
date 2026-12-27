@@ -129,7 +129,7 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.** Catalogue in
 - **Avant les illustrations finales** : des placeholders élégants (dégradés de tokens + formes SVG simples), jamais de photo stock.
 - **Version de nuit** : `<nom>-nuit` remplace `<nom>` en Nuit étoilée, sans rien demander : `Illustration` la choisit seule. Ajoute-la dès qu'une aquarelle a un fond de papier clair ; sinon, inscris l'aquarelle dans `DAYLIGHT` pour l'adoucir la nuit.
 - **Image propre à un thème** : `themes={{ garden: "…", night: "…" }}` (carte « Mon jardin Bloom »).
-- **Nouvelle image** : `node scripts/build-illustrations.mjs <nom>` ne refait que celle-ci. Prompts des versions de nuit : `docs/design/stitch/prompts-nuit.md`.
+- **Nouvelle image** : `node scripts/build-illustrations.mjs <nom>` ne refait que celle-ci. Prompts des versions de nuit : `docs/design/stitch/prompts-nuit.md` ; des pierres et des plantes : `prompts-grimoire.md`.
 
 ## 9. Motion
 
