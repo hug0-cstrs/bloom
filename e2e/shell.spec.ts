@@ -75,10 +75,18 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     for (const name of ["Dans la tradition", "Côté science", "En toute sécurité"]) {
       await expect(page.getByRole("heading", { name })).toBeVisible();
     }
-    await page.getByRole("link", { name: "Pierres et cristaux" }).click();
-    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(12);
+    await page
+      .getByRole("heading", { name: "En toute sécurité" })
+      .evaluate((title) => title.scrollIntoView({ block: "center", behavior: "instant" }));
+    await screenshot(page, "grimoire-precautions");
     await page.goto("/grimoire/pierres-cristaux/pierre-inconnue");
     await expect(page.getByText("Ce sentier ne mène nulle part")).toBeVisible();
+    await page.goto("/grimoire/pierres-cristaux/amethyste");
+    await page.getByRole("link", { name: "Pierres et cristaux" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Pierres et cristaux" }),
+    ).toBeVisible();
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(12);
   });
 
   if (isMobile) {
