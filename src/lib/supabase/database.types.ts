@@ -67,14 +67,14 @@ export type Database = {
                   ]
                 },"habit_logs": {
                   Row: {
-                    "created_at": string,"habit_id": string,"id": string,"log_date": string,"target": number,"user_id": string,"value": number
+                    "created_at": string,"habit_id": string,"id": string,"log_date": string,"taps": (string)[],"target": number,"user_id": string,"value": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"habit_id": string,"id"?: string,"log_date": string,"target"?: number,"user_id"?: string,"value"?: number
+                    "created_at"?: string,"habit_id": string,"id"?: string,"log_date": string,"taps"?: (string)[],"target"?: number,"user_id"?: string,"value"?: number
                   }
                   Update: {
-                    "created_at"?: string,"habit_id"?: string,"id"?: string,"log_date"?: string,"target"?: number,"user_id"?: string,"value"?: number
+                    "created_at"?: string,"habit_id"?: string,"id"?: string,"log_date"?: string,"taps"?: (string)[],"target"?: number,"user_id"?: string,"value"?: number
                   }
                   Relationships: [
                     {
@@ -460,7 +460,7 @@ isOneToOne: false
 { Args: { "p_name": string }; Returns: number
                            },
 "increment_habit":
-{ Args: { "p_date": string,"p_delta"?: number,"p_habit_id": string }; Returns: number
+{ Args: { "p_date": string,"p_delta"?: number,"p_habit_id": string,"p_tap"?: string }; Returns: number
                            },
 "is_valid_timezone":
 { Args: { "p_tz": string }; Returns: boolean
