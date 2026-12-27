@@ -293,6 +293,13 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await expectAccessible(page);
     await chooseTheme(page, "Nuit étoilée", "nuit-etoilee");
     await expectAccessible(page);
+    // Le réseau tombe pendant qu'on lit : le bandeau arrive, puis repart.
+    await context.setOffline(true);
+    await expect(page.getByText("Hors connexion", { exact: true })).toBeVisible();
+    await expectAccessible(page);
+    await screenshot(page, "hors-connexion-nuit");
+    await context.setOffline(false);
+    await expect(page.getByText("Hors connexion", { exact: true })).toHaveCount(0);
   });
 
   await test.step("le thème est déjà dans la page envoyée par le serveur", async () => {

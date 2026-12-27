@@ -70,7 +70,7 @@ export function OfflineBanner() {
   }, [copied]);
 
   return (
-    <div role="status" className="pt-safe-3 empty:hidden">
+    <div role="status" data-offline-banner className="pt-safe-3 empty:hidden">
       {(copied !== null || !online) && (
         <div className="flex min-h-13 items-center gap-3 rounded-full border border-border/60 bg-card py-1 pr-2 pl-4 text-sm shadow-soft">
           <CloudOffIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />

@@ -55,7 +55,7 @@ export async function ProfileScreen() {
         <div
           aria-hidden="true"
           className={cn(
-            "absolute -inset-x-5 top-0 -bottom-6 -z-10 bg-(image:--header-image) bg-cover bg-position-(--header-position) opacity-(--header-opacity)",
+            "absolute -inset-x-5 top-(--header-top,0px) -bottom-6 -z-10 bg-(image:--header-image) bg-cover bg-position-(--header-position) opacity-(--header-opacity)",
             HEADER_FADE,
             "lg:-inset-x-10 lg:mask-x-from-80%",
           )}
