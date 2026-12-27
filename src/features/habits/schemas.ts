@@ -9,6 +9,8 @@ export const IncrementHabitSchema = z.object({
   delta: z.int().min(-MAX_VALUE).max(MAX_VALUE),
   /** Vrai quand ce geste atteint l'objectif : la réponse dit si la fleur du jour est éclose. */
   goal: z.boolean().default(false),
+  /** Numéro du geste : renvoyé, il ne compte qu'une fois. */
+  tap: z.uuid().optional(),
 });
 
 export const SaveHabitSchema = z.object({

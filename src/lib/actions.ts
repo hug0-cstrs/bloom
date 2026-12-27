@@ -4,7 +4,12 @@ import type { z } from "zod";
 import { logError } from "@/lib/log";
 import { createClient } from "@/lib/supabase/server";
 
-export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: string };
+/**
+ * `retry` : le geste n'est pas refusé, il peut repartir tel quel. `session` : après s'être
+ * reconnectée. `later` : dans un moment. Sans lui, le renvoyer ne servirait à rien.
+ */
+export type ActionResult<T = void> =
+  { ok: true; data: T } | { ok: false; error: string; retry?: "session" | "later" };
 
 export type ActionContext = {
   supabase: Awaited<ReturnType<typeof createClient>>;
@@ -39,7 +44,7 @@ export function authedAction<Schema extends z.ZodType, T>(
       const supabase = await createClient();
       const { data: auth } = await supabase.auth.getClaims();
       const userId = auth?.claims.sub;
-      if (!userId) return { ok: false, error: MESSAGES.session };
+      if (!userId) return { ok: false, error: MESSAGES.session, retry: "session" };
 
       return { ok: true, data: await handler(parsed.data, { supabase, userId }) };
     } catch (error) {
@@ -47,7 +52,7 @@ export function authedAction<Schema extends z.ZodType, T>(
       unstable_rethrow(error);
       if (error instanceof ActionError) return { ok: false, error: error.message };
       logError("Server action failed", error);
-      return { ok: false, error: MESSAGES.unexpected };
+      return { ok: false, error: MESSAGES.unexpected, retry: "later" };
     }
   };
 }

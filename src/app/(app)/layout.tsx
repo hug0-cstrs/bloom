@@ -5,6 +5,7 @@ import { KeepCopies } from "@/components/pwa/keep-copies";
 import { OfflineBanner } from "@/components/pwa/offline-banner";
 import { Toaster } from "@/components/ui/sonner";
 import { JournalLockKeeper } from "@/features/journal/lock-screen";
+import { OutboxSession } from "@/features/offline/outbox-session";
 import { RemindersIntro } from "@/features/onboarding/reminders-intro";
 import { QuickAddContent, QuickAddSkeleton } from "@/features/quick-add/content";
 import { QuickAdd } from "@/features/quick-add/quick-add";
@@ -24,6 +25,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <RefreshOnReturn />
       <Suspense>
         <KeepCopies />
+      </Suspense>
+      <Suspense>
+        <OutboxSession />
       </Suspense>
       <Suspense>
         <JournalLockKeeper />

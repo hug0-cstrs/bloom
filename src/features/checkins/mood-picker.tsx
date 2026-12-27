@@ -4,11 +4,10 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { cn } from "cn";
 import { motion } from "motion/react";
-import { startTransition, useId, useOptimistic } from "react";
+import { useId } from "react";
+import { push, usePending } from "@/features/offline/use-outbox";
 import type { LocalDate } from "@/lib/dates";
 import { spring } from "@/lib/motion";
-import { succeeds } from "@/lib/notify";
-import { setMood } from "./actions";
 import { MOOD_ICONS } from "./mood-icons";
 import { MOOD_IDS, MOODS, type MoodId } from "./moods";
 
@@ -23,14 +22,8 @@ export function MoodPicker({
   question: string;
 }) {
   const titleId = useId();
-  const [shown, setShown] = useOptimistic(mood);
-
-  function choose(next: MoodId) {
-    startTransition(async () => {
-      setShown(next);
-      await succeeds(setMood({ date, mood: next }));
-    });
-  }
+  const pending = usePending("mood").find(({ input }) => input.date === date);
+  const shown = pending ? pending.input.mood : mood;
 
   return (
     <div className="@container">
@@ -43,7 +36,7 @@ export function MoodPicker({
       <RadioGroup
         aria-labelledby={titleId}
         value={shown}
-        onValueChange={(next) => next !== null && choose(next)}
+        onValueChange={(next) => next !== null && push("mood", { date, mood: next })}
         className="mt-4 grid grid-cols-3 gap-2 @md:grid-cols-6"
       >
         {MOOD_IDS.map((id) => {

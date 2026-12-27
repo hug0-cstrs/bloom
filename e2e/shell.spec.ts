@@ -17,12 +17,12 @@ async function chooseTheme(page: Page, label: string, id: string) {
 }
 
 test("connexion, navigation, thème et déconnexion", async ({ page, context, isMobile }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => {
     // Le navigateur signale lui-même la page introuvable et la coupure, demandées exprès.
-    const expected = /404|ERR_INTERNET_DISCONNECTED|Failed to fetch/;
+    const expected = /404|ERR_INTERNET_DISCONNECTED|ERR_FAILED|Failed to fetch/;
     if (message.type() === "error" && !expected.test(message.text())) {
       problems.push(message.text());
     }
@@ -322,7 +322,32 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
       (await caches.keys()).filter((name) => name.startsWith("bloom-copy")).sort(),
     );
 
+  // Compte de démonstration : remis dans son état de départ à la fin.
+  const demo = `(select id from auth.users where email = '${EMAIL}')`;
+  const glasses = () =>
+    Number(
+      sql(`select l.value from habit_logs l join habits h on h.id = l.habit_id
+           where h.user_id = ${demo} and h.name = 'Hydratation' order by l.log_date desc limit 1`),
+    );
+  const mood = () =>
+    sql(
+      `select mood from daily_checkins where user_id = ${demo} order by checkin_date desc limit 1`,
+    );
+  const ticked = (table: "tasks" | "shopping_items", name: string) =>
+    table === "tasks"
+      ? sql(
+          `select completed_at is not null from tasks where user_id = ${demo} and title = '${name}'`,
+        )
+      : sql(`select checked_at is not null from shopping_items
+             where user_id = ${demo} and label = '${name}'`);
+  const before = { glasses: glasses(), mood: mood() };
+  const water = page.getByRole("button", { name: /^Hydratation/ });
+
   await test.step("la journée et les courses se lisent sans connexion", async () => {
+    sql(`insert into shopping_items (id, user_id, label, aisle)
+         values (gen_random_uuid(), ${demo}, 'Tomates cerises', 'fruits_legumes')`);
+    await page.goto("/maison/courses");
+    await expect(page.getByRole("checkbox", { name: "Tomates cerises" })).toBeVisible();
     await expect.poll(copies).toEqual(["bloom-copy-1:/", "bloom-copy-1:/maison/courses"]);
     // Elles se refont deux secondes après le dernier geste : ici, le choix du thème.
     const saved = () =>
@@ -330,11 +355,12 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
         const pages = ["/", "/maison/courses"].map(async (path) => {
           const cache = await caches.open(`bloom-copy-1:${path}`);
           const html = await (await cache.match(path))?.text();
-          return html?.match(/data-theme="([^"]+)"/)?.[1];
+          const theme = html?.match(/data-theme="([^"]+)"/)?.[1];
+          return path === "/" ? theme : `${theme} ${html?.includes("Tomates cerises")}`;
         });
         return Promise.all(pages);
       });
-    await expect.poll(saved, { timeout: 15_000 }).toEqual(["clair-de-lune", "clair-de-lune"]);
+    await expect.poll(saved, { timeout: 15_000 }).toEqual(["clair-de-lune", "clair-de-lune true"]);
     await context.setOffline(true);
     await page.goto("/");
     await expect(page.getByText(/^Hors connexion · dernière mise à jour à /)).toBeVisible();
@@ -347,9 +373,33 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
+    // Noter sans réseau : tout de suite à l'écran, et toujours là en rouvrant.
+    await water.click();
+    await page.getByRole("radio", { name: "Pluie" }).click();
+    await page.getByRole("checkbox", { name: "Finir le dossier" }).click();
+    for (const reopened of [false, true]) {
+      if (reopened) await page.goto("/");
+      await expect(water).toContainText(`${before.glasses + 1}/8`);
+      await expect(page.getByRole("radio", { name: "Pluie" })).toBeChecked();
+      await expect(page.getByRole("checkbox", { name: "Finir le dossier" })).toBeChecked();
+      await expect(page.getByText(/^3 gestes gardés/)).toBeVisible();
+      // Le planning du jour n'est sur l'accueil que sur ordinateur.
+      await expect(
+        page.getByRole("listitem").filter({ hasText: /Modifier : Finir le dossier.*accomplie/ }),
+      ).toHaveCount(isMobile ? 0 : 1);
+    }
+    await expectAccessible(page);
+    await screenshot(page, "hors-connexion-gestes");
+    expect(glasses()).toBe(before.glasses);
+
     await page.goto("/maison/courses");
     await expect(page.getByText(/^Hors connexion · /)).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: "Maison" })).toBeVisible();
+    await expect(page.getByText("1 article à prendre")).toBeVisible();
+    await page.getByRole("checkbox", { name: "Tomates cerises" }).click();
+    await expect(page.getByText("Tout est pris")).toBeVisible();
+    await expect(page.getByRole("checkbox", { name: "Tomates cerises" })).toBeChecked();
+    await expect(page.getByText(/^4 gestes gardés/)).toBeVisible();
     await screenshot(page, "hors-connexion-courses");
 
     await page.goto("/journal");
@@ -362,6 +412,45 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await context.setOffline(false);
     await expect(page.getByText(/^Hors connexion/)).toHaveCount(0, { timeout: 15_000 });
     await expect(page.locator('meta[name="bloom-copy"]')).toHaveCount(0);
+    // Chaque geste est parti, une seule fois.
+    await expect.poll(() => ticked("shopping_items", "Tomates cerises")).toBe("t");
+    expect(ticked("tasks", "Finir le dossier")).toBe("t");
+    expect(mood()).toBe("pluie");
+    expect(glasses()).toBe(before.glasses + 1);
+    await expect(water).toContainText(`${before.glasses + 1}/8`);
+    await expect(page.getByText(/gestes? gardé/)).toHaveCount(0);
+  });
+
+  await test.step("une réponse perdue ne fait pas compter le verre deux fois", async () => {
+    let lost = false;
+    await context.route("**/*", async (route) => {
+      const request = route.request();
+      if (lost || request.method() !== "POST" || !request.headers()["next-action"]) {
+        return route.fallback();
+      }
+      lost = true;
+      // Le serveur enregistre, mais l'app n'en sait rien.
+      await route.fetch();
+      await route.abort();
+    });
+    await water.click();
+    await expect(page.getByText("Connexion difficile")).toBeVisible();
+    await screenshot(page, "connexion-difficile");
+    expect(lost).toBe(true);
+    await expect(page.getByText("Connexion difficile")).toHaveCount(0, { timeout: 15_000 });
+    await expect(water).toContainText(`${before.glasses + 2}/8`);
+    expect(glasses()).toBe(before.glasses + 2);
+    await context.unrouteAll();
+
+    sql(`
+      delete from shopping_items where user_id = ${demo} and label = 'Tomates cerises';
+      update tasks set completed_at = null where user_id = ${demo} and title = 'Finir le dossier';
+      update habit_logs l set value = ${before.glasses} from habits h
+        where h.id = l.habit_id and h.user_id = ${demo} and h.name = 'Hydratation'
+          and l.log_date = (select max(log_date) from habit_logs where habit_id = h.id);
+      update daily_checkins set mood = '${before.mood}' where user_id = ${demo}
+        and checkin_date = (select max(checkin_date) from daily_checkins where user_id = ${demo});
+    `);
   });
 
   await test.step("la déconnexion referme l'app", async () => {

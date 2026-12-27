@@ -3,6 +3,7 @@
 import { CloudOffIcon } from "lucide-react";
 import { useEffect, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
+import { useOutbox } from "@/features/offline/use-outbox";
 import { formatTimeFr } from "@/lib/format-time";
 import { copiedAt } from "@/lib/offline-copy";
 
@@ -48,6 +49,7 @@ async function reloadIfBack() {
 
 /** Dit que la page est une copie, et la remplace dès que le réseau revient. */
 export function OfflineBanner() {
+  const { gestures, waiting } = useOutbox();
   const online = useSyncExternalStore(
     subscribe,
     () => navigator.onLine,
@@ -69,15 +71,27 @@ export function OfflineBanner() {
     };
   }, [copied]);
 
+  const lost = copied !== null || !online;
+  const kept = gestures.length;
   return (
     <div role="status" data-offline-banner className="pt-safe-3 empty:hidden">
-      {(copied !== null || !online) && (
-        <div className="flex min-h-13 items-center gap-3 rounded-full border border-border/60 bg-card py-1 pr-2 pl-4 text-sm shadow-soft">
+      {(lost || waiting) && (
+        <div className="flex min-h-13 items-center gap-3 rounded-3xl border border-border/60 bg-card py-1.5 pr-2 pl-4 text-sm shadow-soft">
           <CloudOffIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-          <p className="min-w-0 flex-1 py-1">
-            Hors connexion
-            {copied !== null && ` · dernière mise à jour ${copyTime(new Date(copied), new Date())}`}
-          </p>
+          <div className="min-w-0 flex-1 py-0.5">
+            <p>
+              {lost ? "Hors connexion" : "Connexion difficile"}
+              {copied !== null &&
+                ` · dernière mise à jour ${copyTime(new Date(copied), new Date())}`}
+            </p>
+            {kept > 0 && (
+              <p className="text-muted-foreground">
+                {kept > 1
+                  ? `${kept} gestes gardés, envoyés au retour du réseau`
+                  : "1 geste gardé, envoyé au retour du réseau"}
+              </p>
+            )}
+          </div>
           {copied !== null && (
             <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>
               Réessayer

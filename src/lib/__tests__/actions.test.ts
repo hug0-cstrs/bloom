@@ -45,6 +45,7 @@ describe("authedAction", () => {
     expect(await authedAction(schema, handler)({ glasses: 1 })).toEqual({
       ok: false,
       error: "Ta session a expiré, reconnecte-toi.",
+      retry: "session",
     });
     expect(handler).not.toHaveBeenCalled();
   });
@@ -64,7 +65,11 @@ describe("authedAction", () => {
     const action = authedAction(schema, async () => {
       throw Object.assign(new Error("Key (email)=(secret@example.com) exists"), { code: "23505" });
     });
-    expect(await action({ glasses: 1 })).toEqual({ ok: false, error: UNEXPECTED });
+    expect(await action({ glasses: 1 })).toEqual({
+      ok: false,
+      error: UNEXPECTED,
+      retry: "later",
+    });
     expect(JSON.stringify(log.mock.calls)).toContain("23505");
     expect(JSON.stringify(log.mock.calls)).not.toContain("secret@example.com");
   });
@@ -75,6 +80,7 @@ describe("authedAction", () => {
     expect(await authedAction(schema, vi.fn())({ glasses: 1 })).toEqual({
       ok: false,
       error: UNEXPECTED,
+      retry: "later",
     });
   });
 

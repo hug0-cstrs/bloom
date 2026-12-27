@@ -36,11 +36,37 @@ select is((select target from public.habit_logs where log_date = '2026-01-03'), 
   'l''objectif ne se choisit pas à la main');
 select throws_ok('update public.habit_logs set target = 0', '23514', null, 'objectif toujours positif');
 
+-- Un geste envoyé deux fois ne compte qu'une fois
+select is(public.increment_habit((select id from h), '2026-02-01', 1, '11111111-0000-4000-8000-000000000001'), 1,
+  'un premier geste compte');
+select is(public.increment_habit((select id from h), '2026-02-01', 1, '11111111-0000-4000-8000-000000000001'), 1,
+  'le même geste, renvoyé, ne compte pas deux fois');
+select is(public.increment_habit((select id from h), '2026-02-01', 1, '11111111-0000-4000-8000-000000000002'), 2,
+  'un autre geste compte');
+select is(public.increment_habit((select id from h), '2026-02-01', 1, '11111111-0000-4000-8000-000000000001'), 2,
+  'le premier, renvoyé après un autre, ne compte toujours pas');
+select is(public.increment_habit((select id from h), '2026-02-01', -1, '11111111-0000-4000-8000-000000000003'), 1,
+  'annuler est un geste comme un autre');
+select is(public.increment_habit((select id from h), '2026-02-02', 1, '11111111-0000-4000-8000-000000000001'), 1,
+  'le numéro ne vaut que pour sa journée');
+select public.increment_habit((select id from h), '2026-02-03');
+select is(public.increment_habit((select id from h), '2026-02-03'), 2, 'sans numéro, chaque appel compte');
+select public.increment_habit((select id from h), '2026-02-04', 1, gen_random_uuid()) from generate_series(1, 120);
+select is((select value from public.habit_logs where log_date = '2026-02-04'), 120::smallint,
+  'au-delà de cent gestes, tout compte encore');
+select is((select cardinality(taps) from public.habit_logs where log_date = '2026-02-04'), 100,
+  'seuls les cent derniers numéros sont gardés');
+
 -- Bob ne voit ni ne vise les habitudes d'Alice
+select set_config('test.habit', (select id::text from h), true);
 select pg_temp.as_user('bbbbbbbb-0000-4000-8000-000000000002');
 select throws_ok(
   format('insert into public.habit_logs (habit_id, log_date) values (%L, %L)', (select id from h), '2026-01-04'),
   '23503', null, 'la clé étrangère refuse toujours l''habitude d''une autre');
+select throws_ok(
+  format('select public.increment_habit(%L, %L, 1, %L)', current_setting('test.habit'), '2026-02-01',
+    '11111111-0000-4000-8000-000000000001'),
+  '42501', null, 'un numéro connu n''ouvre pas la journée d''une autre');
 
 -- Limite : 50 habitudes actives
 select pg_temp.as_user('aaaaaaaa-0000-4000-8000-000000000001');

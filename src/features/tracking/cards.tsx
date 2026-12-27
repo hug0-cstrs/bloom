@@ -1,7 +1,7 @@
 "use client";
 
 import { MinusIcon, MoonIcon, PlusIcon } from "lucide-react";
-import { startTransition, useId, useOptimistic, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { BarChart } from "@/components/bloom/bar-chart";
 import { BloomCard } from "@/components/bloom/card";
 import { SparkleIcon } from "@/components/bloom/icons";
@@ -10,11 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { setEnergy, setSleep } from "@/features/checkins/actions";
-import { addToHabit } from "@/features/habits/add";
-import { clampValue } from "@/features/habits/logic";
+import { addToHabit, usePendingValue } from "@/features/habits/tally";
+import { push, usePending } from "@/features/offline/use-outbox";
 import type { LocalDate } from "@/lib/dates";
-import { succeeds } from "@/lib/notify";
 import { Carafe } from "./carafe";
 import { ENERGY_LABELS, formatSleep, sleepMood } from "./logic";
 
@@ -43,9 +41,7 @@ export function WaterCard({
   /** « 4 jours sur 7 à l'objectif » */
   detail: string;
 }) {
-  const [shown, add] = useOptimistic(value, (current, delta: number) =>
-    clampValue(current + delta),
-  );
+  const valueOf = usePendingValue(date);
 
   if (!habit) {
     return (
@@ -61,17 +57,8 @@ export function WaterCard({
   }
 
   const unit = habit.unit ?? "verres";
-  function change(delta: number) {
-    if (!date || !habit) return;
-    startTransition(async () => {
-      add(delta);
-      await addToHabit(
-        { ...habit, icon: null, color: null, value: shown, isWater: true },
-        date,
-        delta,
-      );
-    });
-  }
+  const shown = valueOf({ id: habit.id, value });
+  const change = (delta: number) => date && addToHabit(date, { ...habit, value: shown }, delta);
 
   return (
     <BloomCard role="region" aria-labelledby="suivi-eau" className="flex flex-col gap-3">
@@ -140,15 +127,8 @@ export function EnergyCard({
   value: number | null;
   average: number | null;
 }) {
-  const [shown, setShown] = useOptimistic(value);
-
-  function choose(next: number) {
-    if (!date) return;
-    startTransition(async () => {
-      setShown(next);
-      await succeeds(setEnergy({ date, energy: next }));
-    });
-  }
+  const pending = usePending("energy").find(({ input }) => input.date === date);
+  const shown = pending ? pending.input.energy : value;
 
   const level = date ? shown : average === null ? null : Math.round(average);
   return (
@@ -165,7 +145,11 @@ export function EnergyCard({
         )}
       </div>
       {date ? (
-        <StarScale label="Énergie du jour" value={shown} onValueChange={choose} />
+        <StarScale
+          label="Énergie du jour"
+          value={shown}
+          onValueChange={(next) => push("energy", { date, energy: next })}
+        />
       ) : (
         <div aria-hidden="true" className="flex justify-between text-input">
           {[1, 2, 3, 4, 5].map((star) => (
@@ -195,7 +179,8 @@ export function SleepCard({
   average: number | null;
   chart: ChartData;
 }) {
-  const [shown, setShown] = useOptimistic(minutes);
+  const pending = usePending("sleep").find(({ input }) => input.date === date);
+  const shown = pending ? pending.input.minutes : minutes;
   const [open, setOpen] = useState(false);
   const shownValue = date ? shown : average;
 
@@ -230,12 +215,7 @@ export function SleepCard({
             open={open}
             onOpenChange={setOpen}
             minutes={shown}
-            onSave={(next) =>
-              startTransition(async () => {
-                setShown(next);
-                await succeeds(setSleep({ date, minutes: next }));
-              })
-            }
+            onSave={(next) => push("sleep", { date, minutes: next })}
           />
         </>
       ) : (

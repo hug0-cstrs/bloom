@@ -364,7 +364,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 ## M14 · Hors ligne
 
 - [x] **M14.1** 🔒 🧪 Aujourd'hui et les courses lisibles hors connexion, cache vidé à la déconnexion
-- [ ] **M14.2** 🧪 📱 File d'attente des actions express et des courses cochées, sans doublon au retour du réseau
+- [x] **M14.2** 🧪 📱 File d'attente des actions express et des courses cochées, sans doublon au retour du réseau
 
 ---
 

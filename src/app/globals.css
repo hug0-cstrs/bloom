@@ -338,7 +338,7 @@
 [data-offline-banner]:not(:empty) ~ header,
 [data-offline-banner]:not(:empty) ~ * header {
   --safe-top: 0px;
-  --header-top: calc(-6rem - env(safe-area-inset-top));
+  --header-top: calc(-8rem - env(safe-area-inset-top));
 }
 
 /* En-tête d'Aujourd'hui selon le moment. Nuit étoilée garde son ciel : son texte clair

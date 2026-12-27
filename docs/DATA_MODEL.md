@@ -80,7 +80,7 @@ Au plus **50 habitudes actives** par compte (déclencheur `habits_enforce_limit`
 | value | quantité du jour (0–10000) |
 | target | objectif en vigueur ce jour-là, rempli par la base à chaque saisie (déclencheur `habit_logs_set_target`) : changer l'objectif ne réécrit pas le passé |
 
-**Pour un « +1 »**, appelle `increment_habit(p_habit_id, p_date, p_delta)` : l'incrément est atomique, deux taps simultanés comptent pour deux.
+**Pour un « +1 »**, appelle `increment_habit(p_habit_id, p_date, p_delta, p_tap)` : l'incrément est atomique, deux taps simultanés comptent pour deux. `p_tap`, facultatif, est le numéro du geste : `habit_logs.taps` garde les cent derniers de la journée, et un numéro déjà vu ne compte pas une seconde fois (D57).
 
 ### `garden_blooms` (D46)
 | Colonne | Notes |

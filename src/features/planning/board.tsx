@@ -8,7 +8,8 @@ import { startTransition, useEffect, useOptimistic, useState, type ReactNode } f
 import { BloomCard } from "@/components/bloom/card";
 import { MoonPhase } from "@/components/bloom/moon-phase";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { reorderTasks, toggleTask } from "@/features/tasks/actions";
+import { reorderTasks } from "@/features/tasks/actions";
+import { push } from "@/features/offline/use-outbox";
 import { removeTask } from "@/features/tasks/remove";
 import type { LocalDate } from "@/lib/dates";
 import { spring } from "@/lib/motion";
@@ -23,6 +24,7 @@ import {
 } from "./logic";
 import { PlanList, type OpenItem } from "./plan-list";
 import { usePlanSheets } from "./plan-sheets";
+import { useTicked } from "./use-ticked";
 import { SortableList, TimelineList, type TimelineHandlers } from "./timeline-list";
 import { planningUrl, type PlanningView } from "./url";
 
@@ -53,7 +55,10 @@ export function PlanningBoard({
 }) {
   const [date, setDate] = useState(selected);
   const [view, setView] = useState(initialView);
-  const [patch, setPatch] = useOptimistic({}, mergePatch);
+  const ticked = useTicked();
+  const [moved, setPatch] = useOptimistic({}, mergePatch);
+  // Une tâche qu'on retire reste retirée, même cochée juste avant.
+  const patch = mergePatch(ticked, moved);
   const { openTask, openItem, sheets } = usePlanSheets(
     { dueDate: date, isPriority: false },
     target,
@@ -75,12 +80,7 @@ export function PlanningBoard({
 
   const handlers: TimelineHandlers = {
     onOpen: openItem,
-    onToggle(task, done) {
-      startTransition(async () => {
-        setPatch({ state: { [task.id]: done ? "done" : "todo" } });
-        await succeeds(toggleTask({ id: task.id, done }));
-      });
-    },
+    onToggle: (task, done) => push("task", { id: task.id, done }),
     onRemove(task) {
       startTransition(async () => {
         setPatch({ state: { [task.id]: "gone" } });

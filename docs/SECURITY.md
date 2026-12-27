@@ -85,6 +85,8 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
   des pages est fixée dans `sw.js` : un message ne peut pas en ajouter.
 - Effacées à la déconnexion, à la suppression du compte, sur l'écran de connexion et à toute
   redirection. Une copie commencée avant l'effacement est jetée.
+- Gestes en attente (D57) : en clair dans `localStorage`, rangés par compte, effacés après l'envoi et à
+  la déconnexion. Chaque envoi repasse par `authedAction` : la file ne donne aucun droit.
 - Chaque copie garde sa CSP et son nonce : un script injecté y reste bloqué.
 
 ### En-têtes (vérifiés en production)
