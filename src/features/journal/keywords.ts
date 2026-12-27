@@ -1,16 +1,8 @@
+import { fold } from "@/lib/fold";
+
 /** Mêmes limites que la base. */
 export const MAX_KEYWORDS = 5;
 export const MAX_KEYWORD = 30;
-
-/** « Été » et « ete » sont le même mot-clé, comme dans la base. */
-export function foldKeyword(keyword: string): string {
-  return keyword
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replaceAll("œ", "oe")
-    .replaceAll("æ", "ae");
-}
 
 const clean = (typed: string) =>
   typed
@@ -27,7 +19,7 @@ const clean = (typed: string) =>
 export function addKeywords(current: string[], typed: string, known: string[]): string[] {
   const next = [...current];
   for (const word of typed.split(",").map(clean)) {
-    const same = (other: string) => foldKeyword(other) === foldKeyword(word);
+    const same = (other: string) => fold(other) === fold(word);
     if (word && next.length < MAX_KEYWORDS && !next.some(same)) next.push(known.find(same) ?? word);
   }
   return next;
@@ -37,11 +29,11 @@ const SUGGESTIONS = 6;
 
 /** Les mots-clés déjà utilisés qui contiennent ce qui est tapé, sans ceux de la page. */
 export function suggestKeywords(current: string[], typed: string, known: string[]): string[] {
-  const used = new Set(current.map(foldKeyword));
-  const wanted = foldKeyword(clean(typed));
+  const used = new Set(current.map(fold));
+  const wanted = fold(clean(typed));
   return known
     .filter((keyword) => {
-      const folded = foldKeyword(keyword);
+      const folded = fold(keyword);
       return !used.has(folded) && folded.includes(wanted);
     })
     .slice(0, SUGGESTIONS);

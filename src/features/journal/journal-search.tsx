@@ -1,12 +1,11 @@
 "use client";
 
-import { SearchIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BloomCard } from "@/components/bloom/card";
 import { EmptyState } from "@/components/bloom/layout";
+import { SearchField } from "@/components/bloom/search-field";
 import { CardSkeleton, SkeletonGroup } from "@/components/bloom/skeletons";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { keywordEntries, searchEntries } from "./actions";
 import { EntryList, type EntryPreview } from "./entry-card";
 import { ShowKeyword } from "./keyword-buttons";
@@ -21,7 +20,6 @@ type Results = { entries: EntryPreview[]; more: boolean };
  * Les mots partent dans le corps d'une Server Action, jamais dans l'adresse : ils sont intimes.
  */
 export function JournalSearch({ children }: { children: ReactNode }) {
-  const field = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -68,46 +66,13 @@ export function JournalSearch({ children }: { children: ReactNode }) {
 
   return (
     <ShowKeyword value={show}>
-      <search>
-        <form
-          className="relative mt-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            // Range le clavier : les résultats sont déjà là.
-            field.current?.blur();
-          }}
-        >
-          <SearchIcon
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            ref={field}
-            type="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            aria-label="Rechercher dans mon journal"
-            placeholder="Un mot, un prénom, un rêve…"
-            maxLength={MAX_QUERY}
-            value={text}
-            onChange={(event) => change(event.target.value)}
-            className="px-12 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {text && (
-            <button
-              type="button"
-              aria-label="Effacer la recherche"
-              onClick={() => {
-                change("");
-                field.current?.focus();
-              }}
-              className="absolute top-0.5 right-0.5 grid size-11 place-items-center rounded-full text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              <XIcon aria-hidden="true" className="size-5" />
-            </button>
-          )}
-        </form>
-      </search>
+      <SearchField
+        label="Rechercher dans mon journal"
+        placeholder="Un mot, un prénom, un rêve…"
+        maxLength={MAX_QUERY}
+        value={text}
+        onChange={change}
+      />
       {keyword && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h2 ref={heading} tabIndex={-1} className="type-section wrap-anywhere outline-none">

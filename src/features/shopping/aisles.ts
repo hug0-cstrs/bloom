@@ -1,4 +1,4 @@
-import { foldKeyword } from "@/features/journal/keywords";
+import { fold } from "@/lib/fold";
 
 /** Dans l'ordre d'un magasin : c'est aussi celui de la liste. */
 export const AISLES = [
@@ -51,7 +51,7 @@ const WORDS: Partial<Record<Aisle, string>> = {
 
 /** « 300g de Pâtes » → « 300 g de pate » : sans accents, ni ponctuation, ni pluriel. */
 function normalize(text: string): string {
-  return foldKeyword(text)
+  return fold(text)
     .replace(/(\d)([a-z])/g, "$1 $2")
     .split(/[^a-z0-9]+/)
     .filter(Boolean)
