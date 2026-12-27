@@ -7,7 +7,7 @@ import { BloomCard } from "@/components/bloom/card";
 import { CheckCircle } from "@/components/bloom/check-circle";
 import { SectionHeader } from "@/components/bloom/layout";
 import { Button } from "@/components/ui/button";
-import { useOutbox, usePending } from "@/features/offline/use-outbox";
+import { push, usePending } from "@/features/offline/use-outbox";
 import { formatTimeFr } from "@/lib/format-time";
 import type { LocalDate } from "@/lib/dates";
 import { spring } from "@/lib/motion";
@@ -21,7 +21,6 @@ const TIDY_UP = { layout: { ...spring.ui, delay: 0.45 } };
 export function PrioritiesCard({ date, tasks }: { date: LocalDate; tasks: Task[] }) {
   const fresh = { dueDate: date, isPriority: true };
   const { openSheet, sheet } = useTaskSheet(fresh);
-  const { push } = useOutbox();
   const pending = usePending("task");
   const shown = tasks.map((task) => ({
     ...task,

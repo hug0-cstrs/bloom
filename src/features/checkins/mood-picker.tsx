@@ -5,7 +5,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { cn } from "cn";
 import { motion } from "motion/react";
 import { useId } from "react";
-import { useOutbox, usePending } from "@/features/offline/use-outbox";
+import { push, usePending } from "@/features/offline/use-outbox";
 import type { LocalDate } from "@/lib/dates";
 import { spring } from "@/lib/motion";
 import { MOOD_ICONS } from "./mood-icons";
@@ -22,7 +22,6 @@ export function MoodPicker({
   question: string;
 }) {
   const titleId = useId();
-  const { push } = useOutbox();
   const pending = usePending("mood").find(({ input }) => input.date === date);
   const shown = pending ? pending.input.mood : mood;
 

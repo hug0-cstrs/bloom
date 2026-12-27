@@ -9,7 +9,7 @@ import { BloomCard } from "@/components/bloom/card";
 import { MoonPhase } from "@/components/bloom/moon-phase";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { reorderTasks } from "@/features/tasks/actions";
-import { useOutbox, usePending } from "@/features/offline/use-outbox";
+import { push, usePending } from "@/features/offline/use-outbox";
 import { removeTask } from "@/features/tasks/remove";
 import type { LocalDate } from "@/lib/dates";
 import { spring } from "@/lib/motion";
@@ -54,7 +54,6 @@ export function PlanningBoard({
 }) {
   const [date, setDate] = useState(selected);
   const [view, setView] = useState(initialView);
-  const { push } = useOutbox();
   const ticked = usePending("task").map(({ input }) => [input.id, input.done ? "done" : "todo"]);
   const [moved, setPatch] = useOptimistic({}, mergePatch);
   // Une tâche qu'on retire reste retirée, même cochée juste avant.

@@ -5,7 +5,6 @@ import { KeepCopies } from "@/components/pwa/keep-copies";
 import { OfflineBanner } from "@/components/pwa/offline-banner";
 import { Toaster } from "@/components/ui/sonner";
 import { JournalLockKeeper } from "@/features/journal/lock-screen";
-import { OutboxProvider } from "@/features/offline/outbox-provider";
 import { OutboxSession } from "@/features/offline/outbox-session";
 import { RemindersIntro } from "@/features/onboarding/reminders-intro";
 import { QuickAddContent, QuickAddSkeleton } from "@/features/quick-add/content";
@@ -15,7 +14,7 @@ import { RefreshOnReturn } from "@/features/today/refresh-on-return";
 /** Coquille de l'app. Chaque page revérifie elle-même la session avec `requireUser()`. */
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <OutboxProvider>
+    <>
       <a
         href="#contenu"
         className="sr-only z-50 rounded-full bg-primary font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-5 focus:py-3"
@@ -59,6 +58,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       </Suspense>
       <RemindersIntro />
       <Toaster />
-    </OutboxProvider>
+    </>
   );
 }

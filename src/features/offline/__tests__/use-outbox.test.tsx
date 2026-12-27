@@ -4,7 +4,7 @@ import { OfflineBanner } from "@/components/pwa/offline-banner";
 import { MoodPicker } from "@/features/checkins/mood-picker";
 import { HabitRow } from "@/features/habits/habit-row";
 import { ShoppingList } from "@/features/shopping/shopping-list";
-import { OLD_COPY } from "../outbox-provider";
+import { OLD_COPY } from "../use-outbox";
 import { WithOutbox } from "./with-outbox";
 
 const mocks = vi.hoisted(() => ({

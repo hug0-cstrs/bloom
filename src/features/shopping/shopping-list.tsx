@@ -9,7 +9,7 @@ import { UndoNotice } from "@/components/bloom/undo-notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useOutbox, usePending } from "@/features/offline/use-outbox";
+import { push, usePending } from "@/features/offline/use-outbox";
 import { succeeds } from "@/lib/notify";
 import { useRemoval } from "@/lib/use-removal";
 import { addItems, removeItems } from "./actions";
@@ -25,7 +25,6 @@ export function ShoppingList({ items }: { items: ShoppingItem[] }) {
     item: null,
     open: false,
   });
-  const { push } = useOutbox();
   const pending = usePending("item");
   const [known, show] = useOptimistic(items, (current, added: ShoppingItem) => [...current, added]);
   const shown = known.map((item) => {

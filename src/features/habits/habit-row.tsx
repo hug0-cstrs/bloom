@@ -13,7 +13,7 @@ import { HabitIcon } from "./icons";
 import { MAX_VALUE } from "./logic";
 import type { Habit } from "./queries";
 import { TapUndo } from "./tap-undo";
-import { useAddToHabit, usePendingValue } from "./use-add";
+import { addToHabit, usePendingValue } from "./tally";
 
 /** Habitudes du jour : un tap ajoute 1 et propose d'annuler, un appui long ouvre le détail. */
 export function HabitRow({
@@ -29,7 +29,6 @@ export function HabitRow({
   const [openId, setOpenId] = useState<string | null>(null);
   // Garde le contenu de la feuille pendant qu'elle se referme.
   const [detailId, setDetailId] = useState<string | null>(null);
-  const add = useAddToHabit(date);
   const valueOf = usePendingValue(date);
   const shown = habits.map((habit) => ({ ...habit, value: valueOf(habit) }));
   /** Habitude du dernier tap, tant qu'il peut s'annuler. */
@@ -38,12 +37,12 @@ export function HabitRow({
   const detail = shown.find((habit) => habit.id === detailId);
 
   function tap(habit: Habit) {
-    if (add(habit, 1)) setTappedId(habit.id);
+    if (addToHabit(date, habit, 1)) setTappedId(habit.id);
   }
 
   function undo() {
     setTappedId(null);
-    if (tapped) add(tapped, -1);
+    if (tapped) addToHabit(date, tapped, -1);
   }
 
   function open(habit: Habit) {
@@ -101,7 +100,7 @@ export function HabitRow({
                 max={MAX_VALUE}
                 decreaseLabel="Retirer 1"
                 increaseLabel="Ajouter 1"
-                onValueChange={(next) => add(detail, next - detail.value)}
+                onValueChange={(next) => addToHabit(date, detail, next - detail.value)}
                 className="mx-auto max-w-64"
               />
               {/* Chaque + ou − est déjà enregistré : « Terminé » ne fait que fermer. */}
@@ -115,7 +114,7 @@ export function HabitRow({
                     <Button
                       variant="ghost"
                       onClick={() => {
-                        add(detail, detail.target - detail.value);
+                        addToHabit(date, detail, detail.target - detail.value);
                         setOpenId(null);
                       }}
                     >

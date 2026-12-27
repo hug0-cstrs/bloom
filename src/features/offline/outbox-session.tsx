@@ -1,8 +1,8 @@
 import { requireUser } from "@/lib/auth/session";
-import { OutboxAccount } from "./outbox-provider";
+import { OutboxKeeper } from "./outbox-keeper";
 
-/** À rendre sous `<Suspense>`, dans un `OutboxProvider`. */
+/** À rendre une fois par layout, sous `<Suspense>`. */
 export async function OutboxSession() {
   const { userId } = await requireUser();
-  return <OutboxAccount id={userId} />;
+  return <OutboxKeeper account={userId} />;
 }

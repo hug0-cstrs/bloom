@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAddToHabit, usePendingValue } from "@/features/habits/use-add";
-import { useOutbox, usePending } from "@/features/offline/use-outbox";
+import { addToHabit, usePendingValue } from "@/features/habits/tally";
+import { push, usePending } from "@/features/offline/use-outbox";
 import type { LocalDate } from "@/lib/dates";
 import { Carafe } from "./carafe";
 import { ENERGY_LABELS, formatSleep, sleepMood } from "./logic";
@@ -41,7 +41,6 @@ export function WaterCard({
   /** « 4 jours sur 7 à l'objectif » */
   detail: string;
 }) {
-  const add = useAddToHabit(date ?? "");
   const valueOf = usePendingValue(date);
 
   if (!habit) {
@@ -59,7 +58,7 @@ export function WaterCard({
 
   const unit = habit.unit ?? "verres";
   const shown = valueOf({ id: habit.id, value });
-  const change = (delta: number) => add({ ...habit, value: shown }, delta);
+  const change = (delta: number) => date && addToHabit(date, { ...habit, value: shown }, delta);
 
   return (
     <BloomCard role="region" aria-labelledby="suivi-eau" className="flex flex-col gap-3">
@@ -128,7 +127,6 @@ export function EnergyCard({
   value: number | null;
   average: number | null;
 }) {
-  const { push } = useOutbox();
   const pending = usePending("energy").find(({ input }) => input.date === date);
   const shown = pending ? pending.input.energy : value;
 
@@ -181,7 +179,6 @@ export function SleepCard({
   average: number | null;
   chart: ChartData;
 }) {
-  const { push } = useOutbox();
   const pending = usePending("sleep").find(({ input }) => input.date === date);
   const shown = pending ? pending.input.minutes : minutes;
   const [open, setOpen] = useState(false);
