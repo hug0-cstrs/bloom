@@ -125,6 +125,9 @@ describe("recherche", () => {
     ["pleine lune", "Lâcher prise à la pleine lune"],
     ["solstice hiver", "Solstice d’hiver"],
     ["halloween", "Samhain"],
+    ["dragon", "Le dragon"],
+    ["korrigans", "Lutins et korrigans"],
+    ["trefle", "Trèfles et porte-bonheur"],
   ])("« %s » trouve d'abord %s", (query, title) => {
     expect(titles(query)[0]).toBe(title);
   });
@@ -157,7 +160,7 @@ describe("recherche", () => {
     expect(screen.getByRole("status")).toHaveTextContent("1 fiche trouvée");
     expect(screen.queryByText("Les chapitres")).not.toBeInTheDocument();
 
-    await type("dragon");
+    await type("kraken");
     expect(screen.getByRole("heading", { name: "Rien avec ces mots" })).toBeInTheDocument();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: /Effacer/ })));
     expect(screen.getByText("Les chapitres")).toBeInTheDocument();

@@ -684,6 +684,8 @@ function appPages(id: string): string[] {
     "/grimoire/plantes/millepertuis",
     "/grimoire/nature-saisons",
     "/grimoire/nature-saisons/samhain",
+    "/grimoire/magie-folklore",
+    "/grimoire/magie-folklore/melusine",
   ];
 }
 

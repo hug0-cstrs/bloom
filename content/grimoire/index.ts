@@ -39,6 +39,14 @@ import * as lughnasadh from "./nature-saisons/lughnasadh.mdx";
 import * as equinoxeAutomne from "./nature-saisons/equinoxe-d-automne.mdx";
 import * as samhain from "./nature-saisons/samhain.mdx";
 import * as solsticeHiver from "./nature-saisons/solstice-d-hiver.mdx";
+import * as fees from "./magie-folklore/fees.mdx";
+import * as lutins from "./magie-folklore/lutins-et-korrigans.mdx";
+import * as melusine from "./magie-folklore/melusine.mdx";
+import * as dragon from "./magie-folklore/dragon.mdx";
+import * as licorne from "./magie-folklore/licorne.mdx";
+import * as sorcieres from "./magie-folklore/sorcieres.mdx";
+import * as chatNoir from "./magie-folklore/chat-noir.mdx";
+import * as porteBonheur from "./magie-folklore/porte-bonheur.mdx";
 
 type PageFile = { default: MDXContent; fiche: unknown };
 
@@ -91,5 +99,15 @@ export const pages: Record<string, Record<string, PageFile>> = {
     "equinoxe-d-automne": equinoxeAutomne,
     samhain,
     "solstice-d-hiver": solsticeHiver,
+  },
+  "magie-folklore": {
+    fees,
+    "lutins-et-korrigans": lutins,
+    melusine,
+    dragon,
+    licorne,
+    sorcieres,
+    "chat-noir": chatNoir,
+    "porte-bonheur": porteBonheur,
   },
 };
