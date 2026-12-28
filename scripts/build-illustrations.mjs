@@ -1,6 +1,7 @@
 /**
  * Génère `public/illustrations/` depuis les aquarelles de `docs/design/stitch/illustrations/` :
- * recadrage, taille mobile (`-800`) et taille complète, en AVIF et WebP.
+ * recadrage, taille mobile (`-800`), taille complète et vignette des planches du grimoire (`-200`),
+ * en AVIF et WebP.
  * À relancer après l'ajout d'une image : node scripts/build-illustrations.mjs [nom…]
  * Sans nom, tout est refait. `<nom>-nuit` est la version Nuit étoilée de `<nom>`.
  */
@@ -18,7 +19,6 @@ const MOBILE_WIDTH = 800;
 
 /** Portion gardée [gauche, haut, droite, bas], de 0 à 1 : retire les bords de papier ou de photo. */
 const CROPS = {
-  amethyste: [0.235, 0, 0.765, 1],
   "connexion-ciel": [0.045, 0, 0.955, 0.92],
   "entete-clair-de-lune": [0.02, 0.02, 0.985, 1],
   "entete-jardin-enchante": [0.03, 0.05, 0.97, 1],
@@ -45,6 +45,35 @@ const CROPS = {
   "routine-sunday-reset-nuit": [0.03, 0.02, 0.97, 0.96],
 };
 
+/** Planches du grimoire, une par pierre ou par plante : elles ont aussi une vignette (`-200`). */
+const PLATES = {
+  amethyste: [0.235, 0, 0.765, 1],
+  calendula: [0.009, 0.01, 0.991, 0.99],
+  camomille: [0.098, 0.127, 0.876, 0.901],
+  citrine: [0.115, 0.126, 0.877, 0.884],
+  cornaline: [0.04, 0.055, 0.962, 0.976],
+  "cristal-de-roche": [0.152, 0.153, 0.837, 0.835],
+  labradorite: [0.15, 0.147, 0.848, 0.842],
+  "lapis-lazuli": [0.145, 0.139, 0.859, 0.85],
+  lavande: [0.08, 0.077, 0.964, 0.957],
+  melisse: [0.011, 0.014, 0.991, 0.99],
+  menthe: [0.094, 0.088, 0.912, 0.902],
+  millepertuis: [0.018, 0.021, 0.946, 0.945],
+  obsidienne: [0.162, 0.159, 0.837, 0.831],
+  "oeil-de-tigre": [0.187, 0.189, 0.811, 0.811],
+  ortie: [0.009, 0.01, 0.991, 0.99],
+  "pierre-de-lune": [0.202, 0.217, 0.796, 0.809],
+  "quartz-rose": [0.115, 0.129, 0.856, 0.866],
+  romarin: [0.069, 0.068, 0.932, 0.928],
+  rose: [0.112, 0.139, 0.888, 0.911],
+  sauge: [0.076, 0.054, 0.959, 0.933],
+  selenite: [0.063, 0.069, 0.936, 0.939],
+  thym: [0.009, 0.029, 0.972, 0.988],
+  tilleul: [0.053, 0.043, 0.919, 0.905],
+  turquoise: [0.139, 0.139, 0.86, 0.857],
+};
+const THUMB_WIDTH = 200;
+
 // L'avatar de démonstration n'est pas publié.
 const all = (await readdir(SOURCE))
   .map((file) => file.replace(/\.webp$/, ""))
@@ -61,7 +90,7 @@ await mkdir(TARGET, { recursive: true });
 async function build(name) {
   const image = sharp(`${SOURCE}/${name}.webp`);
   const { width, height } = await image.metadata();
-  const [left, top, right, bottom] = CROPS[name] ?? [0, 0, 1, 1];
+  const [left, top, right, bottom] = CROPS[name] ?? PLATES[name] ?? [0, 0, 1, 1];
   const { data, info } = await image
     .extract({
       left: Math.round(left * width),
@@ -74,11 +103,13 @@ async function build(name) {
 
   const outputs = [[name, info.width]];
   if (info.width > MOBILE_WIDTH) outputs.push([`${name}-${MOBILE_WIDTH}`, MOBILE_WIDTH]);
+  if (name in PLATES) outputs.push([`${name}-${THUMB_WIDTH}`, THUMB_WIDTH]);
   for (const [file, w] of outputs) {
     await sharp(data).resize({ width: w }).avif({ quality: 55 }).toFile(`${TARGET}/${file}.avif`);
     await sharp(data).resize({ width: w }).webp({ quality: 78 }).toFile(`${TARGET}/${file}.webp`);
   }
-  return [name, { width: info.width, height: info.height }];
+  const plate = name in PLATES ? { plate: true } : {};
+  return [name, { width: info.width, height: info.height, ...plate }];
 }
 
 // Par lots de 4 : l'encodage AVIF est lent, mais gourmand en mémoire.

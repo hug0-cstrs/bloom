@@ -10,9 +10,13 @@ export type IllustrationName = Exclude<FileName, `${string}-nuit`>;
 export type ThemeIllustrations = { garden?: IllustrationName; night?: IllustrationName };
 
 const MOBILE_WIDTH = 800;
+const THUMB_WIDTH = 200;
 
 /** Aquarelles claires sans version de nuit : adoucies en Nuit étoilée. */
-const DAYLIGHT: readonly FileName[] = ["amethyste", "jardin-chaumiere", "lettre"];
+const DAYLIGHT: readonly FileName[] = ["jardin-chaumiere", "lettre"];
+
+/** Planche du grimoire : claire, et livrée avec une vignette. */
+const isPlate = (name: FileName) => "plate" in illustrations[name];
 
 function nightVersion(name: IllustrationName): FileName | undefined {
   const night = `${name}-nuit`;
@@ -66,9 +70,12 @@ function Picture({
   const { width, height } = illustrations[name];
   const srcSet = (format: "avif" | "webp") => {
     const full = `/illustrations/${name}.${format} ${width}w`;
-    return width > MOBILE_WIDTH
-      ? `/illustrations/${name}-${MOBILE_WIDTH}.${format} ${MOBILE_WIDTH}w, ${full}`
-      : full;
+    const smaller = [isPlate(name) && THUMB_WIDTH, width > MOBILE_WIDTH && MOBILE_WIDTH];
+    return smaller
+      .filter((size) => size !== false)
+      .map((size) => `/illustrations/${name}-${size}.${format} ${size}w`)
+      .concat(full)
+      .join(", ");
   };
 
   return (
@@ -84,7 +91,11 @@ function Picture({
         loading={lazy ? "lazy" : "eager"}
         fetchPriority={priority ? "high" : undefined}
         decoding="async"
-        className={cn("h-auto w-full", DAYLIGHT.includes(name) && "dark:brightness-75", className)}
+        className={cn(
+          "h-auto w-full",
+          (DAYLIGHT.includes(name) || isPlate(name)) && "dark:brightness-75",
+          className,
+        )}
       />
     </picture>
   );
