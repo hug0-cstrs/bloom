@@ -376,12 +376,12 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 - [x] **M15.2** Accueil, 7 rubriques, recherche insensible aux accents
 - [x] **M15.3** Fiche, `<Tradition>`, `<Precautions>`, `<Correspondances>`
 - [x] **M15.4** 🔒 🧪 Favoris et notes personnelles (D59)
-- [ ] **M15.5** Rédaction et relecture, une PR par rubrique (48 fiches, D58)
+- [x] **M15.5** Rédaction et relecture, une PR par rubrique (48 fiches, D58)
   - [x] Pierres et cristaux (12)
   - [x] Plantes et herboristerie (12)
   - [x] Rituels et intentions (8)
   - [x] Nature et saisons (8)
-  - [ ] Magie et folklore (8)
+  - [x] Magie et folklore (8)
 
 ## M16 · Lune
 

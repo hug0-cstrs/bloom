@@ -90,3 +90,33 @@ Images, in this order:
 3. A loose arrangement of autumn leaves in yellow, orange and deep red, with acorns, a chestnut and a few rowan berries.
 4. A fir branch with small pine cones, a sprig of holly with red berries, and a little warm golden star of light above.
 ```
+
+## Prompt 6 (facultatif)
+
+Une image par récit de Magie et folklore, à la place des aquarelles d'ambiance. Deux écrans. Dans l'ordre : fees, lutins, melusine, dragon.
+
+```text
+Create one simple mobile screen named "Grimoire tales 1". It is only an image gallery: 4 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
+
+Style for every image: one plate from an old botanical notebook, hand-painted watercolor with delicate brown ink outlines and tiny touches of gold. The same warm cream paper (#F7F1E3) covers the whole image, edge to edge: no torn border, no frame, no margin, no shadow around the sheet. One single subject, centered, filling about two thirds of the height, fully visible with calm empty paper around it. No text, no letters, no labels, no logo, no people, no hands. Fully original artwork, not inspired by any existing film, book or brand.
+
+Images, in this order:
+1. A ring of small pale mushrooms in tall grass, dew drops, a few tiny golden lights floating above, no creature visible.
+2. A tiny round wooden door at the foot of an old mossy oak, a small lantern beside it, ferns around.
+3. A small medieval stone tower by a quiet spring, a long blue-green serpent tail curling out of the water, nothing else visible of the creature.
+4. A long slender dragon in the style of old East Asian ink paintings, coiled among soft clouds, blue-green scales, gentle expression, light rain below.
+```
+
+Dans l'ordre : licorne, sorcieres, chat-noir, porte-bonheur.
+
+```text
+Create one simple mobile screen named "Grimoire tales 2". It is only an image gallery: 4 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
+
+Style for every image: one plate from an old botanical notebook, hand-painted watercolor with delicate brown ink outlines and tiny touches of gold. The same warm cream paper (#F7F1E3) covers the whole image, edge to edge: no torn border, no frame, no margin, no shadow around the sheet. One single subject, centered, filling about two thirds of the height, fully visible with calm empty paper around it. No text, no letters, no labels, no logo, no people, no hands. Fully original artwork, not inspired by any existing film, book or brand.
+
+Images, in this order:
+1. A white unicorn resting in a medieval flower meadow, slender spiral horn, calm, inspired by antique millefleurs tapestries but fully original.
+2. An old twig broom leaning beside a hanging bunch of dried herbs and a small copper pot, warm and peaceful, no person.
+3. A black cat sitting upright, seen from the front, golden eyes, a few fallen petals around its paws.
+4. A four-leaf clover, an old iron horseshoe and a small shooting star with a golden trail above them.
+```
