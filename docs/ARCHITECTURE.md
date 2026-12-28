@@ -238,7 +238,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 - Le rendu passe par `@next/mdx` et `src/mdx-components.tsx` (`<Tradition>`, `<Science>`, typographie française). Les précautions et les correspondances viennent de `fiche`, pas du texte.
 - Tout reste sur le serveur. La recherche n'envoie à l'appareil que les titres, les résumés et les mots proches, puis filtre sur place.
 - Un chapitre sans fiche ne s'affiche pas.
-- Les **favoris** et **notes personnelles** sont en base (`grimoire_favorites`, `grimoire_notes`) et référencent le `slug`.
+- Les **marque-pages** et les **notes personnelles** sont en base (`grimoire_favorites`, `grimoire_notes`), rendus sous `<Suspense>` : la fiche, elle, est prête d'avance. La note s'enregistre comme une page de journal (`lib/autosaver.ts`), brouillon sur l'appareil compris.
 
 ## 13. Images et illustrations
 

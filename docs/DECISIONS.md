@@ -370,3 +370,9 @@
 - **« Côté science » sur chaque fiche**, y compris pour dire qu'aucune étude ne montre d'effet.
 - **Rien de vide** : astrologie, lune et tirage du jour arrivent avec leurs lots.
 - **Une aquarelle par pierre et par plante** ; en attendant, le symbole du chapitre.
+
+### D59 — Grimoire : marque-pages et notes · 2026-12
+- **Une note par fiche**, enregistrée toute seule, avec le même brouillon sur l'appareil que le journal. Vidée, elle est supprimée.
+- **Hors du verrou du journal** : elle parle d'une pierre ou d'une plante. La page de confidentialité le dit.
+- **Désignée par son adresse** (« chapitre/fiche »), sans table des fiches : elles restent dans le code.
+- **À l'accueil, sous les chapitres** : rien ne bouge quand les marque-pages et les notes arrivent, et rien ne s'affiche sans eux.
