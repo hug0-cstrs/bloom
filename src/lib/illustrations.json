@@ -1,7 +1,8 @@
 {
   "amethyste": {
     "width": 636,
-    "height": 896
+    "height": 896,
+    "plate": true
   },
   "bougie-eteinte": {
     "width": 1024,
@@ -11,9 +12,34 @@
     "width": 635,
     "height": 635
   },
+  "calendula": {
+    "width": 880,
+    "height": 1176,
+    "plate": true
+  },
+  "camomille": {
+    "width": 697,
+    "height": 929,
+    "plate": true
+  },
+  "citrine": {
+    "width": 683,
+    "height": 910,
+    "plate": true
+  },
   "connexion-ciel": {
     "width": 815,
     "height": 1104
+  },
+  "cornaline": {
+    "width": 826,
+    "height": 1105,
+    "plate": true
+  },
+  "cristal-de-roche": {
+    "width": 614,
+    "height": 818,
+    "plate": true
   },
   "entete-clair-de-lune": {
     "width": 1328,
@@ -67,6 +93,21 @@
     "width": 815,
     "height": 1134
   },
+  "labradorite": {
+    "width": 625,
+    "height": 834,
+    "plate": true
+  },
+  "lapis-lazuli": {
+    "width": 640,
+    "height": 853,
+    "plate": true
+  },
+  "lavande": {
+    "width": 792,
+    "height": 1056,
+    "plate": true
+  },
   "lavis-crepuscule": {
     "width": 768,
     "height": 1376
@@ -74,6 +115,41 @@
   "lettre": {
     "width": 666,
     "height": 922
+  },
+  "melisse": {
+    "width": 878,
+    "height": 1171,
+    "plate": true
+  },
+  "menthe": {
+    "width": 733,
+    "height": 977,
+    "plate": true
+  },
+  "millepertuis": {
+    "width": 831,
+    "height": 1109,
+    "plate": true
+  },
+  "obsidienne": {
+    "width": 605,
+    "height": 806,
+    "plate": true
+  },
+  "oeil-de-tigre": {
+    "width": 559,
+    "height": 746,
+    "plate": true
+  },
+  "ortie": {
+    "width": 880,
+    "height": 1176,
+    "plate": true
+  },
+  "pierre-de-lune": {
+    "width": 532,
+    "height": 710,
+    "plate": true
   },
   "planning-nuages": {
     "width": 1280,
@@ -87,6 +163,11 @@
     "width": 703,
     "height": 1087
   },
+  "quartz-rose": {
+    "width": 664,
+    "height": 884,
+    "plate": true
+  },
   "rappels-bougie-cloche": {
     "width": 1080,
     "height": 824
@@ -94,6 +175,16 @@
   "rappels-bougie-cloche-nuit": {
     "width": 756,
     "height": 564
+  },
+  "romarin": {
+    "width": 773,
+    "height": 1032,
+    "plate": true
+  },
+  "rose": {
+    "width": 695,
+    "height": 926,
+    "plate": true
   },
   "routine-matin": {
     "width": 1200,
@@ -134,5 +225,30 @@
   "routine-sunday-reset-nuit": {
     "width": 1293,
     "height": 722
+  },
+  "sauge": {
+    "width": 791,
+    "height": 1055,
+    "plate": true
+  },
+  "selenite": {
+    "width": 782,
+    "height": 1044,
+    "plate": true
+  },
+  "thym": {
+    "width": 863,
+    "height": 1151,
+    "plate": true
+  },
+  "tilleul": {
+    "width": 776,
+    "height": 1034,
+    "plate": true
+  },
+  "turquoise": {
+    "width": 646,
+    "height": 862,
+    "plate": true
   }
 }

@@ -51,10 +51,22 @@ describe("Illustration", () => {
     expect(pictures(<Illustration name="lettre" />)[0]!.theme).toBe("dark:brightness-75");
   });
 
+  it("propose la vignette d'une planche du grimoire, adoucie la nuit", () => {
+    const { container } = render(<Illustration name="citrine" sizes="56px" />);
+    const image = container.querySelector("img")!;
+    expect(image.getAttribute("srcset")).toMatch(
+      /^\/illustrations\/citrine-200\.webp 200w, \/illustrations\/citrine\.webp \d+w$/,
+    );
+    expect(image).toHaveClass("dark:brightness-75");
+  });
+
   it("a tous ses fichiers, et un original pour chaque version de nuit", () => {
-    for (const [name, { width }] of Object.entries(illustrations)) {
+    for (const [name, { width, ...rest }] of Object.entries(illustrations)) {
       expect(Object.keys(illustrations)).toContain(name.replace(/-nuit$/, ""));
-      for (const file of width > 800 ? [name, `${name}-800`] : [name]) {
+      const files = [name];
+      if (width > 800) files.push(`${name}-800`);
+      if ("plate" in rest) files.push(`${name}-200`);
+      for (const file of files) {
         expect(existsSync(`public/illustrations/${file}.avif`), file).toBe(true);
         expect(existsSync(`public/illustrations/${file}.webp`), file).toBe(true);
       }
