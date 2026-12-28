@@ -382,3 +382,8 @@
 - **Aucun dosage** : Bloom ne dit jamais combien prendre, ni pour quel mal.
 - **Le millepertuis ne se boit pas ici** : il rend la pilule et beaucoup de traitements moins efficaces. La fiche le dit deux fois et n'en propose que des usages décoratifs.
 - **La sauge blanche n'est pas proposée** : elle est sacrée pour des peuples autochtones de Californie. La fiche explique pourquoi et reste sur la sauge du jardin.
+
+### D61 — Grimoire : des rituels simples et sans danger · 2026-12
+- **Le moins de feu possible** : une seule fiche allume une bougie, et propose une lampe à la place. On déchire le papier au lieu de le brûler, on aère au lieu d'enfumer.
+- **Des gestes laïques, sans emprunt déguisé** : quand une idée vient d'une culture, la fiche le dit et ne prétend pas la reproduire.
+- **Une aquarelle par rituel**, prise parmi celles de Bloom, au lieu d'une image partagée par tout le chapitre. `THUMBS` (`scripts/build-illustrations.mjs`) leur ajoute une vignette pour les listes.

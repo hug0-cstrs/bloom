@@ -222,6 +222,7 @@ Ce qu'on sait, et ce qu'aucune étude ne montre.
 ```
 
 - Chapitres (dossiers) : `rituels`, `pierres-cristaux`, `plantes`, `magie-folklore`, `nature-saisons`.
+- **Rituels** : « Le rituel » en étapes numérotées, puis une variante (`## Sans flamme`, `## À deux`). Les correspondances donnent le moment, la durée et ce qu'il faut préparer. Rien à acheter, rien à brûler hors d'une bougie (D61).
 - Un fait historique ou scientifique se vérifie avant d'être écrit. Une symbolique récente est dite récente.
 
 ### 6.3 Bloc de précautions (plantes et huiles essentielles)
