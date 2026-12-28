@@ -128,6 +128,10 @@ describe("recherche", () => {
     expect(titles(query)[0]).toBe(title);
   });
 
+  it("cherche dans tous les chapitres", () => {
+    expect(titles("violettes")).toEqual(["Améthyste", "Lavande"]);
+  });
+
   it("demande tous les mots, et ne répond rien à presque rien", () => {
     expect(titles("quartz rose")).toContain("Quartz rose");
     expect(titles("rose volcan")).toEqual([]);

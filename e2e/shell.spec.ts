@@ -66,7 +66,8 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await expect(page.getByRole("link", { name: "Pierres et cristaux" })).toBeVisible();
     await screenshot(page, "grimoire");
     await page.getByRole("searchbox").fill("violettes");
-    await expect(page.getByText("1 fiche trouvée")).toBeVisible();
+    await expect(page.getByText("2 fiches trouvées")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Lavande" })).toBeVisible();
     await expectAccessible(page);
     await screenshot(page, "grimoire-recherche");
     await page.getByRole("link", { name: "Améthyste" }).click();
