@@ -11,6 +11,18 @@ import * as cornaline from "./pierres-cristaux/cornaline.mdx";
 import * as obsidienne from "./pierres-cristaux/obsidienne.mdx";
 import * as turquoise from "./pierres-cristaux/turquoise.mdx";
 import * as selenite from "./pierres-cristaux/selenite.mdx";
+import * as lavande from "./plantes/lavande.mdx";
+import * as camomille from "./plantes/camomille.mdx";
+import * as menthe from "./plantes/menthe.mdx";
+import * as romarin from "./plantes/romarin.mdx";
+import * as sauge from "./plantes/sauge.mdx";
+import * as rose from "./plantes/rose.mdx";
+import * as calendula from "./plantes/calendula.mdx";
+import * as tilleul from "./plantes/tilleul.mdx";
+import * as melisse from "./plantes/melisse.mdx";
+import * as thym from "./plantes/thym.mdx";
+import * as ortie from "./plantes/ortie.mdx";
+import * as millepertuis from "./plantes/millepertuis.mdx";
 
 type PageFile = { default: MDXContent; fiche: unknown };
 
@@ -29,5 +41,19 @@ export const pages: Record<string, Record<string, PageFile>> = {
     obsidienne,
     turquoise,
     selenite,
+  },
+  plantes: {
+    lavande,
+    camomille,
+    menthe,
+    romarin,
+    sauge,
+    rose,
+    calendula,
+    tilleul,
+    melisse,
+    thym,
+    ortie,
+    millepertuis,
   },
 };
