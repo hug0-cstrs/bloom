@@ -7,13 +7,11 @@
   },
   "bougie-eteinte": {
     "width": 1024,
-    "height": 1024,
-    "thumb": true
+    "height": 1024
   },
   "bougie-eteinte-nuit": {
     "width": 635,
-    "height": 635,
-    "thumb": true
+    "height": 635
   },
   "calendula": {
     "width": 880,
@@ -27,6 +25,12 @@
     "plate": true,
     "thumb": true
   },
+  "chat-noir": {
+    "width": 869,
+    "height": 1164,
+    "plate": true,
+    "thumb": true
+  },
   "citrine": {
     "width": 683,
     "height": 910,
@@ -35,8 +39,7 @@
   },
   "connexion-ciel": {
     "width": 815,
-    "height": 1104,
-    "thumb": true
+    "height": 1104
   },
   "cornaline": {
     "width": 826,
@@ -50,19 +53,34 @@
     "plate": true,
     "thumb": true
   },
+  "dragon": {
+    "width": 896,
+    "height": 1200,
+    "plate": true,
+    "thumb": true
+  },
   "entete-clair-de-lune": {
     "width": 1328,
-    "height": 753,
-    "thumb": true
+    "height": 753
   },
   "entete-jardin-enchante": {
     "width": 1293,
-    "height": 730,
-    "thumb": true
+    "height": 730
   },
   "entete-nuit-etoilee": {
     "width": 1245,
-    "height": 660,
+    "height": 660
+  },
+  "equinoxe-automne": {
+    "width": 839,
+    "height": 1123,
+    "plate": true,
+    "thumb": true
+  },
+  "fees": {
+    "width": 729,
+    "height": 976,
+    "plate": true,
     "thumb": true
   },
   "grimoire-livre": {
@@ -70,15 +88,19 @@
     "height": 607,
     "thumb": true
   },
+  "imbolc": {
+    "width": 771,
+    "height": 1032,
+    "plate": true,
+    "thumb": true
+  },
   "inspiration-coiffeuse": {
     "width": 1376,
-    "height": 768,
-    "thumb": true
+    "height": 768
   },
   "inspiration-coiffeuse-nuit": {
     "width": 853,
-    "height": 476,
-    "thumb": true
+    "height": 476
   },
   "inspiration-tasse": {
     "width": 1055,
@@ -112,8 +134,7 @@
   },
   "jardin-semaine": {
     "width": 815,
-    "height": 1134,
-    "thumb": true
+    "height": 1134
   },
   "labradorite": {
     "width": 625,
@@ -135,17 +156,40 @@
   },
   "lavis-crepuscule": {
     "width": 768,
-    "height": 1376,
-    "thumb": true
+    "height": 1376
   },
   "lettre": {
     "width": 666,
     "height": 922,
     "thumb": true
   },
+  "licorne": {
+    "width": 717,
+    "height": 960,
+    "plate": true,
+    "thumb": true
+  },
+  "lughnasadh": {
+    "width": 584,
+    "height": 784,
+    "plate": true,
+    "thumb": true
+  },
+  "lutins": {
+    "width": 786,
+    "height": 1052,
+    "plate": true,
+    "thumb": true
+  },
   "melisse": {
     "width": 878,
     "height": 1171,
+    "plate": true,
+    "thumb": true
+  },
+  "melusine": {
+    "width": 737,
+    "height": 988,
     "plate": true,
     "thumb": true
   },
@@ -187,7 +231,12 @@
   },
   "planning-nuages": {
     "width": 1280,
-    "height": 684,
+    "height": 684
+  },
+  "porte-bonheur": {
+    "width": 671,
+    "height": 899,
+    "plate": true,
     "thumb": true
   },
   "porte-jardin-crepuscule": {
@@ -197,8 +246,7 @@
   },
   "porte-onboarding": {
     "width": 703,
-    "height": 1087,
-    "thumb": true
+    "height": 1087
   },
   "quartz-rose": {
     "width": 664,
@@ -285,6 +333,18 @@
   "selenite": {
     "width": 782,
     "height": 1044,
+    "plate": true,
+    "thumb": true
+  },
+  "solstice-hiver": {
+    "width": 663,
+    "height": 888,
+    "plate": true,
+    "thumb": true
+  },
+  "sorcieres": {
+    "width": 694,
+    "height": 929,
     "plate": true,
     "thumb": true
   },

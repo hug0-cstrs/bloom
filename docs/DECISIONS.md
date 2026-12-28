@@ -391,10 +391,10 @@
 ### D62 — Grimoire : huit fêtes, racontées avec leur vraie histoire · 2026-12
 - **La « roue de l'année » est récente** (années 1950), le nom de Mabon aussi (années 1970), et Ostara doit presque tout au XIXe siècle. Les fiches le disent, sans moquer celles et ceux qui les fêtent.
 - **Titres astronomiques pour les solstices et les équinoxes** ; Ostara, Litha, Mabon et Yule restent trouvables par la recherche.
-- **Des aquarelles déjà dans Bloom**, en attendant mieux pour l'hiver et les récoltes : prompt 5 de `docs/design/stitch/prompts-grimoire.md`, facultatif.
+- **Quatre aquarelles à elles** (Imbolc, Lughnasadh, automne, hiver : prompt 5 de `docs/design/stitch/prompts-grimoire.md`) ; les autres fêtes reprennent une aquarelle de Bloom.
 
 ### D63 — Grimoire : des légendes anciennes, et l'histoire quand elle est grave · 2026-12
 - **Folklore ancien uniquement** : aucun personnage de film, de jeu ou de roman récent (règle 14).
 - **Les procès en sorcellerie sont racontés comme des faits**, avec les chiffres des historiens, sans folklore ni détail cruel.
 - **« Une page à écrire »** remplace le mode d'emploi des autres chapitres : un récit invite à écrire, il ne demande rien à faire.
-- **Des aquarelles d'ambiance déjà dans Bloom** ; le prompt 6 de `docs/design/stitch/prompts-grimoire.md`, facultatif, donne à chaque récit la sienne.
+- **Une aquarelle par récit**, dans le style des planches (prompt 6 de `docs/design/stitch/prompts-grimoire.md`).

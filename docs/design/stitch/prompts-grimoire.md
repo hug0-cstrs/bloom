@@ -75,9 +75,9 @@ Images, in this order:
 6. A stem of St John's wort, bright yellow flowers with five petals and many long stamens, small oval leaves.
 ```
 
-## Prompt 5 (facultatif)
+## Prompt 5
 
-Quatre fêtes qui utilisent pour l'instant une aquarelle d'ambiance de Bloom. Dans l'ordre : imbolc, lughnasadh, equinoxe-automne, solstice-hiver.
+Quatre fêtes. Dans l'ordre : imbolc, lughnasadh, equinoxe-automne, solstice-hiver.
 
 ```text
 Create one simple mobile screen named "Grimoire seasons". It is only an image gallery: 4 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
@@ -91,9 +91,9 @@ Images, in this order:
 4. A fir branch with small pine cones, a sprig of holly with red berries, and a little warm golden star of light above.
 ```
 
-## Prompt 6 (facultatif)
+## Prompt 6
 
-Une image par récit de Magie et folklore, à la place des aquarelles d'ambiance. Deux écrans. Dans l'ordre : fees, lutins, melusine, dragon.
+Une image par récit de Magie et folklore, en deux écrans. Dans l'ordre : fees, lutins, melusine, dragon.
 
 ```text
 Create one simple mobile screen named "Grimoire tales 1". It is only an image gallery: 4 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
