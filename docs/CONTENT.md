@@ -238,6 +238,11 @@ Les textes couvrent au minimum :
 
 Le texte de ce bloc est relu à chaque nouvelle fiche concernée.
 
+**Plantes** (D60) :
+- Chaque fiche a au moins une précaution qui lui est propre dans `notes` ; le build la refuse sinon. Elle vient de la monographie de l'Agence européenne des médicaments (EMA, HMPC), sections 4.3 à 4.8. Pour les animaux, la source est l'ASPCA.
+- Jamais de dosage ni de recette de remède. « Côté science » dit ce que l'EMA reconnaît, et sur quelle base (usage ancien ou essais cliniques).
+- L'`Astre` des correspondances suit l'herbier de Nicholas Culpeper (1653).
+
 ### 6.4 Astrologie et tarot
 
 - Les descriptions des signes et des cartes sont **introspectives et positives**, jamais fatalistes ni alarmantes (« Une invitation à… » plutôt que « Attention, malheur »).
