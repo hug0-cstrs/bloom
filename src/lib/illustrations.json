@@ -2,7 +2,8 @@
   "amethyste": {
     "width": 636,
     "height": 896,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "bougie-eteinte": {
     "width": 1024,
@@ -15,17 +16,20 @@
   "calendula": {
     "width": 880,
     "height": 1176,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "camomille": {
     "width": 697,
     "height": 929,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "citrine": {
     "width": 683,
     "height": 910,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "connexion-ciel": {
     "width": 815,
@@ -34,12 +38,14 @@
   "cornaline": {
     "width": 826,
     "height": 1105,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "cristal-de-roche": {
     "width": 614,
     "height": 818,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "entete-clair-de-lune": {
     "width": 1328,
@@ -55,7 +61,8 @@
   },
   "grimoire-livre": {
     "width": 892,
-    "height": 607
+    "height": 607,
+    "thumb": true
   },
   "inspiration-coiffeuse": {
     "width": 1376,
@@ -67,11 +74,13 @@
   },
   "inspiration-tasse": {
     "width": 1055,
-    "height": 768
+    "height": 768,
+    "thumb": true
   },
   "inspiration-tasse-nuit": {
     "width": 912,
-    "height": 681
+    "height": 681,
+    "thumb": true
   },
   "jardin-chaumiere": {
     "width": 1245,
@@ -96,17 +105,20 @@
   "labradorite": {
     "width": 625,
     "height": 834,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "lapis-lazuli": {
     "width": 640,
     "height": 853,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "lavande": {
     "width": 792,
     "height": 1056,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "lavis-crepuscule": {
     "width": 768,
@@ -114,42 +126,50 @@
   },
   "lettre": {
     "width": 666,
-    "height": 922
+    "height": 922,
+    "thumb": true
   },
   "melisse": {
     "width": 878,
     "height": 1171,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "menthe": {
     "width": 733,
     "height": 977,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "millepertuis": {
     "width": 831,
     "height": 1109,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "obsidienne": {
     "width": 605,
     "height": 806,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "oeil-de-tigre": {
     "width": 559,
     "height": 746,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "ortie": {
     "width": 880,
     "height": 1176,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "pierre-de-lune": {
     "width": 532,
     "height": 710,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "planning-nuages": {
     "width": 1280,
@@ -166,49 +186,60 @@
   "quartz-rose": {
     "width": 664,
     "height": 884,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "rappels-bougie-cloche": {
     "width": 1080,
-    "height": 824
+    "height": 824,
+    "thumb": true
   },
   "rappels-bougie-cloche-nuit": {
     "width": 756,
-    "height": 564
+    "height": 564,
+    "thumb": true
   },
   "romarin": {
     "width": 773,
     "height": 1032,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "rose": {
     "width": 695,
     "height": 926,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "routine-matin": {
     "width": 1200,
-    "height": 896
+    "height": 896,
+    "thumb": true
   },
   "routine-matin-nuit": {
     "width": 864,
-    "height": 699
+    "height": 699,
+    "thumb": true
   },
   "routine-skincare": {
     "width": 1200,
-    "height": 896
+    "height": 896,
+    "thumb": true
   },
   "routine-skincare-nuit": {
     "width": 744,
-    "height": 556
+    "height": 556,
+    "thumb": true
   },
   "routine-soir": {
     "width": 1200,
-    "height": 896
+    "height": 896,
+    "thumb": true
   },
   "routine-soir-nuit": {
     "width": 888,
-    "height": 663
+    "height": 663,
+    "thumb": true
   },
   "routine-sport": {
     "width": 1200,
@@ -220,35 +251,42 @@
   },
   "routine-sunday-reset": {
     "width": 1376,
-    "height": 768
+    "height": 768,
+    "thumb": true
   },
   "routine-sunday-reset-nuit": {
     "width": 1293,
-    "height": 722
+    "height": 722,
+    "thumb": true
   },
   "sauge": {
     "width": 791,
     "height": 1055,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "selenite": {
     "width": 782,
     "height": 1044,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "thym": {
     "width": 863,
     "height": 1151,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "tilleul": {
     "width": 776,
     "height": 1034,
-    "plate": true
+    "plate": true,
+    "thumb": true
   },
   "turquoise": {
     "width": 646,
     "height": 862,
-    "plate": true
+    "plate": true,
+    "thumb": true
   }
 }
