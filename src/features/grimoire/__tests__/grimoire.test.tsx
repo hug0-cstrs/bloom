@@ -34,8 +34,14 @@ describe("contrôle des fiches", () => {
   });
 
   it("exige les précautions de toute plante et de toute pierre", () => {
-    expect(checkPage("plantes", page("Une fleur."))).toHaveLength(1);
+    expect(checkPage("plantes", page("Une fleur."))).toHaveLength(2);
     expect(checkPage("pierres-cristaux", page("Un caillou."))).toHaveLength(1);
+  });
+
+  it("exige de chaque plante une précaution qui lui est propre", () => {
+    const plant = page("Une fleur.", '["plante"]');
+    expect(checkPage("plantes", plant)).toEqual([expect.stringContaining("propres à la plante")]);
+    expect(checkPage("plantes", plant.replace("] } }", '], notes: ["Pique."] } }'))).toEqual([]);
   });
 
   it("refuse une fiche sans précautions, sans science ou qui promet un effet", () => {
@@ -79,6 +85,11 @@ describe("précautions", () => {
     expect(lines.filter((line) => line.includes("avis médical")).length).toBeGreaterThan(0);
   });
 
+  it("le millepertuis prévient d'abord pour la pilule et les médicaments", () => {
+    const info = getPage("plantes", "millepertuis")!;
+    expect(precautionLines(info.precautions)[0]).toMatch(/pharmacien.*pilule.*médicaments/);
+  });
+
   it("n'affiche rien sans risque", () => {
     expect(precautionLines({ risks: [], notes: [] })).toEqual([]);
   });
@@ -110,8 +121,15 @@ describe("recherche", () => {
     ["amour", "Quartz rose"],
     ["pierre de lune", "Pierre de lune"],
     ["aurore", "Labradorite"],
+    ["souci", "Calendula"],
+    ["melisse", "Mélisse"],
+    ["saint jean", "Millepertuis"],
   ])("« %s » trouve d'abord %s", (query, title) => {
     expect(titles(query)[0]).toBe(title);
+  });
+
+  it("cherche dans tous les chapitres", () => {
+    expect(titles("violettes")).toEqual(["Améthyste", "Lavande"]);
   });
 
   it("demande tous les mots, et ne répond rien à presque rien", () => {

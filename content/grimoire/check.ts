@@ -20,7 +20,10 @@ export function checkPage(chapter: string, source: string): string[] {
     problems.push("précautions absentes : écris `precautions: { risks: […] }`");
   const needs = (risk: string) => !risks?.includes(`"${risk}"`);
 
-  if (chapter === "plantes" && needs("plante")) problems.push("précautions « plante » absentes");
+  if (chapter === "plantes") {
+    if (needs("plante")) problems.push("précautions « plante » absentes");
+    if (!/\bnotes: \[\s*"/.test(source)) problems.push("précautions propres à la plante absentes");
+  }
   if (chapter === "pierres-cristaux" && needs("pierre")) {
     problems.push("précautions « pierre » absentes");
   }

@@ -376,3 +376,9 @@
 - **Hors du verrou du journal** : elle parle d'une pierre ou d'une plante. La page de confidentialité le dit.
 - **Désignée par son adresse** (« chapitre/fiche »), sans table des fiches : elles restent dans le code.
 - **À l'accueil, sous les chapitres** : rien ne bouge quand les marque-pages et les notes arrivent, et rien ne s'affiche sans eux.
+
+### D60 — Grimoire : des plantes racontées, pas prescrites · 2026-12
+- **Une source officielle par précaution** : les monographies de l'Agence européenne des médicaments, plante par plante. Le build refuse une plante sans précaution qui lui soit propre.
+- **Aucun dosage** : Bloom ne dit jamais combien prendre, ni pour quel mal.
+- **Le millepertuis ne se boit pas ici** : il rend la pilule et beaucoup de traitements moins efficaces. La fiche le dit deux fois et n'en propose que des usages décoratifs.
+- **La sauge blanche n'est pas proposée** : elle est sacrée pour des peuples autochtones de Californie. La fiche explique pourquoi et reste sur la sauge du jardin.
