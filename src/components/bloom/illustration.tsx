@@ -30,6 +30,8 @@ type PictureProps = {
   sizes?: string;
   /** Image visible dès l'ouverture de l'écran. */
   priority?: boolean;
+  /** `sync` : l'image s'affiche avec le reste de l'écran, jamais après lui. */
+  decoding?: "async" | "sync";
   className?: string;
 };
 
@@ -67,6 +69,7 @@ function Picture({
   sizes = "(min-width: 480px) 480px, 100vw",
   priority = false,
   lazy = !priority,
+  decoding = "async",
   className,
 }: PictureProps & { name: FileName; lazy?: boolean }) {
   const { width, height } = illustrations[name];
@@ -92,7 +95,7 @@ function Picture({
         alt={alt}
         loading={lazy ? "lazy" : "eager"}
         fetchPriority={priority ? "high" : undefined}
-        decoding="async"
+        decoding={decoding}
         className={cn(
           "h-auto w-full",
           (DAYLIGHT.includes(name) || isPlate(name)) && "dark:brightness-75",
