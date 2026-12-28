@@ -119,6 +119,8 @@ function ThemePreview({ id, selected }: { id: ThemeId; selected: boolean }) {
         <Illustration
           name={`entete-${id}`}
           sizes="120px"
+          // En `async`, Chrome se fige parfois au changement de thème, animations réduites.
+          decoding="sync"
           className="absolute inset-x-0 top-0 h-3/5 mask-b-from-50% mask-b-to-100% object-cover object-[72%_70%]"
         />
         {[0, 1].map((row) => (

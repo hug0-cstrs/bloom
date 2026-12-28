@@ -59,3 +59,10 @@ it("remet tout en place si le choix n'est pas enregistré", async () => {
   expect(shown()).toBe("clair-de-lune");
   expect(night()).not.toBeChecked();
 });
+
+it("décode les vignettes avec l'écran : en asynchrone, Chrome se figeait", () => {
+  const { container } = render(<ThemePicker current={day} />);
+  const previews = [...container.querySelectorAll("img")];
+  expect(previews).toHaveLength(3);
+  for (const preview of previews) expect(preview).toHaveAttribute("decoding", "sync");
+});
