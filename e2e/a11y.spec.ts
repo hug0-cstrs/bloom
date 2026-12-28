@@ -682,6 +682,8 @@ function appPages(id: string): string[] {
     "/grimoire/pierres-cristaux/labradorite",
     "/grimoire/plantes",
     "/grimoire/plantes/millepertuis",
+    "/grimoire/nature-saisons",
+    "/grimoire/nature-saisons/samhain",
   ];
 }
 
