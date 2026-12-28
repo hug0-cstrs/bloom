@@ -380,7 +380,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
   - [x] Pierres et cristaux (12)
   - [x] Plantes et herboristerie (12)
   - [x] Rituels et intentions (8)
-  - [ ] Nature et saisons (8)
+  - [x] Nature et saisons (8)
   - [ ] Magie et folklore (8)
 
 ## M16 · Lune
