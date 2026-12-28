@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearLocalData } from "@/features/auth/local-data";
-import { createAutosaver, RETRY_DELAY, SAVE_DELAY, type SaveStatus } from "../autosaver";
+import { createAutosaver, RETRY_DELAY, SAVE_DELAY, type SaveStatus } from "@/lib/autosaver";
 import { entryDateLabel } from "../date-label";
 import { listDrafts, readDraft, settleDraft, writeDraft } from "../drafts";
 import { toEntryType } from "../entry-types";
