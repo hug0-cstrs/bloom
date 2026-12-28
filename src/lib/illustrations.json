@@ -7,11 +7,13 @@
   },
   "bougie-eteinte": {
     "width": 1024,
-    "height": 1024
+    "height": 1024,
+    "thumb": true
   },
   "bougie-eteinte-nuit": {
     "width": 635,
-    "height": 635
+    "height": 635,
+    "thumb": true
   },
   "calendula": {
     "width": 880,
@@ -33,7 +35,8 @@
   },
   "connexion-ciel": {
     "width": 815,
-    "height": 1104
+    "height": 1104,
+    "thumb": true
   },
   "cornaline": {
     "width": 826,
@@ -84,23 +87,28 @@
   },
   "jardin-chaumiere": {
     "width": 1245,
-    "height": 684
+    "height": 684,
+    "thumb": true
   },
   "jardin-fleurs": {
     "width": 1087,
-    "height": 768
+    "height": 768,
+    "thumb": true
   },
   "jardin-fleurs-nuit": {
     "width": 960,
-    "height": 717
+    "height": 717,
+    "thumb": true
   },
   "jardin-nocturne": {
     "width": 1376,
-    "height": 768
+    "height": 768,
+    "thumb": true
   },
   "jardin-semaine": {
     "width": 815,
-    "height": 1134
+    "height": 1134,
+    "thumb": true
   },
   "labradorite": {
     "width": 625,
@@ -177,7 +185,8 @@
   },
   "porte-jardin-crepuscule": {
     "width": 1080,
-    "height": 833
+    "height": 833,
+    "thumb": true
   },
   "porte-onboarding": {
     "width": 703,
