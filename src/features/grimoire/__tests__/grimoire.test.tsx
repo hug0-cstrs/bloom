@@ -123,6 +123,8 @@ describe("recherche", () => {
     ["melisse", "Mélisse"],
     ["saint jean", "Millepertuis"],
     ["pleine lune", "Lâcher prise à la pleine lune"],
+    ["solstice hiver", "Solstice d’hiver"],
+    ["halloween", "Samhain"],
   ])("« %s » trouve d'abord %s", (query, title) => {
     expect(titles(query)[0]).toBe(title);
   });
