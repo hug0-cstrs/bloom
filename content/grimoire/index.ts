@@ -31,6 +31,14 @@ import * as melisse from "./plantes/melisse.mdx";
 import * as thym from "./plantes/thym.mdx";
 import * as ortie from "./plantes/ortie.mdx";
 import * as millepertuis from "./plantes/millepertuis.mdx";
+import * as imbolc from "./nature-saisons/imbolc.mdx";
+import * as equinoxePrintemps from "./nature-saisons/equinoxe-de-printemps.mdx";
+import * as beltaine from "./nature-saisons/beltaine.mdx";
+import * as solsticeEte from "./nature-saisons/solstice-d-ete.mdx";
+import * as lughnasadh from "./nature-saisons/lughnasadh.mdx";
+import * as equinoxeAutomne from "./nature-saisons/equinoxe-d-automne.mdx";
+import * as samhain from "./nature-saisons/samhain.mdx";
+import * as solsticeHiver from "./nature-saisons/solstice-d-hiver.mdx";
 
 type PageFile = { default: MDXContent; fiche: unknown };
 
@@ -73,5 +81,15 @@ export const pages: Record<string, Record<string, PageFile>> = {
     thym,
     ortie,
     millepertuis,
+  },
+  "nature-saisons": {
+    imbolc,
+    "equinoxe-de-printemps": equinoxePrintemps,
+    beltaine,
+    "solstice-d-ete": solsticeEte,
+    lughnasadh,
+    "equinoxe-d-automne": equinoxeAutomne,
+    samhain,
+    "solstice-d-hiver": solsticeHiver,
   },
 };

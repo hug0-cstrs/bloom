@@ -74,3 +74,19 @@ Images, in this order:
 5. A stem of stinging nettle, opposite pointed toothed leaves with fine hairs, small hanging green flowers.
 6. A stem of St John's wort, bright yellow flowers with five petals and many long stamens, small oval leaves.
 ```
+
+## Prompt 5 (facultatif)
+
+Quatre fêtes qui utilisent pour l'instant une aquarelle d'ambiance de Bloom. Dans l'ordre : imbolc, lughnasadh, equinoxe-automne, solstice-hiver.
+
+```text
+Create one simple mobile screen named "Grimoire seasons". It is only an image gallery: 4 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
+
+Style for every image: one plate from an old botanical notebook, hand-painted watercolor with delicate brown ink outlines and tiny touches of gold. The same warm cream paper (#F7F1E3) covers the whole image, edge to edge: no torn border, no frame, no margin, no shadow around the sheet. One single subject, centered, filling about two thirds of the height, fully visible with calm empty paper around it. No text, no letters, no labels, no logo, no people, no hands. Fully original artwork, not inspired by any existing film, book or brand.
+
+Images, in this order:
+1. A small clump of snowdrops pushing through melting snow, white hanging flowers, soft blue shadows.
+2. A small sheaf of golden wheat tied with a cream ribbon, a few bilberries and red poppies at its foot.
+3. A loose arrangement of autumn leaves in yellow, orange and deep red, with acorns, a chestnut and a few rowan berries.
+4. A fir branch with small pine cones, a sprig of holly with red berries, and a little warm golden star of light above.
+```

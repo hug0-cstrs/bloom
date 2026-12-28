@@ -76,9 +76,16 @@ const THUMB_WIDTH = 200;
 
 /** Aquarelles de l'app reprises par une fiche du grimoire : elles ont aussi leur vignette. */
 const THUMBS = [
+  "bougie-eteinte",
+  "connexion-ciel",
   "grimoire-livre",
   "inspiration-tasse",
+  "jardin-chaumiere",
+  "jardin-fleurs",
+  "jardin-nocturne",
+  "jardin-semaine",
   "lettre",
+  "porte-jardin-crepuscule",
   "rappels-bougie-cloche",
   "routine-matin",
   "routine-skincare",

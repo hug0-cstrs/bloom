@@ -387,3 +387,8 @@
 - **Le moins de feu possible** : une seule fiche allume une bougie, et propose une lampe à la place. On déchire le papier au lieu de le brûler, on aère au lieu d'enfumer.
 - **Des gestes laïques, sans emprunt déguisé** : quand une idée vient d'une culture, la fiche le dit et ne prétend pas la reproduire.
 - **Une aquarelle par rituel**, prise parmi celles de Bloom, au lieu d'une image partagée par tout le chapitre. `THUMBS` (`scripts/build-illustrations.mjs`) leur ajoute une vignette pour les listes.
+
+### D62 — Grimoire : huit fêtes, racontées avec leur vraie histoire · 2026-12
+- **La « roue de l'année » est récente** (années 1950), le nom de Mabon aussi (années 1970), et Ostara doit presque tout au XIXe siècle. Les fiches le disent, sans moquer celles et ceux qui les fêtent.
+- **Titres astronomiques pour les solstices et les équinoxes** ; Ostara, Litha, Mabon et Yule restent trouvables par la recherche.
+- **Des aquarelles déjà dans Bloom**, en attendant mieux pour l'hiver et les récoltes : prompt 5 de `docs/design/stitch/prompts-grimoire.md`, facultatif.
