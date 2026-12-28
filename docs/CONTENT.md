@@ -107,7 +107,8 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 
 **Grimoire** (des « chapitres » et des « fiches »)
 - Accueil : « Bibliothèque nocturne » ; recherche : « Une pierre, une envie… » ; sans résultat : « Rien avec ces mots »
-- Fiche : « Dans la tradition », « Usages symboliques », « Côté science », « En toute sécurité »
+- Fiche : « Dans la tradition », « Usages symboliques », « Côté science », « En toute sécurité », « Ma note » (« Un souvenir, une envie, une idée… »)
+- Accueil, sous les chapitres : « Mes marque-pages », « Mes notes »
 
 **Sunday Reset** (guidé, jamais pressé)
 - Carte : « Prépare une semaine toute neuve », puis « À reprendre : Ménage express »

@@ -8,8 +8,8 @@ import type { LocalDate } from "@/lib/dates";
 import type { Draft } from "./drafts";
 import { getAbsences, subscribeToLock } from "./lock-store";
 import { isBlank, MAX_CONTENT, toEntryText, withIntentions, type EntryText } from "./logic";
-import { PaperField } from "./paper-field";
-import { SaveLine } from "./save-line";
+import { PaperField } from "@/components/bloom/paper-field";
+import { SaveLine } from "@/components/bloom/save-line";
 import { useDraft, useEntry } from "./use-entry";
 
 type IntentionProps = { owner: string; id: string; date: LocalDate; exists: boolean };

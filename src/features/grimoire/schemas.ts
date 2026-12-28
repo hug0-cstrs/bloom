@@ -1,6 +1,7 @@
 import { z } from "zod";
 import illustrations from "@/lib/illustrations.json";
 import type { IllustrationName } from "@/components/bloom/illustration";
+import { MAX_NOTE } from "./marks";
 import { RISKS } from "./precautions";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -24,3 +25,14 @@ export const pageSchema = z.strictObject({
   }),
 });
 export type PageInfo = z.infer<typeof pageSchema>;
+
+/** « chapitre/fiche ». L'action vérifie ensuite que la fiche existe. */
+const page = z.string().regex(/^[a-z-]{1,40}\/[a-z0-9-]{1,60}$/);
+
+export const FavoritePageSchema = z.object({ page, favorite: z.boolean() });
+/** `owner` : le compte qui a écrit. Un brouillon ne part jamais vers un autre. */
+export const SaveNoteSchema = z.object({
+  owner: z.uuid(),
+  page,
+  content: z.string().max(MAX_NOTE),
+});

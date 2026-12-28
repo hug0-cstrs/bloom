@@ -197,6 +197,15 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 - Les fichiers sont dans le bucket privé `journal-photos` : JPEG, 2 Mo au plus. Un compte lit et ajoute dans son dossier ; il ne modifie ni n'efface aucun fichier.
 - `private.photo_orphans` et `claim_orphan_photos(p_limit, p_bucket)` (`service_role` seulement), pour les deux espaces d'images : fichiers vus sans image depuis plus d'un jour, à effacer par l'API de stockage.
 
+### `grimoire_favorites` et `grimoire_notes` (D59)
+| Colonne | Type | Notes |
+|---|---|---|
+| page | text | « chapitre/fiche », unique par compte. Les fiches sont dans le code : l'app vérifie qu'elle existe |
+| content | text | notes seulement, 1–2000. Vidée, la note est supprimée |
+
+- 500 lignes par compte et par table (trigger, `54000`).
+- Renommer une fiche demande une migration qui suit ces lignes.
+
 ### `journal_passkeys` (D45)
 | Colonne | Type | Notes |
 |---|---|---|
@@ -252,8 +261,6 @@ Créer un code : `select private.create_invitation('Prénom');` (affiché une se
 | Version | Table | Rôle |
 |---|---|---|
 | V2 | `weekly_reviews` | week_start, summary (jsonb), intentions |
-| V3 | `grimoire_favorites` | slug (fiche MDX), unique (user_id, slug) |
-| V3 | `grimoire_notes` | slug, content |
 | V3 | `tarot_draws` | draw_date (unique par jour), card_id, reversed, note |
 
 ## 5. Checklist pour une nouvelle migration

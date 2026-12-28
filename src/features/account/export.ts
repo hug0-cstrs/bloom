@@ -32,6 +32,8 @@ export const EXPORTED = {
   meal_plans: "id, plan_date, slot, title, recipe_id, created_at",
   shopping_items: "id, label, aisle, checked_at, created_at",
   chores: "id, title, every, last_done_on, created_at",
+  grimoire_favorites: "page, created_at",
+  grimoire_notes: "page, content, created_at, updated_at",
   daily_checkins: "id, checkin_date, mood, energy, sleep_minutes, updated_at",
   journal_entries:
     "id, entry_type, entry_date, title, content, answers, keywords, mood, is_favorite, created_at, updated_at",
@@ -88,6 +90,9 @@ export type BloomExport = {
   mealPlans: Row[];
   shoppingItems: Row[];
   chores: Row[];
+  /** Le grimoire : fiches marquées et notes. */
+  grimoireFavorites: Row[];
+  grimoireNotes: Row[];
   dailyCheckins: Row[];
   journalEntries: Row[];
   /** Les images elles-mêmes sont ajoutées à l'archive par l'écran (`photos/<id>.jpg`). */
@@ -129,6 +134,8 @@ export async function buildExport(
     mealPlans,
     shoppingItems,
     chores,
+    grimoireFavorites,
+    grimoireNotes,
     dailyCheckins,
     journalEntries,
     journalPhotos,
@@ -161,6 +168,8 @@ export async function buildExport(
     mealPlans,
     shoppingItems,
     chores,
+    grimoireFavorites,
+    grimoireNotes,
     dailyCheckins,
     journalEntries,
     journalPhotos,

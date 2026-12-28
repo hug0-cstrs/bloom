@@ -1,7 +1,7 @@
 import type { ActionResult } from "@/lib/actions";
 import type { LocalDate } from "@/lib/dates";
 import { saveEntry } from "./actions";
-import { createAutosaver, type SaveStatus } from "./autosaver";
+import { createAutosaver, type SaveStatus } from "@/lib/autosaver";
 import { clearDraft, settleDraft, writeDraft, type Draft } from "./drafts";
 import { isBlank, type EntryText } from "./logic";
 

@@ -1,4 +1,4 @@
-import type { SaveStatus } from "./autosaver";
+import type { SaveStatus } from "@/lib/autosaver";
 
 /** Seul un problème est annoncé : « Enregistré » à chaque pause couperait la lecture d'écran. */
 export function SaveLine({

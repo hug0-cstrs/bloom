@@ -1,6 +1,7 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { LocalDate } from "@/lib/dates";
-import type { SaveStatus } from "./autosaver";
+import { useAutosave } from "@/lib/use-autosave";
+import type { SaveStatus } from "@/lib/autosaver";
 import { readDraft, type Draft } from "./drafts";
 import { sameText, type EntryText } from "./logic";
 import { createEntrySession } from "./session";
@@ -62,20 +63,7 @@ export function useEntry({
     }
   }
 
-  useEffect(() => {
-    const flush = () => void session.flush();
-    const flushWhenHidden = () => {
-      if (document.visibilityState === "hidden") flush();
-    };
-    session.resume();
-    window.addEventListener("online", flush);
-    document.addEventListener("visibilitychange", flushWhenHidden);
-    return () => {
-      window.removeEventListener("online", flush);
-      document.removeEventListener("visibilitychange", flushWhenHidden);
-      void session.stop();
-    };
-  }, [session]);
+  useAutosave(session);
 
   function change(next: EntryText) {
     setText(next);

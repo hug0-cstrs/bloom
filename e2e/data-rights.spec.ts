@@ -38,6 +38,10 @@ function addContent(id: string) {
       values (gen_random_uuid(), '${id}', 'Poireaux', 'fruits_legumes');
     insert into public.chores (id, user_id, title, every)
       values (gen_random_uuid(), '${id}', 'Vitres', 'mois');
+    insert into public.grimoire_favorites (user_id, page)
+      values ('${id}', 'pierres-cristaux/amethyste');
+    insert into public.grimoire_notes (user_id, page, content)
+      values ('${id}', 'pierres-cristaux/amethyste', 'Offerte par Zoé');
     insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
       values ('${id}', 'https://push.example/${id}', '${DEVICE_KEY}', '${DEVICE_KEY}');
   `);
@@ -60,6 +64,8 @@ function rowsLeft(id: string): number {
         + (select count(*) from public.meal_plans where user_id = '${id}')
         + (select count(*) from public.shopping_items where user_id = '${id}')
         + (select count(*) from public.chores where user_id = '${id}')
+        + (select count(*) from public.grimoire_favorites where user_id = '${id}')
+        + (select count(*) from public.grimoire_notes where user_id = '${id}')
         + (select count(*) from public.habits where user_id = '${id}');
     `),
   );
@@ -189,6 +195,10 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
       [expect.objectContaining({ slot: "soir", title: "Soupe" })],
       [expect.objectContaining({ label: "Poireaux" })],
       [expect.objectContaining({ title: "Vitres", every: "mois" })],
+    ]);
+    expect([data.grimoireFavorites, data.grimoireNotes]).toEqual([
+      [expect.objectContaining({ page: "pierres-cristaux/amethyste" })],
+      [expect.objectContaining({ content: "Offerte par Zoé" })],
     ]);
     expect(data.workoutSets[0]).toMatchObject({ exercise: "Course", sets: 1 });
     expect(images).toEqual([

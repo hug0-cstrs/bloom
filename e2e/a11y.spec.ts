@@ -85,6 +85,44 @@ async function growGarden(page: Page, id: string) {
  * Le bilan de la semaine, avec une météo par jour. L'image est dessinée par l'app dans chaque
  * thème, puis gardée avec les captures.
  */
+/** Marque-page et note du grimoire : gardés, puis retrouvés à l'accueil. */
+async function markGrimoire(page: Page) {
+  await page.goto("/grimoire/pierres-cristaux/amethyste");
+  const bookmark = page.getByRole("button", { name: "Marque-page : Améthyste" });
+  await bookmark.click();
+  await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+  const note = page.getByRole("textbox", { name: "Ma note : Améthyste" });
+  await note.fill("Trouvée à Collioure, un matin de pluie.");
+  await expect(page.getByText("Enregistré", { exact: true })).toBeVisible();
+  await expectAccessible(page);
+  await note.evaluate((field) => field.scrollIntoView({ block: "center", behavior: "instant" }));
+  await screenshot(page, "grimoire-note");
+
+  await page.reload();
+  await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+  await expect(note).toHaveValue("Trouvée à Collioure, un matin de pluie.");
+
+  await page.goto("/grimoire");
+  const notes = page.getByRole("region", { name: "Mes notes" });
+  await expect(notes.getByText("Trouvée à Collioure")).toBeVisible();
+  const favorites = page.getByRole("region", { name: "Mes marque-pages" });
+  await expect(favorites.getByRole("link", { name: "Améthyste" })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("grimoire-mes-pages.png"), fullPage: true });
+
+  // Retiré depuis la fiche, il quitte aussi l'accueil. Une note vidée disparaît.
+  await favorites.getByRole("link", { name: "Améthyste" }).click();
+  await bookmark.click();
+  await expect(bookmark).toHaveAttribute("aria-pressed", "false");
+  await note.fill("");
+  await expect(page.getByText("Enregistré", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Pierres et cristaux" }).click();
+  await page.getByRole("link", { name: "Grimoire", exact: true }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Grimoire" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Journal spirituel" })).toBeVisible();
+  await expect(favorites).toHaveCount(0);
+  await expect(notes).toHaveCount(0);
+}
+
 async function readReview(page: Page, id: string) {
   sql(`
     insert into public.daily_checkins (user_id, checkin_date, mood, energy, sleep_minutes)
@@ -724,7 +762,12 @@ test("chaque écran, dans les trois thèmes", async ({ page }, testInfo) => {
     await addMeals(page);
     await addShopping(page);
     await addChores(page);
+    await markGrimoire(page);
     sql(`
+      insert into public.grimoire_favorites (user_id, page) values
+        ('${id}', 'pierres-cristaux/amethyste'), ('${id}', 'pierres-cristaux/pierre-de-lune');
+      insert into public.grimoire_notes (user_id, page, content)
+        values ('${id}', 'pierres-cristaux/amethyste', 'Trouvée à Collioure, un matin de pluie.');
       insert into public.chores (id, user_id, title, every, last_done_on)
       values (gen_random_uuid(), '${id}', 'Nettoyer le frigo', 'mois', current_date - 5);
     `);

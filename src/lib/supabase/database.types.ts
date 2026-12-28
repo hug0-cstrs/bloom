@@ -65,6 +65,34 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"grimoire_favorites": {
+                  Row: {
+                    "created_at": string,"id": string,"page": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"page": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"page"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"grimoire_notes": {
+                  Row: {
+                    "content": string,"created_at": string,"id": string,"page": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": string,"created_at"?: string,"id"?: string,"page": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "content"?: string,"created_at"?: string,"id"?: string,"page"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"habit_logs": {
                   Row: {
                     "created_at": string,"habit_id": string,"id": string,"log_date": string,"taps": (string)[],"target": number,"user_id": string,"value": number
