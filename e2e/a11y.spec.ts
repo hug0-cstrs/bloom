@@ -678,6 +678,8 @@ function appPages(id: string): string[] {
     "/grimoire/pierres-cristaux",
     "/grimoire/pierres-cristaux/amethyste",
     "/grimoire/pierres-cristaux/labradorite",
+    "/grimoire/plantes",
+    "/grimoire/plantes/millepertuis",
   ];
 }
 
