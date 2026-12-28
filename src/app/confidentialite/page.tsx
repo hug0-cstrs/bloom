@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version 12 du 27 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 13 du 28 décembre 2026</p>
         </>
       }
     >
@@ -57,6 +57,10 @@ export default function PrivacyPage() {
             <li>
               ce que tu ajoutes : tâches, habitudes, routines, univers, citations, rappels, et pour
               la maison recettes, repas, courses et ménage ;
+            </li>
+            <li>
+              les fiches du grimoire que tu marques et les notes que tu y écris. Le verrou de ton
+              journal ne les cache pas ;
             </li>
             <li>
               ce que tu choisis de noter sur toi : humeur, sommeil, séances de sport, journal. Ces
@@ -158,9 +162,9 @@ export default function PrivacyPage() {
             déconnectes.
           </p>
           <p>
-            Quand tu écris dans ton journal, le texte pas encore enregistré reste sur ton appareil,
-            pour ne rien perdre sans connexion. Il en est effacé dès qu&apos;il est enregistré, ou
-            quand tu te déconnectes.
+            Quand tu écris dans ton journal ou une note du grimoire, le texte pas encore enregistré
+            reste sur ton appareil, pour ne rien perdre sans connexion. Il en est effacé dès
+            qu&apos;il est enregistré, ou quand tu te déconnectes.
           </p>
           <p>
             Pour s&apos;ouvrir sans connexion, Bloom garde aussi sur ton appareil une copie

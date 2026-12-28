@@ -46,6 +46,12 @@ export const getChapter = (slug: string) => LIBRARY.find((chapter) => chapter.sl
 export const getPage = (chapter: string, slug: string) =>
   getChapter(chapter)?.pages.find((page) => page.slug === slug);
 
+/** `key` : « chapitre/fiche », comme en base. */
+export function findPage(key: string): GrimoirePage | undefined {
+  const [chapter = "", slug = ""] = key.split("/");
+  return getPage(chapter, slug);
+}
+
 /** Ce que la recherche emporte sur l'appareil : jamais le texte des fiches. */
 export function toFound({
   href,

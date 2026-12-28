@@ -1,12 +1,14 @@
 import { cn } from "cn";
 import { BookOpenIcon } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Illustration } from "@/components/bloom/illustration";
 import { HEADER_FADE, SectionHeader } from "@/components/bloom/layout";
 import { MySpace } from "@/features/profile/my-space";
 import { TINTS, type ChapterIcon, type Tint } from "./chapters";
 import { GrimoireSearch } from "./grimoire-search";
 import { getChapters, toFound } from "./library";
+import { MyPages } from "./my-pages";
 
 type Card = { href: string; title: string; detail: string; icon: ChapterIcon; tint: Tint };
 
@@ -18,7 +20,7 @@ const JOURNAL: Card = {
   tint: "lavender",
 };
 
-/** Accueil du grimoire. Rien de personnel ici : la page est prête d'avance. */
+/** Accueil du grimoire, prêt d'avance ; les marque-pages et les notes arrivent en dessous. */
 export function GrimoireScreen() {
   const chapters = getChapters();
   const cards: Card[] = chapters.map(({ slug, title, unit, pages, icon, tint }) => ({
@@ -60,6 +62,10 @@ export function GrimoireScreen() {
             <ChapterCard key={card.href} {...card} />
           ))}
         </ul>
+        {/* En dernier : rien ne bouge quand ils arrivent. */}
+        <Suspense>
+          <MyPages />
+        </Suspense>
       </GrimoireSearch>
     </>
   );

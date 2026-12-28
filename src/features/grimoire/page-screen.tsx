@@ -1,12 +1,18 @@
 import { cn } from "cn";
 import { ShieldCheckIcon, SparkleIcon } from "lucide-react";
+import { Suspense } from "react";
 import { BackLink } from "@/components/bloom/back-link";
 import { BloomCard } from "@/components/bloom/card";
 import { Illustration } from "@/components/bloom/illustration";
+import { CardSkeleton } from "@/components/bloom/skeletons";
 import { fr } from "@/lib/typography";
+import { BookmarkButton } from "./bookmark-button";
 import { CHAPTERS, TINTS } from "./chapters";
 import type { GrimoirePage } from "./library";
+import { pageKey } from "./marks";
+import { NoteField } from "./note-field";
 import { precautionLines } from "./precautions";
+import { getNote, isFavorite } from "./queries";
 
 const CHIPS = ["bg-lavender", "bg-sky", "bg-muted"];
 
@@ -19,8 +25,11 @@ export function PageScreen({ page }: { page: GrimoirePage }) {
   return (
     <article className="lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-x-10">
       <header className="pt-safe-6 text-center lg:sticky lg:top-0">
-        <div className="text-left type-overline">
+        <div className="flex min-h-11 items-center justify-between gap-3 text-left type-overline">
           <BackLink href={`/grimoire/${chapter}`}>{chapterTitle}</BackLink>
+          <Suspense>
+            <Bookmark page={page} />
+          </Suspense>
         </div>
         {illustration ? (
           <Illustration
@@ -87,7 +96,30 @@ export function PageScreen({ page }: { page: GrimoirePage }) {
             </section>
           </BloomCard>
         )}
+        <Suspense fallback={<CardSkeleton className="mt-4" />}>
+          <Note page={page} />
+        </Suspense>
       </div>
     </article>
+  );
+}
+
+async function Bookmark({ page }: { page: GrimoirePage }) {
+  const key = pageKey(page);
+  return <BookmarkButton page={key} title={page.title} favorite={await isFavorite(key)} />;
+}
+
+async function Note({ page }: { page: GrimoirePage }) {
+  const key = pageKey(page);
+  const { owner, content } = await getNote(key);
+  return (
+    <BloomCard className="mt-4">
+      <section aria-labelledby="ma-note">
+        <h2 id="ma-note" className="type-section">
+          Ma note
+        </h2>
+        <NoteField owner={owner} page={key} title={page.title} saved={content} />
+      </section>
+    </BloomCard>
   );
 }

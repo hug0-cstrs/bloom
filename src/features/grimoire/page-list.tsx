@@ -5,7 +5,7 @@ import { Illustration } from "@/components/bloom/illustration";
 import { CHAPTERS, TINTS } from "./chapters";
 import type { FoundPage } from "./search";
 
-/** Fiches d'un chapitre, ou trouvées par la recherche. */
+/** Fiches d'un chapitre, trouvées par la recherche, marquées ou annotées. */
 export function PageList({ pages, heading }: { pages: FoundPage[]; heading: "h2" | "h3" }) {
   const Heading = heading;
   return (
@@ -41,7 +41,7 @@ export function PageList({ pages, heading }: { pages: FoundPage[]; heading: "h2"
                   {title}
                 </Link>
               </Heading>
-              <p className="mt-0.5 text-sm text-muted-foreground">{summary}</p>
+              <p className="mt-0.5 text-sm wrap-anywhere text-muted-foreground">{summary}</p>
             </div>
             <ChevronRightIcon
               aria-hidden="true"
