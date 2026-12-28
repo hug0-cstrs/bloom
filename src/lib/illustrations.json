@@ -7,13 +7,11 @@
   },
   "bougie-eteinte": {
     "width": 1024,
-    "height": 1024,
-    "thumb": true
+    "height": 1024
   },
   "bougie-eteinte-nuit": {
     "width": 635,
-    "height": 635,
-    "thumb": true
+    "height": 635
   },
   "calendula": {
     "width": 880,
@@ -35,8 +33,7 @@
   },
   "connexion-ciel": {
     "width": 815,
-    "height": 1104,
-    "thumb": true
+    "height": 1104
   },
   "cornaline": {
     "width": 826,
@@ -50,6 +47,12 @@
     "plate": true,
     "thumb": true
   },
+  "dragon": {
+    "width": 749,
+    "height": 1003,
+    "plate": true,
+    "thumb": true
+  },
   "entete-clair-de-lune": {
     "width": 1328,
     "height": 753,
@@ -57,17 +60,33 @@
   },
   "entete-jardin-enchante": {
     "width": 1293,
-    "height": 730,
-    "thumb": true
+    "height": 730
   },
   "entete-nuit-etoilee": {
     "width": 1245,
-    "height": 660,
+    "height": 660
+  },
+  "equinoxe-automne": {
+    "width": 839,
+    "height": 1123,
+    "plate": true,
+    "thumb": true
+  },
+  "fees": {
+    "width": 729,
+    "height": 976,
+    "plate": true,
     "thumb": true
   },
   "grimoire-livre": {
     "width": 892,
     "height": 607,
+    "thumb": true
+  },
+  "imbolc": {
+    "width": 771,
+    "height": 1032,
+    "plate": true,
     "thumb": true
   },
   "inspiration-coiffeuse": {
@@ -112,8 +131,7 @@
   },
   "jardin-semaine": {
     "width": 815,
-    "height": 1134,
-    "thumb": true
+    "height": 1134
   },
   "labradorite": {
     "width": 625,
@@ -143,9 +161,27 @@
     "height": 922,
     "thumb": true
   },
+  "lughnasadh": {
+    "width": 584,
+    "height": 784,
+    "plate": true,
+    "thumb": true
+  },
+  "lutins": {
+    "width": 786,
+    "height": 1052,
+    "plate": true,
+    "thumb": true
+  },
   "melisse": {
     "width": 878,
     "height": 1171,
+    "plate": true,
+    "thumb": true
+  },
+  "melusine": {
+    "width": 737,
+    "height": 988,
     "plate": true,
     "thumb": true
   },
@@ -187,8 +223,7 @@
   },
   "planning-nuages": {
     "width": 1280,
-    "height": 684,
-    "thumb": true
+    "height": 684
   },
   "porte-jardin-crepuscule": {
     "width": 1080,
@@ -285,6 +320,12 @@
   "selenite": {
     "width": 782,
     "height": 1044,
+    "plate": true,
+    "thumb": true
+  },
+  "solstice-hiver": {
+    "width": 663,
+    "height": 888,
     "plate": true,
     "thumb": true
   },

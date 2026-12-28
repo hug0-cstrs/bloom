@@ -45,7 +45,7 @@ const CROPS = {
   "routine-sunday-reset-nuit": [0.03, 0.02, 0.97, 0.96],
 };
 
-/** Planches du grimoire, une par pierre ou par plante : elles ont aussi une vignette (`-200`). */
+/** Planches du grimoire, une par fiche : elles ont aussi une vignette (`-200`). */
 const PLATES = {
   amethyste: [0.235, 0, 0.765, 1],
   calendula: [0.009, 0.01, 0.991, 0.99],
@@ -53,10 +53,17 @@ const PLATES = {
   citrine: [0.115, 0.126, 0.877, 0.884],
   cornaline: [0.04, 0.055, 0.962, 0.976],
   "cristal-de-roche": [0.152, 0.153, 0.837, 0.835],
+  dragon: [0.075, 0.109, 0.911, 0.945],
+  "equinoxe-automne": [0.02, 0, 0.956, 0.936],
+  fees: [0.088, 0.087, 0.902, 0.9],
+  imbolc: [0.07, 0.095, 0.93, 0.955],
   labradorite: [0.15, 0.147, 0.848, 0.842],
   "lapis-lazuli": [0.145, 0.139, 0.859, 0.85],
   lavande: [0.08, 0.077, 0.964, 0.957],
+  lughnasadh: [0.184, 0.161, 0.836, 0.814],
+  lutins: [0.058, 0.029, 0.935, 0.906],
   melisse: [0.011, 0.014, 0.991, 0.99],
+  melusine: [0.085, 0.08, 0.908, 0.903],
   menthe: [0.094, 0.088, 0.912, 0.902],
   millepertuis: [0.018, 0.021, 0.946, 0.945],
   obsidienne: [0.162, 0.159, 0.837, 0.831],
@@ -68,6 +75,7 @@ const PLATES = {
   rose: [0.112, 0.139, 0.888, 0.911],
   sauge: [0.076, 0.054, 0.959, 0.933],
   selenite: [0.063, 0.069, 0.936, 0.939],
+  "solstice-hiver": [0.128, 0.106, 0.868, 0.846],
   thym: [0.009, 0.029, 0.972, 0.988],
   tilleul: [0.053, 0.043, 0.919, 0.905],
   turquoise: [0.139, 0.139, 0.86, 0.857],
@@ -76,21 +84,15 @@ const THUMB_WIDTH = 200;
 
 /** Aquarelles de l'app reprises par une fiche du grimoire : elles ont aussi leur vignette. */
 const THUMBS = [
-  "bougie-eteinte",
-  "connexion-ciel",
   "entete-clair-de-lune",
-  "entete-jardin-enchante",
-  "entete-nuit-etoilee",
   "grimoire-livre",
   "inspiration-coiffeuse",
   "inspiration-tasse",
   "jardin-chaumiere",
   "jardin-fleurs",
   "jardin-nocturne",
-  "jardin-semaine",
   "lavis-crepuscule",
   "lettre",
-  "planning-nuages",
   "porte-jardin-crepuscule",
   "porte-onboarding",
   "rappels-bougie-cloche",

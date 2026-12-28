@@ -13,12 +13,7 @@ const MOBILE_WIDTH = 800;
 const THUMB_WIDTH = 200;
 
 /** Aquarelles claires sans version de nuit : adoucies en Nuit étoilée. */
-const DAYLIGHT: readonly FileName[] = [
-  "jardin-chaumiere",
-  "jardin-semaine",
-  "lettre",
-  "planning-nuages",
-];
+const DAYLIGHT: readonly FileName[] = ["jardin-chaumiere", "lettre"];
 
 /** Planche du grimoire : claire, donc adoucie la nuit. */
 const isPlate = (name: FileName) => "plate" in illustrations[name];
