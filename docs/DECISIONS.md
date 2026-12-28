@@ -397,4 +397,4 @@
 - **Folklore ancien uniquement** : aucun personnage de film, de jeu ou de roman récent (règle 14).
 - **Les procès en sorcellerie sont racontés comme des faits**, avec les chiffres des historiens, sans folklore ni détail cruel.
 - **« Une page à écrire »** remplace le mode d'emploi des autres chapitres : un récit invite à écrire, il ne demande rien à faire.
-- **Des aquarelles d'ambiance déjà dans Bloom** ; le prompt 6 de `docs/design/stitch/prompts-grimoire.md`, facultatif, donne à chaque récit la sienne.
+- **Une aquarelle par récit**, dans le style des planches (prompt 6 de `docs/design/stitch/prompts-grimoire.md`).
