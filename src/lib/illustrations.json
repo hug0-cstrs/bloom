@@ -25,6 +25,12 @@
     "plate": true,
     "thumb": true
   },
+  "chat-noir": {
+    "width": 665,
+    "height": 889,
+    "plate": true,
+    "thumb": true
+  },
   "citrine": {
     "width": 683,
     "height": 910,
@@ -55,8 +61,7 @@
   },
   "entete-clair-de-lune": {
     "width": 1328,
-    "height": 753,
-    "thumb": true
+    "height": 753
   },
   "entete-jardin-enchante": {
     "width": 1293,
@@ -91,13 +96,11 @@
   },
   "inspiration-coiffeuse": {
     "width": 1376,
-    "height": 768,
-    "thumb": true
+    "height": 768
   },
   "inspiration-coiffeuse-nuit": {
     "width": 853,
-    "height": 476,
-    "thumb": true
+    "height": 476
   },
   "inspiration-tasse": {
     "width": 1055,
@@ -153,12 +156,17 @@
   },
   "lavis-crepuscule": {
     "width": 768,
-    "height": 1376,
-    "thumb": true
+    "height": 1376
   },
   "lettre": {
     "width": 666,
     "height": 922,
+    "thumb": true
+  },
+  "licorne": {
+    "width": 717,
+    "height": 960,
+    "plate": true,
     "thumb": true
   },
   "lughnasadh": {
@@ -225,6 +233,12 @@
     "width": 1280,
     "height": 684
   },
+  "porte-bonheur": {
+    "width": 671,
+    "height": 899,
+    "plate": true,
+    "thumb": true
+  },
   "porte-jardin-crepuscule": {
     "width": 1080,
     "height": 833,
@@ -232,8 +246,7 @@
   },
   "porte-onboarding": {
     "width": 703,
-    "height": 1087,
-    "thumb": true
+    "height": 1087
   },
   "quartz-rose": {
     "width": 664,
@@ -326,6 +339,12 @@
   "solstice-hiver": {
     "width": 663,
     "height": 888,
+    "plate": true,
+    "thumb": true
+  },
+  "sorcieres": {
+    "width": 694,
+    "height": 929,
     "plate": true,
     "thumb": true
   },
