@@ -74,6 +74,19 @@ const PLATES = {
 };
 const THUMB_WIDTH = 200;
 
+/** Aquarelles de l'app reprises par une fiche du grimoire : elles ont aussi leur vignette. */
+const THUMBS = [
+  "grimoire-livre",
+  "inspiration-tasse",
+  "lettre",
+  "rappels-bougie-cloche",
+  "routine-matin",
+  "routine-skincare",
+  "routine-soir",
+  "routine-sunday-reset",
+];
+const hasThumb = (name) => name in PLATES || THUMBS.includes(name.replace(/-nuit$/, ""));
+
 // L'avatar de démonstration n'est pas publié.
 const all = (await readdir(SOURCE))
   .map((file) => file.replace(/\.webp$/, ""))
@@ -103,13 +116,14 @@ async function build(name) {
 
   const outputs = [[name, info.width]];
   if (info.width > MOBILE_WIDTH) outputs.push([`${name}-${MOBILE_WIDTH}`, MOBILE_WIDTH]);
-  if (name in PLATES) outputs.push([`${name}-${THUMB_WIDTH}`, THUMB_WIDTH]);
+  if (hasThumb(name)) outputs.push([`${name}-${THUMB_WIDTH}`, THUMB_WIDTH]);
   for (const [file, w] of outputs) {
     await sharp(data).resize({ width: w }).avif({ quality: 55 }).toFile(`${TARGET}/${file}.avif`);
     await sharp(data).resize({ width: w }).webp({ quality: 78 }).toFile(`${TARGET}/${file}.webp`);
   }
-  const plate = name in PLATES ? { plate: true } : {};
-  return [name, { width: info.width, height: info.height, ...plate }];
+  const plate = name in PLATES && { plate: true };
+  const thumb = hasThumb(name) && { thumb: true };
+  return [name, { width: info.width, height: info.height, ...plate, ...thumb }];
 }
 
 // Par lots de 4 : l'encodage AVIF est lent, mais gourmand en mémoire.

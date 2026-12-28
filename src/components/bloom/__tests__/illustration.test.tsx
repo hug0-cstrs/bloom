@@ -65,7 +65,7 @@ describe("Illustration", () => {
       expect(Object.keys(illustrations)).toContain(name.replace(/-nuit$/, ""));
       const files = [name];
       if (width > 800) files.push(`${name}-800`);
-      if ("plate" in rest) files.push(`${name}-200`);
+      if ("thumb" in rest) files.push(`${name}-200`);
       for (const file of files) {
         expect(existsSync(`public/illustrations/${file}.avif`), file).toBe(true);
         expect(existsSync(`public/illustrations/${file}.webp`), file).toBe(true);
