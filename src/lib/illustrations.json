@@ -52,15 +52,18 @@
   },
   "entete-clair-de-lune": {
     "width": 1328,
-    "height": 753
+    "height": 753,
+    "thumb": true
   },
   "entete-jardin-enchante": {
     "width": 1293,
-    "height": 730
+    "height": 730,
+    "thumb": true
   },
   "entete-nuit-etoilee": {
     "width": 1245,
-    "height": 660
+    "height": 660,
+    "thumb": true
   },
   "grimoire-livre": {
     "width": 892,
@@ -69,11 +72,13 @@
   },
   "inspiration-coiffeuse": {
     "width": 1376,
-    "height": 768
+    "height": 768,
+    "thumb": true
   },
   "inspiration-coiffeuse-nuit": {
     "width": 853,
-    "height": 476
+    "height": 476,
+    "thumb": true
   },
   "inspiration-tasse": {
     "width": 1055,
@@ -130,7 +135,8 @@
   },
   "lavis-crepuscule": {
     "width": 768,
-    "height": 1376
+    "height": 1376,
+    "thumb": true
   },
   "lettre": {
     "width": 666,
@@ -181,7 +187,8 @@
   },
   "planning-nuages": {
     "width": 1280,
-    "height": 684
+    "height": 684,
+    "thumb": true
   },
   "porte-jardin-crepuscule": {
     "width": 1080,
@@ -190,7 +197,8 @@
   },
   "porte-onboarding": {
     "width": 703,
-    "height": 1087
+    "height": 1087,
+    "thumb": true
   },
   "quartz-rose": {
     "width": 664,
