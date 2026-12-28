@@ -42,6 +42,8 @@ insert into public.shopping_items (id, user_id, label, aisle) values
   ('aaaaaaaa-9999-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Tomates', 'autre');
 insert into public.chores (id, user_id, title, every) values
   ('aaaaaaaa-9999-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'Vitres', 'mois');
+insert into public.grimoire_favorites (user_id, page) values ('aaaaaaaa-0000-4000-8000-000000000001', 'pierres/amethyste');
+insert into public.grimoire_notes (user_id, page, content) values ('aaaaaaaa-0000-4000-8000-000000000001', 'pierres/amethyste', 'Note');
 insert into public.journal_entries (id, user_id, entry_date) values
   ('aaaaaaaa-3333-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', '2026-01-01');
 insert into public.journal_photos (id, user_id, entry_id, width, height) values
@@ -137,6 +139,8 @@ select throws_ok(q, '42501', null, 'refusé : ' || q) from unnest(array[
   $q$insert into public.meal_plans (user_id, plan_date, slot, title) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-02', 'midi', 'x')$q$,
   $q$insert into public.shopping_items (id, user_id, label, aisle) values ('bbbbbbbb-9999-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'x', 'autre')$q$,
   $q$insert into public.chores (id, user_id, title, every) values ('bbbbbbbb-9999-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'x', 'mois')$q$,
+  $q$insert into public.grimoire_favorites (user_id, page) values ('aaaaaaaa-0000-4000-8000-000000000001', 'pierres/x')$q$,
+  $q$insert into public.grimoire_notes (user_id, page, content) values ('aaaaaaaa-0000-4000-8000-000000000001', 'pierres/x', 'x')$q$,
   $q$insert into public.garden_blooms (user_id, bloomed_on) values ('aaaaaaaa-0000-4000-8000-000000000001', '2026-01-02')$q$,
   $q$insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ('aaaaaaaa-0000-4000-8000-000000000001', 'https://push.example/x', 'p', 'a')$q$,
   $q$insert into public.reminders (user_id, title, time_of_day) values ('aaaaaaaa-0000-4000-8000-000000000001', 'x', '08:00')$q$
