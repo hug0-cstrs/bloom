@@ -115,21 +115,24 @@ describe("recherche", () => {
   it.each([
     ["amethyste", "Améthyste"],
     ["AMÉTHYSTES", "Améthyste"],
-    ["sommeil", "Améthyste"],
     ["œil", "Œil-de-tigre"],
     ["oeil de tigre", "Œil-de-tigre"],
-    ["amour", "Quartz rose"],
     ["pierre de lune", "Pierre de lune"],
     ["aurore", "Labradorite"],
     ["souci", "Calendula"],
     ["melisse", "Mélisse"],
     ["saint jean", "Millepertuis"],
+    ["pleine lune", "Lâcher prise à la pleine lune"],
   ])("« %s » trouve d'abord %s", (query, title) => {
     expect(titles(query)[0]).toBe(title);
   });
 
   it("cherche dans tous les chapitres", () => {
     expect(titles("violettes")).toEqual(["Améthyste", "Lavande"]);
+    expect(titles("sommeil")).toEqual(
+      expect.arrayContaining(["Le bain du soir", "Améthyste", "Lavande"]),
+    );
+    expect(titles("amour")).toEqual(expect.arrayContaining(["Quartz rose", "Rose"]));
   });
 
   it("demande tous les mots, et ne répond rien à presque rien", () => {

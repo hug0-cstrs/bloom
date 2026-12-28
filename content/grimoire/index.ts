@@ -1,4 +1,12 @@
 import type { MDXContent } from "mdx/types";
+import * as intention from "./rituels/poser-une-intention.mdx";
+import * as bougie from "./rituels/bougie-d-intention.mdx";
+import * as nouvelleLune from "./rituels/nouvelle-lune.mdx";
+import * as pleineLune from "./rituels/pleine-lune.mdx";
+import * as allegerUnePiece from "./rituels/alleger-une-piece.mdx";
+import * as tasseEnSilence from "./rituels/tasse-en-silence.mdx";
+import * as bainDuSoir from "./rituels/bain-du-soir.mdx";
+import * as lettreDeMerci from "./rituels/lettre-de-merci.mdx";
 import * as amethyste from "./pierres-cristaux/amethyste.mdx";
 import * as quartzRose from "./pierres-cristaux/quartz-rose.mdx";
 import * as cristalDeRoche from "./pierres-cristaux/cristal-de-roche.mdx";
@@ -28,6 +36,16 @@ type PageFile = { default: MDXContent; fiche: unknown };
 
 /** Toutes les fiches, par chapitre et dans l'ordre d'affichage. La clé est l'adresse de la fiche. */
 export const pages: Record<string, Record<string, PageFile>> = {
+  rituels: {
+    "poser-une-intention": intention,
+    "bougie-d-intention": bougie,
+    "nouvelle-lune": nouvelleLune,
+    "pleine-lune": pleineLune,
+    "alleger-une-piece": allegerUnePiece,
+    "tasse-en-silence": tasseEnSilence,
+    "bain-du-soir": bainDuSoir,
+    "lettre-de-merci": lettreDeMerci,
+  },
   "pierres-cristaux": {
     amethyste,
     "quartz-rose": quartzRose,

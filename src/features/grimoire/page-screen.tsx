@@ -35,7 +35,7 @@ export function PageScreen({ page }: { page: GrimoirePage }) {
           <Illustration
             name={illustration}
             priority
-            sizes="260px"
+            sizes="390px"
             className="mx-auto mt-4 h-72 w-auto rounded-3xl object-cover shadow-soft"
           />
         ) : (
@@ -54,10 +54,7 @@ export function PageScreen({ page }: { page: GrimoirePage }) {
           {subtitle}
         </p>
         {symbols.length > 0 && (
-          <ul
-            aria-label="Correspondances symboliques"
-            className="mt-4 flex flex-wrap justify-center gap-2"
-          >
+          <ul aria-label="Repères" className="mt-4 flex flex-wrap justify-center gap-2">
             {symbols.map(([name, value], index) => (
               <li
                 key={name}
