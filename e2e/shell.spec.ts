@@ -147,7 +147,10 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await expect(page.getByRole("heading", { name: "Côté histoire" })).toBeVisible();
     await screenshot(page, "tarot-carte");
     await page.goto("/grimoire/astrologie");
-    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(12);
+    const sky = page.getByRole("region", { name: "Le ciel du moment" });
+    await expect(sky.getByRole("listitem")).toHaveCount(7);
+    await expect(sky.getByRole("link", { name: /^Soleil en / })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(7 + 12);
     await expectAccessible(page);
     await screenshot(page, "astrologie");
     await page.getByRole("link", { name: "Lion", exact: true }).click();

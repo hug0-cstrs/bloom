@@ -69,6 +69,7 @@ src/
 │   ├── env.ts  env.server.ts        # variables d'environnement validées
 │   ├── typography.ts                # fr() : typographie française
 │   ├── moon.ts                      # phase, signe, prochaines lunes (V1 pour Aujourd'hui)
+│   ├── sky.ts                       # signe des sept astres, prochain changement, rétrogradation
 │   ├── motion.ts                    # presets d'animation
 │   ├── actions.ts                   # type ActionResult + helper authedAction
 │   ├── navigation.ts                # entrées de la TabBar, de la Sidebar et de « Mon espace »
