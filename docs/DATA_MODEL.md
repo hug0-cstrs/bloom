@@ -226,7 +226,8 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 | Colonne | Notes |
 |---|---|
 | title (1–120), body (≤ 200), url | contenu de la notification + écran à ouvrir. `url` est un **chemin interne** (`/routines/…`) |
-| kind | `once` (avec `fire_at`), `recurring` (avec `time_of_day` + `days_of_week`) ou `interval` (avec `interval_minutes` 30–720, `window_start` < `window_end`, `days_of_week`) |
+| kind | `once` (avec `fire_at`), `recurring` (avec `time_of_day` + `days_of_week`), `interval` (avec `interval_minutes` 30–720, `window_start` < `window_end`, `days_of_week`) ou `lunar` (avec `moon_phase` + `time_of_day`) |
+| moon_phase | `new` · `full`, seulement pour `lunar`. Un rappel par phase et par compte (unique) |
 | source_type, source_id | `routine` · `habit` · `task` + son id, ou les deux null (rappel libre). Même compte vérifié par trigger ; supprimés avec l'objet ; en pause tant que la tâche est faite ou l'habitude archivée |
 | timezone | défaut `Europe/Paris` |
 | enabled | |
@@ -240,7 +241,13 @@ Fonctions :
 - `claim_due_reminders(limit)` (`service_role` seulement) : réserve les rappels dus (`for update skip locked`) et avance `next_fire_at`.
 
 - `next_interval_occurrence(every, start, end, days, tz, after)` et `reminder_next(…)` : échéance de chaque type, en heure locale.
+- `next_moon_occurrence(phase, time, tz, after)` : à cette heure locale, le jour où la lune est nouvelle ou pleine dans ce fuseau.
 - Limites : 100 rappels par compte, 10 par objet (`54000`).
+
+### `moon_events`
+`phase` (`new` · `full`) + `happens_at` : l'instant de chaque nouvelle et pleine lune, de décembre 2026 à fin 2050.
+- **Exception à la règle `user_id`** : table commune à tous les comptes, sans donnée personnelle. RLS activée, une seule policy (lecture, comptes connectés), aucun droit d'écriture.
+- Un test compare ces dates à `astronomy-engine`. Pour prolonger après 2050 : une nouvelle migration qui ajoute les suivantes.
 
 ### `private.invitations`
 Schéma non exposé par l'API, aucune policy : seule l'admin y accède, depuis le SQL Editor.
