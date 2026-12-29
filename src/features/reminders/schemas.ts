@@ -45,6 +45,17 @@ export const ReminderIdSchema = z.object({ id: z.uuid() });
 export const ToggleReminderSchema = z.object({ id: z.uuid(), enabled: z.boolean() });
 export const ListRemindersSchema = source;
 
+/** Lunes qui peuvent avoir un rappel. */
+export const LUNAR_PHASES = ["new", "full"] as const;
+export type LunarPhase = (typeof LUNAR_PHASES)[number];
+
+/** Les rappels de lune se règlent ensemble : ceux qui sont allumés, et leur heure commune. */
+export const MoonRemindersSchema = z.object({
+  phases: z.array(z.enum(LUNAR_PHASES)).max(LUNAR_PHASES.length),
+  time,
+});
+export type MoonReminders = z.output<typeof MoonRemindersSchema>;
+
 /** Rappels proposés à l'onboarding : routine du matin et eau (D32). */
 export const STARTER_KEYS = ["morning", "water"] as const;
 export type StarterKey = (typeof STARTER_KEYS)[number];

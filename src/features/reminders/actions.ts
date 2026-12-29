@@ -7,6 +7,7 @@ import {
   formatDays,
   formatEvery,
   isPast,
+  MOON_MESSAGES,
   notificationTitle,
   REMINDER_COLUMNS,
   scheduleColumns,
@@ -15,6 +16,8 @@ import {
 } from "./logic";
 import {
   ListRemindersSchema,
+  LUNAR_PHASES,
+  MoonRemindersSchema,
   NoInputSchema,
   ReminderIdSchema,
   SaveReminderSchema,
@@ -155,6 +158,44 @@ export const deleteReminder = authedAction(
   async ({ id }, { supabase, userId }) => {
     const { error } = await supabase.from("reminders").delete().eq("id", id).eq("user_id", userId);
     if (error) throw error;
+    refresh();
+  },
+);
+
+/**
+ * Règle les deux rappels de lune d'un coup. Un rappel éteint garde sa ligne et son heure ;
+ * il n'est créé qu'au premier allumage. Rejouer ne crée pas de doublon.
+ */
+export const saveMoonReminders = authedAction(
+  MoonRemindersSchema,
+  async ({ phases, time }, context) => {
+    const { supabase, userId } = context;
+    const timezone = await timeZoneOf(context);
+    for (const phase of LUNAR_PHASES) {
+      const enabled = phases.includes(phase);
+      const change = async () => {
+        const { data, error } = await supabase
+          .from("reminders")
+          .update({ enabled, time_of_day: time, timezone })
+          .eq("user_id", userId)
+          .eq("moon_phase", phase)
+          .select("id");
+        if (error) throw error;
+        return data.length > 0;
+      };
+      if ((await change()) || !enabled) continue;
+      const { error } = await supabase.from("reminders").insert({
+        ...MOON_MESSAGES[phase],
+        user_id: userId,
+        kind: "lunar",
+        moon_phase: phase,
+        time_of_day: time,
+        timezone,
+      });
+      // Créé entre-temps depuis un autre appareil : il prend ce réglage.
+      if (error?.code === "23505") await change();
+      else if (error) explain(error);
+    }
     refresh();
   },
 );

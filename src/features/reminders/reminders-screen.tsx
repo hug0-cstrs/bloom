@@ -6,8 +6,11 @@ import { EmptyState } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { comingMoons } from "@/features/moon/view";
 import { getProfile } from "@/features/profile/queries";
-import { getAllReminders, type ReminderOverview } from "./queries";
+import { formatDayMonthFr, todayLocal } from "@/lib/dates";
+import { MoonReminders } from "./moon-reminders";
+import { getAllReminders, getMoonReminders, type ReminderOverview } from "./queries";
 import { DeviceNotifications, ReminderList } from "./reminders-overview";
 import type { SourceType } from "./schemas";
 
@@ -41,7 +44,7 @@ function Header() {
 
 export async function RemindersScreen() {
   const { timeZone } = await getProfile();
-  const reminders = await getAllReminders(timeZone);
+  const [reminders, moon] = await Promise.all([getAllReminders(timeZone), getMoonReminders()]);
   const groups = GROUPS.map((group) => ({
     ...group,
     items: reminders.filter((reminder) => reminder.sourceType === group.type),
@@ -52,6 +55,21 @@ export async function RemindersScreen() {
       <Header />
       <div className="space-y-8">
         <DeviceNotifications />
+        <section aria-labelledby="rappels-lune" className="space-y-3">
+          <h2 id="rappels-lune" className="px-1 type-overline text-muted-foreground">
+            Lune
+          </h2>
+          <BloomCard className="overflow-hidden p-0">
+            <MoonReminders
+              initial={moon}
+              moons={comingMoons(todayLocal(timeZone), timeZone).map(({ phase, name, date }) => ({
+                phase,
+                name,
+                label: formatDayMonthFr(date),
+              }))}
+            />
+          </BloomCard>
+        </section>
         {groups.length === 0 ? (
           <BloomCard>
             <EmptyState
@@ -100,6 +118,7 @@ export function RemindersSkeleton() {
       <Header />
       <SkeletonGroup className="space-y-8">
         <Skeleton className="h-36 rounded-3xl" />
+        <Skeleton className="h-40 rounded-3xl" />
         <Skeleton className="h-44 rounded-3xl" />
       </SkeletonGroup>
     </div>

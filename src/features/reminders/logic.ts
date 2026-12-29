@@ -1,6 +1,6 @@
 import { atLocalTime, formatDayMonthFr, toLocalDate, toLocalTime, WEEKDAYS } from "@/lib/dates";
 import type { Tables, TablesInsert } from "@/lib/supabase/database.types";
-import type { Reminder, Schedule, SourceType } from "./schemas";
+import type { LunarPhase, Reminder, Schedule, SourceType } from "./schemas";
 
 export const MAX_REMINDERS_PER_SOURCE = 10;
 
@@ -143,9 +143,11 @@ export function toReminder(
  */
 export function reminderUrl({
   id,
+  kind,
   source_type: type,
   source_id: sourceId,
-}: Pick<Tables<"reminders">, "id" | "source_type" | "source_id">): string {
+}: Pick<Tables<"reminders">, "id" | "kind" | "source_type" | "source_id">): string {
+  if (kind === "lunar") return "/grimoire/lune";
   if (!sourceId) return `/planning?rappel=${id}`;
   if (type === "routine") return `/routines/${sourceId}/lecture`;
   if (type === "task") return `/planning?tache=${sourceId}`;
@@ -159,6 +161,14 @@ export const SOURCE_BODIES: Record<SourceType | "free", string> = {
   habit: "Un petit pas pour aujourd'hui.",
   task: "C'est le moment d'y penser.",
   free: "Un petit mot de toi, pour toi.",
+};
+
+/** Heure des rappels de lune tant qu'aucune n'a été choisie. */
+export const MOON_TIME = "20:00";
+
+export const MOON_MESSAGES: Record<LunarPhase, { title: string; body: string }> = {
+  new: { title: "Nouvelle lune ce soir 🌑", body: "Un beau moment pour semer une envie." },
+  full: { title: "Pleine lune ce soir 🌕", body: "Un beau moment pour lâcher prise." },
 };
 
 /** Titre de notification : 30 caractères au plus. */

@@ -1,8 +1,10 @@
-import { ChevronRightIcon } from "lucide-react";
+import { BellIcon, ChevronRightIcon } from "lucide-react";
+import { cn } from "cn";
 import Link from "next/link";
 import { BloomCard } from "@/components/bloom/card";
 import { Illustration } from "@/components/bloom/illustration";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPage } from "@/features/grimoire/library";
 import { getProfile } from "@/features/profile/queries";
@@ -45,6 +47,13 @@ export async function MoonScreen({
         label: formatDayMonthFr(moon.date),
       }))}
     >
+      <Link
+        href="/profil/rappels"
+        className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "mt-3 w-full")}
+      >
+        <BellIcon data-icon="inline-start" />
+        Rappels de lune
+      </Link>
       <SuggestedRitual moon={coming[0]} />
     </MoonBoard>
   );
@@ -56,7 +65,7 @@ function SuggestedRitual({ moon }: { moon: ComingMoon }) {
   if (!page) return null;
   const { href, title, illustration, correspondences } = page;
   return (
-    <BloomCard className="relative mt-4 flex items-center gap-4 bg-linear-to-br from-lavender to-card p-4 transition-[scale] duration-200 ease-soft active:scale-98">
+    <BloomCard className="relative mt-3 flex items-center gap-4 bg-linear-to-br from-lavender to-card p-4 transition-[scale] duration-200 ease-soft active:scale-98">
       {illustration && (
         <span className="size-20 shrink-0 overflow-hidden rounded-2xl">
           <Illustration name={illustration} sizes="80px" className="size-20 object-cover" />
@@ -100,7 +109,8 @@ export function MoonScreenSkeleton() {
           <Skeleton className="h-32 rounded-3xl" />
           <Skeleton className="h-32 rounded-3xl" />
         </div>
-        <Skeleton className="mt-4 h-28 rounded-3xl" />
+        <Skeleton className="mx-auto mt-6 h-6 w-40" />
+        <Skeleton className="mt-6 h-28 rounded-3xl" />
       </div>
     </SkeletonGroup>
   );

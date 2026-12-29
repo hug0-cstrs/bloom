@@ -4,6 +4,7 @@ import {
   deleteReminder,
   listReminders,
   listStarterReminders,
+  saveMoonReminders,
   saveReminder,
   setReminderEnabled,
 } from "../actions";
@@ -13,6 +14,7 @@ import {
   formatDays,
   formatEvery,
   isPast,
+  MOON_MESSAGES,
   notificationTitle,
   reminderUrl,
   scheduleColumns,
@@ -123,14 +125,14 @@ describe("libellés", () => {
 
   it("ouvre l'écran de l'objet rappelé, jamais une adresse externe", () => {
     const linkedTo = (source_type: string) =>
-      reminderUrl({ id: ID, source_type, source_id: SOURCE_ID });
+      reminderUrl({ id: ID, kind: "recurring", source_type, source_id: SOURCE_ID });
     expect(linkedTo("routine")).toBe(`/routines/${SOURCE_ID}/lecture`);
     expect(linkedTo("task")).toBe(`/planning?tache=${SOURCE_ID}`);
     expect(linkedTo("habit")).toBe("/suivi");
     expect(linkedTo("inconnu")).toBe("/");
-    expect(reminderUrl({ id: ID, source_type: null, source_id: null })).toBe(
-      `/planning?rappel=${ID}`,
-    );
+    const free = { id: ID, source_type: null, source_id: null };
+    expect(reminderUrl({ ...free, kind: "once" })).toBe(`/planning?rappel=${ID}`);
+    expect(reminderUrl({ ...free, kind: "lunar" })).toBe("/grimoire/lune");
   });
 });
 
@@ -352,6 +354,70 @@ describe("listReminders, setReminderEnabled, deleteReminder", () => {
     expect((await deleteReminder({ id: ID })).ok).toBe(true);
     for (const calls of mocks.queries) {
       expect(calls).toContainEqual({ method: "eq", args: ["user_id", "user-1"] });
+    }
+  });
+});
+
+describe("saveMoonReminders", () => {
+  const NONE = { data: [], error: null };
+  const ONE = { data: [{ id: ID }], error: null };
+
+  it("crée au premier allumage, avec son texte et son heure", async () => {
+    mocks.answers.push(PARIS, NONE, NONE, { error: null });
+    expect((await saveMoonReminders({ phases: ["full"], time: "20:00" })).ok).toBe(true);
+    // Rien n'est créé pour la nouvelle lune, restée éteinte.
+    expect(argsOf("insert")).toEqual([
+      [
+        {
+          ...MOON_MESSAGES.full,
+          user_id: "user-1",
+          kind: "lunar",
+          moon_phase: "full",
+          time_of_day: "20:00",
+          timezone: "Europe/Paris",
+        },
+      ],
+    ]);
+  });
+
+  it("change l'heure et éteint sans rien recréer", async () => {
+    mocks.answers.push(PARIS, ONE, ONE);
+    expect((await saveMoonReminders({ phases: ["new"], time: "21:30" })).ok).toBe(true);
+    const common = { time_of_day: "21:30", timezone: "Europe/Paris" };
+    expect(argsOf("update")).toEqual([
+      [{ enabled: true, ...common }],
+      [{ enabled: false, ...common }],
+    ]);
+    expect(argsOf("eq").filter(([column]) => column === "user_id")).toEqual([
+      ["user_id", "user-1"],
+      ["user_id", "user-1"],
+    ]);
+    expect(argsOf("insert")).toEqual([]);
+  });
+
+  it("un rappel créé au même moment ailleurs prend ce réglage", async () => {
+    mocks.answers.push(PARIS, NONE, { error: { code: "23505" } }, ONE, NONE);
+    expect((await saveMoonReminders({ phases: ["new"], time: "20:00" })).ok).toBe(true);
+    expect(argsOf("update")).toHaveLength(3);
+  });
+
+  it("explique la limite, et refuse une saisie ou une session invalide", async () => {
+    mocks.answers.push(PARIS, NONE, { error: { code: "54000" } });
+    expect(await saveMoonReminders({ phases: ["new"], time: "20:00" })).toEqual({
+      ok: false,
+      error: expect.stringContaining("nombre maximum de rappels"),
+    });
+    mocks.queries.length = 0;
+    expect((await saveMoonReminders({ phases: ["new"], time: "25:00" })).ok).toBe(false);
+    mocks.claims.mockResolvedValue({ data: null });
+    expect((await saveMoonReminders({ phases: ["new"], time: "20:00" })).ok).toBe(false);
+    expect(mocks.queries).toHaveLength(0);
+  });
+
+  it("ses notifications respectent les longueurs de l'écran verrouillé", () => {
+    for (const { title, body } of Object.values(MOON_MESSAGES)) {
+      expect(notificationTitle(title)).toBe(title);
+      expect(body.length).toBeLessThanOrEqual(80);
     }
   });
 });
