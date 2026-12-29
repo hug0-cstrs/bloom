@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { SproutIcon, SunIcon, WandSparklesIcon } from "lucide-react";
-import { CandleIcon, CrystalIcon, TarotIcon } from "@/components/bloom/icons";
+import { CandleIcon, ConstellationIcon, CrystalIcon, TarotIcon } from "@/components/bloom/icons";
 
 export type ChapterIcon = ComponentType<{ className?: string; strokeWidth?: number }>;
 export type Tint = "orchid" | "lavender" | "sky" | "gold";
@@ -51,6 +51,13 @@ export const CHAPTERS = {
     unit: "fiche",
     icon: SunIcon,
     tint: "lavender",
+  },
+  astrologie: {
+    title: "Astrologie",
+    intro: "Douze signes pour se raconter, sans horoscope",
+    unit: "signe",
+    icon: ConstellationIcon,
+    tint: "sky",
   },
   tarot: {
     title: "Tarot",

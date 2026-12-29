@@ -222,7 +222,7 @@ Ce qu'on sait, et ce qu'aucune étude ne montre.
 </Science>
 ```
 
-- Chapitres (dossiers) : `rituels`, `pierres-cristaux`, `plantes`, `magie-folklore`, `nature-saisons`, `tarot`.
+- Chapitres (dossiers) : `rituels`, `pierres-cristaux`, `plantes`, `magie-folklore`, `nature-saisons`, `astrologie`, `tarot`.
 - **Rituels** : « Le rituel » en étapes numérotées, puis une variante (`## Sans flamme`, `## À deux`). Les correspondances donnent le moment, la durée et ce qu'il faut préparer. Rien à acheter, rien à brûler hors d'une bougie (D61).
 - **Rituel jouable** : ses étapes s'écrivent dans `fiche.ritual`, et `<Etapes steps={fiche.ritual.steps} />` les affiche sous « Le rituel ». Une phrase ou deux par étape, 140 caractères au plus. Réservé aux rituels sans précaution : le lecteur n'en montre pas (D65).
 - **Saisons** : « Dans la nature » (ce qu'on peut observer en France), puis « Pour la fêter », trois idées simples. Les dates sont celles de l'hémisphère Nord (D62).
@@ -253,6 +253,7 @@ Le texte de ce bloc est relu à chaque nouvelle fiche concernée.
 - Les descriptions des signes et des cartes sont **introspectives et positives**, jamais fatalistes ni alarmantes (« Une invitation à… » plutôt que « Attention, malheur »).
 - Le tarot utilise les **noms traditionnels** des arcanes (« La Lune », « L'Étoile », « Le Bateleur »), avec des **illustrations originales** dans le style Bloom.
 - Le tarot du jour est présenté comme un **outil de réflexion**, pas comme une prédiction.
+- **Un signe** (D70) : ses dates en sous-titre, suivies de « environ », puis trois repères (élément, astre, saison). Le texte suit toujours le même ordre : `<Tradition>`, « Une invitation », « Une question pour toi » avec `<Question text="…" />`, puis `<Ciel>`, qui remplace `<Science>` : ce qu'on voit vraiment dans le ciel, et le rappel commun. Écrire « on lui prête », jamais « tu es ».
 - **Une carte du tarot** (D67) : `fiche.card` donne son numéro, trois mots-clés qu'aucune autre carte ne porte, et une question. Le texte suit toujours le même ordre : `<Tradition>` (ce que montre la carte de Marseille), « Une invitation », « Une question pour toi » avec `<Question text={fiche.card.question} />`, puis `<Histoire>`, qui remplace `<Science>` et ajoute seule le rappel commun.
 - **Tirage du jour** (D68) : « Une carte t'attend », puis « Touche la carte pour la révéler » et « Ta carte du jour ». On ne dit jamais que la carte annonce quelque chose : elle pose une question.
 - Le build refuse « malheur », « danger », « présage », « destin » ou « prédire » hors de `<Histoire>`.

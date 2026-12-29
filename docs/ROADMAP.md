@@ -397,8 +397,11 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 ## M18 · Astrologie
 
-- [ ] **M18.1** 🧪 12 signes, transits simples
-- [ ] **M18.2** 🔒 Thème natal, seulement si Q3 est validée (date, heure et lieu de naissance)
+- [x] **M18.1** 🧪 Les 12 signes : chapitre « Astrologie » du grimoire (D70)
+  - [ ] 🎨 Leurs 12 aquarelles (prompt 8 de `prompts-grimoire.md`)
+- [ ] **M18.2** 🧪 Le ciel du moment : dans quel signe se trouvent les sept astres visibles à l'œil nu
+- [ ] **M18.3** 🔒 Mon signe : date de naissance facultative, effaçable à tout moment
+- Thème natal (date, heure et lieu de naissance) : repoussé après la V3 (Q3)
 
 ## M19 · Finitions
 

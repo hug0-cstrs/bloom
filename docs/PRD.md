@@ -215,7 +215,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 - **Chaque fiche distingue tradition et science.** Les fiches plantes et huiles essentielles ont un **bloc de précautions obligatoire** (voir `CONTENT.md`).
 - **Page Lune** : phase, illumination, signe lunaire, prochaines nouvelle et pleine lune, calendrier mensuel, rituel suggéré.
 - **Tarot du jour** : une carte tirée par jour, stable sur la journée, avec une animation de retournement. « Écrire » ouvre sa page de journal, une par tirage (D69).
-- **Astrologie** : signes et lune en V3. Le thème natal (date, heure et lieu de naissance) est à confirmer.
+- **Astrologie** : un chapitre de 12 signes, puis le ciel du moment et son propre signe. Pas d'horoscope. Le thème natal (date, heure et lieu de naissance) attendra (D70).
 
 ### F14 — Paramètres et données *(V1 partiel, complet en V2)*
 
@@ -252,7 +252,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 |---|---|---|
 | Q1 | La nouvelle palette bleue remplace-t-elle rose poudré et sauge, ou sont-ce deux thèmes ? | Deux thèmes ; **Clair de lune par défaut** |
 | Q2 | Le contenu du grimoire est-il rédigé par Laëthitia, pré-rempli, ou les deux ? | Pré-rempli (rédigé avec relecture) + notes personnelles |
-| Q3 | Astrologie : signes et lune seulement, ou thème natal complet ? | Signes et lune en V3 ; thème natal plus tard |
+| Q3 | Astrologie : signes et lune seulement, ou thème natal complet ? | **Tranchée (D70)** : signes et lune en V3, thème natal plus tard |
 | Q4 | Un univers change-t-il l'ambiance visuelle ? Peut-on en créer ? | Tranché (D50) : accent de couleur seulement ; création libre |
 | Q5 | Sport : suivi détaillé (séries et charges) ou « séance faite » ? | Tranché (D52) : séance simple + détail facultatif |
 | Q6 | Repas : recettes et génération de la liste de courses, ou listes simples ? | Tranché (D53) : planning simple, recettes facultatives, ajout choisi aux courses |
