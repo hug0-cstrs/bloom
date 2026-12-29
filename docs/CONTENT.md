@@ -223,6 +223,7 @@ Ce qu'on sait, et ce qu'aucune étude ne montre.
 
 - Chapitres (dossiers) : `rituels`, `pierres-cristaux`, `plantes`, `magie-folklore`, `nature-saisons`.
 - **Rituels** : « Le rituel » en étapes numérotées, puis une variante (`## Sans flamme`, `## À deux`). Les correspondances donnent le moment, la durée et ce qu'il faut préparer. Rien à acheter, rien à brûler hors d'une bougie (D61).
+- **Rituel jouable** : ses étapes s'écrivent dans `fiche.ritual`, et `<Etapes steps={fiche.ritual.steps} />` les affiche sous « Le rituel ». Une phrase ou deux par étape, 140 caractères au plus. Réservé aux rituels sans précaution : le lecteur n'en montre pas (D65).
 - **Saisons** : « Dans la nature » (ce qu'on peut observer en France), puis « Pour la fêter », trois idées simples. Les dates sont celles de l'hémisphère Nord (D62).
 - **Récits** : « Sur ses traces » (lieux et objets réels), puis « Une page à écrire », une question pour le journal. Légendes anciennes uniquement, jamais un personnage de film ou de roman récent (D63).
 - Un fait historique ou scientifique se vérifie avant d'être écrit. Une symbolique récente est dite récente.
