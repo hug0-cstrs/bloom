@@ -54,8 +54,8 @@ export function MoonBoard({
         <div aria-hidden="true" className="relative mx-auto mt-2 w-fit">
           <span className="absolute -inset-6 rounded-full bg-gold/30 blur-2xl" />
           <SparkleIcon className="absolute -top-1 -right-14 size-4 fill-gold text-gold" />
-          <SparkleIcon className="absolute top-20 -left-16 size-5 fill-card text-card" />
-          <SparkleIcon className="absolute -right-10 -bottom-2 size-3 fill-card text-card" />
+          <SparkleIcon className="absolute top-20 -left-16 size-5 [fill:var(--moon)] [stroke:var(--moon)]" />
+          <SparkleIcon className="absolute -right-10 -bottom-2 size-3 [fill:var(--moon)] [stroke:var(--moon)]" />
           {/* Un autre jour, une autre lune : la lumière glisse à nouveau. */}
           <MoonPhase
             key={moon.date}
@@ -169,7 +169,8 @@ function DayButton({
       aria-pressed={selected}
       aria-current={isToday ? "date" : undefined}
       className={cn(
-        "flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-xl border border-transparent transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-pressed:border-ring aria-pressed:bg-sky aria-[current=date]:border-border",
+        "flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-xl border border-transparent transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        selected ? "border-ring bg-sky" : isToday && "border-border",
       )}
     >
       <MoonPhase still illumination={illumination} waxing={waxing} className="size-6" />
