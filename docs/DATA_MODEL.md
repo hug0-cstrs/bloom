@@ -248,6 +248,7 @@ Fonctions :
 `phase` (`new` · `full`) + `happens_at` : l'instant de chaque nouvelle et pleine lune, de décembre 2026 à fin 2050.
 - **Exception à la règle `user_id`** : table commune à tous les comptes, sans donnée personnelle. RLS activée, une seule policy (lecture, comptes connectés), aucun droit d'écriture.
 - Un test compare ces dates à `astronomy-engine`. Pour prolonger après 2050 : une nouvelle migration qui ajoute les suivantes.
+- **Hors des sauvegardes** (`--exclude` dans `backup.yml` et `ci.yml`) : les migrations la remplissent déjà, une copie de plus ferait échouer la restauration.
 
 ### `private.invitations`
 Schéma non exposé par l'API, aucune policy : seule l'admin y accède, depuis le SQL Editor.
