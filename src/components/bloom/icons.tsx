@@ -75,6 +75,20 @@ export function TarotIcon(props: IconProps) {
   );
 }
 
+/** Étoile des vents, au dos des cartes. */
+export function CompassIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="8" strokeDasharray="1 1.5" />
+      <path
+        d="M12 2.5 13.6 10.4 21.5 12 13.6 13.6 12 21.5 10.4 13.6 2.5 12 10.4 10.4Z"
+        className="fill-current"
+      />
+      <circle cx="12" cy="12" r="1.4" className="fill-card" stroke="none" />
+    </Icon>
+  );
+}
+
 export function ConstellationIcon(props: IconProps) {
   return (
     <Icon {...props}>

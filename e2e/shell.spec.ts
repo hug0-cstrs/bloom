@@ -62,6 +62,8 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
   });
 
   await test.step("le grimoire se cherche et se lit", async () => {
+    // Le même compte a peut-être déjà tiré sa carte sur l'autre taille d'écran.
+    sql("delete from public.tarot_draws;");
     await page.goto("/grimoire");
     await expect(page.getByRole("link", { name: "Pierres et cristaux" })).toBeVisible();
     await screenshot(page, "grimoire");
@@ -80,10 +82,35 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
       .getByRole("heading", { name: "En toute sécurité" })
       .evaluate((title) => title.scrollIntoView({ block: "center", behavior: "instant" }));
     await screenshot(page, "grimoire-precautions");
-    await page.goto("/grimoire/tarot");
+    await page.goto("/grimoire");
+    await page.getByRole("link", { name: "Une carte t’attend" }).click();
+    await expect(page).toHaveURL("/grimoire/tarot");
     await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(22);
+    const draw = page.getByRole("region", { name: "Tirage du jour" });
+    const back = draw.getByRole("button", { name: "Retourner ma carte du jour" });
+    await expect(back).toBeVisible();
     await expectAccessible(page);
     await screenshot(page, "tarot");
+    await back.click();
+    await expect(draw.getByText("Ta carte du jour")).toBeVisible();
+    await expect(back).toHaveCount(0);
+    const card = draw.getByRole("heading", { level: 3 });
+    await expect(card).toBeFocused();
+    const fades = draw.locator('[style*="opacity"]');
+    await expect
+      .poll(() => fades.evaluateAll((all) => all.every((e) => getComputedStyle(e).opacity === "1")))
+      .toBe(true);
+    await expectAccessible(page);
+    await screenshot(page, "tarot-tiree");
+    const name = await card.innerText();
+    await page.reload();
+    await expect(card).toHaveText(name);
+    await expect(back).toHaveCount(0);
+    expect(sql("select count(*) from public.tarot_draws;")).toBe("1");
+    await page.goto("/grimoire");
+    await expect(draw.getByRole("link", { name })).toBeVisible();
+    await screenshot(page, "grimoire-tirage");
+    await page.goto("/grimoire/tarot");
     await page.getByRole("link", { name: "La Lune", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "La Lune" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Côté histoire" })).toBeVisible();

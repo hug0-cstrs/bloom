@@ -37,7 +37,9 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
   - protection contre les mots de passe divulgués (HaveIBeenPwned) désactivée : réservée
     au plan Pro de Supabase ;
   - `save_push_subscription` exécutable par un compte connecté : elle vérifie
-    `auth.uid()` et sert à transférer un appareil d'un compte à l'autre (D31).
+    `auth.uid()` et sert à transférer un appareil d'un compte à l'autre (D31) ;
+  - `draw_tarot_card` exécutable par un compte connecté : sans paramètre, elle n'écrit que la
+    carte du jour du compte de la session, que personne ne peut choisir ni refaire (D68).
 
 ### Journal (D39)
 

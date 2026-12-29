@@ -1,6 +1,8 @@
 import "server-only";
+import { getProfile } from "@/features/profile/queries";
 import { requireUser } from "@/lib/auth/session";
-import { findPage, toFound } from "./library";
+import { todayLocal } from "@/lib/dates";
+import { findPage, toFound, type GrimoirePage } from "./library";
 import { excerpt } from "./marks";
 import type { FoundPage } from "./search";
 
@@ -26,6 +28,19 @@ export async function getNote(page: string): Promise<{ owner: string; content: s
     .maybeSingle();
   if (error) throw error;
   return { owner: userId, content: data?.content ?? "" };
+}
+
+/** La carte tirée aujourd'hui, ou `null` tant qu'elle attend. */
+export async function getDraw(): Promise<GrimoirePage | null> {
+  const [{ supabase, userId }, { timeZone }] = await Promise.all([requireUser(), getProfile()]);
+  const { data, error } = await supabase
+    .from("tarot_draws")
+    .select("card")
+    .eq("user_id", userId)
+    .eq("draw_date", todayLocal(timeZone))
+    .maybeSingle();
+  if (error) throw error;
+  return (data && findPage(data.card)) ?? null;
 }
 
 /** Une fiche retirée du grimoire ne s'affiche plus ; sa ligne reste, et part dans l'export. */

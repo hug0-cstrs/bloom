@@ -17,7 +17,7 @@ export function TarotGallery({ pages }: { pages: GrimoirePage[] }) {
             sizes="(min-width: 1024px) 150px, 30vw"
             className="w-full"
           >
-            <h2 className="text-sm/5">
+            <h3 className="text-sm/5">
               {/* Le lien couvre toute la carte. */}
               <Link
                 href={href}
@@ -25,7 +25,7 @@ export function TarotGallery({ pages }: { pages: GrimoirePage[] }) {
               >
                 {title}
               </Link>
-            </h2>
+            </h3>
           </TarotCard>
         </li>
       ))}

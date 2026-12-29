@@ -427,3 +427,11 @@
 - **Toutes lisibles dès le départ**, dans un chapitre du grimoire, avec marque-page et note comme les autres fiches.
 - **« Côté histoire » remplace « Côté science »** : ce qu'on sait du tarot est surtout historique. Chaque carte rappelle qu'il est né comme jeu et qu'aucune étude ne montre qu'il prédit quoi que ce soit.
 - **Le tirage du jour restera dans le grimoire**, sans carte de plus sur Aujourd'hui.
+
+### D68 — Tirage du jour : la base tire, une fois · 2026-12
+- **Une carte par journée locale** (D24), choisie au hasard par `draw_tarot_card()`. L'app n'envoie ni carte ni date : impossible de choisir, de recommencer ou de tirer pour demain. Deux appareils reçoivent la même carte.
+- **Une carte ne revient pas dans les sept jours qui suivent.**
+- **La carte se retourne sur la page Tarot**, en grand. L'accueil du grimoire y mène, avec une petite carte de dos ou celle du jour.
+- **« Touche la carte pour la révéler » n'est écrit que là où la toucher la retourne** : sur l'accueil, la maquette le disait, mais le lien ouvre une page. Il dit « Une carte t'attend ».
+- **Le panneau reste de nuit dans les trois thèmes**, comme sur la maquette.
+- **Pas d'historique à l'écran** : la carte du jour seule compte. Les tirages partent dans l'export et avec le compte.

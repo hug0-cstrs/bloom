@@ -189,7 +189,7 @@ export const pressable = { whileTap: { scale: 0.96 }, transition: spring.tap };
 | **Lune** | La partie éclairée glisse depuis le bord au chargement (`animate-moonlight`), 800 ms `ease.soft` |
 | **Jardin Bloom** | Chaque bouton s'efface et sa fleur s'ouvre, une à une (`animate-bloom`, scale 0.6 → 1 + rotation 6° → 0) ; les papillons dérivent lentement (`animate-flutter`). En CSS : l'éclosion démarre dès l'affichage |
 | **Pages du grimoire** (V3) | Transition « page qui tourne » : `rotateY` avec perspective + ombre de pli, 450 ms |
-| **Carte de tarot** (V3) | Retournement 3D `rotateY 180°` + reflet qui balaie la carte |
+| **Carte de tarot** (V3) | Retournement 3D `rotateY 180°` avec `spring.gentle`, une fois l'image prête, puis un reflet balaie la carte. Animations réduites : un fondu. Le panneau du tirage garde les couleurs de Nuit étoilée dans les trois thèmes (`data-theme` local) |
 | **Minuteur bougie** (V3) | La cire descend (`scaleY`) pendant la durée de l'étape, flamme vacillante (CSS) |
 | **Ambiance** | Étoiles qui scintillent (opacité, 3–6 s, décalées), particules de lumière qui flottent, parallaxe très lente des calques d'aquarelle au scroll (`useScroll` + `useTransform`, amplitude ≤ 24 px) |
 | **Changement de thème** | Fondu croisé de 300 ms (overlay), sans flash |

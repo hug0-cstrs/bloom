@@ -42,6 +42,8 @@ function addContent(id: string) {
       values ('${id}', 'pierres-cristaux/amethyste');
     insert into public.grimoire_notes (user_id, page, content)
       values ('${id}', 'pierres-cristaux/amethyste', 'Offerte par Zoé');
+    insert into public.tarot_draws (user_id, draw_date, card)
+      values ('${id}', '2026-12-20', 'tarot/lune');
     insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
       values ('${id}', 'https://push.example/${id}', '${DEVICE_KEY}', '${DEVICE_KEY}');
   `);
@@ -66,6 +68,7 @@ function rowsLeft(id: string): number {
         + (select count(*) from public.chores where user_id = '${id}')
         + (select count(*) from public.grimoire_favorites where user_id = '${id}')
         + (select count(*) from public.grimoire_notes where user_id = '${id}')
+        + (select count(*) from public.tarot_draws where user_id = '${id}')
         + (select count(*) from public.habits where user_id = '${id}');
     `),
   );
@@ -199,6 +202,9 @@ test("exporter ses données, verrouiller son journal puis supprimer son compte",
     expect([data.grimoireFavorites, data.grimoireNotes]).toEqual([
       [expect.objectContaining({ page: "pierres-cristaux/amethyste" })],
       [expect.objectContaining({ content: "Offerte par Zoé" })],
+    ]);
+    expect(data.tarotDraws).toEqual([
+      expect.objectContaining({ draw_date: "2026-12-20", card: "tarot/lune" }),
     ]);
     expect(data.workoutSets[0]).toMatchObject({ exercise: "Course", sets: 1 });
     expect(images).toEqual([

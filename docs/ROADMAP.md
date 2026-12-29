@@ -392,8 +392,8 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 ## M17 · Tarot du jour
 
 - [x] **M17.1** 🧪 22 arcanes majeurs : illustrations originales et textes introspectifs, dans un chapitre du grimoire (D67)
-- [ ] **M17.2** 🔒 🧪 Tirage stable sur la journée, décidé par le serveur
-- [ ] **M17.3** Retournement 3D, enregistrement dans le journal
+- [x] **M17.2** 🔒 🧪 Tirage stable sur la journée, décidé par la base, avec le retournement 3D de la carte (D68)
+- [ ] **M17.3** Enregistrement dans le journal
 
 ## M18 · Astrologie
 
