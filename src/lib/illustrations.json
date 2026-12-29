@@ -336,6 +336,60 @@
     "plate": true,
     "thumb": true
   },
+  "signe-balance": {
+    "width": 717,
+    "height": 960,
+    "plate": true,
+    "thumb": true
+  },
+  "signe-belier": {
+    "width": 593,
+    "height": 794,
+    "plate": true,
+    "thumb": true
+  },
+  "signe-cancer": {
+    "width": 567,
+    "height": 760,
+    "plate": true,
+    "thumb": true
+  },
+  "signe-lion": {
+    "width": 719,
+    "height": 964,
+    "plate": true,
+    "thumb": true
+  },
+  "signe-poissons": {
+    "width": 696,
+    "height": 931,
+    "plate": true,
+    "thumb": true
+  },
+  "signe-scorpion": {
+    "width": 780,
+    "height": 1044,
+    "plate": true,
+    "thumb": true
+  },
+  "signe-taureau": {
+    "width": 818,
+    "height": 1097,
+    "plate": true,
+    "thumb": true
+  },
+  "signe-verseau": {
+    "width": 759,
+    "height": 1016,
+    "plate": true,
+    "thumb": true
+  },
+  "signe-vierge": {
+    "width": 636,
+    "height": 852,
+    "plate": true,
+    "thumb": true
+  },
   "solstice-hiver": {
     "width": 663,
     "height": 888,

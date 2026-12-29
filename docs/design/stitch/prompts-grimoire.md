@@ -222,3 +222,16 @@ Images, in this order:
 5. A tilted blue ceramic jar pouring a long ribbon of clear water that turns into tiny stars, bare winter branches with frost around.
 6. Two silver and pink fish swimming in a circle in clear water, loosely linked by a thin golden cord, water plants and soft bubbles.
 ```
+
+Trois images à refaire (trois hirondelles au lieu de deux, un poteau en croix, une scène encadrée). Dans l'ordre : gemeaux, sagittaire, capricorne.
+
+```text
+Create one simple mobile screen named "Grimoire signs 3". It is only an image gallery: 3 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
+
+Style for every image: one plate from an old botanical notebook, hand-painted watercolor with delicate brown ink outlines and tiny touches of gold. The same warm cream paper (#F7F1E3) covers the whole image, edge to edge: no torn border, no frame, no margin, no shadow around the sheet. One small scene, centered, filling about two thirds of the height, fully visible with calm empty paper around it. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands. No zodiac symbols, no star map, no constellation lines. Fully original artwork, not inspired by any existing zodiac artwork, film, book or brand. Never a rectangular picture inside the paper: the painting fades softly into the empty cream paper on every side.
+
+Images, in this order:
+1. Two slender young birch trees growing from the same root, full of small green leaves, with exactly two swallows, only two birds in total, flying side by side between the trunks.
+2. An elegant curved wooden bow and one single golden arrow with white feathers, crossed and lying against a mossy rock, late autumn grasses and red berries around them, soft distant blue hills fading behind. No post, no sign, no building.
+3. A white mountain goat with a curled silver-green fish tail, resting on a small snowy rock with a few frosted fir branches, tiny golden stars scattered around it directly on the cream paper. No dark sky, no background landscape, no frame.
+```
