@@ -135,6 +135,28 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await page.goBack();
     await expect(page.getByRole("link", { name: "Commencer le rituel" })).toBeVisible();
 
+    await page.goto("/grimoire/lune");
+    await page.getByRole("link", { name: "Rappels de lune" }).click();
+    const full = page.getByRole("switch", { name: "Pleine lune" });
+    const moonReminders = () =>
+      sql(
+        `select string_agg(moon_phase || ' ' || enabled || ' ' || to_char(time_of_day, 'HH24:MI'), ',') from public.reminders where kind = 'lunar' and next_fire_at > now();`,
+      );
+    await expect(full).not.toBeChecked();
+    await full.click();
+    await expect.poll(moonReminders).toBe("full true 20:00");
+    await page.getByLabel("Heure du murmure").fill("21:30");
+    await expect.poll(moonReminders).toBe("full true 21:30");
+    await page.reload();
+    await expect(full).toBeChecked();
+    await expect(page.getByLabel("Heure du murmure")).toHaveValue("21:30");
+    await expectAccessible(page);
+    await page.screenshot({ path: test.info().outputPath("rappels-lune.png"), fullPage: true });
+    await full.click();
+    await expect.poll(moonReminders).toBe("");
+    // Éteint, il garde son heure : le même compte repart de zéro sur l'autre taille d'écran.
+    sql("delete from public.reminders where kind = 'lunar';");
+
     // L'étape suivante part d'un écran qui porte « Mon espace ».
     await page.goto("/grimoire");
   });

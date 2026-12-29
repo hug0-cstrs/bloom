@@ -387,7 +387,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 - [x] **M16.1** 🧪 Page Lune et calendrier mensuel : la lune du soir en grand, chaque jour du mois à toucher, prochaines nouvelle et pleine lune, rituel suggéré (D64)
 - [x] **M16.2** 🧪 Rituels de nouvelle et pleine lune, joués étape par étape depuis leur fiche, puis une page de journal proposée (D65)
-- [ ] **M16.3** 🧪 Rappels lunaires ⚖️ A6
+- [x] **M16.3** 🔒 🧪 Rappels de nouvelle et de pleine lune : deux interrupteurs, une heure commune, dates en base jusqu'à fin 2050 (D66) ⚖️ A6
 
 ## M17 · Tarot du jour
 

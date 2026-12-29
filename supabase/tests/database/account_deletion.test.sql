@@ -60,7 +60,9 @@ select pg_temp.fill('bbbbbbbb-0000-4000-8000-000000000002', 'bob');
 -- Toutes les tables de public, avec la colonne qui désigne le compte.
 create temp table owned as
   select c.relname::text as name, case c.relname when 'profiles' then 'id' else 'user_id' end as owner
-  from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p');
+  from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p')
+  -- Dates de lune : communes à tous les comptes, elles ne partent avec aucun.
+  and c.relname <> 'moon_events';
 
 create function pg_temp.rows_of(p_table text, p_owner text, p_user uuid) returns int
 language plpgsql as $$

@@ -68,6 +68,7 @@ const due = (id: string, source_type: string | null) => ({
   title: "Appeler maman",
   body: "Un petit mot de toi, pour toi.",
   url: "/",
+  kind: "recurring",
   source_type,
   source_id: source_type && SOURCE,
 });
@@ -83,14 +84,21 @@ afterEach(() => vi.useRealTimers());
 
 describe("POST /api/reminders/dispatch", () => {
   it("chaque notification ouvre son élément, même pour un ancien rappel", async () => {
-    mocks.due = [due("r1", null), due("r2", "task"), due("r3", "habit"), due("r4", "routine")];
+    mocks.due = [
+      due("r1", null),
+      due("r2", "task"),
+      due("r3", "habit"),
+      due("r4", "routine"),
+      { ...due("r5", null), kind: "lunar" },
+    ];
     const response = await call("secret-de-test");
-    expect(await response.json()).toMatchObject({ sent: 4, failed: 0 });
+    expect(await response.json()).toMatchObject({ sent: 5, failed: 0 });
     expect(mocks.sendPush.mock.calls.map(([, payload]) => payload.url)).toEqual([
       "/planning?rappel=r1",
       `/planning?tache=${SOURCE}`,
       "/suivi",
       `/routines/${SOURCE}/lecture`,
+      "/grimoire/lune",
     ]);
   });
 

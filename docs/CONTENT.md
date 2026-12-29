@@ -138,7 +138,8 @@ Un helper `lib/typography.ts` (`fr()`) applique ces règles aux textes dynamique
 | Routine du matin | « Ta routine du matin ☀️ » | « 6 étapes douces pour bien commencer. » |
 | Routine du soir | « Moment cocooning 🌙 » | « Ta routine du soir t'attend. » |
 | Hydratation | « Une gorgée de magie 💧 » | « Tu en es à 3 verres sur 8. » |
-| Pleine lune | « Pleine lune ce soir 🌕 » | « Un beau moment pour poser tes intentions. » |
+| Nouvelle lune | « Nouvelle lune ce soir 🌑 » | « Un beau moment pour semer une envie. » |
+| Pleine lune | « Pleine lune ce soir 🌕 » | « Un beau moment pour lâcher prise. » |
 | Test | « Bloom est bien connectée ✨ » | « Tes rappels arriveront ici. » |
 | Rappel lié (routine) | nom de la routine | « Ta routine t'attend. » |
 | Rappel lié (habitude) | nom de l'habitude | « Un petit pas pour aujourd'hui. » |

@@ -40,7 +40,8 @@ la santé chaque heure ; un échec envoie un e-mail de GitHub.
 
 Chaque nuit, le workflow exporte la base, **la restaure dans une base jetable et compare
 chaque table**, puis chiffre et envoie le fichier. La CI rejoue la même restauration sur
-les données de démo à chaque PR.
+les données de démo à chaque PR. Une table remplie par une migration (`moon_events`) est
+exclue de l'export, sinon ses lignes arriveraient en double.
 
 ### Photos du journal et images d'Inspiration (D42)
 

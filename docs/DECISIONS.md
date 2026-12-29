@@ -412,3 +412,10 @@
 - **Rien n'est enregistré** : ni progression, ni date. C'est un moment, pas un suivi. Rouvrir un rituel le reprend au début.
 - **À la fin, une page de journal est proposée** : « Intention » à la nouvelle lune, « Gratitude » à la pleine lune. Le type se change dans la page, et rien n'est créé avant la première phrase.
 - **« Précédent » et « Suivant »** remplacent « Passer » et « Terminé » : sans suivi, il n'y a rien à passer.
+
+### D66 — Rappels de lune · 2026-12
+- **Deux interrupteurs et une heure commune**, dans « Rappels et notifications ». Éteints au départ, à 20 h. Un lien y mène depuis la page Lune, et la notification ouvre la page Lune.
+- **Les dates sont en base jusqu'à fin 2050** (`moon_events`) : c'est elle qui calcule `next_fire_at`, et elle ne sait pas calculer la lune. Elles viennent d'`astronomy-engine`, comme la page Lune, et un test compare les deux.
+- **La journée est celle du fuseau du profil** (D24) : la même lune peut être pleine un soir à Paris et la veille à New York. Changer de fuseau recalcule l'envoi.
+- **Un rappel par phase et par compte.** Éteint, il garde sa ligne et son heure. Il n'apparaît ni dans la liste des rappels ni dans le Planning.
+- **Pleine lune : « lâcher prise »**, et non « poser tes intentions » : le même geste que son rituel, les intentions allant à la nouvelle lune.
