@@ -27,6 +27,11 @@ function read(chapter: ChapterSlug): GrimoirePage[] {
       title: fr(info.title),
       subtitle: fr(info.subtitle),
       summary: fr(info.summary),
+      ritual: info.ritual && {
+        ...info.ritual,
+        steps: info.ritual.steps.map(fr),
+        farewell: fr(info.ritual.farewell),
+      },
       chapter,
       slug,
       href: `/grimoire/${chapter}/${slug}`,
