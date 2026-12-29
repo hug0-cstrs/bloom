@@ -115,6 +115,8 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await page.goto("/grimoire/lune");
     await page.getByRole("link", { name: /pleine lune$|nouvelle lune$/ }).click();
     await expect(page).toHaveURL(/\/grimoire\/rituels\//);
+    // L'étape suivante part d'un écran qui porte « Mon espace ».
+    await page.goto("/grimoire");
   });
 
   if (isMobile) {
