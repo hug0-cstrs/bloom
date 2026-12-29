@@ -214,7 +214,7 @@ Format : **user stories** puis **critères d'acceptation (CA)**. Les identifiant
 - Les fiches sont du contenu éditorial versionné dans le repo (voir `ARCHITECTURE.md`), avec recherche et favoris.
 - **Chaque fiche distingue tradition et science.** Les fiches plantes et huiles essentielles ont un **bloc de précautions obligatoire** (voir `CONTENT.md`).
 - **Page Lune** : phase, illumination, signe lunaire, prochaines nouvelle et pleine lune, calendrier mensuel, rituel suggéré.
-- **Tarot du jour** : une carte tirée par jour, stable sur la journée, avec une animation de retournement, enregistrable dans le journal.
+- **Tarot du jour** : une carte tirée par jour, stable sur la journée, avec une animation de retournement. « Écrire » ouvre sa page de journal, une par tirage (D69).
 - **Astrologie** : signes et lune en V3. Le thème natal (date, heure et lieu de naissance) est à confirmer.
 
 ### F14 — Paramètres et données *(V1 partiel, complet en V2)*

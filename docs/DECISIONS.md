@@ -435,3 +435,9 @@
 - **« Touche la carte pour la révéler » n'est écrit que là où la toucher la retourne** : sur l'accueil, la maquette le disait, mais le lien ouvre une page. Il dit « Une carte t'attend ».
 - **Le panneau reste de nuit dans les trois thèmes**, comme sur la maquette.
 - **Pas d'historique à l'écran** : la carte du jour seule compte. Les tirages partent dans l'export et avec le compte.
+
+### D69 — Écrire sur sa carte : une page par tirage · 2026-12
+- **La page de journal prend l'identifiant du tirage** : une seule par jour, et la rouvrir retrouve la même, sans colonne ni recherche. Supprimée, elle peut être réécrite.
+- **Elle s'ouvre avec le nom de la carte pour titre et sa question en haut**, à la date du tirage. Ouverte puis refermée sans rien écrire, elle n'est pas créée.
+- **« Tirage » est un type de page comme les autres** : on peut aussi le choisir pour ses propres cartes, sans question toute faite.
+- **Le verrou du journal s'applique** : la page est une page du journal, pas du grimoire. La carte tirée, elle, reste visible.

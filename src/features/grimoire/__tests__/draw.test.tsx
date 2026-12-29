@@ -14,6 +14,7 @@ const MOON: Draw = {
   title: "La Lune",
   question: "Que te murmure la nuit ?",
   href: "/grimoire/tarot/lune",
+  journal: "/journal/33333333-3333-4333-8333-333333333333",
   face: <span>XVIII</span>,
 };
 const flip = (draw: Draw | null) => <CardFlip back={<span>Dos</span>} draw={draw} />;
@@ -43,6 +44,10 @@ describe("carte du jour", () => {
     const title = await screen.findByRole("heading", { name: "La Lune" });
     expect(screen.getByText(MOON.question)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Lire ma carte" })).toHaveAttribute("href", MOON.href);
+    expect(screen.getByRole("link", { name: "Écrire sur cette carte" })).toHaveAttribute(
+      "href",
+      MOON.journal,
+    );
     expect(card()).not.toBeInTheDocument();
     // Le bouton a disparu : la lecture continue au nom de la carte.
     await waitFor(() => expect(title).toHaveFocus());

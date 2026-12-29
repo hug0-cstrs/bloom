@@ -118,6 +118,29 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await page.goto("/grimoire");
     await expect(draw.getByRole("link", { name })).toBeVisible();
     await screenshot(page, "grimoire-tirage");
+
+    // Sa page de journal : la même à chaque fois, créée seulement une fois écrite.
+    const pages = () =>
+      sql("select count(*) from public.journal_entries where entry_type = 'tirage';");
+    const write = draw.getByRole("link", { name: "Écrire sur cette carte" });
+    await page.goto("/grimoire/tarot");
+    await write.click();
+    await expect(page.getByRole("textbox", { name: "Titre, facultatif" })).toHaveValue(name);
+    await expect(page.getByRole("button", { name: "Type de page : Tirage" })).toBeVisible();
+    await page.goto("/grimoire/tarot");
+    expect(pages()).toBe("0");
+    await write.click();
+    await page.getByRole("textbox", { name: "Ta page" }).fill("Elle me ressemble un peu.");
+    await expect(page.getByText("Enregistré", { exact: true })).toBeVisible();
+    await expectAccessible(page);
+    await screenshot(page, "tarot-journal");
+    await page.goto("/grimoire/tarot");
+    await write.click();
+    await expect(page.getByRole("textbox", { name: "Ta page" })).toHaveValue(
+      "Elle me ressemble un peu.",
+    );
+    expect(pages()).toBe("1");
+    sql("delete from public.journal_entries where entry_type = 'tirage';");
     await page.goto("/grimoire/tarot");
     await page.getByRole("link", { name: "La Lune", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "La Lune" })).toBeVisible();

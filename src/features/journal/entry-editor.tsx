@@ -14,7 +14,15 @@ import { reportFailure, succeeds } from "@/lib/notify";
 import { deleteEntry, setFavorite } from "./actions";
 import type { Draft } from "./drafts";
 import { ENTRY_TYPES, GRATITUDE_HINTS, type EntryType } from "./entry-types";
-import { changeType, isBlank, MAX_ANSWER, MAX_CONTENT, MAX_TITLE, type EntryText } from "./logic";
+import {
+  changeType,
+  isBlank,
+  MAX_ANSWER,
+  MAX_CONTENT,
+  MAX_TITLE,
+  sameText,
+  type EntryText,
+} from "./logic";
 import { PageKeywords } from "./page-keywords";
 import { PagePhotos } from "./page-photos";
 import { PaperField } from "@/components/bloom/paper-field";
@@ -29,8 +37,10 @@ type EntryEditorProps = {
   owner: string;
   id: string;
   date: LocalDate;
-  /** Ce qui est enregistré ; une page neuve est blanche. */
+  /** Ce qui est enregistré. Une page neuve est blanche, ou porte le nom de la carte tirée. */
   saved: EntryText;
+  /** Celle de la carte tirée, en haut de sa page. */
+  question?: string;
   exists: boolean;
   favorite: boolean;
   photos: Photo[];
@@ -53,6 +63,7 @@ function Page({
   id,
   date,
   saved,
+  question,
   exists,
   favorite,
   photos,
@@ -110,7 +121,11 @@ function Page({
         >
           <ChevronLeftIcon />
         </Link>
-        <SaveLine status={status} error={error} hidden={isBlank(text) && !exists} />
+        <SaveLine
+          status={status}
+          error={error}
+          hidden={!exists && (isBlank(text) || sameText(text, saved))}
+        />
         {exists && (
           <>
             <FavoriteButton id={id} favorite={favorite} />
@@ -132,7 +147,9 @@ function Page({
         {day}
       </div>
 
-      <h1 className="mt-8 type-title text-balance italic">{prompt}</h1>
+      <h1 className="mt-8 type-title text-balance italic">
+        {(text.type === "tirage" && question) || prompt}
+      </h1>
 
       <PaperField
         label="Titre, facultatif"

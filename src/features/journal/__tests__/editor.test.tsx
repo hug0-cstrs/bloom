@@ -101,6 +101,40 @@ describe("écrire", () => {
     );
   });
 
+  it("la page d'un tirage porte sa carte et sa question, et n'existe qu'une fois écrite", async () => {
+    const saved = toEntryText("tirage", { title: "La Lune" });
+    render(<EntryEditor {...props({ saved, question: "Que te murmure la nuit ?" })} />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Que te murmure la nuit ?");
+    expect(screen.getByRole("textbox", { name: "Titre, facultatif" })).toHaveValue("La Lune");
+
+    write("Un");
+    write("");
+    await online();
+    expect(mocks.saveEntry).not.toHaveBeenCalled();
+    expect(readDraft(OWNER, ID)).toBeNull();
+    expect(screen.queryByText("Enregistré")).toBeNull();
+
+    write("Un rêve d'eau");
+    await online();
+    expect(mocks.saveEntry).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        id: ID,
+        type: "tirage",
+        title: "La Lune",
+        content: "Un rêve d'eau",
+      }),
+    );
+    // Vidée ensuite, elle existe déjà : le vide s'enregistre aussi.
+    write("");
+    await online();
+    expect(mocks.saveEntry).toHaveBeenCalledTimes(2);
+  });
+
+  it("sans carte, un tirage garde sa phrase de départ", () => {
+    render(<EntryEditor {...props({ saved: toEntryText("tirage") })} />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/cette carte me murmure/);
+  });
+
   it("envoie ce qui reste en quittant la page", () => {
     const { unmount } = render(<EntryEditor {...props()} />);
     write("Vite");

@@ -8,8 +8,9 @@ import {
   SproutIcon,
   type LucideIcon,
 } from "lucide-react";
+import { TarotIcon } from "@/components/bloom/icons";
 
-/** Types proposés, dans l'ordre d'affichage. « tirage » arrive avec le tarot (V3). */
+/** Types proposés, dans l'ordre d'affichage. */
 export const ENTRY_TYPE_IDS = [
   "note",
   "humeur",
@@ -18,6 +19,7 @@ export const ENTRY_TYPE_IDS = [
   "objectif",
   "reve",
   "intention",
+  "tirage",
 ] as const;
 
 export type EntryType = (typeof ENTRY_TYPE_IDS)[number];
@@ -26,7 +28,7 @@ export const ENTRY_TYPES: Record<
   EntryType,
   {
     label: string;
-    icon: LucideIcon;
+    icon: LucideIcon | typeof TarotIcon;
     /** Fond de l'étiquette. */
     tint: string;
     /** Début de phrase en haut de la page. */
@@ -82,6 +84,13 @@ export const ENTRY_TYPES: Record<
     tint: "bg-sky",
     prompt: "Mon intention, en douceur…",
     placeholder: "Ce que j'ai envie de cultiver",
+  },
+  tirage: {
+    label: "Tirage",
+    icon: TarotIcon,
+    tint: "bg-orchid/30",
+    prompt: "Ce que cette carte me murmure…",
+    placeholder: "Ce qu'elle éveille en moi",
   },
 };
 

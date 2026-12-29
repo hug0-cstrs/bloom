@@ -3,6 +3,7 @@ import { MoonPhase } from "@/components/bloom/moon-phase";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMood } from "@/features/checkins/queries";
+import { getDrawnCard } from "@/features/grimoire/queries";
 import { getProfile } from "@/features/profile/queries";
 import { requireUser } from "@/lib/auth/session";
 import { formatLongFr, todayLocal } from "@/lib/dates";
@@ -13,7 +14,10 @@ import { toEntryText } from "./logic";
 import { getEntry, getKeywords } from "./queries";
 import { EntryIdSchema } from "./schemas";
 
-/** Une adresse encore inconnue est une page neuve, créée à la première phrase. */
+/**
+ * Une adresse encore inconnue est une page neuve, créée à la première phrase. Celle d'un tirage
+ * porte déjà le nom de sa carte (D69).
+ */
 export async function EntryScreen({
   params,
   searchParams,
@@ -26,9 +30,16 @@ export async function EntryScreen({
   ]);
   if (!EntryIdSchema.safeParse({ id }).success) notFound();
 
-  const [entry, knownKeywords] = await Promise.all([getEntry(id), getKeywords()]);
+  const [entry, knownKeywords, card] = await Promise.all([
+    getEntry(id),
+    getKeywords(),
+    getDrawnCard(id),
+  ]);
   const today = todayLocal(timeZone);
-  const date = entry?.date ?? today;
+  const date = entry?.date ?? card?.date ?? today;
+  const blank = card
+    ? toEntryText("tirage", { title: card.title })
+    : toEntryText(toEntryType(type));
   const moon = moonOn(date, timeZone);
   const year = date.slice(0, 4) === today.slice(0, 4) ? "" : ` ${date.slice(0, 4)}`;
 
@@ -38,7 +49,8 @@ export async function EntryScreen({
       owner={userId}
       id={id}
       date={date}
-      saved={entry?.text ?? toEntryText(toEntryType(type))}
+      saved={entry?.text ?? blank}
+      question={card?.question}
       exists={entry !== null}
       favorite={entry?.favorite ?? false}
       photos={entry?.photos ?? []}

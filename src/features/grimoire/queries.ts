@@ -1,7 +1,7 @@
 import "server-only";
 import { getProfile } from "@/features/profile/queries";
 import { requireUser } from "@/lib/auth/session";
-import { todayLocal } from "@/lib/dates";
+import { todayLocal, type LocalDate } from "@/lib/dates";
 import { findPage, toFound, type GrimoirePage } from "./library";
 import { excerpt } from "./marks";
 import type { FoundPage } from "./search";
@@ -30,17 +30,36 @@ export async function getNote(page: string): Promise<{ owner: string; content: s
   return { owner: userId, content: data?.content ?? "" };
 }
 
-/** La carte tirée aujourd'hui, ou `null` tant qu'elle attend. */
-export async function getDraw(): Promise<GrimoirePage | null> {
+/** La carte tirée aujourd'hui, ou `null` tant qu'elle attend. `id` : sa page de journal (D69). */
+export async function getDraw(): Promise<{ id: string; page: GrimoirePage } | null> {
   const [{ supabase, userId }, { timeZone }] = await Promise.all([requireUser(), getProfile()]);
   const { data, error } = await supabase
     .from("tarot_draws")
-    .select("card")
+    .select("id, card")
     .eq("user_id", userId)
     .eq("draw_date", todayLocal(timeZone))
     .maybeSingle();
   if (error) throw error;
-  return (data && findPage(data.card)) ?? null;
+  const page = data && findPage(data.card);
+  return page ? { id: data.id, page } : null;
+}
+
+/** La carte d'un tirage du compte, pour sa page de journal. `null` : ce n'est pas un tirage. */
+export async function getDrawnCard(
+  id: string,
+): Promise<{ date: LocalDate; title: string; question: string } | null> {
+  const { supabase, userId } = await requireUser();
+  const { data, error } = await supabase
+    .from("tarot_draws")
+    .select("draw_date, card")
+    .eq("id", id)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const page = findPage(data.card);
+  if (!page?.card) return null;
+  return { date: data.draw_date, title: page.title, question: page.card.question };
 }
 
 /** Une fiche retirée du grimoire ne s'affiche plus ; sa ligne reste, et part dans l'export. */

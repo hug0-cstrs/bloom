@@ -25,17 +25,19 @@ export function DailyDraw() {
 }
 
 async function TodayCard() {
-  const page = await getDraw();
+  const draw = await getDraw();
+  const page = draw?.page;
   return (
     <CardFlip
       back={<CardBack />}
       draw={
-        page?.card
+        draw && page?.card
           ? {
               key: pageKey(page),
               title: page.title,
               question: page.card.question,
               href: page.href,
+              journal: `/journal/${draw.id}`,
               face: (
                 <TarotCard
                   number={page.card.number}
@@ -85,7 +87,7 @@ export function DrawTeaser() {
 }
 
 async function TeaserCard() {
-  const page = await getDraw();
+  const page = (await getDraw())?.page;
   return (
     <DrawPanel className="relative flex min-h-38 items-center gap-4 transition-[scale] duration-200 ease-soft active:scale-98">
       <div className="min-w-0 flex-1">

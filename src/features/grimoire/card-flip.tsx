@@ -1,5 +1,6 @@
 "use client";
 
+import { PenLineIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
@@ -11,7 +12,15 @@ import { drawCard } from "./actions";
 /** Au-delà, la carte se retourne même si son image n'est pas arrivée. */
 const IMAGE_WAIT = 1200;
 
-export type Draw = { key: string; title: string; question: string; href: string; face: ReactNode };
+export type Draw = {
+  key: string;
+  title: string;
+  question: string;
+  href: string;
+  /** Sa page de journal, la même à chaque fois. */
+  journal: string;
+  face: ReactNode;
+};
 
 /**
  * La carte du jour : de dos tant que `draw` est absent, puis retournée. Déjà tirée, elle s'affiche
@@ -112,9 +121,19 @@ export function CardFlip({ back, draw }: { back: ReactNode; draw: Draw | null })
             <p className="mt-2 max-w-96 font-display text-lg text-balance italic">
               {draw.question}
             </p>
-            <Link href={draw.href} className={buttonVariants({ size: "lg", className: "mt-4" })}>
-              Lire ma carte
-            </Link>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Link href={draw.href} className={buttonVariants({ size: "lg", className: "px-6" })}>
+                Lire ma carte
+              </Link>
+              <Link
+                href={draw.journal}
+                aria-label="Écrire sur cette carte"
+                className={buttonVariants({ variant: "outline", size: "lg", className: "px-5" })}
+              >
+                <PenLineIcon data-icon="inline-start" />
+                Écrire
+              </Link>
+            </div>
           </>
         ) : (
           <p className="mt-2 max-w-72 text-balance text-muted-foreground">
