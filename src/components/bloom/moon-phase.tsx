@@ -12,6 +12,7 @@ export function MoonPhase({
   illumination,
   waxing,
   label,
+  still = false,
   className,
 }: {
   /** Part éclairée du disque, de 0 à 1. */
@@ -19,6 +20,8 @@ export function MoonPhase({
   waxing: boolean;
   /** Nom de la phase. À omettre quand il est déjà écrit à côté. */
   label?: string;
+  /** Sans l'arrivée de la lumière : pour les petites lunes d'un calendrier. */
+  still?: boolean;
   className?: string;
 }) {
   const id = useId();
@@ -42,7 +45,7 @@ export function MoonPhase({
       <circle cx={CENTER} cy={CENTER} r={RADIUS} className="fill-foreground/15" />
       <g clipPath={`url(#${id}-lit)`}>
         <g
-          className="animate-moonlight"
+          className={still ? undefined : "animate-moonlight"}
           style={{ "--moonlight-from": waxing ? "48px" : "-48px" } as CSSProperties}
         >
           <circle cx={CENTER} cy={CENTER} r={RADIUS} fill={`url(#${id}-glow)`} />

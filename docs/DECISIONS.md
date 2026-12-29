@@ -398,3 +398,10 @@
 - **Les procès en sorcellerie sont racontés comme des faits**, avec les chiffres des historiens, sans folklore ni détail cruel.
 - **« Une page à écrire »** remplace le mode d'emploi des autres chapitres : un récit invite à écrire, il ne demande rien à faire.
 - **Une aquarelle par récit**, dans le style des planches (prompt 6 de `docs/design/stitch/prompts-grimoire.md`).
+
+### D64 — Page Lune · 2026-12
+- **Une seule adresse, `/grimoire/lune`**, ouverte depuis la carte Lune d'Aujourd'hui et l'accueil du grimoire. `?mois=` et `?jour=` y mènent à une date, de 2000 à 2099.
+- **Le serveur calcule tout le mois d'un coup** : toucher un jour répond sans attendre, et `astronomy-engine` reste hors du téléphone.
+- **La pleine lune ne dure qu'un jour** dans le calendrier aussi, contrairement à la maquette (D24).
+- **Le jour choisi est résumé sous le calendrier** : sur téléphone, la grande lune peut être sortie de l'écran.
+- **Le rituel suggéré est celui de la prochaine nouvelle ou pleine lune.** Il reste une fiche du grimoire : ajouté aux routines, il apparaîtrait chaque jour sur Aujourd'hui.

@@ -385,7 +385,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 ## M16 · Lune
 
-- [ ] **M16.1** 🧪 Page Lune et calendrier mensuel
+- [x] **M16.1** 🧪 Page Lune et calendrier mensuel : la lune du soir en grand, chaque jour du mois à toucher, prochaines nouvelle et pleine lune, rituel suggéré (D64)
 - [ ] **M16.2** Rituels de nouvelle et pleine lune, joués par le lecteur de routine
 - [ ] **M16.3** 🧪 Rappels lunaires ⚖️ A6
 
