@@ -1,24 +1,13 @@
 import { cn } from "cn";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import { BloomCard } from "@/components/bloom/card";
+import { MonthGrid, MonthLink } from "@/components/bloom/month";
 import { MOOD_ICONS } from "@/features/checkins/mood-icons";
 import { MOODS } from "@/features/checkins/moods";
-import { addLocalMonths, formatLongFr, isoDow, WEEKDAYS, type LocalDate } from "@/lib/dates";
+import { addLocalMonths, formatLongFr, type LocalDate } from "@/lib/dates";
 import { FOCUS } from "./entry-card";
 import { listHref, monthTitle, type ListView } from "./list-params";
 import type { MonthDay } from "./queries";
-
-/** Colonne du 1er du mois, de lundi à dimanche. */
-const FIRST_COLUMN = [
-  "col-start-1",
-  "col-start-2",
-  "col-start-3",
-  "col-start-4",
-  "col-start-5",
-  "col-start-6",
-  "col-start-7",
-] as const;
 
 /** Le ciel de chaque journée du mois. Toucher un jour montre ses pages. */
 export function MoodCalendar({
@@ -43,52 +32,19 @@ export function MoodCalendar({
           </p>
         </div>
         <MonthLink href={listHref({ filter, month: addLocalMonths(month, -1) }, today)} previous />
-        {next <= today ? (
-          <MonthLink href={listHref({ filter, month: next }, today)} />
-        ) : (
-          // L'avenir ne se consulte pas.
-          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center opacity-30">
-            <ChevronRightIcon className="size-5" />
-          </span>
-        )}
+        {/* L'avenir ne se consulte pas. */}
+        <MonthLink href={next <= today ? listHref({ filter, month: next }, today) : undefined} />
       </div>
 
-      <div aria-hidden="true" className="mt-3 grid grid-cols-7 text-center text-xs font-semibold">
-        {WEEKDAYS.map(({ day, short }) => (
-          <span key={day} className="py-1 text-muted-foreground">
-            {short}
-          </span>
-        ))}
-      </div>
-      <ol className="grid grid-cols-7">
-        {days.map((day, index) => (
-          <li key={day.date} className={cn(index === 0 && FIRST_COLUMN[isoDow(day.date) - 1])}>
-            <DayCell day={day} selected={day.date === selected} today={today} month={month} />
-          </li>
-        ))}
-      </ol>
+      <MonthGrid days={days}>
+        {(day) => (
+          <DayCell day={day} selected={day.date === selected} today={today} month={month} />
+        )}
+      </MonthGrid>
       <p className="mt-2 pl-1 text-sm text-muted-foreground">
         Un point sous la date : une page t&apos;y attend.
       </p>
     </BloomCard>
-  );
-}
-
-function MonthLink({ href, previous = false }: { href: string; previous?: boolean }) {
-  const Icon = previous ? ChevronLeftIcon : ChevronRightIcon;
-  return (
-    <Link
-      href={href}
-      scroll={false}
-      prefetch={false}
-      aria-label={previous ? "Mois précédent" : "Mois suivant"}
-      className={cn(
-        "grid size-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-muted",
-        FOCUS,
-      )}
-    >
-      <Icon aria-hidden="true" className="size-5" />
-    </Link>
   );
 }
 

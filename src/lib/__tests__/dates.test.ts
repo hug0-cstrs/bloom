@@ -6,6 +6,9 @@ import {
   formatShortFr,
   isoDow,
   isActiveOn,
+  localDaysBetween,
+  monthOf,
+  ofMonthFr,
   partOfDay,
   toLocalDate,
   todayLocal,
@@ -140,4 +143,23 @@ it("formats du planning", () => {
   expect(formatWeekdayFr("2026-12-14")).toBe("lun.");
   expect(formatMonthFr("2026-08-31")).toBe("août 2026");
   expect(toLocalTime("2026-12-20T23:30:00Z", "Europe/Paris")).toBe("00:30:00");
+});
+
+describe("localDaysBetween", () => {
+  it.each([
+    ["2026-12-29", "2027-01-07", 9],
+    ["2026-12-29", "2026-12-29", 0],
+    ["2026-12-29", "2026-12-24", -5],
+    // Le passage à l'heure d'été ne retire pas un jour.
+    ["2026-03-28", "2026-03-30", 2],
+  ])("du %s au %s : %i", (from, to, days) => {
+    expect(localDaysBetween(from, to)).toBe(days);
+  });
+});
+
+it("nomme un mois, avec son année si elle change", () => {
+  expect(monthOf("2026-12-29")).toBe("2026-12-01");
+  expect(ofMonthFr("2026-04-01", "2026-12-29")).toBe("d'avril");
+  expect(ofMonthFr("2026-12-01", "2026-12-29")).toBe("de décembre");
+  expect(ofMonthFr("2027-01-01", "2026-12-29")).toBe("de janvier 2027");
 });

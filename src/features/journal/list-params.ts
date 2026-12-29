@@ -1,4 +1,4 @@
-import { formatMonthFr, isLocalDate, type LocalDate } from "@/lib/dates";
+import { isLocalDate, monthOf, ofMonthFr, type LocalDate } from "@/lib/dates";
 import { ENTRY_TYPE_IDS, type EntryType } from "./entry-types";
 import { PAGE_SIZE } from "./logic";
 
@@ -18,8 +18,6 @@ export type ListView = {
   /** « Voir plus » ajoute des pages à la liste. */
   pages: number;
 };
-
-const monthOf = (date: LocalDate): LocalDate => `${date.slice(0, 7)}-01`;
 
 function pastDay(value: unknown, today: LocalDate): LocalDate | null {
   return typeof value === "string" && isLocalDate(value) && value >= FIRST_DAY && value <= today
@@ -60,8 +58,5 @@ export function listHref(
 }
 
 /** « Météo intérieure d'avril », « Météo intérieure de mars 2025 ». */
-export function monthTitle(month: LocalDate, today: LocalDate): string {
-  const label = formatMonthFr(month);
-  const name = month.slice(0, 4) === today.slice(0, 4) ? label.split(" ")[0]! : label;
-  return `Météo intérieure ${/^[ao]/.test(name) ? "d'" : "de "}${name}`;
-}
+export const monthTitle = (month: LocalDate, today: LocalDate): string =>
+  `Météo intérieure ${ofMonthFr(month, today)}`;

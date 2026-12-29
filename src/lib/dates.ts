@@ -2,6 +2,7 @@ import { TZDate } from "@date-fns/tz";
 import {
   addDays,
   addMonths,
+  differenceInCalendarDays,
   endOfMonth,
   format,
   getISODay,
@@ -80,6 +81,14 @@ export function weekDays(date: LocalDate): LocalDate[] {
   return Array.from({ length: 7 }, (_, index) => format(addDays(monday, index), ISO_DATE));
 }
 
+/** Nombre de jours de `from` à `to`, négatif si `to` est avant. */
+export function localDaysBetween(from: LocalDate, to: LocalDate): number {
+  return differenceInCalendarDays(parseLocalDate(to), parseLocalDate(from));
+}
+
+/** Premier jour du mois de `date`. */
+export const monthOf = (date: LocalDate): LocalDate => `${date.slice(0, 7)}-01`;
+
 /** Tous les jours du mois de `date`, du 1er au dernier. */
 export function monthDays(date: LocalDate): LocalDate[] {
   const first = startOfMonth(parseLocalDate(date));
@@ -135,6 +144,13 @@ export function formatWeekdayFr(date: LocalDate): string {
 /** « décembre 2026 » */
 export function formatMonthFr(date: LocalDate): string {
   return format(parseLocalDate(date), "LLLL yyyy", { locale: fr });
+}
+
+/** « d'avril », « de mars 2025 » : l'année seulement si ce n'est pas celle de `today`. */
+export function ofMonthFr(month: LocalDate, today: LocalDate): string {
+  const label = formatMonthFr(month);
+  const name = month.slice(0, 4) === today.slice(0, 4) ? label.split(" ")[0]! : label;
+  return `${/^[ao]/.test(name) ? "d'" : "de "}${name}`;
 }
 
 /** Heure locale d'un instant, au format `HH:MM:SS` de la base. */
