@@ -354,6 +354,18 @@
     "plate": true,
     "thumb": true
   },
+  "signe-capricorne": {
+    "width": 690,
+    "height": 924,
+    "plate": true,
+    "thumb": true
+  },
+  "signe-gemeaux": {
+    "width": 709,
+    "height": 949,
+    "plate": true,
+    "thumb": true
+  },
   "signe-lion": {
     "width": 719,
     "height": 964,
@@ -363,6 +375,12 @@
   "signe-poissons": {
     "width": 696,
     "height": 931,
+    "plate": true,
+    "thumb": true
+  },
+  "signe-sagittaire": {
+    "width": 708,
+    "height": 948,
     "plate": true,
     "thumb": true
   },

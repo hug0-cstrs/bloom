@@ -120,6 +120,12 @@ describe("astrologie", () => {
     expect(signs.at(-1)?.title).toBe("Poissons");
   });
 
+  it("donne à chaque signe son aquarelle", () => {
+    expect(signs.map(({ illustration }) => illustration)).toEqual(
+      signs.map(({ slug }) => `signe-${slug}`),
+    );
+  });
+
   it("donne les dates du ciel, à Paris, les plus fréquentes de 1970 à 2040", () => {
     const day = (date: Date) =>
       new Intl.DateTimeFormat("fr-FR", {

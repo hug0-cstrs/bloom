@@ -223,7 +223,7 @@ Images, in this order:
 6. Two silver and pink fish swimming in a circle in clear water, loosely linked by a thin golden cord, water plants and soft bubbles.
 ```
 
-Trois images à refaire (trois hirondelles au lieu de deux, un poteau en croix, une scène encadrée). Dans l'ordre : gemeaux, sagittaire, capricorne.
+Trois images refaites (trois hirondelles au lieu de deux, un poteau en croix, une scène encadrée). Dans l'ordre : gemeaux, sagittaire, capricorne.
 
 ```text
 Create one simple mobile screen named "Grimoire signs 3". It is only an image gallery: 3 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
