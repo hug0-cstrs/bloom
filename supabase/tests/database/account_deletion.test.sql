@@ -43,6 +43,7 @@ begin
   insert into public.chores (id, user_id, title, every) values (gen_random_uuid(), p_user, 'Vitres', 'mois');
   insert into public.grimoire_favorites (user_id, page) values (p_user, 'pierres/amethyste');
   insert into public.grimoire_notes (user_id, page, content) values (p_user, 'pierres/amethyste', 'Note');
+  insert into public.tarot_draws (user_id, draw_date, card) values (p_user, '2026-01-01', 'tarot/lune');
   insert into public.journal_entries (id, user_id, entry_date, content) values (v_entry, p_user, '2026-01-01', 'Secret');
   insert into public.journal_photos (id, user_id, entry_id, width, height) values (gen_random_uuid(), p_user, v_entry, 10, 10);
   insert into public.journal_passkeys (user_id, credential_id, public_key, device)
