@@ -12,6 +12,9 @@ const RISKY: [risk: string, words: RegExp][] = [
 /** Une fiche inspire, elle ne soigne pas. La partie « science » peut, elle, employer ces mots. */
 const PROMISES = /(?<!\p{L})(guéri\p{L}*|soign(?!eus)\p{L}*|prouv\p{L}*|thérapeutique\p{L}*)/iu;
 
+/** Une carte invite à réfléchir, elle n'annonce rien. L'histoire du tarot peut, elle, en parler. */
+const OMENS = /(?<!\p{L})(prédi\p{L}*|présage\p{L}*|malheur\p{L}*|danger\p{L}*|destin\p{L}*)/iu;
+
 /** Ce qui ne va pas dans une fiche, d'après son texte. */
 export function checkPage(chapter: string, source: string): string[] {
   const problems: string[] = [];
@@ -31,11 +34,16 @@ export function checkPage(chapter: string, source: string): string[] {
     const found = words.exec(source)?.[0];
     if (found && needs(risk)) problems.push(`« ${found} » demande les précautions « ${risk} »`);
   }
-  for (const block of ["Tradition", "Science"]) {
+  const tarot = chapter === "tarot";
+  if (tarot && !/\bcard: \{/.test(source)) problems.push("mots-clés et question absents : `card`");
+  for (const block of ["Tradition", tarot ? "Histoire" : "Science"]) {
     if (!source.includes(`<${block}>`)) problems.push(`bloc <${block}> absent`);
   }
-  const promise = PROMISES.exec(source.replace(/<Science>[^]*?<\/Science>/g, ""))?.[0];
+  const inspiring = source.replace(/<(Science|Histoire)>[^]*?<\/\1>/g, "");
+  const promise = PROMISES.exec(inspiring)?.[0];
   if (promise) problems.push(`« ${promise} » promet un effet`);
+  const omen = tarot && OMENS.exec(inspiring)?.[0];
+  if (omen) problems.push(`« ${omen} » sonne comme une prédiction`);
   return problems;
 }
 

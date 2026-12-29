@@ -15,13 +15,17 @@ import { pageKey } from "./marks";
 import { NoteField } from "./note-field";
 import { precautionLines } from "./precautions";
 import { getNote, isFavorite } from "./queries";
+import { TarotCard } from "./tarot-card";
 
 const CHIPS = ["bg-lavender", "bg-sky", "bg-muted"];
 
 export function PageScreen({ page }: { page: GrimoirePage }) {
-  const { title, subtitle, chapter, illustration, correspondences, precautions, Content } = page;
+  const { title, subtitle, chapter, illustration, card, correspondences, precautions, Content } =
+    page;
   const { icon: Icon, tint, title: chapterTitle } = CHAPTERS[chapter];
-  const symbols = Object.entries(correspondences);
+  const chips =
+    card?.keywords ??
+    Object.entries(correspondences).map(([name, value]) => fr(`${name} : ${value}`));
   const lines = precautionLines(precautions);
 
   return (
@@ -33,7 +37,20 @@ export function PageScreen({ page }: { page: GrimoirePage }) {
             <Bookmark page={page} />
           </Suspense>
         </div>
-        {illustration ? (
+        {card ? (
+          // Le titre de l'écran dit déjà le nom de la carte.
+          <div aria-hidden="true">
+            <TarotCard
+              number={card.number}
+              illustration={illustration}
+              priority
+              sizes="210px"
+              className="mx-auto mt-4 w-56"
+            >
+              {title}
+            </TarotCard>
+          </div>
+        ) : illustration ? (
           <Illustration
             name={illustration}
             priority
@@ -55,17 +72,20 @@ export function PageScreen({ page }: { page: GrimoirePage }) {
         <p className="mt-1 font-display text-lg text-balance text-muted-foreground italic">
           {subtitle}
         </p>
-        {symbols.length > 0 && (
-          <ul aria-label="Repères" className="mt-4 flex flex-wrap justify-center gap-2">
-            {symbols.map(([name, value], index) => (
+        {chips.length > 0 && (
+          <ul
+            aria-label={card ? "Mots-clés" : "Repères"}
+            className="mt-4 flex flex-wrap justify-center gap-2"
+          >
+            {chips.map((chip, index) => (
               <li
-                key={name}
+                key={chip}
                 className={cn(
                   "rounded-full border border-foreground/15 px-3.5 py-1.5 text-sm font-medium",
                   CHIPS[index % CHIPS.length],
                 )}
               >
-                {fr(`${name} : ${value}`)}
+                {chip}
               </li>
             ))}
           </ul>

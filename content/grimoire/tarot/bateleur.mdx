@@ -1,0 +1,32 @@
+export const fiche = {
+  title: "Le Bateleur",
+  subtitle: "Arcane I",
+  summary: "Tout commence avec ce que tu as déjà sur la table.",
+  tags: ["magicien", "projet", "commencer", "talent", "outils"],
+  card: {
+    number: "I",
+    keywords: ["élan", "habileté", "début"],
+    question: "Quel petit début peux-tu faire aujourd'hui, sans rien attendre de plus ?",
+  },
+  precautions: { risks: [] },
+};
+
+<Tradition>
+
+Un artiste de foire se tient debout devant sa table. Gobelets, couteau, pièces : ses outils sont simples, et il en fait un spectacle. On lit dans cette carte l'élan du début, quand tout est encore possible.
+
+</Tradition>
+
+## Une invitation
+
+Commence avec ce que tu as sous la main. Le matériel parfait et le bon moment arrivent rarement ensemble. Un premier geste, même maladroit, en dit plus qu'un long plan.
+
+## Une question pour toi
+
+<Question text={fiche.card.question} />
+
+<Histoire>
+
+Un bateleur amusait les passants avec des tours d'adresse. Dans le jeu de cartes, c'est l'atout le plus faible, surnommé « le Petit ». Le mage solennel des tarots modernes est une idée bien plus récente.
+
+</Histoire>

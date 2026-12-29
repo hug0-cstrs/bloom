@@ -47,6 +47,28 @@ import * as licorne from "./magie-folklore/licorne.mdx";
 import * as sorcieres from "./magie-folklore/sorcieres.mdx";
 import * as chatNoir from "./magie-folklore/chat-noir.mdx";
 import * as porteBonheur from "./magie-folklore/porte-bonheur.mdx";
+import * as tarotBateleur from "./tarot/bateleur.mdx";
+import * as tarotPapesse from "./tarot/papesse.mdx";
+import * as tarotImperatrice from "./tarot/imperatrice.mdx";
+import * as tarotEmpereur from "./tarot/empereur.mdx";
+import * as tarotPape from "./tarot/pape.mdx";
+import * as tarotAmoureux from "./tarot/amoureux.mdx";
+import * as tarotChariot from "./tarot/chariot.mdx";
+import * as tarotJustice from "./tarot/justice.mdx";
+import * as tarotHermite from "./tarot/hermite.mdx";
+import * as tarotRoueDeFortune from "./tarot/roue-de-fortune.mdx";
+import * as tarotForce from "./tarot/force.mdx";
+import * as tarotPendu from "./tarot/pendu.mdx";
+import * as tarotArcaneSansNom from "./tarot/arcane-sans-nom.mdx";
+import * as tarotTemperance from "./tarot/temperance.mdx";
+import * as tarotDiable from "./tarot/diable.mdx";
+import * as tarotMaisonDieu from "./tarot/maison-dieu.mdx";
+import * as tarotEtoile from "./tarot/etoile.mdx";
+import * as tarotLune from "./tarot/lune.mdx";
+import * as tarotSoleil from "./tarot/soleil.mdx";
+import * as tarotJugement from "./tarot/jugement.mdx";
+import * as tarotMonde from "./tarot/monde.mdx";
+import * as tarotMat from "./tarot/mat.mdx";
 
 type PageFile = { default: MDXContent; fiche: unknown };
 
@@ -109,5 +131,29 @@ export const pages: Record<string, Record<string, PageFile>> = {
     sorcieres,
     "chat-noir": chatNoir,
     "porte-bonheur": porteBonheur,
+  },
+  tarot: {
+    bateleur: tarotBateleur,
+    papesse: tarotPapesse,
+    imperatrice: tarotImperatrice,
+    empereur: tarotEmpereur,
+    pape: tarotPape,
+    amoureux: tarotAmoureux,
+    chariot: tarotChariot,
+    justice: tarotJustice,
+    hermite: tarotHermite,
+    "roue-de-fortune": tarotRoueDeFortune,
+    force: tarotForce,
+    pendu: tarotPendu,
+    "arcane-sans-nom": tarotArcaneSansNom,
+    temperance: tarotTemperance,
+    diable: tarotDiable,
+    "maison-dieu": tarotMaisonDieu,
+    etoile: tarotEtoile,
+    lune: tarotLune,
+    soleil: tarotSoleil,
+    jugement: tarotJugement,
+    monde: tarotMonde,
+    mat: tarotMat,
   },
 };

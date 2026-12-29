@@ -80,6 +80,14 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
       .getByRole("heading", { name: "En toute sécurité" })
       .evaluate((title) => title.scrollIntoView({ block: "center", behavior: "instant" }));
     await screenshot(page, "grimoire-precautions");
+    await page.goto("/grimoire/tarot");
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(22);
+    await expectAccessible(page);
+    await screenshot(page, "tarot");
+    await page.getByRole("link", { name: "La Lune", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "La Lune" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Côté histoire" })).toBeVisible();
+    await screenshot(page, "tarot-carte");
     await page.goto("/grimoire/pierres-cristaux/pierre-inconnue");
     await expect(page.getByText("Ce sentier ne mène nulle part")).toBeVisible();
     await page.goto("/grimoire/pierres-cristaux/amethyste");

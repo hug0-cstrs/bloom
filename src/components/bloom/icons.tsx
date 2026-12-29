@@ -65,6 +65,16 @@ export function CrystalIcon(props: IconProps) {
   );
 }
 
+export function TarotIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M8.5 5.5 5 6.4a1.5 1.5 0 0 0-1 1.9l3 10.4a1.5 1.5 0 0 0 1.5 1.1" />
+      <rect x="8.5" y="3" width="11.5" height="18" rx="1.8" className="fill-lavender" />
+      <path d="M14.25 8.2c.35 2.4 1.4 3.45 3.3 3.8-1.9.35-2.95 1.4-3.3 3.8-.35-2.4-1.4-3.45-3.3-3.8 1.9-.35 2.95-1.4 3.3-3.8Z" />
+    </Icon>
+  );
+}
+
 export function ConstellationIcon(props: IconProps) {
   return (
     <Icon {...props}>

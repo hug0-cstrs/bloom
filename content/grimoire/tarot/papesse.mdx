@@ -1,0 +1,32 @@
+export const fiche = {
+  title: "La Papesse",
+  subtitle: "Arcane II",
+  summary: "Le savoir qui mûrit en silence.",
+  tags: ["grande prêtresse", "livre", "écoute", "sagesse", "étude"],
+  card: {
+    number: "II",
+    keywords: ["intuition", "patience", "secret"],
+    question: "Qu'est-ce que tu sais déjà, au fond, sans l'avoir encore dit ?",
+  },
+  precautions: { risks: [] },
+};
+
+<Tradition>
+
+Une femme coiffée d'une tiare est assise, un livre ouvert sur les genoux. Derrière elle, un voile. Elle sait des choses et ne se presse pas de les dire. La tradition y voit l'intuition, l'étude et ce qui se prépare à l'abri des regards.
+
+</Tradition>
+
+## Une invitation
+
+Laisse une idée mûrir avant d'en parler. Tout n'a pas besoin d'être expliqué ni partagé tout de suite. Ce que tu ressens sans savoir le dire compte aussi.
+
+## Une question pour toi
+
+<Question text={fiche.card.question} />
+
+<Histoire>
+
+La papesse Jeanne, qui aurait régné à Rome, est une légende du XIIIe siècle. Dans le jeu peint vers 1450 pour les ducs de Milan, la Papesse porte un habit de religieuse. L'historienne Gertrude Moakley y reconnaît Manfreda, une parente des ducs que sa communauté avait élue pape. C'est une hypothèse, pas une certitude.
+
+</Histoire>

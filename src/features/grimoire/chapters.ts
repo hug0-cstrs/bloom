@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { SproutIcon, SunIcon, WandSparklesIcon } from "lucide-react";
-import { CandleIcon, CrystalIcon } from "@/components/bloom/icons";
+import { CandleIcon, CrystalIcon, TarotIcon } from "@/components/bloom/icons";
 
 export type ChapterIcon = ComponentType<{ className?: string; strokeWidth?: number }>;
 export type Tint = "orchid" | "lavender" | "sky" | "gold";
@@ -51,6 +51,13 @@ export const CHAPTERS = {
     unit: "fiche",
     icon: SunIcon,
     tint: "lavender",
+  },
+  tarot: {
+    title: "Tarot",
+    intro: "Vingt-deux images pour réfléchir, pas pour prédire",
+    unit: "carte",
+    icon: TarotIcon,
+    tint: "gold",
   },
 } as const satisfies Record<string, Chapter>;
 

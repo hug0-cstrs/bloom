@@ -120,3 +120,69 @@ Images, in this order:
 3. A black cat sitting upright, seen from the front, golden eyes, a few fallen petals around its paws.
 4. A four-leaf clover, an old iron horseshoe and a small shooting star with a golden trail above them.
 ```
+
+## Prompt 7
+
+Les 22 arcanes du tarot, en quatre écrans : des objets et des paysages, jamais un personnage (D67). Le nom et le numéro sont écrits par Bloom.
+
+Dans l'ordre : bateleur, papesse, imperatrice, empereur, pape, amoureux.
+
+```text
+Create one simple mobile screen named "Grimoire tarot 1". It is only an image gallery: 6 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
+
+Style for every image: one plate from an old botanical notebook, hand-painted watercolor with delicate brown ink outlines and tiny touches of gold. The same warm cream paper (#F7F1E3) covers the whole image, edge to edge: no torn border, no frame, no margin, no shadow around the sheet. One small scene, centered, filling about two thirds of the height, fully visible with calm empty paper around it. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands. Not a playing card: no card border, no banner. Fully original artwork, not inspired by any existing tarot deck, film, book or brand.
+
+Images, in this order:
+1. A small wooden table under a flowering branch, with a copper cup, a wooden stick, a small knife and a gold coin neatly laid on it, a few golden sparks rising above.
+2. A closed old book resting on a stone ledge between two slender pale columns, a light blue veil hanging between them, a thin crescent moon above.
+3. A golden crown resting on a cushion of ripe wheat, wild roses and green leaves, a small stream running in front.
+4. A solid stone throne, empty, standing on a rocky hill, a red cloak folded over one arm, an old oak behind it, warm morning light.
+5. Two crossed antique keys, one golden and one silver, hanging from a ribbon in a small stone archway, a lit lantern below, ivy on the stones.
+6. A forest path that splits in two between flowering hedges, two white doves on a branch exactly in the middle, soft pink light.
+```
+
+Dans l'ordre : chariot, justice, hermite, roue-de-fortune, force, pendu.
+
+```text
+Create one simple mobile screen named "Grimoire tarot 2". It is only an image gallery: 6 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
+
+Style for every image: one plate from an old botanical notebook, hand-painted watercolor with delicate brown ink outlines and tiny touches of gold. The same warm cream paper (#F7F1E3) covers the whole image, edge to edge: no torn border, no frame, no margin, no shadow around the sheet. One small scene, centered, filling about two thirds of the height, fully visible with calm empty paper around it. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands. Not a playing card: no card border, no banner. Fully original artwork, not inspired by any existing tarot deck, film, book or brand.
+
+Images, in this order:
+1. An empty antique wooden chariot with golden wheels and a blue canopy with small stars, standing on an open road that leads to distant hills.
+2. An antique brass balance scale, perfectly level, a white feather in one pan and a small smooth stone in the other, an upright sword standing behind it.
+3. A glowing lantern hanging from a wooden walking stick planted in the snow, on a quiet mountain path at dusk, a few stars.
+4. A large old wooden wheel with eight spokes, half covered with climbing plants that show the four seasons, from blossom to snow, standing in a meadow.
+5. A calm golden lion lying in tall grass, eyes half closed, a garland of wild flowers around its neck.
+6. A rope swing hanging upside down from a living tree branch full of new leaves, its reflection the right way up in a still pond below, soft golden halo of light.
+```
+
+Dans l'ordre : arcane-sans-nom, temperance, diable, maison-dieu, etoile.
+
+```text
+Create one simple mobile screen named "Grimoire tarot 3". It is only an image gallery: 5 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
+
+Style for every image: one plate from an old botanical notebook, hand-painted watercolor with delicate brown ink outlines and tiny touches of gold. The same warm cream paper (#F7F1E3) covers the whole image, edge to edge: no torn border, no frame, no margin, no shadow around the sheet. One small scene, centered, filling about two thirds of the height, fully visible with calm empty paper around it. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands. Not a playing card: no card border, no banner. Fully original artwork, not inspired by any existing tarot deck, film, book or brand.
+
+Images, in this order:
+1. Freshly cut wheat stubble at dawn, an old scythe leaning on a wooden fence, bright green shoots and small white flowers growing in the dark soil.
+2. Two elegant jugs, one silver and one golden, tilted toward each other in the air, a ribbon of clear water flowing between them above a pond with irises.
+3. An open loose golden chain lying at the foot of a vine heavy with dark grapes, a small red candle flame glowing warmly behind, night colors.
+4. A tall old stone tower at night, its crown-shaped roof lifted by a bolt of golden light, small golden sparks falling softly, a starry sky opening behind.
+5. One large golden eight-pointed star with seven smaller stars above a quiet spring, two clay jugs pouring water, a small bird on a bush.
+```
+
+Dans l'ordre : lune, soleil, jugement, monde, mat.
+
+```text
+Create one simple mobile screen named "Grimoire tarot 4". It is only an image gallery: 5 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
+
+Style for every image: one plate from an old botanical notebook, hand-painted watercolor with delicate brown ink outlines and tiny touches of gold. The same warm cream paper (#F7F1E3) covers the whole image, edge to edge: no torn border, no frame, no margin, no shadow around the sheet. One small scene, centered, filling about two thirds of the height, fully visible with calm empty paper around it. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands. Not a playing card: no card border, no banner. Fully original artwork, not inspired by any existing tarot deck, film, book or brand.
+
+Images, in this order:
+1. A full moon above a path between two distant towers, a dog and a wolf sitting peacefully side by side, a crayfish in the pond in front.
+2. A large warm golden sun above a low garden wall covered with sunflowers, light drops of gold in the air.
+3. A golden trumpet among bright morning clouds, rays of light falling on a meadow where many flowers are opening.
+4. An oval wreath of green leaves and flowers tied with ribbons, a small glowing blue and green globe floating in the middle.
+5. A traveler's bundle tied to a wooden stick, leaning on a milestone at the start of a winding road, a small white dog beside it looking at the horizon.
+```

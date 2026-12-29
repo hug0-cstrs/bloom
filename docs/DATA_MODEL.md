@@ -269,7 +269,7 @@ Créer un code : `select private.create_invitation('Prénom');` (affiché une se
 | Version | Table | Rôle |
 |---|---|---|
 | V2 | `weekly_reviews` | week_start, summary (jsonb), intentions |
-| V3 | `tarot_draws` | draw_date (unique par jour), card_id, reversed, note |
+| V3 | `tarot_draws` | draw_date (une carte par jour), card : l'adresse de la fiche, toujours à l'endroit (D67) |
 
 ## 5. Checklist pour une nouvelle migration
 

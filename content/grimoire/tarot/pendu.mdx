@@ -1,0 +1,32 @@
+export const fiche = {
+  title: "Le Pendu",
+  subtitle: "Arcane XII",
+  summary: "Changer de point de vue, la tête en bas.",
+  tags: ["attente", "perspective", "suspendre", "arrêt", "recul"],
+  card: {
+    number: "XII",
+    keywords: ["pause", "regard neuf", "lâcher-prise"],
+    question: "Et si ce qui te bloque te montrait un autre chemin ?",
+  },
+  precautions: { risks: [] },
+};
+
+<Tradition>
+
+Un jeune homme est suspendu par un pied entre deux arbres. Son visage reste paisible. Il ne peut pas agir, alors il regarde le monde autrement.
+
+</Tradition>
+
+## Une invitation
+
+Si quelque chose n'avance pas, profite de l'arrêt. Retourne la question : qu'en dirait une amie, un enfant, ou toi dans dix ans ?
+
+## Une question pour toi
+
+<Question text={fiche.card.question} />
+
+<Histoire>
+
+Des villes italiennes faisaient peindre les traîtres et les escrocs pendus par un pied, pour leur faire honte. La carte s'est d'ailleurs appelée « le Traître ». Son sens paisible est venu bien plus tard.
+
+</Histoire>
