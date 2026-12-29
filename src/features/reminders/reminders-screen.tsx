@@ -73,7 +73,7 @@ export async function RemindersScreen() {
         {groups.length === 0 ? (
           <BloomCard>
             <EmptyState
-              title="Aucun rappel pour l'instant"
+              title={moon.phases.length > 0 ? "Aucun autre rappel" : "Aucun rappel pour l'instant"}
               description="Ajoute-en un depuis une routine, une habitude ou une tâche, avec « Me le rappeler »."
               illustration="rappels-bougie-cloche"
             />

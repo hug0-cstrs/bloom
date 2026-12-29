@@ -77,7 +77,7 @@ export function MoonReminders({ initial, moons }: { initial: Choice; moons: Next
               if (event.target.value) void save({ ...choice, time: event.target.value });
             }}
             onBlur={() => setTime(choice.time)}
-            className={`${PICKER} w-32`}
+            className={`${PICKER} w-36`}
           />
         </div>
       )}
