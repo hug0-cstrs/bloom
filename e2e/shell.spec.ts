@@ -126,6 +126,8 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
       await expect(step).not.toHaveText(text);
     }
     await expect(step).toHaveText("Rituel accompli");
+    // Pendant le fondu d'entrée, le texte n'a pas encore son contraste.
+    await expect(page.getByRole("main").locator('[style*="opacity"]')).toHaveCSS("opacity", "1");
     await expectAccessible(page);
     await page.screenshot({ path: test.info().outputPath("rituel-fin.png"), fullPage: true });
     await page.getByRole("button", { name: "Écrire dans mon journal" }).click();
