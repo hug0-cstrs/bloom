@@ -22,6 +22,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 const TAROT_ORIGIN =
   "Le tarot est né en Italie au XVe siècle, pour jouer aux cartes. On y cherche des messages depuis le XVIIIe, et aucune étude ne montre qu'il prédit quoi que ce soit.";
 
+const SIGN_REMINDER =
+  "Les signes partagent le chemin du Soleil en douze parts égales, et la date d'entrée varie d'un jour selon les années. À cause d'un lent mouvement de la Terre, ils ne suivent plus les constellations du même nom. Aucune étude solide ne montre qu'ils influencent le caractère.";
+
 /** Composants des fiches du grimoire (`content/grimoire`), sans import dans chaque fichier. */
 const components = {
   h2: ({ children }) => <h2 className={`${SECTION} type-section`}>{typeset(children)}</h2>,
@@ -46,7 +49,14 @@ const components = {
   Science: ({ children }: { children: ReactNode }) => (
     <Section title="Côté science">{children}</Section>
   ),
-  /** Question d'une carte du tarot, écrite dans `fiche.card`. */
+  /** « Côté science » d'un signe, avec le même rappel sur chacun. */
+  Ciel: ({ children }: { children: ReactNode }) => (
+    <Section title="Côté science">
+      {children}
+      <p className={PROSE}>{fr(SIGN_REMINDER)}</p>
+    </Section>
+  ),
+  /** Question pour soi : celle d'une carte du tarot est écrite dans `fiche.card`. */
   Question: ({ text }: { text: string }) => (
     <p className="mt-2 font-display text-lg text-balance italic">{fr(text)}</p>
   ),

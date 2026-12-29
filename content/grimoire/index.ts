@@ -47,6 +47,18 @@ import * as licorne from "./magie-folklore/licorne.mdx";
 import * as sorcieres from "./magie-folklore/sorcieres.mdx";
 import * as chatNoir from "./magie-folklore/chat-noir.mdx";
 import * as porteBonheur from "./magie-folklore/porte-bonheur.mdx";
+import * as belier from "./astrologie/belier.mdx";
+import * as taureau from "./astrologie/taureau.mdx";
+import * as gemeaux from "./astrologie/gemeaux.mdx";
+import * as cancer from "./astrologie/cancer.mdx";
+import * as lion from "./astrologie/lion.mdx";
+import * as vierge from "./astrologie/vierge.mdx";
+import * as balance from "./astrologie/balance.mdx";
+import * as scorpion from "./astrologie/scorpion.mdx";
+import * as sagittaire from "./astrologie/sagittaire.mdx";
+import * as capricorne from "./astrologie/capricorne.mdx";
+import * as verseau from "./astrologie/verseau.mdx";
+import * as poissons from "./astrologie/poissons.mdx";
 import * as tarotBateleur from "./tarot/bateleur.mdx";
 import * as tarotPapesse from "./tarot/papesse.mdx";
 import * as tarotImperatrice from "./tarot/imperatrice.mdx";
@@ -131,6 +143,20 @@ export const pages: Record<string, Record<string, PageFile>> = {
     sorcieres,
     "chat-noir": chatNoir,
     "porte-bonheur": porteBonheur,
+  },
+  astrologie: {
+    belier,
+    taureau,
+    gemeaux,
+    cancer,
+    lion,
+    vierge,
+    balance,
+    scorpion,
+    sagittaire,
+    capricorne,
+    verseau,
+    poissons,
   },
   tarot: {
     bateleur: tarotBateleur,

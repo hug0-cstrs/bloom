@@ -441,3 +441,11 @@
 - **Elle s'ouvre avec le nom de la carte pour titre et sa question en haut**, à la date du tirage. Ouverte puis refermée sans rien écrire, elle n'est pas créée.
 - **« Tirage » est un type de page comme les autres** : on peut aussi le choisir pour ses propres cartes, sans question toute faite.
 - **Le verrou du journal s'applique** : la page est une page du journal, pas du grimoire. La carte tirée, elle, reste visible.
+
+### D70 — Astrologie : douze signes, sans horoscope · 2026-12
+- **Un chapitre du grimoire**, comme le tarot : 12 fiches, avec marque-page et note. Le texte dit « on lui prête », jamais « tu es », et l'invitation vaut pour tout le monde.
+- **Pas d'horoscope du jour ni d'alerte.** Mercure rétrograde sera expliqué, sans dramatiser.
+- **Les dates viennent du ciel, pas d'un almanach** : le jour d'entrée du Soleil le plus fréquent à Paris de 1970 à 2040, calculé par `astronomy-engine`. Un test les recalcule. Elles varient d'un jour selon les années, d'où « environ », et s'écartent parfois d'un jour des dates des magazines.
+- **Les astres sont ceux de la tradition**, les sept visibles à l'œil nu : Mars pour le Scorpion, Saturne pour le Verseau, Jupiter pour les Poissons. Leurs fiches citent Pluton, Uranus et Neptune, associées plus tard.
+- **« Côté science » parle du ciel réel** (constellations, étoiles filantes) et rappelle que les signes ne suivent plus les constellations, et qu'aucune étude solide ne montre un effet sur le caractère.
+- **Thème natal repoussé** : il demande l'heure et le lieu de naissance, des données très personnelles (Q3).

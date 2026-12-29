@@ -65,6 +65,8 @@ Ces maquettes sont une **référence visuelle** (composition, hiérarchie, ambia
 
 ### Illustrations
 
+`illustrations/signe-*.webp` : les 12 signes du zodiaque (écrans « Grimoire signs 1 » à « 3 », prompt 8 de `prompts-grimoire.md`).
+
 `illustrations/tarot-*.webp` : les 22 arcanes du tarot (écrans « Grimoire tarot 1 » à « 4 », prompt 7 de `prompts-grimoire.md`).
 
 `illustrations/` contient aussi les 23 planches du grimoire (pierres et plantes, écrans « Grimoire stones » et « Grimoire plants », prompts dans `prompts-grimoire.md`) ; le papier de la cornaline a été remis à la teinte des autres. On y trouve les 25 aquarelles extraites des maquettes (fichiers sources), et dix versions de nuit (`-nuit`, écrans « Night illustrations 1 » et « 2 », prompts dans `prompts-nuit.md`). Les versions optimisées vont dans `public/illustrations/` (lot M0.5).

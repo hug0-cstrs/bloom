@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { SearchSunLongitude } from "astronomy-engine";
 import { describe, expect, it } from "vitest";
 import { checkGrimoire, checkPage } from "../../../../content/grimoire/check";
 import { GrimoireSearch } from "../grimoire-search";
@@ -107,6 +108,59 @@ describe("tarot", () => {
   });
 });
 
+describe("astrologie", () => {
+  const signs = getChapter("astrologie")!.pages;
+  const source = (body: string) =>
+    `export const fiche = { precautions: { risks: [] } };\n<Tradition>a</Tradition>\n${body}\n<Ciel>On n'y lit aucun destin.</Ciel>`;
+  const question = '<Question text="Et toi ?" />';
+
+  it("compte douze signes, du Bélier aux Poissons", () => {
+    expect(signs).toHaveLength(12);
+    expect(signs[0]?.title).toBe("Bélier");
+    expect(signs.at(-1)?.title).toBe("Poissons");
+  });
+
+  it("donne à chaque signe son aquarelle", () => {
+    expect(signs.map(({ illustration }) => illustration)).toEqual(
+      signs.map(({ slug }) => `signe-${slug}`),
+    );
+  });
+
+  it("donne les dates du ciel, à Paris, les plus fréquentes de 1970 à 2040", () => {
+    const day = (date: Date) =>
+      new Intl.DateTimeFormat("fr-FR", {
+        timeZone: "Europe/Paris",
+        day: "numeric",
+        month: "long",
+      }).format(date);
+    const spans = signs.map((_, index) => {
+      const entry = (sign: number) => {
+        const counts = new Map<string, { count: number; date: Date }>();
+        for (let year = 1970; year <= 2040; year++) {
+          const { date } = SearchSunLongitude((sign % 12) * 30, new Date(Date.UTC(year, 0)), 370)!;
+          const count = (counts.get(day(date))?.count ?? 0) + 1;
+          counts.set(day(date), { count, date });
+        }
+        return [...counts.values()].sort((a, b) => b.count - a.count)[0]!.date;
+      };
+      const last = new Date(entry(index + 1).getTime() - 24 * 60 * 60 * 1000);
+      return `Du ${day(entry(index))} au ${day(last)} environ`;
+    });
+    expect(signs.map(({ subtitle }) => subtitle.replace(/\s/g, " "))).toEqual(spans);
+  });
+
+  it("demande le ciel et une question, et refuse une prédiction", () => {
+    expect(checkPage("astrologie", source(question))).toEqual([]);
+    expect(checkPage("astrologie", source(`${question} Ton destin t'attend.`))).toEqual([
+      "« destin » sonne comme une prédiction",
+    ]);
+    expect(checkPage("astrologie", page("Avance."))).toEqual([
+      "question absente",
+      "bloc <Ciel> absent",
+    ]);
+  });
+});
+
 describe("description d'une fiche", () => {
   const info = {
     title: "Sauge",
@@ -149,7 +203,7 @@ describe("précautions", () => {
 describe("chapitres", () => {
   it("ne montre que les chapitres remplis", () => {
     expect(getChapters().every(({ pages }) => pages.length > 0)).toBe(true);
-    expect(getChapter("astrologie")).toBeUndefined();
+    expect(getChapter("voyance")).toBeUndefined();
     expect(getChapter("constructor")).toBeUndefined();
     expect(getPage("pierres-cristaux", "constructor")).toBeUndefined();
   });

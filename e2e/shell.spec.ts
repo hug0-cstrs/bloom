@@ -146,6 +146,15 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await expect(page.getByRole("heading", { level: 1, name: "La Lune" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Côté histoire" })).toBeVisible();
     await screenshot(page, "tarot-carte");
+    await page.goto("/grimoire/astrologie");
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(12);
+    await expectAccessible(page);
+    await screenshot(page, "astrologie");
+    await page.getByRole("link", { name: "Lion", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Lion" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Côté science" })).toBeVisible();
+    await expectAccessible(page);
+    await screenshot(page, "astrologie-signe");
     await page.goto("/grimoire/pierres-cristaux/pierre-inconnue");
     await expect(page.getByText("Ce sentier ne mène nulle part")).toBeVisible();
     await page.goto("/grimoire/pierres-cristaux/amethyste");

@@ -186,3 +186,52 @@ Images, in this order:
 4. An oval wreath of green leaves and flowers tied with ribbons, a small glowing blue and green globe floating in the middle.
 5. A traveler's bundle tied to a wooden stick, leaning on a milestone at the start of a winding road, a small white dog beside it looking at the horizon.
 ```
+
+## Prompt 8
+
+Les 12 signes du zodiaque, en deux écrans : des animaux, des objets et des paysages de saison, jamais un personnage (D70). Pas de symbole astrologique : le nom est écrit par Bloom.
+
+Dans l'ordre : belier, taureau, gemeaux, cancer, lion, vierge.
+
+```text
+Create one simple mobile screen named "Grimoire signs 1". It is only an image gallery: 6 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
+
+Style for every image: one plate from an old botanical notebook, hand-painted watercolor with delicate brown ink outlines and tiny touches of gold. The same warm cream paper (#F7F1E3) covers the whole image, edge to edge: no torn border, no frame, no margin, no shadow around the sheet. One small scene, centered, filling about two thirds of the height, fully visible with calm empty paper around it. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands. No zodiac symbols, no star map, no constellation lines. Fully original artwork, not inspired by any existing zodiac artwork, film, book or brand.
+
+Images, in this order:
+1. A calm ram with golden curled horns standing on a small green hill, first white blossoms on a branch above, pale spring morning light.
+2. A gentle cream-colored bull lying in a meadow full of buttercups and pink clover, a loose garland of flowers around its neck.
+3. Two slender young birch trees growing from the same root, two swallows flying side by side between them, light early summer breeze.
+4. A small red-brown crab on wet sand beside a pearly shell, a thin crescent moon reflected in a quiet tide pool, blue evening light.
+5. A majestic golden lion standing on a warm rock, its mane glowing like sunbeams, dry summer grass and poppies around.
+6. A tied sheaf of ripe wheat with a small sickle and a wicker basket of apples, cornflowers at its foot, soft late summer light.
+```
+
+Dans l'ordre : balance, scorpion, sagittaire, capricorne, verseau, poissons.
+
+```text
+Create one simple mobile screen named "Grimoire signs 2". It is only an image gallery: 6 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
+
+Style for every image: one plate from an old botanical notebook, hand-painted watercolor with delicate brown ink outlines and tiny touches of gold. The same warm cream paper (#F7F1E3) covers the whole image, edge to edge: no torn border, no frame, no margin, no shadow around the sheet. One small scene, centered, filling about two thirds of the height, fully visible with calm empty paper around it. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands. No zodiac symbols, no star map, no constellation lines. Fully original artwork, not inspired by any existing zodiac artwork, film, book or brand.
+
+Images, in this order:
+1. A delicate golden balance scale hanging from an autumn branch, a pink rose in one pan and red maple leaves in the other, perfectly level.
+2. A dark, elegant scorpion resting on a mossy stone among fallen autumn leaves, one small deep red gem-like light glowing beside it.
+3. A wooden bow and one golden arrow leaning against an old signpost without writing, a winding road going to distant blue hills, late autumn sky.
+4. A white mountain goat with a curled silver-green fish tail resting on a snowy rock above a calm frozen lake, small winter stars.
+5. A tilted blue ceramic jar pouring a long ribbon of clear water that turns into tiny stars, bare winter branches with frost around.
+6. Two silver and pink fish swimming in a circle in clear water, loosely linked by a thin golden cord, water plants and soft bubbles.
+```
+
+Trois images refaites (trois hirondelles au lieu de deux, un poteau en croix, une scène encadrée). Dans l'ordre : gemeaux, sagittaire, capricorne.
+
+```text
+Create one simple mobile screen named "Grimoire signs 3". It is only an image gallery: 3 separate images stacked vertically with a small gap, on a plain #F6F0E4 background. No header, no buttons, no captions, no rounded corners, no overlay on the images. Generate each image as its own high-resolution picture, portrait 3:4.
+
+Style for every image: one plate from an old botanical notebook, hand-painted watercolor with delicate brown ink outlines and tiny touches of gold. The same warm cream paper (#F7F1E3) covers the whole image, edge to edge: no torn border, no frame, no margin, no shadow around the sheet. One small scene, centered, filling about two thirds of the height, fully visible with calm empty paper around it. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands. No zodiac symbols, no star map, no constellation lines. Fully original artwork, not inspired by any existing zodiac artwork, film, book or brand. Never a rectangular picture inside the paper: the painting fades softly into the empty cream paper on every side.
+
+Images, in this order:
+1. Two slender young birch trees growing from the same root, full of small green leaves, with exactly two swallows, only two birds in total, flying side by side between the trunks.
+2. An elegant curved wooden bow and one single golden arrow with white feathers, crossed and lying against a mossy rock, late autumn grasses and red berries around them, soft distant blue hills fading behind. No post, no sign, no building.
+3. A white mountain goat with a curled silver-green fish tail, resting on a small snowy rock with a few frosted fir branches, tiny golden stars scattered around it directly on the cream paper. No dark sky, no background landscape, no frame.
+```
