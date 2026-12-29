@@ -95,7 +95,7 @@ describe("texte d'une page", () => {
   });
 
   it("traite un type inconnu comme une note", () => {
-    expect(toEntryType("tirage")).toBe("note");
+    expect(toEntryType("poeme")).toBe("note");
     expect(toEntryType(["reve"])).toBe("note");
   });
 });

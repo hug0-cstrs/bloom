@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { drawCard, saveNote, setFavoritePage } from "../actions";
-import { getDraw, getMyPages } from "../queries";
+import { getDraw, getDrawnCard, getMyPages } from "../queries";
 
 type Call = { method: string; args: unknown[] };
 type Answer = { data?: unknown; error: object | null };
@@ -45,6 +45,7 @@ vi.mock("@/lib/supabase/server", () => {
 const USER = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
 const PAGE = "pierres-cristaux/amethyste";
+const PAGE_ID = "33333333-3333-4333-8333-333333333333";
 const done = (query = 0) => mocks.queries[query]?.map(({ method }) => method);
 
 beforeEach(() => {
@@ -135,11 +136,23 @@ describe("carte du jour", () => {
     expect(mocks.queries).toEqual([[{ method: "rpc", args: ["draw_tarot_card"] }]]);
   });
 
+  it("donne sa page de journal, à son compte seulement", async () => {
+    mocks.answers.push({ data: { draw_date: "2026-12-28", card: "tarot/lune" }, error: null });
+    expect(await getDrawnCard(PAGE_ID)).toEqual({
+      date: "2026-12-28",
+      title: "La Lune",
+      question: expect.stringContaining("?"),
+    });
+    expect(mocks.queries[0]).toContainEqual({ method: "eq", args: ["id", PAGE_ID] });
+    expect(mocks.queries[0]).toContainEqual({ method: "eq", args: ["user_id", USER] });
+    expect(await getDrawnCard(PAGE_ID)).toBeNull();
+  });
+
   it("se lit à la date du fuseau du profil", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-29T12:00:00Z"), toFake: ["Date"] });
     try {
-      mocks.answers.push({ data: { card: "tarot/lune" }, error: null });
-      expect((await getDraw())?.title).toBe("La Lune");
+      mocks.answers.push({ data: { id: PAGE_ID, card: "tarot/lune" }, error: null });
+      expect(await getDraw()).toMatchObject({ id: PAGE_ID, page: { title: "La Lune" } });
       expect(mocks.queries[0]).toContainEqual({ method: "eq", args: ["user_id", USER] });
       expect(mocks.queries[0]).toContainEqual({ method: "eq", args: ["draw_date", "2026-12-30"] });
       expect(await getDraw()).toBeNull();

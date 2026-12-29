@@ -20,7 +20,7 @@ describe("readListView", () => {
   });
 
   it.each([
-    ["un type inconnu", { type: "tirage" }],
+    ["un type inconnu", { type: "poeme" }],
     ["un jour à venir", { jour: "2026-12-25" }],
     ["un jour impossible", { jour: "2026-02-30" }],
     ["un mois à venir", { mois: "2027-01" }],

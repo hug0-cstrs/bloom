@@ -3,7 +3,7 @@ import type { LocalDate } from "@/lib/dates";
 import { saveEntry } from "./actions";
 import { createAutosaver, type SaveStatus } from "@/lib/autosaver";
 import { clearDraft, settleDraft, writeDraft, type Draft } from "./drafts";
-import { isBlank, type EntryText } from "./logic";
+import { isBlank, sameText, type EntryText } from "./logic";
 
 /** Envoie un brouillon, puis l'efface de l'appareil. `null` : pas de connexion. */
 export async function sendDraft(owner: string, draft: Draft): Promise<ActionResult | null> {
@@ -17,7 +17,7 @@ export type EntrySession = ReturnType<typeof createEntrySession>;
 
 /**
  * Une page ouverte : chaque frappe est gardée sur l'appareil, puis enregistrée après une courte
- * pause. Une page neuve restée blanche n'est jamais créée.
+ * pause. Une page neuve restée blanche, ou comme à l'ouverture, n'est jamais créée.
  */
 export function createEntrySession({
   owner,
@@ -48,7 +48,8 @@ export function createEntrySession({
   let maybeCreated = exists;
   let created = exists;
   let latest = initial;
-  const unwritten = (text: EntryText) => !maybeCreated && isBlank(text);
+  const unwritten = (text: EntryText) =>
+    !maybeCreated && (isBlank(text) || (!draft && sameText(text, initial)));
 
   const autosaver = createAutosaver<EntryText>(
     async (text) => {

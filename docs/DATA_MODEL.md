@@ -214,6 +214,8 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 
 **Lecture seule pour l'app** : une seule policy (`select`), par exception. Seule `draw_tarot_card()` écrit. Sans paramètre, elle prend le compte dans la session et la journée dans le fuseau du profil, tire une carte absente des sept derniers jours et rend toujours la même ensuite. Security definer, réservée à `authenticated`.
 
+La page de journal d'un tirage (`entry_type = 'tirage'`) porte le même `id` que lui (D69). Aucune clé étrangère : l'une vit sans l'autre.
+
 La liste des 22 cartes est dans la fonction : renommer une carte demande une migration qui la remplace et suit les lignes. Un test la compare aux fiches.
 
 ### `journal_passkeys` (D45)

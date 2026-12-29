@@ -140,7 +140,7 @@ describe("saveEntry", () => {
   });
 
   it.each([
-    ["un type inconnu", { type: "tirage" as never }],
+    ["un type inconnu", { type: "poeme" as never }],
     ["un titre trop long", { title: "x".repeat(201) }],
     ["un texte trop long", { content: "x".repeat(50_001) }],
     ["une réponse trop longue", { answers: ["x".repeat(501)] }],
