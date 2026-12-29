@@ -100,6 +100,14 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await expect
       .poll(() => fades.evaluateAll((all) => all.every((e) => getComputedStyle(e).opacity === "1")))
       .toBe(true);
+    if (isMobile) {
+      // Sans défiler, le bouton reste au-dessus de la barre d'onglets.
+      const read = await draw.getByRole("link", { name: "Lire ma carte" }).boundingBox();
+      const tabs = await page
+        .getByRole("navigation", { name: "Navigation principale" })
+        .boundingBox();
+      expect(read!.y + read!.height).toBeLessThan(tabs!.y);
+    }
     await expectAccessible(page);
     await screenshot(page, "tarot-tiree");
     const name = await card.innerText();

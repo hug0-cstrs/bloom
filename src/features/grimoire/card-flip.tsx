@@ -59,7 +59,7 @@ export function CardFlip({ back, draw }: { back: ReactNode; draw: Draw | null })
   const busy = pending || (draw !== null && !open);
   return (
     <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-8">
-      <div className="relative aspect-4/7 w-44 shrink-0 perspective-distant lg:w-48">
+      <div className="relative aspect-5/9 w-36 shrink-0 perspective-distant lg:w-48">
         <motion.div
           aria-hidden="true"
           className="size-full transform-3d"

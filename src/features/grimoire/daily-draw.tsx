@@ -42,7 +42,8 @@ async function TodayCard() {
                   illustration={page.illustration}
                   priority
                   sizes="180px"
-                  className="size-full"
+                  // Moins assombrie que les planches de nuit : c'est elle qu'on regarde.
+                  className="size-full [&_img]:brightness-90!"
                 >
                   {page.title}
                 </TarotCard>
@@ -58,7 +59,7 @@ async function TodayCard() {
 function DrawSkeleton() {
   return (
     <SkeletonGroup className="flex flex-col items-center gap-5 sm:flex-row sm:gap-8">
-      <Skeleton className="aspect-4/7 h-auto w-44 shrink-0 rounded-2xl lg:w-48" />
+      <Skeleton className="aspect-5/9 h-auto w-36 shrink-0 rounded-2xl lg:w-48" />
       <div className="flex min-h-52 w-full flex-col items-center justify-center gap-3 sm:items-start">
         <Skeleton className="h-4 w-28" />
         <Skeleton className="h-7 w-52" />
@@ -106,7 +107,7 @@ async function TeaserCard() {
           <Illustration
             name={page.illustration}
             sizes="80px"
-            className="size-full rounded-2xl border border-gold object-cover"
+            className="size-full rounded-2xl border border-gold object-cover dark:brightness-90"
           />
         ) : (
           <CardBack />
