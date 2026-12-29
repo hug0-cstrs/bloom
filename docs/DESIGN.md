@@ -106,7 +106,8 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.** Catalogue in
 | `Fold` | Partie secondaire repliée derrière son titre |
 | `QuickAddSheet` | Feuille du ＋ (shadcn `Drawer`) |
 | `MoodWeatherPicker` | 6 icônes météo animées, sélection unique |
-| `MoonPhase` | Illustration de la phase + nom + signe |
+| `MoonPhase` | Illustration de la phase ; `still` pour les petites lunes d'un calendrier |
+| `MonthGrid`, `MonthLink` | Mois en grille du lundi au dimanche, flèches vers le mois voisin |
 | `HabitChip` | Pastille avec icône, label et progression (anneau ou remplissage) |
 | `ProgressRing` | Anneau SVG animé |
 | `CheckCircle` | Case ronde avec remplissage d'encre dorée et petits pétales |
