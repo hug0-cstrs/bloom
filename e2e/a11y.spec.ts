@@ -675,6 +675,7 @@ function appPages(id: string): string[] {
     `/univers/${universe}`,
     "/inspiration",
     "/grimoire",
+    "/grimoire/lune",
     "/grimoire/rituels",
     "/grimoire/rituels/pleine-lune",
     "/grimoire/pierres-cristaux",

@@ -90,6 +90,33 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(12);
   });
 
+  await test.step("la lune se lit jour par jour", async () => {
+    await page.goto("/");
+    await page.getByRole("main").locator('a[href="/grimoire/lune"]').click();
+    await expect(page.getByText("Ce soir", { exact: true })).toBeVisible();
+    await expect(page).toHaveTitle("Lune · Bloom");
+    const back = page.getByRole("link", { name: "Revenir à ce soir" });
+    await expect(back).toHaveCount(0);
+
+    await page.getByRole("link", { name: "Mois suivant" }).click();
+    await expect(page).toHaveURL(/\/grimoire\/lune\?mois=\d{4}-\d{2}$/);
+    await expect(back).toBeVisible();
+    const day = page.getByRole("button", { name: /^\S+ 10 / });
+    await day.click();
+    await expect(day).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("Ce soir", { exact: true })).toHaveCount(0);
+    await expectAccessible(page);
+    await page.screenshot({ path: test.info().outputPath("lune-jour.png"), fullPage: true });
+
+    const meetings = page.getByRole("list", { name: "Prochains rendez-vous" });
+    await meetings.getByRole("link", { name: "Pleine lune" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Pleine lune" })).toBeVisible();
+    await expect(page).toHaveURL(/\?jour=/);
+    await page.goto("/grimoire/lune");
+    await page.getByRole("link", { name: /pleine lune$|nouvelle lune$/ }).click();
+    await expect(page).toHaveURL(/\/grimoire\/rituels\//);
+  });
+
   if (isMobile) {
     await test.step("« Mon espace » mène aux autres sections", async () => {
       await page.getByRole("button", { name: "Mon espace" }).click();
