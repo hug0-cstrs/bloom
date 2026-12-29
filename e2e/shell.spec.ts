@@ -115,6 +115,26 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await page.goto("/grimoire/lune");
     await page.getByRole("link", { name: /pleine lune$|nouvelle lune$/ }).click();
     await expect(page).toHaveURL(/\/grimoire\/rituels\//);
+
+    await page.getByRole("link", { name: "Commencer le rituel" }).click();
+    await expect(page).toHaveURL(/\/lecture$/);
+    const step = page.getByRole("heading", { level: 2 });
+    for (let index = 1; index <= 4; index++) {
+      await expect(page.getByText(`Étape ${index} sur 4`)).toBeVisible();
+      const text = await step.innerText();
+      await page.getByRole("button", { name: index < 4 ? "Suivant" : "Terminé" }).click();
+      await expect(step).not.toHaveText(text);
+    }
+    await expect(step).toHaveText("Rituel accompli");
+    // Pendant le fondu d'entrée, le texte n'a pas encore son contraste.
+    await expect(page.getByRole("main").locator('[style*="opacity"]')).toHaveCSS("opacity", "1");
+    await expectAccessible(page);
+    await page.screenshot({ path: test.info().outputPath("rituel-fin.png"), fullPage: true });
+    await page.getByRole("button", { name: "Écrire dans mon journal" }).click();
+    await expect(page).toHaveURL(/\/journal\/[0-9a-f-]{36}\?type=(intention|gratitude)$/);
+    await page.goBack();
+    await expect(page.getByRole("link", { name: "Commencer le rituel" })).toBeVisible();
+
     // L'étape suivante part d'un écran qui porte « Mon espace ».
     await page.goto("/grimoire");
   });

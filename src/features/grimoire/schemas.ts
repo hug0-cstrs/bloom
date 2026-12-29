@@ -1,6 +1,7 @@
 import { z } from "zod";
 import illustrations from "@/lib/illustrations.json";
 import type { IllustrationName } from "@/components/bloom/illustration";
+import { ENTRY_TYPE_IDS } from "@/features/journal/entry-types";
 import { MAX_NOTE } from "./marks";
 import { RISKS } from "./precautions";
 
@@ -23,6 +24,16 @@ export const pageSchema = z.strictObject({
     risks: z.array(z.enum(RISKS)),
     notes: z.array(text(200)).max(3).default([]),
   }),
+  /** Rituel jouable étape par étape. La fiche affiche les mêmes étapes avec `<Etapes>`. */
+  ritual: z
+    .strictObject({
+      steps: z.array(text(140)).min(2).max(8),
+      /** Dit à la fin. */
+      farewell: text(80),
+      /** Type de la page de journal proposée à la fin. */
+      journal: z.enum(ENTRY_TYPE_IDS),
+    })
+    .optional(),
 });
 export type PageInfo = z.infer<typeof pageSchema>;
 

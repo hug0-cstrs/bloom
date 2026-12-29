@@ -6,6 +6,16 @@ export const fiche = {
   correspondences: { Moment: "le soir", Durée: "15 minutes", Symbole: "la plénitude" },
   illustration: "grimoire-livre",
   precautions: { risks: [] },
+  ritual: {
+    steps: [
+      "Installe-toi près d'une fenêtre, là où tu vois la lune, si le ciel le permet.",
+      "Écris ce qui t'a fait du bien depuis la nouvelle lune.",
+      "Sur une autre feuille, écris ce que tu ne veux plus porter.",
+      "Déchire cette deuxième feuille en petits morceaux, et jette-les.",
+    ],
+    farewell: "La page est tournée. Repose-toi bien.",
+    journal: "gratitude",
+  },
 };
 
 <Tradition>
@@ -18,10 +28,7 @@ Dans les pratiques d'aujourd'hui, elle est le sommet du cycle : on regarde ce qu
 
 ## Le rituel
 
-1. Installe-toi près d'une fenêtre, là où tu vois la lune, si le ciel le permet.
-2. Écris ce qui t'a fait du bien depuis la nouvelle lune.
-3. Sur une autre feuille, écris ce que tu ne veux plus porter.
-4. Déchire cette deuxième feuille en petits morceaux, et jette-les.
+<Etapes steps={fiche.ritual.steps} />
 
 ## Pourquoi déchirer ?
 

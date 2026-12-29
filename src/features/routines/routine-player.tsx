@@ -1,20 +1,19 @@
 "use client";
 
 import { cn } from "cn";
-import { PauseIcon, PencilIcon, PlayIcon, XIcon } from "lucide-react";
+import { PauseIcon, PencilIcon, PlayIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { BloomCard } from "@/components/bloom/card";
 import { Illustration } from "@/components/bloom/illustration";
+import {
+  PlayerEnd,
+  PlayerFrame,
+  useClose,
+  useStepFocus,
+  useWakeLock,
+} from "@/components/bloom/player";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { LocalDate } from "@/lib/dates";
 import { fadeUp } from "@/lib/motion";
@@ -72,33 +71,6 @@ function useStepTimer(routineId: string, date: LocalDate, index: number): StepTi
   }
 }
 
-/** Garde l'écran allumé pendant la routine, là où le navigateur le permet. */
-function useWakeLock(active: boolean) {
-  useEffect(() => {
-    if (!active || !("wakeLock" in navigator)) return;
-    let lock: WakeLockSentinel | null = null;
-    let cancelled = false;
-    async function request() {
-      if (document.visibilityState !== "visible") return;
-      try {
-        const next = await navigator.wakeLock.request("screen");
-        if (cancelled) await next.release();
-        else lock = next;
-      } catch {
-        // Refusé (économie d'énergie) : la routine continue, l'écran pourra s'éteindre.
-      }
-    }
-    void request();
-    // Le verrou tombe quand l'app passe en arrière-plan : il est repris au retour.
-    document.addEventListener("visibilitychange", request);
-    return () => {
-      cancelled = true;
-      document.removeEventListener("visibilitychange", request);
-      void lock?.release().catch(() => undefined);
-    };
-  }, [active]);
-}
-
 export function RoutinePlayer({
   routine,
   date,
@@ -110,10 +82,8 @@ export function RoutinePlayer({
   guides?: Partial<Record<StepGuide, ReactNode>>;
 }) {
   const { id, name, moment, steps } = routine;
-  const router = useRouter();
   const [index, setIndex] = useState(routine.done);
   const [now, setNow] = useState(() => Date.now());
-  const moved = useRef(false);
   // Envois l'un après l'autre : une réponse en retard n'écrase jamais une progression plus récente.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
@@ -122,6 +92,8 @@ export function RoutinePlayer({
   const guide = step?.opens ? guides[step.opens] : undefined;
   const timer = useStepTimer(id, date, index);
   useWakeLock(!finished);
+  const { headingRef, markMoved } = useStepFocus();
+  const close = useClose("/routines");
 
   // Une étape chronométrée lance son minuteur à l'ouverture, sauf s'il tourne déjà.
   const minutes = step?.durationMinutes ?? null;
@@ -144,14 +116,8 @@ export function RoutinePlayer({
     };
   }, [running]);
 
-  // Une nouvelle étape est annoncée : le focus va sur son titre, dès qu'il apparaît.
-  // Fonction stable : React ne l'appelle qu'au montage du titre, pas à chaque seconde du minuteur.
-  const focusOnMount = useCallback((title: HTMLHeadingElement | null) => {
-    if (title && moved.current) title.focus();
-  }, []);
-
   function goTo(next: number) {
-    moved.current = true;
+    markMoved();
     setIndex(next);
     const saved = queue.current.then(() =>
       setRoutineProgress({ routineId: id, date, stepsDone: next }).catch(() => null),
@@ -162,63 +128,40 @@ export function RoutinePlayer({
     });
   }
 
-  function close() {
-    if (window.history.length > 1) router.back();
-    else router.push("/routines");
-  }
-
   const left = timer ? remainingMs(timer, now) : 0;
   const elapsed = timer !== null && left === 0;
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-5 pt-safe-4 pb-safe-6">
-      <header className="grid grid-cols-[5.5rem_1fr_5.5rem] items-center gap-2">
-        <Button
-          variant="secondary"
-          size="icon"
-          aria-label="Fermer la routine"
-          onClick={close}
-          className="bg-glass shadow-soft backdrop-blur-xl"
+    <PlayerFrame
+      name={name}
+      index={index}
+      count={steps.length}
+      closeLabel="Fermer la routine"
+      onClose={close}
+      action={
+        <Link
+          href={`/routines/${id}`}
+          aria-label="Modifier la routine"
+          className={buttonVariants({ variant: "ghost", size: "icon" })}
         >
-          <XIcon />
-        </Button>
-        <h1 className="truncate text-center type-overline">{name}</h1>
-        <div className="flex items-center justify-end">
-          {!finished && (
-            <p className="text-sm font-semibold tabular-nums">
-              <span aria-hidden="true">
-                {index + 1}/{steps.length}
-              </span>
-              <span className="sr-only">
-                Étape {index + 1} sur {steps.length}
-              </span>
-            </p>
-          )}
-          <Link
-            href={`/routines/${id}`}
-            aria-label="Modifier la routine"
-            className={buttonVariants({ variant: "ghost", size: "icon" })}
-          >
-            <PencilIcon className="size-4.5" />
-          </Link>
-        </div>
-      </header>
-
-      <ol aria-hidden="true" className="mt-3 flex flex-wrap justify-center gap-1.5">
-        {steps.map((_, dot) => (
-          <li
-            key={dot}
-            className={cn(
-              "h-2 rounded-full",
-              dot === index ? "w-6 bg-gold" : "w-2",
-              dot < index ? "bg-gold/60" : dot > index && "bg-foreground/20",
-            )}
-          />
-        ))}
-      </ol>
-
+          <PencilIcon className="size-4.5" />
+        </Link>
+      }
+    >
       {finished ? (
-        <Finished routine={routine} onRestart={() => goTo(0)} headingRef={focusOnMount} />
+        <PlayerEnd
+          illustration={MOMENT_ILLUSTRATIONS[moment]}
+          title="Routine accomplie"
+          farewell={FAREWELLS[moment]}
+          headingRef={headingRef}
+        >
+          <Link href="/" className={cn(buttonVariants({ size: "lg" }), "w-full")}>
+            Revenir à aujourd&apos;hui
+          </Link>
+          <Button variant="ghost" size="lg" onClick={() => goTo(0)} className="w-full">
+            Recommencer
+          </Button>
+        </PlayerEnd>
       ) : (
         <>
           <div
@@ -277,7 +220,7 @@ export function RoutinePlayer({
                 <BloomCard className="text-center">
                   <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
                     <h2
-                      ref={focusOnMount}
+                      ref={headingRef}
                       tabIndex={-1}
                       className="font-display text-2xl wrap-break-word outline-none"
                     >
@@ -312,46 +255,6 @@ export function RoutinePlayer({
           )}
         </>
       )}
-    </div>
-  );
-}
-
-function Finished({
-  routine,
-  onRestart,
-  headingRef,
-}: {
-  routine: RoutinePlay;
-  onRestart: () => void;
-  headingRef: (title: HTMLHeadingElement | null) => void;
-}) {
-  return (
-    <motion.div
-      variants={fadeUp}
-      initial="hidden"
-      animate="show"
-      className="flex flex-1 flex-col items-center justify-center gap-6 py-6 text-center"
-    >
-      <Illustration
-        name={MOMENT_ILLUSTRATIONS[routine.moment]}
-        priority
-        sizes="192px"
-        className="size-48 rounded-full object-cover shadow-soft"
-      />
-      <div className="space-y-2">
-        <h2 ref={headingRef} tabIndex={-1} className="type-title outline-none">
-          Routine accomplie
-        </h2>
-        <p className="text-muted-foreground">{FAREWELLS[routine.moment]}</p>
-      </div>
-      <div className="w-full space-y-3">
-        <Link href="/" className={cn(buttonVariants({ size: "lg" }), "w-full")}>
-          Revenir à aujourd&apos;hui
-        </Link>
-        <Button variant="ghost" size="lg" onClick={onRestart} className="w-full">
-          Recommencer
-        </Button>
-      </div>
-    </motion.div>
+    </PlayerFrame>
   );
 }

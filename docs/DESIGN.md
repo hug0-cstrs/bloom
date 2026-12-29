@@ -108,6 +108,7 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.** Catalogue in
 | `MoodWeatherPicker` | 6 icônes météo animées, sélection unique |
 | `MoonPhase` | Illustration de la phase ; `still` pour les petites lunes d'un calendrier |
 | `MonthGrid`, `MonthLink` | Mois en grille du lundi au dimanche, flèches vers le mois voisin |
+| `PlayerFrame`, `PlayerEnd` | Lecture plein écran étape par étape (routine, rituel) : fermer, avancée en points, écran de fin |
 | `HabitChip` | Pastille avec icône, label et progression (anneau ou remplissage) |
 | `ProgressRing` | Anneau SVG animé |
 | `CheckCircle` | Case ronde avec remplissage d'encre dorée et petits pétales |

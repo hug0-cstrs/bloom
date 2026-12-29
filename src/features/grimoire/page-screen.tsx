@@ -1,10 +1,12 @@
 import { cn } from "cn";
-import { ShieldCheckIcon, SparkleIcon } from "lucide-react";
+import { PlayIcon, ShieldCheckIcon, SparkleIcon } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 import { BackLink } from "@/components/bloom/back-link";
 import { BloomCard } from "@/components/bloom/card";
 import { Illustration } from "@/components/bloom/illustration";
 import { CardSkeleton } from "@/components/bloom/skeletons";
+import { buttonVariants } from "@/components/ui/button";
 import { fr } from "@/lib/typography";
 import { BookmarkButton } from "./bookmark-button";
 import { CHAPTERS, TINTS } from "./chapters";
@@ -67,6 +69,15 @@ export function PageScreen({ page }: { page: GrimoirePage }) {
               </li>
             ))}
           </ul>
+        )}
+        {page.ritual && (
+          <Link
+            href={`${page.href}/lecture`}
+            className={cn(buttonVariants({ size: "lg" }), "mt-5 w-full")}
+          >
+            <PlayIcon data-icon="inline-start" />
+            Commencer le rituel
+          </Link>
         )}
       </header>
       <div className="lg:pt-safe-6">

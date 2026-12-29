@@ -405,3 +405,10 @@
 - **La pleine lune ne dure qu'un jour** dans le calendrier aussi, contrairement à la maquette (D24).
 - **Le jour choisi est résumé sous le calendrier** : sur téléphone, la grande lune peut être sortie de l'écran.
 - **Le rituel suggéré est celui de la prochaine nouvelle ou pleine lune.** Il reste une fiche du grimoire : ajouté aux routines, il apparaîtrait chaque jour sur Aujourd'hui.
+
+### D65 — Rituels de lune · 2026-12
+- **« Commencer le rituel » joue la fiche** dans le même cadre plein écran que les routines, à `/grimoire/<chapitre>/<fiche>/lecture`. Seuls les deux rituels de lune se jouent pour l'instant.
+- **Les étapes sont écrites une seule fois**, dans la fiche : elle les affiche et le lecteur les joue.
+- **Rien n'est enregistré** : ni progression, ni date. C'est un moment, pas un suivi. Rouvrir un rituel le reprend au début.
+- **À la fin, une page de journal est proposée** : « Intention » à la nouvelle lune, « Gratitude » à la pleine lune. Le type se change dans la page, et rien n'est créé avant la première phrase.
+- **« Précédent » et « Suivant »** remplacent « Passer » et « Terminé » : sans suivi, il n'y a rien à passer.
