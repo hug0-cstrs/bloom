@@ -239,6 +239,7 @@ export const setMood = authedAction(SetMoodSchema, async ({ date, mood }, { supa
 - Tout reste sur le serveur. La recherche n'envoie à l'appareil que les titres, les résumés et les mots proches, puis filtre sur place.
 - Un chapitre sans fiche ne s'affiche pas.
 - Les **marque-pages** et les **notes personnelles** sont en base (`grimoire_favorites`, `grimoire_notes`), rendus sous `<Suspense>` : la fiche, elle, est prête d'avance. La note s'enregistre comme une page de journal (`lib/autosaver.ts`), brouillon sur l'appareil compris.
+- Le **tirage du jour** (D68) aussi : `drawCard` n'envoie rien, la base choisit la carte et la journée. `CardFlip` ne reçoit la carte qu'une fois tirée : elle n'est jamais dans la page avant.
 
 ## 13. Images et illustrations
 

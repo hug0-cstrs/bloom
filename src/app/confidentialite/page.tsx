@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version 13 du 28 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 14 du 29 décembre 2026</p>
         </>
       }
     >
@@ -59,8 +59,8 @@ export default function PrivacyPage() {
               la maison recettes, repas, courses et ménage ;
             </li>
             <li>
-              les fiches du grimoire que tu marques et les notes que tu y écris. Le verrou de ton
-              journal ne les cache pas ;
+              les fiches du grimoire que tu marques, les notes que tu y écris et ta carte de tarot
+              de chaque jour. Le verrou de ton journal ne les cache pas ;
             </li>
             <li>
               ce que tu choisis de noter sur toi : humeur, sommeil, séances de sport, journal. Ces

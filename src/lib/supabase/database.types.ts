@@ -347,6 +347,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"tarot_draws": {
+                  Row: {
+                    "card": string,"created_at": string,"draw_date": string,"id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "card": string,"created_at"?: string,"draw_date": string,"id"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "card"?: string,"created_at"?: string,"draw_date"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"tasks": {
                   Row: {
                     "completed_at": string | null,"created_at": string,"due_date": string | null,"due_time": string | null,"id": string,"is_priority": boolean,"notes": string | null,"position": number,"title": string,"updated_at": string,"user_id": string
@@ -493,6 +507,9 @@ isOneToOne: false
       } },
 "claim_orphan_photos":
 { Args: { "p_bucket"?: string,"p_limit"?: number }; Returns: string[]
+                           },
+"draw_tarot_card":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "garden_days":
 { Args: { "p_from": string,"p_to": string,"p_user": string }; Returns: {

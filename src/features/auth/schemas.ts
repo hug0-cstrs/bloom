@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Version de la politique acceptée à l'inscription, à changer avec la page `/confidentialite`. */
-export const PRIVACY_VERSION = "2026-12-28-18";
+export const PRIVACY_VERSION = "2026-12-29-16";
 
 const email = z
   .string()

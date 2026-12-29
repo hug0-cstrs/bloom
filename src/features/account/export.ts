@@ -34,6 +34,7 @@ export const EXPORTED = {
   chores: "id, title, every, last_done_on, created_at",
   grimoire_favorites: "page, created_at",
   grimoire_notes: "page, content, created_at, updated_at",
+  tarot_draws: "draw_date, card, created_at",
   daily_checkins: "id, checkin_date, mood, energy, sleep_minutes, updated_at",
   journal_entries:
     "id, entry_type, entry_date, title, content, answers, keywords, mood, is_favorite, created_at, updated_at",
@@ -93,6 +94,8 @@ export type BloomExport = {
   /** Le grimoire : fiches marquées et notes. */
   grimoireFavorites: Row[];
   grimoireNotes: Row[];
+  /** Cartes de tarot du jour. */
+  tarotDraws: Row[];
   dailyCheckins: Row[];
   journalEntries: Row[];
   /** Les images elles-mêmes sont ajoutées à l'archive par l'écran (`photos/<id>.jpg`). */
@@ -136,6 +139,7 @@ export async function buildExport(
     chores,
     grimoireFavorites,
     grimoireNotes,
+    tarotDraws,
     dailyCheckins,
     journalEntries,
     journalPhotos,
@@ -170,6 +174,7 @@ export async function buildExport(
     chores,
     grimoireFavorites,
     grimoireNotes,
+    tarotDraws,
     dailyCheckins,
     journalEntries,
     journalPhotos,

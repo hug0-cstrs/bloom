@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { z } from "zod";
 import { ActionError, authedAction } from "@/lib/actions";
 import { findPage } from "./library";
 import { FavoritePageSchema, SaveNoteSchema } from "./schemas";
@@ -28,6 +29,16 @@ export const setFavoritePage = authedAction(
     refresh();
   },
 );
+
+/**
+ * Tire la carte du jour. La base choisit la carte et la journée : l'action n'envoie rien. Refaite,
+ * elle retrouve la même carte.
+ */
+export const drawCard = authedAction(z.object({}), async (_input, { supabase }): Promise<void> => {
+  const { error } = await supabase.rpc("draw_tarot_card");
+  if (error) throw error;
+  refresh();
+});
 
 /** Une note par fiche ; vidée, elle disparaît. */
 export const saveNote = authedAction(

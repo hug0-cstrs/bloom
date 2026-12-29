@@ -206,6 +206,16 @@ Une ligne par jour : **unique (user_id, checkin_date)**.
 - 500 lignes par compte et par table (trigger, `54000`).
 - Renommer une fiche demande une migration qui suit ces lignes.
 
+### `tarot_draws` (D68)
+| Colonne | Type | Notes |
+|---|---|---|
+| draw_date | date | journée locale du profil, **unique (user_id, draw_date)** |
+| card | text | « tarot/fiche », l'adresse de la carte dans le grimoire, toujours à l'endroit (D67) |
+
+**Lecture seule pour l'app** : une seule policy (`select`), par exception. Seule `draw_tarot_card()` écrit. Sans paramètre, elle prend le compte dans la session et la journée dans le fuseau du profil, tire une carte absente des sept derniers jours et rend toujours la même ensuite. Security definer, réservée à `authenticated`.
+
+La liste des 22 cartes est dans la fonction : renommer une carte demande une migration qui la remplace et suit les lignes. Un test la compare aux fiches.
+
 ### `journal_passkeys` (D45)
 | Colonne | Type | Notes |
 |---|---|---|
@@ -269,7 +279,6 @@ Créer un code : `select private.create_invitation('Prénom');` (affiché une se
 | Version | Table | Rôle |
 |---|---|---|
 | V2 | `weekly_reviews` | week_start, summary (jsonb), intentions |
-| V3 | `tarot_draws` | draw_date (une carte par jour), card : l'adresse de la fiche, toujours à l'endroit (D67) |
 
 ## 5. Checklist pour une nouvelle migration
 

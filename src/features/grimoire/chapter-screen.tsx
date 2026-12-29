@@ -1,6 +1,7 @@
 import { BackLink } from "@/components/bloom/back-link";
-import { ScreenHeader } from "@/components/bloom/layout";
+import { ScreenHeader, SectionHeader } from "@/components/bloom/layout";
 import { MySpace } from "@/features/profile/my-space";
+import { DailyDraw } from "./daily-draw";
 import { toFound, type FilledChapter } from "./library";
 import { PageList } from "./page-list";
 import { TarotGallery } from "./tarot-gallery";
@@ -16,7 +17,11 @@ export function ChapterScreen({ chapter }: { chapter: FilledChapter }) {
         action={<MySpace />}
       />
       {chapter.slug === "tarot" ? (
-        <TarotGallery pages={chapter.pages} />
+        <>
+          <DailyDraw />
+          <SectionHeader title="Les 22 arcanes" className="mt-8 mb-4" />
+          <TarotGallery pages={chapter.pages} />
+        </>
       ) : (
         <PageList pages={chapter.pages.map(toFound)} heading="h2" />
       )}

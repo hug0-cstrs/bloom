@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { saveNote, setFavoritePage } from "../actions";
-import { getMyPages } from "../queries";
+import { drawCard, saveNote, setFavoritePage } from "../actions";
+import { getDraw, getMyPages } from "../queries";
 
 type Call = { method: string; args: unknown[] };
 type Answer = { data?: unknown; error: object | null };
@@ -11,6 +11,9 @@ const mocks = vi.hoisted(() => ({
   answers: [] as Answer[],
 }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+vi.mock("@/features/profile/queries", () => ({
+  getProfile: async () => ({ timeZone: "Pacific/Kiritimati" }),
+}));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("@/lib/supabase/server", () => {
   /** Note chaque appel, et répond à chaque requête avec la réponse suivante. */
@@ -31,7 +34,12 @@ vi.mock("@/lib/supabase/server", () => {
     );
     return query;
   }
-  return { createClient: async () => ({ auth: { getClaims: mocks.claims }, from }) };
+  /** Une fonction de la base, notée comme une requête. */
+  function rpc(...args: unknown[]) {
+    mocks.queries.push([{ method: "rpc", args }]);
+    return Promise.resolve(mocks.answers.shift() ?? { data: null, error: null });
+  }
+  return { createClient: async () => ({ auth: { getClaims: mocks.claims }, from, rpc }) };
 });
 
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -51,6 +59,7 @@ describe("actions du grimoire", () => {
     const results = [
       await setFavoritePage({ page: PAGE, favorite: true }),
       await saveNote({ owner: USER, page: PAGE, content: "x" }),
+      await drawCard({}),
     ];
     for (const result of results) expect(result).toMatchObject({ ok: false, retry: "session" });
     expect(mocks.queries).toHaveLength(0);
@@ -115,4 +124,27 @@ it("l'accueil montre les fiches marquées et le début des notes, sans fiche dis
   for (const query of mocks.queries) {
     expect(query).toContainEqual({ method: "eq", args: ["user_id", USER] });
   }
+});
+
+describe("carte du jour", () => {
+  it("se tire sans rien envoyer : ni carte, ni date, ni compte", async () => {
+    expect(await drawCard({ card: "tarot/soleil", draw_date: "2030-01-01" } as never)).toEqual({
+      ok: true,
+      data: undefined,
+    });
+    expect(mocks.queries).toEqual([[{ method: "rpc", args: ["draw_tarot_card"] }]]);
+  });
+
+  it("se lit à la date du fuseau du profil", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-29T12:00:00Z"), toFake: ["Date"] });
+    try {
+      mocks.answers.push({ data: { card: "tarot/lune" }, error: null });
+      expect((await getDraw())?.title).toBe("La Lune");
+      expect(mocks.queries[0]).toContainEqual({ method: "eq", args: ["user_id", USER] });
+      expect(mocks.queries[0]).toContainEqual({ method: "eq", args: ["draw_date", "2026-12-30"] });
+      expect(await getDraw()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

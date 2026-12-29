@@ -254,4 +254,5 @@ Le texte de ce bloc est relu à chaque nouvelle fiche concernée.
 - Le tarot utilise les **noms traditionnels** des arcanes (« La Lune », « L'Étoile », « Le Bateleur »), avec des **illustrations originales** dans le style Bloom.
 - Le tarot du jour est présenté comme un **outil de réflexion**, pas comme une prédiction.
 - **Une carte du tarot** (D67) : `fiche.card` donne son numéro, trois mots-clés qu'aucune autre carte ne porte, et une question. Le texte suit toujours le même ordre : `<Tradition>` (ce que montre la carte de Marseille), « Une invitation », « Une question pour toi » avec `<Question text={fiche.card.question} />`, puis `<Histoire>`, qui remplace `<Science>` et ajoute seule le rappel commun.
+- **Tirage du jour** (D68) : « Une carte t'attend », puis « Touche la carte pour la révéler » et « Ta carte du jour ». On ne dit jamais que la carte annonce quelque chose : elle pose une question.
 - Le build refuse « malheur », « danger », « présage », « destin » ou « prédire » hors de `<Histoire>`.

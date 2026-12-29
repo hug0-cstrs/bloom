@@ -7,6 +7,7 @@ import { MoonIcon } from "@/components/bloom/icons";
 import { HEADER_FADE, SectionHeader } from "@/components/bloom/layout";
 import { MySpace } from "@/features/profile/my-space";
 import { TINTS, type ChapterIcon, type Tint } from "./chapters";
+import { DrawTeaser } from "./daily-draw";
 import { GrimoireSearch } from "./grimoire-search";
 import { getChapters, toFound } from "./library";
 import { MyPages } from "./my-pages";
@@ -65,6 +66,7 @@ export function GrimoireScreen() {
         <h1 className="mt-1 type-display">Grimoire</h1>
       </header>
       <GrimoireSearch pages={chapters.flatMap(({ pages }) => pages.map(toFound))}>
+        <DrawTeaser />
         <SectionHeader title="Chapitres du grimoire" className="mt-8" />
         <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
           {[MOON, ...cards, JOURNAL].map((card) => (
