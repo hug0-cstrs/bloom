@@ -154,6 +154,8 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await page.screenshot({ path: test.info().outputPath("rappels-lune.png"), fullPage: true });
     await full.click();
     await expect.poll(moonReminders).toBe("");
+    // Éteint, il garde son heure : le même compte repart de zéro sur l'autre taille d'écran.
+    sql("delete from public.reminders where kind = 'lunar';");
 
     // L'étape suivante part d'un écran qui porte « Mon espace ».
     await page.goto("/grimoire");
