@@ -1,0 +1,33 @@
+export const fiche = {
+  title: "L'Arcane sans nom",
+  subtitle: "Arcane XIII",
+  summary: "Ce qui s'achève fait de la place.",
+  tags: ["mort", "fin", "changement", "tourner la page", "recommencer"],
+  card: {
+    number: "XIII",
+    keywords: ["transformation", "tri", "renouveau"],
+    question: "Qu'est-ce que tu as envie de laisser derrière toi ?",
+  },
+  illustration: "tarot-arcane-sans-nom",
+  precautions: { risks: [] },
+};
+
+<Tradition>
+
+Un squelette fauche un champ où poussent déjà des herbes neuves. Souvent, la carte porte un numéro et aucun nom. Elle n'annonce la mort de personne : elle parle des fins qui laissent pousser autre chose.
+
+</Tradition>
+
+## Une invitation
+
+Regarde ce qui a fait son temps : une habitude, un objet, une vieille idée de toi. Tu peux lui dire merci, puis le laisser partir, à ton rythme.
+
+## Une question pour toi
+
+<Question text={fiche.card.question} />
+
+<Histoire>
+
+Le nom n'a pas toujours manqué : vers 1650, le cartier parisien Jean Noblet écrit « La Mort » sur la sienne. La carte existait déjà au XVe siècle, à une époque où la peste revenait souvent.
+
+</Histoire>

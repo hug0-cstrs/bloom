@@ -6,6 +6,7 @@ import { getChapter, getChapters, getPage, toFound } from "../library";
 import { precautionLines } from "../precautions";
 import { pageSchema } from "../schemas";
 import { searchPages } from "../search";
+import { TarotGallery } from "../tarot-gallery";
 
 const PAGES = getChapters().flatMap(({ pages }) => pages.map(toFound));
 const titles = (query: string) => searchPages(PAGES, query).map(({ title }) => title);
@@ -53,6 +54,56 @@ describe("contrôle des fiches", () => {
       "« guérit » promet un effet",
     ]);
     expect(checkPage("rituels", page("Range-la soigneusement."))).toEqual([]);
+  });
+});
+
+describe("tarot", () => {
+  const cards = getChapter("tarot")!.pages;
+  const source = (body: string) =>
+    `export const fiche = { card: {}, precautions: { risks: [] } };\n<Tradition>a</Tradition>\n${body}\n<Histoire>On y cherchait des présages.</Histoire>`;
+
+  it("compte 22 arcanes, dans l'ordre du tarot de Marseille, le Mat en dernier", () => {
+    expect(
+      cards
+        .map(({ card }) => card?.number ?? "")
+        .join(" ")
+        .trim(),
+    ).toBe("I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI");
+    expect(cards).toHaveLength(22);
+    expect(cards.at(-1)?.title).toBe("Le Mat");
+    expect(getPage("tarot", "justice")?.card?.number).toBe("VIII");
+  });
+
+  it("donne à chaque carte son aquarelle", () => {
+    expect(cards.map(({ illustration }) => illustration)).toEqual(
+      cards.map(({ slug }) => `tarot-${slug}`),
+    );
+  });
+
+  it("donne à chaque carte ses mots-clés et sa question, sans doublon", () => {
+    const words = cards.flatMap(({ card }) => card!.keywords);
+    expect(new Set(words).size).toBe(66);
+    expect(new Set(cards.map(({ card }) => card!.question)).size).toBe(22);
+  });
+
+  it("demande une histoire et une question, et refuse une prédiction", () => {
+    expect(checkPage("tarot", source("Avance à ton rythme."))).toEqual([]);
+    expect(checkPage("tarot", source("Un malheur approche."))).toEqual([
+      "« malheur » sonne comme une prédiction",
+    ]);
+    expect(checkPage("tarot", page("Avance."))).toEqual([
+      "mots-clés et question absents : `card`",
+      "bloc <Histoire> absent",
+    ]);
+  });
+
+  it("étale les cartes, chacune avec son lien", () => {
+    render(<TarotGallery pages={cards} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(22);
+    expect(screen.getByRole("link", { name: "L’Arcane sans nom" })).toHaveAttribute(
+      "href",
+      "/grimoire/tarot/arcane-sans-nom",
+    );
   });
 });
 
@@ -128,6 +179,10 @@ describe("recherche", () => {
     ["dragon", "Le dragon"],
     ["korrigans", "Lutins et korrigans"],
     ["trefle", "Trèfles et porte-bonheur"],
+    ["magicien", "Le Bateleur"],
+    ["ermite", "L’Hermite"],
+    ["tarot mort", "L’Arcane sans nom"],
+    ["roue fortune", "La Roue de Fortune"],
   ])("« %s » trouve d'abord %s", (query, title) => {
     expect(titles(query)[0]).toBe(title);
   });

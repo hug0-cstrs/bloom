@@ -86,7 +86,7 @@ function ChapterCard({ href, title, detail, icon: Icon, tint }: Card) {
       className={cn(
         "relative flex min-h-36 flex-col rounded-3xl border border-l-4 border-border/60 bg-card bg-linear-to-b to-card p-4 text-card-foreground shadow-soft transition-[scale] duration-200 ease-soft active:scale-98",
         // Une carte seule sur sa ligne s'étale.
-        "max-lg:last:odd:col-span-2 lg:last:nth-[3n+1]:col-span-3",
+        "max-lg:last:odd:col-span-2 lg:last:nth-[3n+1]:col-span-3 lg:last:nth-[3n+2]:col-span-2",
         TINTS[tint].card,
       )}
     >

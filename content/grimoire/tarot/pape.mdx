@@ -1,0 +1,33 @@
+export const fiche = {
+  title: "Le Pape",
+  subtitle: "Arcane V",
+  summary: "Ce qu'on reçoit, ce qu'on transmet.",
+  tags: ["guide", "apprendre", "enseigner", "mentor", "sens"],
+  card: {
+    number: "V",
+    keywords: ["transmission", "conseil", "valeurs"],
+    question: "Quel conseil reçu autrefois t'accompagne encore ?",
+  },
+  illustration: "tarot-pape",
+  precautions: { risks: [] },
+};
+
+<Tradition>
+
+Assis entre deux colonnes, il s'adresse à deux personnes plus petites, vues de dos. C'est la carte de l'enseignement, des valeurs et des paroles qui aident à trouver son chemin.
+
+</Tradition>
+
+## Une invitation
+
+Pense à quelqu'un qui t'a appris quelque chose d'important. Tu peux demander conseil, ou transmettre à ton tour. Et ne garder que ce qui te ressemble.
+
+## Une question pour toi
+
+<Question text={fiche.card.question} />
+
+<Histoire>
+
+Dans le tarot de Besançon, une variante née au XVIIIe siècle, Jupiter remplace le Pape et Junon remplace la Papesse. C'était sans doute pour ne froisser personne, dans une région partagée entre catholiques et protestants.
+
+</Histoire>

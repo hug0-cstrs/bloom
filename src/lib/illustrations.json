@@ -348,6 +348,138 @@
     "plate": true,
     "thumb": true
   },
+  "tarot-amoureux": {
+    "width": 702,
+    "height": 941,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-arcane-sans-nom": {
+    "width": 659,
+    "height": 882,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-bateleur": {
+    "width": 636,
+    "height": 852,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-chariot": {
+    "width": 771,
+    "height": 1032,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-diable": {
+    "width": 699,
+    "height": 936,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-empereur": {
+    "width": 788,
+    "height": 1056,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-etoile": {
+    "width": 695,
+    "height": 932,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-force": {
+    "width": 762,
+    "height": 1020,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-hermite": {
+    "width": 642,
+    "height": 860,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-imperatrice": {
+    "width": 744,
+    "height": 996,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-jugement": {
+    "width": 768,
+    "height": 1028,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-justice": {
+    "width": 749,
+    "height": 1004,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-lune": {
+    "width": 660,
+    "height": 884,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-maison-dieu": {
+    "width": 788,
+    "height": 1054,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-mat": {
+    "width": 668,
+    "height": 895,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-monde": {
+    "width": 694,
+    "height": 930,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-pape": {
+    "width": 681,
+    "height": 911,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-papesse": {
+    "width": 681,
+    "height": 912,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-pendu": {
+    "width": 718,
+    "height": 961,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-roue-de-fortune": {
+    "width": 780,
+    "height": 1044,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-soleil": {
+    "width": 627,
+    "height": 840,
+    "plate": true,
+    "thumb": true
+  },
+  "tarot-temperance": {
+    "width": 642,
+    "height": 859,
+    "plate": true,
+    "thumb": true
+  },
   "thym": {
     "width": 863,
     "height": 1151,

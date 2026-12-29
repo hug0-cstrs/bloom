@@ -27,6 +27,7 @@ const PAGES = [
   "/grimoire/lune",
   "/grimoire/rituels/pleine-lune/lecture",
   "/grimoire/pierres-cristaux/amethyste",
+  "/grimoire/tarot",
   "/journal/3f0e2c1a-9b7d-4c5e-8f6a-1b2c3d4e5f60",
 ];
 

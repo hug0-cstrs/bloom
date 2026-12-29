@@ -688,6 +688,8 @@ function appPages(id: string): string[] {
     "/grimoire/nature-saisons/samhain",
     "/grimoire/magie-folklore",
     "/grimoire/magie-folklore/melusine",
+    "/grimoire/tarot",
+    "/grimoire/tarot/lune",
   ];
 }
 

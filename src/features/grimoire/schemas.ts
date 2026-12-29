@@ -34,6 +34,18 @@ export const pageSchema = z.strictObject({
       journal: z.enum(ENTRY_TYPE_IDS),
     })
     .optional(),
+  /** Carte du tarot. `<Question>` affiche la question dans la fiche. */
+  card: z
+    .strictObject({
+      /** Absent pour le Mat. */
+      number: z
+        .string()
+        .regex(/^[IVX]{1,5}$/)
+        .optional(),
+      keywords: z.array(text(20)).length(3),
+      question: text(120),
+    })
+    .optional(),
 });
 export type PageInfo = z.infer<typeof pageSchema>;
 

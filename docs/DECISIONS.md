@@ -419,3 +419,11 @@
 - **La journée est celle du fuseau du profil** (D24) : la même lune peut être pleine un soir à Paris et la veille à New York. Changer de fuseau recalcule l'envoi.
 - **Un rappel par phase et par compte.** Éteint, il garde sa ligne et son heure. Il n'apparaît ni dans la liste des rappels ni dans le Planning.
 - **Pleine lune : « lâcher prise »**, et non « poser tes intentions » : le même geste que son rituel, les intentions allant à la nouvelle lune.
+
+### D67 — Tarot : 22 cartes pour réfléchir · 2026-12
+- **Les 22 arcanes majeurs**, avec les noms et l'ordre du tarot de Marseille : la Justice est la VIII, la Force la XI, la XIII n'a pas de nom, le Mat n'a pas de numéro et vient en dernier.
+- **Toujours à l'endroit** : les cartes renversées ont souvent un sens plus sombre. La colonne `reversed` prévue pour `tarot_draws` disparaît.
+- **Des objets et des paysages, jamais un personnage** sur les aquarelles : c'est le style du grimoire. Le texte décrit la carte ancienne, avec ses personnages. Le numéro et le nom sont écrits par l'app, pas dans l'image.
+- **Toutes lisibles dès le départ**, dans un chapitre du grimoire, avec marque-page et note comme les autres fiches.
+- **« Côté histoire » remplace « Côté science »** : ce qu'on sait du tarot est surtout historique. Chaque carte rappelle qu'il est né comme jeu et qu'aucune étude ne montre qu'il prédit quoi que ce soit.
+- **Le tirage du jour restera dans le grimoire**, sans carte de plus sur Aujourd'hui.

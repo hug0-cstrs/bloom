@@ -1,0 +1,33 @@
+export const fiche = {
+  title: "Le Chariot",
+  subtitle: "Arcane VII",
+  summary: "Avancer, les rênes bien en main.",
+  tags: ["voyage", "victoire", "avancer", "objectif", "char"],
+  card: {
+    number: "VII",
+    keywords: ["volonté", "direction", "mouvement"],
+    question: "Vers quoi as-tu envie d'avancer, même lentement ?",
+  },
+  illustration: "tarot-chariot",
+  precautions: { risks: [] },
+};
+
+<Tradition>
+
+Un prince couronné conduit un char tiré par deux chevaux, qui semblent partir chacun de leur côté. Il avance pourtant. La tradition y lit la volonté, et l'art d'accorder des envies contraires.
+
+</Tradition>
+
+## Une invitation
+
+Choisis une direction pour la journée, une seule. Tes envies peuvent tirer dans tous les sens : c'est toi qui tiens les rênes. Et rien n'interdit de faire une halte.
+
+## Une question pour toi
+
+<Question text={fiche.card.question} />
+
+<Histoire>
+
+Dans l'Italie de la Renaissance, on fêtait les grands jours avec des défilés de chars, les « triomphes ». Les atouts du tarot s'appelaient eux aussi trionfi. Le mot anglais trump, « atout », a la même origine.
+
+</Histoire>
