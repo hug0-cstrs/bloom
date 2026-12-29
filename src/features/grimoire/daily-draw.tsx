@@ -5,7 +5,7 @@ import { SectionHeader } from "@/components/bloom/layout";
 import { SkeletonGroup } from "@/components/bloom/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CardFlip } from "./card-flip";
-import { CardBack, DrawPanel } from "./draw-card";
+import { CardBack, NightPanel } from "./draw-card";
 import { pageKey } from "./marks";
 import { getDraw } from "./queries";
 import { TarotCard } from "./tarot-card";
@@ -15,11 +15,11 @@ export function DailyDraw() {
   return (
     <section aria-label="Tirage du jour">
       <SectionHeader title="Tirage du jour" />
-      <DrawPanel className="mt-4">
+      <NightPanel className="mt-4">
         <Suspense fallback={<DrawSkeleton />}>
           <TodayCard />
         </Suspense>
-      </DrawPanel>
+      </NightPanel>
     </section>
   );
 }
@@ -89,7 +89,7 @@ export function DrawTeaser() {
 async function TeaserCard() {
   const page = (await getDraw())?.page;
   return (
-    <DrawPanel className="relative flex min-h-38 items-center gap-4 transition-[scale] duration-200 ease-soft active:scale-98">
+    <NightPanel className="relative flex min-h-38 items-center gap-4 transition-[scale] duration-200 ease-soft active:scale-98">
       <div className="min-w-0 flex-1">
         <p className="type-overline text-gold">{page ? "Ta carte du jour" : "Carte mystère"}</p>
         <h3 className="mt-1 type-section">
@@ -115,6 +115,6 @@ async function TeaserCard() {
           <CardBack />
         )}
       </span>
-    </DrawPanel>
+    </NightPanel>
   );
 }

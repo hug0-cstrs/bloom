@@ -2,8 +2,8 @@ import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { CompassIcon } from "@/components/bloom/icons";
 
-/** Panneau du tirage : une nuit bordée d'or, la même dans les trois thèmes. */
-export function DrawPanel({ className, ...props }: ComponentProps<"div">) {
+/** Panneau du tirage et du ciel : une nuit bordée d'or, la même dans les trois thèmes. */
+export function NightPanel({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-theme="nuit-etoilee"

@@ -16,7 +16,8 @@ const PHASES = [
 
 export type MoonPhaseId = (typeof PHASES)[number][0];
 
-const SIGNS = [
+/** Dans l'ordre du zodiaque, 30 degrés chacun. */
+export const SIGNS = [
   "Bélier",
   "Taureau",
   "Gémeaux",
@@ -51,6 +52,18 @@ const QUARTER = 90;
  * qu'un jour : celui où elles ont lieu dans le fuseau donné.
  */
 export function moonOn(date: LocalDate, timeZone: string): MoonDay {
+  const { phase, name, instant } = moonMoment(date, timeZone);
+  return {
+    phase,
+    name,
+    illumination: Illumination(Body.Moon, instant).phase_fraction,
+    waxing: MoonPhase(instant) < 180,
+    sign: SIGNS[Math.floor(EclipticGeoMoon(instant).lon / 30) % SIGNS.length]!,
+  };
+}
+
+/** Phase d'une journée, et l'instant où l'on regarde cette lune. */
+export function moonMoment(date: LocalDate, timeZone: string) {
   const start = atLocalHour(date, 0, timeZone);
   const quarter = quarterAt(atLocalHour(addLocalDays(date, 1), 0, timeZone));
   const isPrincipal = quarterAt(start) !== quarter;
@@ -60,13 +73,7 @@ export function moonOn(date: LocalDate, timeZone: string): MoonDay {
   const instant = isPrincipal
     ? searchPhase(quarter * QUARTER, start)
     : atLocalHour(date, EVENING, timeZone);
-  return {
-    phase,
-    name,
-    illumination: Illumination(Body.Moon, instant).phase_fraction,
-    waxing: MoonPhase(instant) < 180,
-    sign: SIGNS[Math.floor(EclipticGeoMoon(instant).lon / 30) % SIGNS.length]!,
-  };
+  return { phase, name, instant };
 }
 
 /** Journée de la prochaine nouvelle ou pleine lune, `date` comprise. */

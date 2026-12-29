@@ -89,6 +89,27 @@ export function CompassIcon(props: IconProps) {
   );
 }
 
+const STARS = {
+  Soleil: "M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM12 12h.01",
+  Lune: "M15.5 4a8.5 8.5 0 1 0 0 16 10.5 10.5 0 0 1 0-16Z",
+  Mercure:
+    "M15.8 11a3.8 3.8 0 1 1-7.6 0 3.8 3.8 0 0 1 7.6 0ZM8.2 3.4a3.8 3.8 0 0 0 7.6 0M12 14.8V21M9 18h6",
+  Vénus: "M16.8 8.2a4.8 4.8 0 1 1-9.6 0 4.8 4.8 0 0 1 9.6 0ZM12 13v8M8.8 17.2h6.4",
+  Mars: "M15.5 14a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0ZM13.9 10.1 20 4M15.4 4H20v4.6",
+  Jupiter: "M6 7.2C6.6 4.6 11 4 11 7.8c0 3.2-2.4 5.6-5.4 7.9H18.4M15.2 4v16",
+  Saturne:
+    "M9 3.5V17M6 6.6h6.4M9 11.6c1.2-2.4 6.2-2.9 6.4.7.2 2.6-2.6 3.6-2.5 5.9.1 2.2 2.4 2.7 3.6 1.2",
+};
+
+/** Glyphe traditionnel d'un des sept astres visibles à l'œil nu. */
+export function StarGlyph({ star, ...props }: IconProps & { star: keyof typeof STARS }) {
+  return (
+    <Icon {...props}>
+      <path d={STARS[star]} />
+    </Icon>
+  );
+}
+
 export function ConstellationIcon(props: IconProps) {
   return (
     <Icon {...props}>

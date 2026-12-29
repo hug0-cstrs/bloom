@@ -449,3 +449,10 @@
 - **Les astres sont ceux de la tradition**, les sept visibles à l'œil nu : Mars pour le Scorpion, Saturne pour le Verseau, Jupiter pour les Poissons. Leurs fiches citent Pluton, Uranus et Neptune, associées plus tard.
 - **« Côté science » parle du ciel réel** (constellations, étoiles filantes) et rappelle que les signes ne suivent plus les constellations, et qu'aucune étude solide ne montre un effet sur le caractère.
 - **Thème natal repoussé** : il demande l'heure et le lieu de naissance, des données très personnelles (Q3).
+
+### D71 — Le ciel du moment : calculé, jamais interprété · 2026-12
+- **En tête du chapitre Astrologie** : le Soleil, la Lune, Mercure, Vénus, Mars, Jupiter et Saturne, leur signe et le suivant. Chaque ligne mène à la fiche du signe. Rien sur Aujourd'hui, qui a déjà la lune.
+- **Calcul sur le serveur par `astronomy-engine`** (`lib/sky.ts`), à 21 h dans le fuseau du profil (D24) : la Lune y a toujours le même signe que sur sa page. Les tests comparent à des éphémérides publiées.
+- **On dit où sont les astres, pas ce que cela ferait** : ni horoscope, ni conseil, ni aspect entre planètes.
+- **« Rétrograde » s'affiche avec sa fin et son explication** : une illusion de perspective, qui n'annonce rien.
+- **Le panneau est celui du tirage** (`NightPanel`), de nuit dans les trois thèmes.

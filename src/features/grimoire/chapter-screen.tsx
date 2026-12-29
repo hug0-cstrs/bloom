@@ -1,6 +1,7 @@
 import { BackLink } from "@/components/bloom/back-link";
 import { ScreenHeader, SectionHeader } from "@/components/bloom/layout";
 import { MySpace } from "@/features/profile/my-space";
+import { CurrentSky } from "./current-sky";
 import { DailyDraw } from "./daily-draw";
 import { toFound, type FilledChapter } from "./library";
 import { PageList } from "./page-list";
@@ -21,6 +22,12 @@ export function ChapterScreen({ chapter }: { chapter: FilledChapter }) {
           <DailyDraw />
           <SectionHeader title="Les 22 arcanes" className="mt-8 mb-4" />
           <TarotGallery pages={chapter.pages} />
+        </>
+      ) : chapter.slug === "astrologie" ? (
+        <>
+          <CurrentSky />
+          <SectionHeader title="Les 12 signes" className="mt-8 mb-4" />
+          <PageList pages={chapter.pages.map(toFound)} heading="h3" />
         </>
       ) : (
         <PageList pages={chapter.pages.map(toFound)} heading="h2" />
