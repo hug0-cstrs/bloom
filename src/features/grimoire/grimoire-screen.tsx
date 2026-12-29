@@ -3,6 +3,7 @@ import { BookOpenIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Illustration } from "@/components/bloom/illustration";
+import { MoonIcon } from "@/components/bloom/icons";
 import { HEADER_FADE, SectionHeader } from "@/components/bloom/layout";
 import { MySpace } from "@/features/profile/my-space";
 import { TINTS, type ChapterIcon, type Tint } from "./chapters";
@@ -11,6 +12,14 @@ import { getChapters, toFound } from "./library";
 import { MyPages } from "./my-pages";
 
 type Card = { href: string; title: string; detail: string; icon: ChapterIcon; tint: Tint };
+
+const MOON: Card = {
+  href: "/grimoire/lune",
+  title: "La lune",
+  detail: "Phases et calendrier",
+  icon: MoonIcon,
+  tint: "lavender",
+};
 
 const JOURNAL: Card = {
   href: "/journal",
@@ -58,7 +67,7 @@ export function GrimoireScreen() {
       <GrimoireSearch pages={chapters.flatMap(({ pages }) => pages.map(toFound))}>
         <SectionHeader title="Chapitres du grimoire" className="mt-8" />
         <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
-          {[...cards, JOURNAL].map((card) => (
+          {[MOON, ...cards, JOURNAL].map((card) => (
             <ChapterCard key={card.href} {...card} />
           ))}
         </ul>
@@ -77,7 +86,7 @@ function ChapterCard({ href, title, detail, icon: Icon, tint }: Card) {
       className={cn(
         "relative flex min-h-36 flex-col rounded-3xl border border-l-4 border-border/60 bg-card bg-linear-to-b to-card p-4 text-card-foreground shadow-soft transition-[scale] duration-200 ease-soft active:scale-98",
         // Une carte seule sur sa ligne s'étale.
-        "max-lg:last:odd:col-span-2",
+        "max-lg:last:odd:col-span-2 lg:last:nth-[3n+1]:col-span-3",
         TINTS[tint].card,
       )}
     >
