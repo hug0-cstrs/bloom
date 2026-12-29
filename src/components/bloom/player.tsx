@@ -91,7 +91,9 @@ export function PlayerFrame({
         >
           <XIcon />
         </Button>
-        <h1 className="truncate text-center type-overline">{name}</h1>
+        <h1 className="line-clamp-2 text-center type-overline text-balance wrap-break-word">
+          {name}
+        </h1>
         <div className="flex items-center justify-end">
           {index < count && (
             <p className="text-sm font-semibold tabular-nums">
