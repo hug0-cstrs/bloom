@@ -74,6 +74,12 @@ describe("tarot", () => {
     expect(getPage("tarot", "justice")?.card?.number).toBe("VIII");
   });
 
+  it("donne à chaque carte son aquarelle", () => {
+    expect(cards.map(({ illustration }) => illustration)).toEqual(
+      cards.map(({ slug }) => `tarot-${slug}`),
+    );
+  });
+
   it("donne à chaque carte ses mots-clés et sa question, sans doublon", () => {
     const words = cards.flatMap(({ card }) => card!.keywords);
     expect(new Set(words).size).toBe(66);
