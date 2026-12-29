@@ -209,6 +209,20 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
+                },"moon_events": {
+                  Row: {
+                    "happens_at": string,"phase": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "happens_at": string,"phase": string
+                  }
+                  Update: {
+                    "happens_at"?: string,"phase"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"profiles": {
                   Row: {
                     "auto_night": boolean,"birth_date": string | null,"city": string | null,"city_lat": number | null,"city_lon": number | null,"created_at": string,"defaults_seeded_at": string | null,"display_name": string | null,"id": string,"journal_lock": boolean,"theme": string,"timezone": string,"updated_at": string
@@ -253,14 +267,14 @@ isOneToOne: false
                   ]
                 },"reminders": {
                   Row: {
-                    "body": string | null,"created_at": string,"days_of_week": (number)[],"enabled": boolean,"fire_at": string | null,"id": string,"interval_minutes": number | null,"kind": string,"last_sent_at": string | null,"next_fire_at": string | null,"source_id": string | null,"source_type": string | null,"time_of_day": string | null,"timezone": string,"title": string,"url": string | null,"user_id": string,"window_end": string | null,"window_start": string | null
+                    "body": string | null,"created_at": string,"days_of_week": (number)[],"enabled": boolean,"fire_at": string | null,"id": string,"interval_minutes": number | null,"kind": string,"last_sent_at": string | null,"moon_phase": string | null,"next_fire_at": string | null,"source_id": string | null,"source_type": string | null,"time_of_day": string | null,"timezone": string,"title": string,"url": string | null,"user_id": string,"window_end": string | null,"window_start": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: string | null,"created_at"?: string,"days_of_week"?: (number)[],"enabled"?: boolean,"fire_at"?: string | null,"id"?: string,"interval_minutes"?: number | null,"kind"?: string,"last_sent_at"?: string | null,"next_fire_at"?: string | null,"source_id"?: string | null,"source_type"?: string | null,"time_of_day"?: string | null,"timezone"?: string,"title": string,"url"?: string | null,"user_id"?: string,"window_end"?: string | null,"window_start"?: string | null
+                    "body"?: string | null,"created_at"?: string,"days_of_week"?: (number)[],"enabled"?: boolean,"fire_at"?: string | null,"id"?: string,"interval_minutes"?: number | null,"kind"?: string,"last_sent_at"?: string | null,"moon_phase"?: string | null,"next_fire_at"?: string | null,"source_id"?: string | null,"source_type"?: string | null,"time_of_day"?: string | null,"timezone"?: string,"title": string,"url"?: string | null,"user_id"?: string,"window_end"?: string | null,"window_start"?: string | null
                   }
                   Update: {
-                    "body"?: string | null,"created_at"?: string,"days_of_week"?: (number)[],"enabled"?: boolean,"fire_at"?: string | null,"id"?: string,"interval_minutes"?: number | null,"kind"?: string,"last_sent_at"?: string | null,"next_fire_at"?: string | null,"source_id"?: string | null,"source_type"?: string | null,"time_of_day"?: string | null,"timezone"?: string,"title"?: string,"url"?: string | null,"user_id"?: string,"window_end"?: string | null,"window_start"?: string | null
+                    "body"?: string | null,"created_at"?: string,"days_of_week"?: (number)[],"enabled"?: boolean,"fire_at"?: string | null,"id"?: string,"interval_minutes"?: number | null,"kind"?: string,"last_sent_at"?: string | null,"moon_phase"?: string | null,"next_fire_at"?: string | null,"source_id"?: string | null,"source_type"?: string | null,"time_of_day"?: string | null,"timezone"?: string,"title"?: string,"url"?: string | null,"user_id"?: string,"window_end"?: string | null,"window_start"?: string | null
                   }
                   Relationships: [
                     
@@ -459,6 +473,7 @@ isOneToOne: false
 "interval_minutes": number | null,
 "kind": string,
 "last_sent_at": string | null,
+"moon_phase": string | null,
 "next_fire_at": string | null,
 "source_id": string | null,
 "source_type": string | null,
@@ -528,6 +543,9 @@ isOneToOne: false
 "next_interval_occurrence":
 { Args: { "p_after": string,"p_days": (number)[],"p_end": string,"p_every": number,"p_start": string,"p_tz": string }; Returns: string
                            },
+"next_moon_occurrence":
+{ Args: { "p_after": string,"p_phase": string,"p_time": string,"p_tz": string }; Returns: string
+                           },
 "next_occurrence":
 { Args: { "p_after": string,"p_days": (number)[],"p_time": string,"p_tz": string }; Returns: string
                            },
@@ -543,7 +561,7 @@ isOneToOne: false
 { Args: { "p_failed": (string)[],"p_succeeded": (string)[] }; Returns: number
                            },
 "reminder_next":
-{ Args: { "p_after": string,"p_days": (number)[],"p_end": string,"p_every": number,"p_fire_at": string,"p_kind": string,"p_start": string,"p_time": string,"p_tz": string }; Returns: string
+{ Args: { "p_after": string,"p_days": (number)[],"p_end": string,"p_every": number,"p_fire_at": string,"p_kind": string,"p_moon": string,"p_start": string,"p_time": string,"p_tz": string }; Returns: string
                            },
 "reminder_source_paused":
 { Args: { "p_id": string,"p_type": string }; Returns: boolean

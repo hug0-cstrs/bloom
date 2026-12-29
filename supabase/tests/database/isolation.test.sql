@@ -57,7 +57,9 @@ insert into public.reminders (user_id, title, time_of_day) values
 
 create temp table owned on commit drop as
   select c.relname::text as name, case c.relname when 'profiles' then 'id' else 'user_id' end as owner
-  from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p');
+  from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p')
+  -- Dates de lune : communes à tous les comptes, sans donnée personnelle. Vérifiées dans moon.test.sql.
+  and c.relname <> 'moon_events';
 grant select on owned to authenticated, anon;
 
 -- Structure
