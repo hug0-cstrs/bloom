@@ -9,6 +9,7 @@ import { formatDayMonthFr, localDaysBetween, todayLocal, type LocalDate } from "
 import { skyOn, type StarPosition } from "@/lib/sky";
 import { NightPanel } from "./draw-card";
 import { getChapter } from "./library";
+import { TURN_NEXT } from "./page-turn";
 
 const LIST = "mt-3 grid gap-x-10 lg:grid-cols-2";
 const ROW = "relative flex min-h-16 items-center gap-3.5 border-b border-border/60";
@@ -69,6 +70,7 @@ function Star({ star: { name, sign, next, directOn }, today }: StarProps) {
             // Le lien couvre toute la ligne.
             <Link
               href={page.href}
+              transitionTypes={TURN_NEXT}
               className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
             >
               {label}

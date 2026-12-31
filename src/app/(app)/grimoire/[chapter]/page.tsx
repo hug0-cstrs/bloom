@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChapterScreen } from "@/features/grimoire/chapter-screen";
 import { getChapter, getChapters } from "@/features/grimoire/library";
+import { PageTurn } from "@/features/grimoire/page-turn";
 
 type Props = PageProps<"/grimoire/[chapter]">;
 
@@ -14,5 +15,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ChapterPage({ params }: Props) {
   const chapter = getChapter((await params).chapter);
   if (!chapter) notFound();
-  return <ChapterScreen chapter={chapter} />;
+  return (
+    <PageTurn>
+      <ChapterScreen chapter={chapter} />
+    </PageTurn>
+  );
 }

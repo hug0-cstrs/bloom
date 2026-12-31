@@ -10,6 +10,7 @@ import { getBirthDate, getProfile } from "@/features/profile/queries";
 import { todayLocal } from "@/lib/dates";
 import { sunSigns } from "@/lib/sky";
 import { getChapter, type GrimoirePage } from "./library";
+import { TURN_NEXT } from "./page-turn";
 
 const CARD =
   "relative flex min-h-28 items-center gap-4 rounded-3xl bg-linear-to-br from-lavender to-card p-4 shadow-soft";
@@ -60,7 +61,7 @@ async function Sign() {
       <div className="min-w-0 flex-1">
         <p className="type-overline">Ton signe</p>
         <h2 className="mt-1 type-section">
-          <Link href={page.href} className={COVER}>
+          <Link href={page.href} transitionTypes={TURN_NEXT} className={COVER}>
             {page.title}
           </Link>
         </h2>
@@ -84,7 +85,11 @@ function TwoSigns({ pages }: { pages: GrimoirePage[] }) {
         {pages.map((page) => (
           <div key={page.slug} className={`${PRESS} relative flex flex-col items-center gap-2`}>
             <Picture page={page} />
-            <Link href={page.href} className={`${COVER} font-display text-lg/6 font-medium`}>
+            <Link
+              href={page.href}
+              transitionTypes={TURN_NEXT}
+              className={`${COVER} font-display text-lg/6 font-medium`}
+            >
               {page.title}
             </Link>
           </div>

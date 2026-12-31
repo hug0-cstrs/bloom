@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { GrimoirePage } from "./library";
+import { TURN_NEXT } from "./page-turn";
 import { TarotCard } from "./tarot-card";
 
 /** Les 22 arcanes, comme un jeu étalé sur la table. */
@@ -21,6 +22,7 @@ export function TarotGallery({ pages }: { pages: GrimoirePage[] }) {
               {/* Le lien couvre toute la carte. */}
               <Link
                 href={href}
+                transitionTypes={TURN_NEXT}
                 className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
               >
                 {title}

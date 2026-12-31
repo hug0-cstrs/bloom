@@ -1,5 +1,11 @@
 import { cn } from "cn";
-import { PlayIcon, ShieldCheckIcon, SparkleIcon } from "lucide-react";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PlayIcon,
+  ShieldCheckIcon,
+  SparkleIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BackLink } from "@/components/bloom/back-link";
@@ -10,9 +16,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { fr } from "@/lib/typography";
 import { BookmarkButton } from "./bookmark-button";
 import { CHAPTERS, TINTS } from "./chapters";
-import type { GrimoirePage } from "./library";
+import { getNeighbours, type GrimoirePage } from "./library";
 import { pageKey } from "./marks";
 import { NoteField } from "./note-field";
+import { TURN_BACK, TURN_NEXT } from "./page-turn";
 import { precautionLines } from "./precautions";
 import { getNote, isFavorite } from "./queries";
 import { TarotCard } from "./tarot-card";
@@ -32,7 +39,9 @@ export function PageScreen({ page }: { page: GrimoirePage }) {
     <article className="lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-x-10">
       <header className="pt-safe-6 text-center lg:sticky lg:top-0">
         <div className="flex min-h-11 items-center justify-between gap-3 text-left type-overline">
-          <BackLink href={`/grimoire/${chapter}`}>{chapterTitle}</BackLink>
+          <BackLink href={`/grimoire/${chapter}`} transitionTypes={TURN_BACK}>
+            {chapterTitle}
+          </BackLink>
           <Suspense>
             <Bookmark page={page} />
           </Suspense>
@@ -127,8 +136,43 @@ export function PageScreen({ page }: { page: GrimoirePage }) {
         <Suspense fallback={<CardSkeleton className="mt-4" />}>
           <Note page={page} />
         </Suspense>
+        <Leaf page={page} />
       </div>
     </article>
+  );
+}
+
+/** Feuilleter le chapitre. Une seule page au début et à la fin : le livre ne boucle pas. */
+function Leaf({ page }: { page: GrimoirePage }) {
+  const { previous, next } = getNeighbours(page);
+  const card =
+    "flex min-h-20 flex-col justify-center gap-1 rounded-3xl border border-border/60 bg-card px-4 py-3 text-card-foreground shadow-soft transition-[scale] duration-200 ease-soft active:scale-98";
+  const label = "flex items-center gap-0.5 text-sm text-muted-foreground";
+  return (
+    <nav aria-label="Feuilleter le chapitre" className="mt-6 grid grid-cols-2 gap-3">
+      {previous && (
+        <Link href={previous.href} transitionTypes={TURN_BACK} className={card}>
+          <span className={cn(label, "-ml-1")}>
+            <ChevronLeftIcon aria-hidden="true" className="size-4 shrink-0" />
+            Page précédente
+          </span>
+          <span className="font-display text-lg/6 font-medium">{previous.title}</span>
+        </Link>
+      )}
+      {next && (
+        <Link
+          href={next.href}
+          transitionTypes={TURN_NEXT}
+          className={cn(card, "col-start-2 text-right")}
+        >
+          <span className={cn(label, "-mr-1 justify-end")}>
+            Page suivante
+            <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0" />
+          </span>
+          <span className="font-display text-lg/6 font-medium">{next.title}</span>
+        </Link>
+      )}
+    </nav>
   );
 }
 

@@ -188,7 +188,7 @@ export const pressable = { whileTap: { scale: 0.96 }, transition: spring.tap };
 | **Série / constellation** | Les étoiles s'allument une à une (stagger de 60 ms), avec un léger scintillement à l'arrivée |
 | **Lune** | La partie éclairée glisse depuis le bord au chargement (`animate-moonlight`), 800 ms `ease.soft` |
 | **Jardin Bloom** | Chaque bouton s'efface et sa fleur s'ouvre, une à une (`animate-bloom`, scale 0.6 → 1 + rotation 6° → 0) ; les papillons dérivent lentement (`animate-flutter`). En CSS : l'éclosion démarre dès l'affichage |
-| **Pages du grimoire** (V3) | Transition « page qui tourne » : `rotateY` avec perspective + ombre de pli, 450 ms |
+| **Pages du grimoire** | La page tourne autour du bord gauche (`PageTurn`) : `rotate` avec perspective + ombre de pli, 450 ms. Vers une fiche elle se lève, au retour elle retombe. Un lien tourne la page s'il porte `TURN_NEXT` ou `TURN_BACK` |
 | **Carte de tarot** (V3) | Retournement 3D `rotateY 180°` avec `spring.gentle`, une fois l'image prête, puis un reflet balaie la carte. Animations réduites : un fondu. Le panneau du tirage garde les couleurs de Nuit étoilée dans les trois thèmes (`data-theme` local) |
 | **Minuteur bougie** | La cire descend (`translateY` derrière la soucoupe, pour garder l'épaisseur du trait) avec le temps restant. Flamme vacillante (`animate-flicker`), figée en pause. À la fin, elle s'éteint dans un filet de fumée (`animate-smoke`), une seule fois |
 | **Ambiance** | Étoiles qui scintillent (opacité, 3–6 s, décalées), particules de lumière qui flottent, parallaxe très lente des calques d'aquarelle au scroll (`useScroll` + `useTransform`, amplitude ≤ 24 px) |

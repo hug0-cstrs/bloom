@@ -183,6 +183,51 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
       page.getByRole("button", { name: /Date de naissance.*Facultative/ }),
     ).toBeVisible();
     expect(sql("select count(*) from public.profiles where birth_date is not null;")).toBe("0");
+    // La page tourne : le mouvement est figé à mi-chemin, le temps d'une capture.
+    const half = async (name: string) => {
+      await page.waitForFunction(() => {
+        const turning = document.getAnimations();
+        const leaves = turning.filter(
+          (animation) =>
+            animation instanceof CSSAnimation && animation.animationName.startsWith("leaf-"),
+        );
+        if (leaves.length === 0) return false;
+        for (const animation of turning) {
+          animation.pause();
+          animation.currentTime = 190;
+        }
+        return true;
+      });
+      await screenshot(page, name);
+      await page.evaluate(() => {
+        for (const animation of document.getAnimations()) {
+          if (animation.playState === "paused") animation.finish();
+        }
+      });
+    };
+    await page.goto("/grimoire/pierres-cristaux");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.getByRole("link", { name: "Améthyste" }).click();
+    await half("page-tourne");
+    await expect(page).toHaveURL("/grimoire/pierres-cristaux/amethyste");
+    const leaf = page.getByRole("navigation", { name: "Feuilleter le chapitre" });
+    await expect(leaf.getByRole("link")).toHaveCount(1);
+    await leaf.getByRole("link", { name: /Page suivante/ }).click();
+    await half("page-suivante");
+    await expect(page.getByRole("heading", { level: 1, name: "Quartz rose" })).toBeVisible();
+    await leaf.getByRole("link", { name: /Page précédente/ }).click();
+    await half("page-precedente");
+    await expect(page.getByRole("heading", { level: 1, name: "Améthyste" })).toBeVisible();
+    await page.getByRole("main").getByRole("link", { name: "Pierres et cristaux" }).click();
+    await half("page-retour");
+    await expect(page).toHaveURL("/grimoire/pierres-cristaux");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/grimoire/pierres-cristaux/quartz-rose");
+    await leaf.scrollIntoViewIfNeeded();
+    await expect(leaf.getByRole("link")).toHaveCount(2);
+    await expectAccessible(page);
+    await screenshot(page, "grimoire-feuilleter");
+
     await page.goto("/grimoire/pierres-cristaux/pierre-inconnue");
     await expect(page.getByText("Ce sentier ne mène nulle part")).toBeVisible();
     await page.goto("/grimoire/pierres-cristaux/amethyste");
