@@ -72,6 +72,41 @@ test("une routine naît d'un modèle, se range, se modifie et disparaît", async
     await expect(page.getByRole("button", { name: "Ajouter" })).toHaveCount(0);
     await expectAccessible(page);
 
+    // La bougie, de plus en plus courte, puis éteinte.
+    const candle = page.locator("svg[data-lit]");
+    const candles = [
+      ["clair-de-lune", 9],
+      ["jardin-enchante", 4],
+      ["nuit-etoilee", 6],
+      ["nuit-etoilee", 0],
+    ] as const;
+    for (const [theme, minutes] of candles) {
+      await page.evaluate(
+        ([theme, minutes]) => {
+          document.documentElement.dataset.theme = theme;
+          const key = Object.keys(localStorage).find((name) => name.startsWith("bloom-timer:"))!;
+          const timer = JSON.parse(localStorage.getItem(key)!);
+          localStorage.setItem(
+            key,
+            JSON.stringify({ ...timer, endsAt: Date.now() + minutes * 60_000 }),
+          );
+          window.dispatchEvent(new Event("storage"));
+        },
+        [theme, minutes] as const,
+      );
+      await expect(candle).toHaveAttribute("data-lit", String(minutes > 0));
+      await expect(
+        page.getByText(
+          minutes ? new RegExp(`^0(${minutes}:00|${minutes - 1}:\\d\\d) restant$`) : "Temps écoulé",
+          { exact: true },
+        ),
+      ).toBeVisible();
+      await expectAccessible(page);
+      await screenshot(page, `bougie-${theme}-${minutes}`);
+    }
+    await page.reload();
+    await expect(candle).toHaveAttribute("data-lit", "false");
+
     await page.getByRole("button", { name: "Terminé" }).click();
     await expect(page.getByRole("heading", { level: 2, name: "Séance" })).toBeFocused();
     await page.getByRole("button", { name: "Passer" }).click();

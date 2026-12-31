@@ -405,7 +405,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 ## M19 · Finitions
 
-- [ ] **M19.1** `CandleTimer` animé
+- [x] **M19.1** `CandleTimer` animé (D73)
 - [ ] **M19.2** 📱 Pages qui tournent, ambiances avancées, 60 fps
 - [ ] **M19.3** Audit final : sécurité, accessibilité, performance
 

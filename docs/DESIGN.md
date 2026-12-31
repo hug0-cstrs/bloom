@@ -116,7 +116,7 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.** Catalogue in
 | `StarScale` | Échelle 1–5 étoiles (énergie) |
 | `EmptyState` | Illustration + phrase douce + action |
 | `Skeleton*` | Un squelette par carte, à la même forme que la carte finale |
-| `CandleTimer` (V3) | Bougie qui se consume pendant une étape |
+| `CandleTimer` | Bougie qui se consume pendant une étape chronométrée. Un décor : le temps reste écrit à côté |
 | `BloomGarden` (`features/garden`) | Aquarelle de la semaine, 7 fleurs de trois espèces, papillons |
 
 **Icônes** : `lucide-react` avec `strokeWidth={1.5}`, en 20–24 px. Les glyphes propres (lune, bougie, cristal, constellation) sont des SVG maison dans `components/bloom/icons/`.
@@ -190,7 +190,7 @@ export const pressable = { whileTap: { scale: 0.96 }, transition: spring.tap };
 | **Jardin Bloom** | Chaque bouton s'efface et sa fleur s'ouvre, une à une (`animate-bloom`, scale 0.6 → 1 + rotation 6° → 0) ; les papillons dérivent lentement (`animate-flutter`). En CSS : l'éclosion démarre dès l'affichage |
 | **Pages du grimoire** (V3) | Transition « page qui tourne » : `rotateY` avec perspective + ombre de pli, 450 ms |
 | **Carte de tarot** (V3) | Retournement 3D `rotateY 180°` avec `spring.gentle`, une fois l'image prête, puis un reflet balaie la carte. Animations réduites : un fondu. Le panneau du tirage garde les couleurs de Nuit étoilée dans les trois thèmes (`data-theme` local) |
-| **Minuteur bougie** (V3) | La cire descend (`scaleY`) pendant la durée de l'étape, flamme vacillante (CSS) |
+| **Minuteur bougie** | La cire descend (`translateY` derrière la soucoupe, pour garder l'épaisseur du trait) avec le temps restant. Flamme vacillante (`animate-flicker`), figée en pause. À la fin, elle s'éteint dans un filet de fumée (`animate-smoke`), une seule fois |
 | **Ambiance** | Étoiles qui scintillent (opacité, 3–6 s, décalées), particules de lumière qui flottent, parallaxe très lente des calques d'aquarelle au scroll (`useScroll` + `useTransform`, amplitude ≤ 24 px) |
 | **Changement de thème** | Fondu croisé de 300 ms (overlay), sans flash |
 

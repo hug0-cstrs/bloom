@@ -463,3 +463,9 @@
 - **Le signe est calculé, jamais enregistré** : position du Soleil au début et à la fin de cette journée. S'il a changé de signe entre les deux, Bloom montre les deux au lieu de trancher.
 - **Limite** : la journée est celle du fuseau du profil, pas du lieu de naissance. Une naissance à l'autre bout du monde, un jour de changement ou la veille, peut donner le signe voisin.
 - **Son signe ouvre le chapitre**, au-dessus du ciel du moment. Sans date, la même place propose de le trouver.
+
+### D73 — Minuteur bougie : un décor, pas une alarme · 2026-12
+- **Une bougie pour les étapes chronométrées**, l'aquarelle du moment pour les autres.
+- **Elle suit le minuteur enregistré sur l'appareil** : après une mise en veille, elle est au bon niveau. En pause, elle ne fond plus.
+- **À la fin, la flamme s'éteint dans un filet de fumée**, sans son ni notification, et la routine n'enchaîne pas seule : rien ne presse.
+- **Le temps en chiffres reste à l'écran** : la bougie est ignorée par les lecteurs d'écran, et elle descend aussi en animations réduites, sans vaciller.

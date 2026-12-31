@@ -33,6 +33,9 @@ const ROUTINE: RoutinePlay = {
 };
 const DATE = "2026-12-21";
 
+/** Allumée, éteinte, ou `undefined` sans bougie à l'écran. */
+const candleLit = () => document.querySelector<SVGElement>("svg[data-lit]")?.dataset.lit;
+
 describe("minuteur", () => {
   it("se calcule depuis l'heure de fin, même après une veille", () => {
     const timer = startTimer(3, 1_000);
@@ -75,10 +78,12 @@ describe("RoutinePlayer", () => {
     expect(screen.getByRole("heading", { name: "Démaquillage" })).toBeInTheDocument();
     expect(screen.getByText("Étape 1 sur 3")).toBeInTheDocument();
     expect(screen.getByText("03:00 restant")).toBeInTheDocument();
+    expect(candleLit()).toBe("true");
 
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Terminé" })));
     expect(await screen.findByRole("heading", { name: "Sérum" })).toHaveFocus();
     expect(screen.queryByText(/restant/)).toBeNull();
+    expect(candleLit()).toBeUndefined();
 
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Passer" })));
     await screen.findByRole("heading", { name: "Gratitude" });
@@ -123,6 +128,7 @@ describe("RoutinePlayer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reprendre le minuteur" }));
     act(() => vi.advanceTimersByTime(181_000));
     expect(screen.getByText("Temps écoulé")).toBeInTheDocument();
+    expect(candleLit()).toBe("false");
     expect(screen.getByText("Temps écoulé pour Démaquillage.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Démaquillage" })).toBeInTheDocument();
   });

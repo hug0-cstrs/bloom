@@ -21,6 +21,7 @@ import {
 } from "@/components/bloom/icons";
 import { Illustration, type IllustrationName } from "@/components/bloom/illustration";
 import { EmptyState, PageBackdrop, ScreenHeader, SectionHeader } from "@/components/bloom/layout";
+import { CandleTimer } from "@/components/bloom/candle-timer";
 import { MoonPhase } from "@/components/bloom/moon-phase";
 import { ProgressRing } from "@/components/bloom/progress-ring";
 import { CardSkeleton, ChecklistSkeleton, SkeletonGroup } from "@/components/bloom/skeletons";
@@ -194,6 +195,15 @@ export function Kit() {
                 <MoonPhase illumination={illumination} waxing={waxing} />
                 {name}
               </div>
+            ))}
+          </BloomCard>
+        </section>
+
+        <section className="mt-8 space-y-4">
+          <SectionHeader title="Minuteur bougie" />
+          <BloomCard className="grid grid-cols-4 gap-4">
+            {[1, 0.5, 0.1, 0].map((left) => (
+              <CandleTimer key={left} left={left} burning className="mx-auto h-32" />
             ))}
           </BloomCard>
         </section>

@@ -5,6 +5,7 @@ import { PauseIcon, PencilIcon, PlayIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { CandleTimer } from "@/components/bloom/candle-timer";
 import { BloomCard } from "@/components/bloom/card";
 import { Illustration } from "@/components/bloom/illustration";
 import {
@@ -200,12 +201,25 @@ export function RoutinePlayer({
             <p aria-live="polite" className="sr-only">
               {elapsed && step ? `Temps écoulé pour ${step.title}.` : ""}
             </p>
-            <Illustration
-              name={MOMENT_ILLUSTRATIONS[moment]}
-              priority
-              sizes="224px"
-              className={cn("rounded-full object-cover shadow-soft", guide ? "size-28" : "size-56")}
-            />
+            {minutes ? (
+              <CandleTimer
+                // Une bougie neuve par étape : la précédente ne remonte pas.
+                key={index}
+                left={timer ? left / (minutes * 60_000) : 1}
+                burning={running}
+                className={cn("animate-in duration-300 fade-in", guide ? "h-28" : "h-56")}
+              />
+            ) : (
+              <Illustration
+                name={MOMENT_ILLUSTRATIONS[moment]}
+                priority
+                sizes="224px"
+                className={cn(
+                  "rounded-full object-cover shadow-soft",
+                  guide ? "size-28" : "size-56",
+                )}
+              />
+            )}
           </div>
 
           {step && (
