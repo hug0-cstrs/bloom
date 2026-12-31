@@ -377,9 +377,11 @@
 :root {
   --turn: 450ms cubic-bezier(0.45, 0, 0.3, 1) both;
   --spine: max(0px, (100vw - 30rem) / 2);
+  --depth: 1800px;
 
   @media (width >= 64rem) {
     --spine: calc(16.5rem + max(0px, (100vw - 88.5rem) / 2));
+    --depth: 3200px;
   }
 }
 
@@ -389,14 +391,17 @@
     background: var(--page) fixed;
   }
 
-  /* La barre d'onglets reste posée sur le livre. */
+  /* La barre d'onglets reste posée sur le livre. Sans son flou, qui montrerait des coins carrés. */
   [data-tab-bar] {
     view-transition-name: tab-bar;
+    background: color-mix(in oklab, var(--card) 90%, transparent);
+    backdrop-filter: none;
   }
 
   &::view-transition {
-    perspective: 1800px;
-    perspective-origin: var(--spine) 50%;
+    perspective: var(--depth);
+    /* Pas de `50%` : Chrome le compte depuis le haut de l'écran. */
+    perspective-origin: var(--spine) 50vh;
   }
 }
 
@@ -417,13 +422,17 @@
 
 /* L'ombre du pli : la page s'estompe un peu sur ce fond, plus sombre près de la reliure. */
 ::view-transition-image-pair(.leaf-lift),
-::view-transition-image-pair(.leaf-fall),
-::view-transition-image-pair(.leaf-rest) {
+::view-transition-image-pair(.leaf-fall) {
   background: linear-gradient(
     to right,
     var(--crease),
     color-mix(in oklab, var(--crease) 35%, var(--background))
   );
+}
+
+/* La page du dessous est dans l'ombre de celle qui passe. */
+::view-transition-image-pair(.leaf-rest) {
+  background: var(--crease);
 }
 
 ::view-transition-old(.leaf-lift),

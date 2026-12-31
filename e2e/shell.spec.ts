@@ -186,22 +186,24 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     // La page tourne : le mouvement est figé à mi-chemin, le temps d'une capture.
     const half = async (name: string) => {
       await page.waitForFunction(() => {
-        const turning = document.getAnimations();
-        const leaves = turning.filter(
-          (animation) =>
-            animation instanceof CSSAnimation && animation.animationName.startsWith("leaf-"),
-        );
-        if (leaves.length === 0) return false;
-        for (const animation of turning) {
+        const leaves = document
+          .getAnimations()
+          .filter(
+            (animation) =>
+              animation instanceof CSSAnimation && animation.animationName.startsWith("leaf-"),
+          );
+        for (const animation of leaves) {
           animation.pause();
           animation.currentTime = 190;
         }
-        return true;
+        return leaves.length > 0;
       });
       await screenshot(page, name);
       await page.evaluate(() => {
         for (const animation of document.getAnimations()) {
-          if (animation.playState === "paused") animation.finish();
+          if (animation instanceof CSSAnimation && animation.animationName.startsWith("leaf-")) {
+            animation.finish();
+          }
         }
       });
     };
