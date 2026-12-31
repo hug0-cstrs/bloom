@@ -361,6 +361,66 @@
   }
 }
 
+/* Lueurs d'ambiance (components/bloom/ambience.tsx). Aller et retour, sans raccord visible ;
+   le second calque est à l'opposé du premier. Immobiles, elles restent allumées. */
+[data-ambience] {
+  --time: 8s;
+  --dim: 0.35;
+  --from: 0, 8px;
+  --to: 0, -14px;
+  opacity: 0.85;
+  will-change: transform;
+  animation: ambience var(--time) ease-in-out infinite alternate;
+}
+
+[data-ambience="1"] {
+  animation-delay: calc(var(--time) * -1);
+}
+
+/* Le pollen dérive avec le vent. */
+[data-theme="jardin-enchante"] [data-ambience] {
+  --time: 9s;
+  --from: -10px, 10px;
+  --to: 14px, -14px;
+}
+
+/* Les étoiles ne bougent pas, elles scintillent. */
+[data-theme="nuit-etoilee"] [data-ambience] {
+  --time: 3.5s;
+  --dim: 0.25;
+  --from: 0, 0;
+  --to: 0, 0;
+}
+
+@keyframes ambience {
+  from {
+    opacity: var(--dim);
+    transform: translate(var(--from));
+  }
+  to {
+    opacity: 1;
+    transform: translate(var(--to));
+  }
+}
+
+/* L'aquarelle suit le défilement avec un peu de retard. Suivi par le navigateur, sans JavaScript ;
+   là où il ne sait pas le faire, elle reste en place. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-parallax] {
+      animation: parallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 25rem;
+    }
+  }
+}
+
+@keyframes parallax {
+  to {
+    transform: translateY(24px);
+  }
+}
+
 /* Changement de thème : fondu croisé de l'écran entier. */
 ::view-transition-old(root),
 ::view-transition-new(root) {

@@ -141,7 +141,7 @@ Ils sont créés au fil des jalons. **Réutilise avant de créer.** Catalogue in
 2. **Ressorts, pas de durées linéaires** pour les interactions. Courbes d'easing pour les fondus.
 3. **Courtes** : interactions ≤ 400 ms, transitions d'écran ≤ 350 ms. Seules les animations d'ambiance sont longues et en boucle.
 4. **`prefers-reduced-motion` respecté** : `MotionConfig reducedMotion="user"` est déjà en place. Les boucles d'ambiance sont **désactivées** dans ce cas.
-5. **Les animations d'ambiance sont en CSS** (`@keyframes`), en pause quand l'onglet est caché, et jamais plus de 2 simultanées par écran.
+5. **Les animations d'ambiance sont en CSS** (`@keyframes`), en pause quand l'onglet est caché, et jamais plus de 2 simultanées par écran. Le halo du ＋ et l'icône de météo choisie, minuscules, ne comptent pas.
 6. **Pas d'animation au premier rendu des données** répétées (pas de stagger sur une liste de 50 éléments : 8 premiers éléments maximum).
 
 ### 9.2 Presets (`src/lib/motion.ts`)
@@ -191,7 +191,7 @@ export const pressable = { whileTap: { scale: 0.96 }, transition: spring.tap };
 | **Pages du grimoire** | La page tourne autour du bord gauche (`PageTurn`) : `rotate` avec perspective + ombre de pli, 450 ms. Vers une fiche elle se lève, au retour elle retombe. Un lien tourne la page s'il porte `TURN_NEXT` ou `TURN_BACK` |
 | **Carte de tarot** (V3) | Retournement 3D `rotateY 180°` avec `spring.gentle`, une fois l'image prête, puis un reflet balaie la carte. Animations réduites : un fondu. Le panneau du tirage garde les couleurs de Nuit étoilée dans les trois thèmes (`data-theme` local) |
 | **Minuteur bougie** | La cire descend (`translateY` derrière la soucoupe, pour garder l'épaisseur du trait) avec le temps restant. Flamme vacillante (`animate-flicker`), figée en pause. À la fin, elle s'éteint dans un filet de fumée (`animate-smoke`), une seule fois |
-| **Ambiance** | Étoiles qui scintillent (opacité, 3–6 s, décalées), particules de lumière qui flottent, parallaxe très lente des calques d'aquarelle au scroll (`useScroll` + `useTransform`, amplitude ≤ 24 px) |
+| **Ambiance** | `Ambience` : étoiles qui scintillent (Nuit étoilée), pollen (Jardin enchanté) ou poussière de lumière (Clair de lune), en deux calques décalés. L'aquarelle de l'en-tête suit le défilement avec 24 px de retard (`data-parallax`, `animation-timeline` en CSS). Sur Aujourd'hui, l'accueil du grimoire, la Lune et les lecteurs seulement |
 | **Changement de thème** | Fondu croisé de 300 ms (overlay), sans flash |
 
 ### 9.4 Performance
