@@ -29,7 +29,8 @@ test.use({
 });
 
 type Vitals = { lcp: number; element: string; cls: number; inp: number; longest: number };
-type Sample = Vitals & { scroll: number };
+/** `scroll` : la plus longue tâche pendant le défilement ; `scrolled` : les pixels parcourus. */
+type Sample = Vitals & { scroll: number; scrolled: number };
 
 /** Écoute dès le début de la page. */
 function listen() {
@@ -111,13 +112,14 @@ async function measure(
     await page.waitForTimeout(60);
   }
   const { longest: scroll } = await read(page);
+  const scrolled = await page.evaluate(() => Math.round(window.scrollY));
   await page.evaluate(() => window.scrollTo(0, 0));
 
   await act(page);
   await page.waitForTimeout(500);
   const { inp, cls } = await read(page);
   await context.close();
-  return { ...loaded, inp, cls, scroll };
+  return { ...loaded, inp, cls, scroll, scrolled };
 }
 
 const median = (values: number[]) => values.toSorted((a, b) => a - b)[values.length >> 1]!;
@@ -181,6 +183,7 @@ test("les écrans s'ouvrent et répondent vite", async ({ browser, page }) => {
           inp: Math.round(middle("inp")),
           longest: Math.round(middle("longest")),
           scroll: Math.round(middle("scroll")),
+          scrolled: samples[0]!.scrolled,
         };
       });
     }
@@ -198,6 +201,8 @@ test("les écrans s'ouvrent et répondent vite", async ({ browser, page }) => {
       `| Page | LCP (ms) | CLS | INP (ms) | Longest task, load (ms) | Longest task, scroll (ms) |\n|---|---|---|---|---|---|\n${rows.join("\n")}\n`,
     );
   }
+  // Une mesure du défilement ne vaut que si la page a vraiment défilé.
+  expect(results["/"]!.scrolled).toBeGreaterThan(500);
   for (const [path, { lcp, cls, inp }] of Object.entries(results)) {
     expect.soft(lcp, `${path} : LCP`).toBeLessThanOrEqual(LIMITS.lcp);
     expect.soft(cls, `${path} : CLS`).toBeLessThanOrEqual(LIMITS.cls);

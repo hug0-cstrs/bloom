@@ -645,6 +645,13 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Au clavier, l'élément visé s'arrête au-dessus de la barre d'onglets et du ＋, jamais dessous. */
+  @media (width < 64rem) {
+    html {
+      scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 7rem);
+    }
+  }
+
   /* Safe areas gérées par chaque écran : les en-têtes illustrés montent sous la barre d'état. */
   body {
     @apply bg-background font-sans text-foreground antialiased;

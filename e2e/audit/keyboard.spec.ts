@@ -44,7 +44,11 @@ function readFocus() {
   // Certains contrôles dessinent leur anneau sur un pseudo-élément ou sur leur cadre.
   const after = getComputedStyle(element, "::after");
   const parent = element.parentElement;
-  const ring = seen(element) || after.boxShadow !== "none" || Boolean(parent && seen(parent));
+  // La page du journal allume son trait de marge à la place d'un anneau.
+  const paper = element.closest(".bg-ruled");
+  const margin = paper !== null && getComputedStyle(paper, "::before").opacity === "1";
+  const ring =
+    seen(element) || after.boxShadow !== "none" || margin || Boolean(parent && seen(parent));
 
   const box = element.getBoundingClientRect();
   const left = Math.max(box.left, 0);
@@ -75,13 +79,16 @@ async function walk(page: Page): Promise<string[]> {
   const targets = await page.evaluate(markTargets);
   const problems = new Set<string>();
   const reached = new Set<string>();
+  let previous: string | undefined;
   for (let i = 0; i < MAX_TABS; i++) {
     await page.keyboard.press("Tab");
     const focus = await page.evaluate(readFocus);
     if (!focus) break;
     if (focus.id !== undefined) {
-      if (reached.has(focus.id)) break;
+      // Un champ d'heure compte plusieurs arrêts : heures, minutes, bouton.
+      if (focus.id !== previous && reached.has(focus.id)) break;
       reached.add(focus.id);
+      previous = focus.id;
     }
     if (!focus.ring) problems.add(`focus invisible : ${focus.what}`);
     if (!focus.uncovered) problems.add(`focus caché : ${focus.what}`);
