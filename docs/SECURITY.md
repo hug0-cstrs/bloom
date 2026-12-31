@@ -107,6 +107,11 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 - `pnpm audit` : aucune vulnérabilité connue.
 - Variables de production saisies dans Vercel, environnement Production seulement.
 
+### Date de naissance (D72)
+
+- Facultative, jamais demandée à l'inscription, effaçable d'un geste. Aucune heure ni lieu.
+- Lue par deux écrans seulement (profil et astrologie), par une requête à part de `getProfile`. Elle part dans l'export et disparaît avec le compte.
+
 ### Production (M7.2)
 
 - Dépôt public (D36) : détection de secrets, blocage des pushes, approbation des PR externes ; aucun journal de workflow ne contient de donnée de production.

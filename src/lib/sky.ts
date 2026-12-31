@@ -54,6 +54,15 @@ export function skyOn(date: LocalDate, timeZone: string): StarPosition[] {
   });
 }
 
+/**
+ * Signe du Soleil un jour de naissance. Deux signes si le Soleil en a changé ce jour-là :
+ * l'heure seule trancherait, et Bloom ne la demande pas (D72).
+ */
+export function sunSigns(date: LocalDate, timeZone: string): Sign[] {
+  const midnight = (day: LocalDate) => signAt(Body.Sun, atLocalHour(day, 0, timeZone));
+  return [...new Set([midnight(date), midnight(addLocalDays(date, 1))])];
+}
+
 /** Longitude en degrés, comptée depuis le point où le Soleil se trouve à l'équinoxe de mars. */
 function longitude(body: Body, instant: Date): number {
   if (body === Body.Sun) return SunPosition(instant).elon;

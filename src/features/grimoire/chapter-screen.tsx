@@ -4,6 +4,7 @@ import { MySpace } from "@/features/profile/my-space";
 import { CurrentSky } from "./current-sky";
 import { DailyDraw } from "./daily-draw";
 import { toFound, type FilledChapter } from "./library";
+import { MySign } from "./my-sign";
 import { PageList } from "./page-list";
 import { TarotGallery } from "./tarot-gallery";
 
@@ -25,6 +26,7 @@ export function ChapterScreen({ chapter }: { chapter: FilledChapter }) {
         </>
       ) : chapter.slug === "astrologie" ? (
         <>
+          <MySign />
           <CurrentSky />
           <SectionHeader title="Les 12 signes" className="mt-8 mb-4" />
           <PageList pages={chapter.pages.map(toFound)} heading="h3" />

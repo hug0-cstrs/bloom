@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { updateDisplayName, updateTimeZone } from "../actions";
+import { updateBirthDate, updateDisplayName, updateTimeZone } from "../actions";
 import { remindersSummary, searchTimeZones, statLabel, zoneCity } from "../logic";
 import { TimeZoneSchema } from "../schemas";
 
@@ -55,6 +55,35 @@ describe("updateDisplayName", () => {
   it("refuse un prénom vide ou trop long", async () => {
     expect((await updateDisplayName({ displayName: "   " })).ok).toBe(false);
     expect((await updateDisplayName({ displayName: "a".repeat(51) })).ok).toBe(false);
+    expect(mocks.updates).toEqual([]);
+  });
+});
+
+describe("updateBirthDate", () => {
+  it("enregistre la date du compte connecté, et l'efface", async () => {
+    expect((await updateBirthDate({ birthDate: "1995-08-10" })).ok).toBe(true);
+    expect((await updateBirthDate({ birthDate: null })).ok).toBe(true);
+    expect(mocks.updates).toEqual(
+      ["1995-08-10", null].map((birth_date) => ({
+        table: "profiles",
+        values: { birth_date },
+        filters: [["eq", "id", "user-1"]],
+      })),
+    );
+    expect(mocks.refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["", "1899-12-31", "1995-02-30", "10/08/1995", "2999-01-01", "infinity"])(
+    "refuse « %s » sans rien écrire",
+    async (birthDate) => {
+      expect((await updateBirthDate({ birthDate })).ok).toBe(false);
+      expect(mocks.updates).toEqual([]);
+    },
+  );
+
+  it("demande une session", async () => {
+    mocks.claims.mockResolvedValue({ data: null });
+    expect(await updateBirthDate({ birthDate: "1995-08-10" })).toMatchObject({ ok: false });
     expect(mocks.updates).toEqual([]);
   });
 });

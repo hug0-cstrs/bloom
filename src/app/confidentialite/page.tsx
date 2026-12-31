@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       header={
         <>
           <h1 className="type-title">Politique de confidentialité</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Version 14 du 29 décembre 2026</p>
+          <p className="mt-1 text-sm text-muted-foreground">Version 15 du 31 décembre 2026</p>
         </>
       }
     >
@@ -46,9 +46,10 @@ export default function PrivacyPage() {
         <Section title="Ce que Bloom enregistre">
           <ul className="list-disc space-y-2 pl-5">
             <li>ton compte : prénom, adresse e-mail, mot de passe sous forme illisible ;</li>
+            <li>tes réglages, dont le thème et le fuseau horaire ;</li>
             <li>
-              tes réglages, dont le thème, le fuseau horaire et ta date de naissance si tu la donnes
-              ;
+              ta date de naissance, si tu la donnes. Elle sert seulement à trouver ton signe dans le
+              grimoire, et tu peux l&apos;effacer dans ton profil ;
             </li>
             <li>
               ta ville, si tu en choisis une pour la météo, avec une position arrondie à une dizaine

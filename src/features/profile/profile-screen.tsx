@@ -1,4 +1,4 @@
-import { BellIcon, InfoIcon, ShieldIcon, TrendingUpIcon } from "lucide-react";
+import { BellIcon, CakeIcon, InfoIcon, ShieldIcon, TrendingUpIcon } from "lucide-react";
 import { cn } from "cn";
 import type { ComponentType } from "react";
 import { BloomCard } from "@/components/bloom/card";
@@ -9,8 +9,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SignOutSheet } from "@/features/auth/sign-out-sheet";
 import { getPasskeys } from "@/features/journal/passkeys";
 import { formatClock, formatDays } from "@/features/reminders/logic";
-import { formatMonthFr, toLocalDate, todayLocal } from "@/lib/dates";
+import { formatDayMonthFr, formatMonthFr, toLocalDate, todayLocal } from "@/lib/dates";
 import { version } from "../../../package.json";
+import { BirthDateSheet } from "./birth-date-sheet";
 import { remindersSummary, statLabel } from "./logic";
 import {
   CityRow,
@@ -27,23 +28,26 @@ import {
 import {
   countActiveReminders,
   getAccount,
+  getBirthDate,
   getProfile,
   getProfileStats,
   getRoutineTimes,
 } from "./queries";
 import type { ProfileStats } from "./schemas";
-import { InfoRow, LinkRow, SettingsSection } from "./settings-list";
+import { InfoRow, LinkRow, ROW, RowContent, SettingsSection } from "./settings-list";
 
 const COLUMN = "mx-auto w-full max-w-2xl";
 
 export async function ProfileScreen() {
-  const [profile, account, passkeys] = await Promise.all([
+  const [profile, account, passkeys, birthDate] = await Promise.all([
     getProfile(),
     getAccount(),
     getPasskeys(),
+    getBirthDate(),
   ]);
+  const today = todayLocal(profile.timeZone);
   const [stats, routines, activeReminders] = await Promise.all([
-    getProfileStats(todayLocal(profile.timeZone)),
+    getProfileStats(today),
     getRoutineTimes(),
     countActiveReminders(),
   ]);
@@ -78,6 +82,19 @@ export async function ProfileScreen() {
 
         <SettingsSection id="mon-compte" title="Mon compte">
           <NameSheet name={profile.name} />
+          <li>
+            <BirthDateSheet birthDate={birthDate} today={today} triggerClassName={ROW}>
+              <RowContent
+                icon={CakeIcon}
+                label="Date de naissance"
+                value={
+                  birthDate
+                    ? `${formatDayMonthFr(birthDate)} ${birthDate.slice(0, 4)}`
+                    : "Facultative"
+                }
+              />
+            </BirthDateSheet>
+          </li>
           <EmailSheet email={account.email} pendingEmail={account.pendingEmail} />
           <PasswordSheet email={account.email} />
         </SettingsSection>

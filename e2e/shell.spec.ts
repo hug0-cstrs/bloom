@@ -158,6 +158,31 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
     await expect(page.getByRole("heading", { name: "Côté science" })).toBeVisible();
     await expectAccessible(page);
     await screenshot(page, "astrologie-signe");
+
+    // Sa date de naissance, donnée depuis le chapitre, puis effacée depuis le profil.
+    await page.goto("/grimoire/astrologie");
+    const sign = page.getByRole("region", { name: "Mon signe" });
+    await sign.getByRole("button", { name: /Trouver mon signe/ }).click();
+    const birth = page.getByRole("dialog");
+    await birth.getByLabel("Date de naissance").fill("1995-08-10");
+    await birth.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(sign.getByRole("link", { name: "Lion" })).toBeVisible();
+    await expect(birth).toHaveCount(0);
+    await expectAccessible(page);
+    await screenshot(page, "astrologie-mon-signe");
+    // La feuille est partie avec son bouton : la page doit répondre tout de suite.
+    await sign.getByRole("link", { name: "Lion" }).click();
+    await expect(page).toHaveURL("/grimoire/astrologie/lion");
+    await page.goto("/profil");
+    await page.getByRole("button", { name: /Date de naissance.*10 août 1995/ }).click();
+    await expect(birth.getByLabel("Date de naissance")).toHaveValue("1995-08-10");
+    await expectAccessible(page);
+    await screenshot(page, "profil-date-de-naissance");
+    await birth.getByRole("button", { name: "Effacer ma date" }).click();
+    await expect(
+      page.getByRole("button", { name: /Date de naissance.*Facultative/ }),
+    ).toBeVisible();
+    expect(sql("select count(*) from public.profiles where birth_date is not null;")).toBe("0");
     await page.goto("/grimoire/pierres-cristaux/pierre-inconnue");
     await expect(page.getByText("Ce sentier ne mène nulle part")).toBeVisible();
     await page.goto("/grimoire/pierres-cristaux/amethyste");
