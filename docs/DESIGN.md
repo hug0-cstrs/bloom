@@ -203,7 +203,8 @@ export const pressable = { whileTap: { scale: 0.96 }, transition: spring.tap };
 ## 10. Accessibilité
 
 - Contraste **AA** dans les 3 thèmes, vérifié par `src/lib/__tests__/contrast.test.ts`. Ajoute-y chaque nouvelle paire de tokens.
-- Focus visible : contour global `ring` de 2 px (`globals.css`), jamais à opacité réduite.
+- Focus visible : contour global `ring` de 2 px (`globals.css`), jamais à opacité réduite. Jamais sous la barre d'onglets non plus (`scroll-padding-bottom`).
+- Tout se fait au clavier : `pnpm test:audit` parcourt chaque écran avec Tab, aussi en 640 × 400 (un portable zoomé à 200 %).
 - Les icônes météo, phases de lune et étoiles ont un **libellé textuel** (`aria-label`, ou texte `sr-only`).
 - Les graphiques ont un résumé textuel (« 7 h 20 de sommeil en moyenne cette semaine »).
 - Cibles tactiles ≥ 44 × 44 px, même pour les petites pastilles (zone de tap élargie). `StarScale` a besoin de 220 px de large pour y arriver : préfère la pleine largeur à la demi-carte pour la saisie.

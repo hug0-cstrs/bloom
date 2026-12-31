@@ -7,7 +7,7 @@
 > - Un jalon est clos quand tous ses lots sont cochés **et** que sa « Définition de terminé » est remplie.
 > - 🔒 = sécurité · 🧪 = test exigé · 📱 = vérification sur un vrai iPhone · ⚖️ = dépend d'une décision (voir « Décisions »)
 
-**Jalon en cours : M0 · Fondations**
+**Jalon en cours : aucun, les trois versions sont écrites. Restent les vérifications sur un vrai iPhone (📱).**
 
 | Version | Jalons | Résultat |
 |---|---|---|
@@ -291,8 +291,8 @@ Chaque constat est rattaché au lot qui le corrige.
 
 ### M7.1 · Qualité — `chore/v1-quality`
 
-- [ ] Audit d'accessibilité : axe, VoiceOver 📱, zoom 200 %, animations réduites
-- [ ] Performance : LCP < 2,5 s, INP < 200 ms, CLS < 0,05, Lighthouse mobile ≥ 90, budget JS par route
+- [ ] Audit d'accessibilité : axe, clavier, zoom 200 % et animations réduites sont vérifiés sur tous les écrans (M19.3) ; **reste VoiceOver** 📱
+- [ ] Performance : LCP < 2,5 s, INP < 200 ms, CLS < 0,05, Lighthouse mobile ≥ 90, budget JS par route. Mesuré sur un téléphone simulé (M19.3) ; **reste un vrai iPhone** 📱
 - [x] 🔒 Revue de sécurité : actions, routes, RLS, en-têtes, secrets, dépendances (`docs/SECURITY.md`)
 
 ### M7.2 · Production — `chore/production` ⚖️ A8, A9
@@ -408,7 +408,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 - [x] **M19.1** `CandleTimer` animé (D73)
 - [x] **M19.2a** 📱 Pages qui tournent, « Page précédente » et « Page suivante » (D74)
 - [x] **M19.2b** 📱 Ambiances avancées (D75) ; la fluidité se mesure en M19.3
-- [ ] **M19.3** Audit final : sécurité, accessibilité, performance
+- [x] **M19.3** Audit final : sécurité, accessibilité, performance (D76)
 
 ---
 

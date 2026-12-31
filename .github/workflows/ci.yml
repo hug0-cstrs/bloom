@@ -134,3 +134,46 @@ jobs:
           path: test-results/
           retention-days: 7
           if-no-files-found: ignore
+
+  # Keyboard on every screen and speed on a slowed-down phone: weekly and on demand only.
+  audit:
+    name: Audit (${{ matrix.suite }})
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    # One runner each: nothing else may slow the measures down.
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [keyboard, performance]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SITE_URL: http://localhost:3200
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      # Linux picks outgoing ports from 32768-60999: without this, a download can take one of ours.
+      - name: Reserve the Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Start a throwaway Supabase with the demo account
+        run: |
+          pnpm exec supabase start -x studio,imgproxy,postgres-meta
+          eval "$(pnpm exec supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=')"
+          # Key of this throwaway local stack, needed by account deletion (D34): masked anyway.
+          echo "::add-mask::$SECRET_KEY"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_SECRET_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm build
+      - run: pnpm test:audit ${{ matrix.suite }}
+      - name: Keep the measures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: audit-${{ matrix.suite }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore

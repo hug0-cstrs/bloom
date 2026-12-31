@@ -131,6 +131,9 @@ function SortableRow({
   return (
     <Reorder.Item
       value={id}
+      // Motion rendrait la ligne entière atteignable au clavier, sans nom ni enregistrement : la
+      // poignée suffit.
+      tabIndex={undefined}
       layout="position"
       dragListener={false}
       dragControls={controls}

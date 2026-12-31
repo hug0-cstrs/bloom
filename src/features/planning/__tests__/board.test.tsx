@@ -155,6 +155,8 @@ describe("PlanningBoard", () => {
     setup("jour", [IDEA, { ...IDEA, id: "t3", title: "Écrire à Zoé" }]);
     const handle = screen.getByRole("button", { name: "Déplacer : Trier les photos" });
     handle.focus();
+    // La poignée est le seul arrêt : la ligne, rendue focalisable par Motion, n'enregistrait rien.
+    expect(handle.closest("li")).not.toHaveAttribute("tabindex");
     fireEvent.keyDown(handle, { key: "ArrowUp" });
     expect(actions.reorderTasks).not.toHaveBeenCalled();
     fireEvent.keyDown(handle, { key: "ArrowDown" });

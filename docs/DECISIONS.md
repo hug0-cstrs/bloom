@@ -483,3 +483,11 @@
 - **Deux calques animés d'un bloc**, pas une boucle par lueur. Un seul dans les lecteurs, où la flamme est l'autre boucle.
 - **Défilement suivi en CSS** (`animation-timeline`), sans Motion : rien à calculer pendant le geste. Un navigateur qui ne le connaît pas garde l'image fixe.
 - **Animations réduites** : les lueurs restent, immobiles.
+
+### D76 — Audit final : ce qui est mesuré, où et quand · 2026-12
+- **Deux audits de plus**, `keyboard` et `performance` (`pnpm test:audit`) : chaque semaine et à la demande sur GitHub, jamais sur une PR, pour ne pas l'allonger.
+- **Clavier** : Tab sur chaque écran, en 1280 × 800 et 640 × 400. Tout s'atteint, le focus se voit et n'est pas recouvert, rien ne bouge sans fin en animations réduites.
+- **Vitesse** : dix écrans, processeur quatre fois plus lent, réseau 4G, rien en cache, médiane de trois ouvertures. Mesures du 2026-12-31 : LCP de 0,6 à 1 s, INP de 16 à 144 ms, CLS 0, aucune tâche de plus de 50 ms au défilement.
+- **Limite** : le serveur est celui de la CI et le téléphone est simulé. Un vrai iPhone garde le dernier mot (M7.1).
+- **Pas de Lighthouse dans la CI** : ce serait une dépendance de plus pour des mesures déjà là.
+- **Réordonner** : la poignée « Déplacer » est le seul arrêt du clavier. Motion 15 rend aussi la ligne focalisable, mais ce déplacement-là n'était pas enregistré.
