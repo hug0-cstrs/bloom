@@ -469,3 +469,10 @@
 - **Elle suit le minuteur enregistré sur l'appareil** : après une mise en veille, elle est au bon niveau. En pause, elle ne fond plus.
 - **À la fin, la flamme s'éteint dans un filet de fumée**, sans son ni notification, et la routine n'enchaîne pas seule : rien ne presse.
 - **Le temps en chiffres reste à l'écran** : la bougie est ignorée par les lecteurs d'écran, et elle descend aussi en animations réduites, sans vaciller.
+
+### D74 — Pages qui tournent : les transitions natives · 2026-12
+- **`<ViewTransition>` de React**, sans bibliothèque : le navigateur anime deux images de l'écran. S'il ne sait pas le faire, la page change sans effet.
+- **Seules les fiches se tournent** : depuis l'accueil du grimoire, un chapitre ou une fiche voisine. Ouvrir un chapitre reste immédiat.
+- **« Page précédente » et « Page suivante »** en bas de chaque fiche, dans l'ordre du chapitre, sans boucler : c'est ce qui donne l'impression d'un livre.
+- **Limite** : le geste ou le bouton « retour » du téléphone n'est pas animé, React l'écarte pour garder la position dans la page.
+- **Animations réduites** : aucune transition d'écran ne bouge.

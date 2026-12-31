@@ -52,6 +52,13 @@ export const getChapter = (slug: string) => LIBRARY.find((chapter) => chapter.sl
 export const getPage = (chapter: string, slug: string) =>
   getChapter(chapter)?.pages.find((page) => page.slug === slug);
 
+/** Les fiches juste avant et juste après, dans l'ordre du chapitre. */
+export function getNeighbours({ chapter, slug }: GrimoirePage) {
+  const pages = getChapter(chapter)?.pages ?? [];
+  const index = pages.findIndex((page) => page.slug === slug);
+  return { previous: pages[index - 1], next: pages[index + 1] };
+}
+
 /** `key` : « chapitre/fiche », comme en base. */
 export function findPage(key: string): GrimoirePage | undefined {
   const [chapter = "", slug = ""] = key.split("/");

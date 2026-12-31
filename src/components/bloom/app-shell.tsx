@@ -17,6 +17,7 @@ export function TabBar({ add }: { add: ReactNode }) {
   return (
     <nav
       aria-label="Navigation principale"
+      data-tab-bar=""
       className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-40 mx-auto max-w-[448px] rounded-full bg-glass shadow-float backdrop-blur-xl lg:hidden"
     >
       <ul className="grid h-16 grid-cols-5 items-center px-2">

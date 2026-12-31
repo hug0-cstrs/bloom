@@ -3,7 +3,7 @@ import { SearchSunLongitude } from "astronomy-engine";
 import { describe, expect, it } from "vitest";
 import { checkGrimoire, checkPage } from "../../../../content/grimoire/check";
 import { GrimoireSearch } from "../grimoire-search";
-import { getChapter, getChapters, getPage, toFound } from "../library";
+import { getChapter, getChapters, getNeighbours, getPage, toFound } from "../library";
 import { precautionLines } from "../precautions";
 import { pageSchema } from "../schemas";
 import { searchPages } from "../search";
@@ -273,5 +273,18 @@ describe("recherche", () => {
     expect(screen.getByRole("heading", { name: "Rien avec ces mots" })).toBeInTheDocument();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: /Effacer/ })));
     expect(screen.getByText("Les chapitres")).toBeInTheDocument();
+  });
+});
+
+describe("feuilleter un chapitre", () => {
+  const around = (slug: string) => {
+    const { previous, next } = getNeighbours(getPage("astrologie", slug)!);
+    return [previous?.title, next?.title];
+  };
+
+  it("suit l'ordre du chapitre, sans boucler", () => {
+    expect(around("belier")).toEqual([undefined, "Taureau"]);
+    expect(around("lion")).toEqual(["Cancer", "Vierge"]);
+    expect(around("poissons")).toEqual(["Verseau", undefined]);
   });
 });

@@ -3,6 +3,7 @@ import { ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import { Illustration } from "@/components/bloom/illustration";
 import { CHAPTERS, TINTS } from "./chapters";
+import { TURN_NEXT } from "./page-turn";
 import type { FoundPage } from "./search";
 
 /** Fiches d'un chapitre, trouvées par la recherche, marquées ou annotées. */
@@ -36,6 +37,7 @@ export function PageList({ pages, heading }: { pages: FoundPage[]; heading: "h2"
                 {/* Le lien couvre toute la carte. */}
                 <Link
                   href={href}
+                  transitionTypes={TURN_NEXT}
                   className="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
                 >
                   {title}

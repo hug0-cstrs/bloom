@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ease, spring } from "@/lib/motion";
 import { succeeds } from "@/lib/notify";
 import { drawCard } from "./actions";
+import { TURN_NEXT } from "./page-turn";
 
 /** Au-delà, la carte se retourne même si son image n'est pas arrivée. */
 const IMAGE_WAIT = 1200;
@@ -122,7 +123,11 @@ export function CardFlip({ back, draw }: { back: ReactNode; draw: Draw | null })
               {draw.question}
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
-              <Link href={draw.href} className={buttonVariants({ size: "lg", className: "px-6" })}>
+              <Link
+                href={draw.href}
+                transitionTypes={TURN_NEXT}
+                className={buttonVariants({ size: "lg", className: "px-6" })}
+              >
                 Lire ma carte
               </Link>
               <Link
