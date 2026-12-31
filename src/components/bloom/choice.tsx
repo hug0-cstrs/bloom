@@ -13,9 +13,12 @@ export const pickOne =
     if (next) set(next);
   };
 
-/** Champs de date et d'heure d'iOS : même largeur et même alignement que les autres. */
+/**
+ * Champs de date et d'heure d'iOS : même largeur et même alignement que les autres. L'anneau reste
+ * allumé quand le clavier passe sur le petit bouton à l'intérieur (`focus`, pas `focus-visible`).
+ */
 export const PICKER =
-  "block appearance-none text-left [&::-webkit-date-and-time-value]:text-left [&::-webkit-date-and-time-value]:leading-10";
+  "block appearance-none text-left focus:border-ring focus:ring-2 focus:ring-ring [&::-webkit-date-and-time-value]:text-left [&::-webkit-date-and-time-value]:leading-10";
 
 /** Jours actifs, 1 = lundi. Aucun jour choisi : tous les jours. */
 export function DaysField({

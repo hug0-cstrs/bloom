@@ -68,7 +68,7 @@ function readFocus() {
   const small = box.width <= 1 || box.height <= 1;
   return {
     id: element.dataset.audit,
-    what: `${element.tagName.toLowerCase()} « ${element.getAttribute("aria-label") ?? element.textContent?.trim().slice(0, 40)} »`,
+    what: `${element.tagName.toLowerCase()} ${element.getAttribute("type") ?? ""} « ${element.getAttribute("aria-label") ?? element.textContent?.trim().slice(0, 40)} »`,
     ring,
     uncovered: small || (right > left && bottom > top && uncovered),
   };
