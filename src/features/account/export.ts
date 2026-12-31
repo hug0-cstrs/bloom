@@ -41,7 +41,7 @@ export const EXPORTED = {
   journal_photos: "id, entry_id, width, height, created_at",
   journal_passkeys: "device, created_at",
   reminders:
-    "id, title, body, kind, fire_at, time_of_day, days_of_week, interval_minutes, window_start, window_end, timezone, enabled, source_type, source_id, next_fire_at, last_sent_at, created_at",
+    "id, title, body, kind, moon_phase, fire_at, time_of_day, days_of_week, interval_minutes, window_start, window_end, timezone, enabled, source_type, source_id, next_fire_at, last_sent_at, created_at",
   push_subscriptions: "user_agent, created_at, last_success_at",
 } as const;
 

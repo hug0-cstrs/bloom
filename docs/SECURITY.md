@@ -1,6 +1,8 @@
 # Sécurité de Bloom
 
-Revue de la V1 (M7.1, 2026-12-22). À relire à chaque lot qui touche aux actions, aux
+Revue de la V1 (M7.1, 2026-12-22), refaite en entier à la fin de la V3 (M19.3, 2026-12-31) :
+chaque action, route, policy, fonction privilégiée et en-tête. Rien à corriger dans le code.
+À relire à chaque lot qui touche aux actions, aux
 routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 `DECISIONS.md` (D22 limites d'essais, D33 compte, D34 droits sur les données).
 
@@ -10,26 +12,30 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 
 | Garde | Où | Ce qu'elle fait |
 |---|---|---|
-| `authedAction` | tâches, habitudes, routines, humeur, rappels, profil, météo | Zod d'abord, puis `getClaims()` ; erreur générique, détail seulement dans les journaux |
-| `reauthenticate` | mot de passe, adresse, suppression du compte | Mot de passe revérifié sur une session jetable ; 5 essais / 15 min (3 pour la suppression) ; identifiant comparé à celui de la session |
+| `authedAction` | toutes les actions, sauf celles de la connexion et celles qui revérifient le mot de passe | Zod d'abord, puis `getClaims()` ; erreur générique, détail seulement dans les journaux |
+| `reauthenticate` | mot de passe, adresse, suppression du compte, verrou du journal | Mot de passe revérifié sur une session jetable ; 5 essais / 15 min (3 pour la suppression, 10 pour le journal) ; identifiant comparé à celui de la session |
 | `allowFromIp` / `allowAttempt` | connexion, inscription, mots de passe oubliés, confirmations | Limites par IP et par IP + adresse, communes à toutes les instances (D37) |
 | `getClaims()` + limite | `/api/export`, `/api/push/subscribe`, `/api/push/test` | 401 sans session, 429 au-delà de la limite |
 | `getClaims()` + contenu relu | `/api/journal/photos`, `/api/inspiration/images` | Voir « Photos du journal » |
 | Secret partagé | `/api/reminders/dispatch` | Comparaison en temps constant (`timingSafeEqual` sur des empreintes) |
+| Aucune, voulu | `/api/reminders/health` | Publique et sans donnée : dit seulement si les rappels tournent |
 
 - L'adresse d'un appareil de notification passe par une liste blanche (FCM, Apple,
   Mozilla, Windows) : le serveur ne peut pas être utilisé pour appeler une autre
   machine (SSRF).
-- La clé secrète Supabase n'est importable que dans trois fichiers (règle ESLint) :
-  `admin.ts`, l'envoi des rappels et la suppression du compte.
+- La clé secrète Supabase n'est importable que dans quatre fichiers (règle ESLint) :
+  `admin.ts`, l'envoi des rappels, leur état et la suppression du compte.
 
 ### Base de données
 
-- 13 tables, toutes sous RLS, 50 policies, plus 2 sur le stockage ; `user_id default auth.uid()`.
+- 27 tables publiques, toutes sous RLS, 97 policies, plus 4 sur le stockage ; `user_id default auth.uid()`.
+- Un visiteur sans compte n'a aucun droit sur une table. Une seule policy ne filtre pas sur le compte :
+  `moon_events`, le calendrier de la lune, le même pour toutes et en lecture seule.
+- Trois tables en lecture seule pour l'app, écrites par la base : `moon_events`, `garden_blooms`, `tarot_draws`.
 - Toutes les fonctions ont un `search_path` fixé.
-- 445 tests pgTAP : isolation entre comptes, invitations, limites, suppression en cascade.
-- Advisors Supabase en production (revus le 2026-12-23), toutes les alertes voulues :
-  - `private.invitations`, `private.rate_limits` et `private.heartbeats` sans policy :
+- 902 tests pgTAP : isolation entre comptes, invitations, limites, suppression en cascade.
+- Advisors Supabase en production (revus le 2026-12-31), toutes les alertes voulues :
+  - `private.invitations`, `private.rate_limits`, `private.heartbeats` et `private.photo_orphans` sans policy :
     le schéma `private` n'est pas exposé par l'API, ces tables ne sont lues que par des
     fonctions `security definer` ;
   - `allow_attempt` exécutable par `anon` et `authenticated` : c'est le compteur des
@@ -40,6 +46,10 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
     `auth.uid()` et sert à transférer un appareil d'un compte à l'autre (D31) ;
   - `draw_tarot_card` exécutable par un compte connecté : sans paramètre, elle n'écrit que la
     carte du jour du compte de la session, que personne ne peut choisir ni refaire (D68).
+
+- Advisors de performance : rien que des informations (clés étrangères et index peu utilisés). Avec si peu
+  de lignes, ajouter des index coûterait plus qu'il ne rapporte.
+- L'export contient le profil et les 25 tables liées à un compte, sans les clés des appareils.
 
 ### Journal (D39)
 
@@ -104,7 +114,8 @@ routes, au schéma ou aux en-têtes. Les décisions qui la fondent sont dans
 ### Secrets et dépendances
 
 - gitleaks sur tout l'historique : rien. gitleaks tourne aussi en CI.
-- `pnpm audit` : aucune vulnérabilité connue.
+- `pnpm audit` : aucune vulnérabilité connue (2026-12-31). La CI bloque à partir de « high » : trois alertes
+  « moderate » sur des outils de développement étaient passées, elles sont corrigées.
 - Variables de production saisies dans Vercel, environnement Production seulement.
 
 ### Date de naissance (D72)
