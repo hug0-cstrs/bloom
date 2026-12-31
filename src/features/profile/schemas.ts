@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isTimeZone } from "@/lib/dates";
+import { isLocalDate, isTimeZone, todayLocal } from "@/lib/dates";
 
 export const DisplayNameSchema = z.object({
   displayName: z
@@ -11,6 +11,22 @@ export const DisplayNameSchema = z.object({
 
 export const TimeZoneSchema = z.object({
   timeZone: z.string().max(64).refine(isTimeZone, "Ce fuseau horaire n'existe pas."),
+});
+
+export const FIRST_BIRTH_DATE = "1900-01-01";
+
+/** Pas encore commencée même là où le jour se lève en premier : c'est une faute de frappe. */
+const isPast = (date: string) => date <= todayLocal("Pacific/Kiritimati");
+
+/** `null` efface la date. */
+export const BirthDateSchema = z.object({
+  birthDate: z
+    .string()
+    .refine(
+      (date) => isLocalDate(date) && date >= FIRST_BIRTH_DATE && isPast(date),
+      "Choisis une date entre 1900 et aujourd'hui.",
+    )
+    .nullable(),
 });
 
 /** Les trois chiffres de « Mon voyage ». */

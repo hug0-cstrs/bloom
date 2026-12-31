@@ -6,7 +6,7 @@ import { ActionError, authedAction } from "@/lib/actions";
 import { toThemeChoice } from "@/lib/theme-choice";
 import { setDeviceChoice } from "@/lib/theme-cookie";
 import { THEME_IDS } from "@/lib/themes";
-import { DisplayNameSchema, TimeZoneSchema } from "./schemas";
+import { BirthDateSchema, DisplayNameSchema, TimeZoneSchema } from "./schemas";
 
 /** Ce que le cookie du thème recopie. */
 const CHOICE = "theme, auto_night, timezone";
@@ -39,6 +39,19 @@ export const updateDisplayName = authedAction(
     const { error } = await supabase
       .from("profiles")
       .update({ display_name: displayName })
+      .eq("id", userId);
+    if (error) throw error;
+    refresh();
+  },
+);
+
+/** Facultative : elle ne sert qu'à trouver son signe dans le grimoire. `null` l'efface. */
+export const updateBirthDate = authedAction(
+  BirthDateSchema,
+  async ({ birthDate }, { supabase, userId }) => {
+    const { error } = await supabase
+      .from("profiles")
+      .update({ birth_date: birthDate })
       .eq("id", userId);
     if (error) throw error;
     refresh();

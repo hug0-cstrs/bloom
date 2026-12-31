@@ -3,7 +3,7 @@ import { cache } from "react";
 import { requireUser } from "@/lib/auth/session";
 import { DEFAULT_TIMEZONE, type LocalDate } from "@/lib/dates";
 import { toThemeChoice } from "@/lib/theme-choice";
-import type { ProfileStats } from "./schemas";
+import { BirthDateSchema, type ProfileStats } from "./schemas";
 
 export const getProfile = cache(async () => {
   const { supabase, userId } = await requireUser();
@@ -26,6 +26,20 @@ export const getProfile = cache(async () => {
         ? { name: city, latitude: city_lat, longitude: city_lon }
         : null,
   };
+});
+
+/** À part de `getProfile`, lu par tous les écrans : seuls le profil et l'astrologie en ont besoin. */
+export const getBirthDate = cache(async (): Promise<LocalDate | null> => {
+  const { supabase, userId } = await requireUser();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("birth_date")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  // La base accepte des dates que le calcul du ciel ne connaît pas.
+  const parsed = BirthDateSchema.safeParse({ birthDate: data?.birth_date ?? null });
+  return parsed.success ? parsed.data.birthDate : null;
 });
 
 /** Identité du compte. L'adresse vient de Supabase Auth : elle peut avoir un changement en attente. */

@@ -456,3 +456,10 @@
 - **On dit où sont les astres, pas ce que cela ferait** : ni horoscope, ni conseil, ni aspect entre planètes.
 - **« Rétrograde » s'affiche avec sa fin et son explication** : une illusion de perspective, qui n'annonce rien.
 - **Le panneau est celui du tirage** (`NightPanel`), de nuit dans les trois thèmes.
+
+### D72 — Mon signe : une date, rien de plus · 2026-12
+- **La date de naissance est facultative**, donnée depuis « Trouver mon signe » ou le profil, et effaçable d'un geste. Ni heure ni lieu : le thème natal est repoussé (D70).
+- **Elle ne sert qu'à cela** : ni anniversaire souhaité, ni statistique. La politique de confidentialité le dit (version 15).
+- **Le signe est calculé, jamais enregistré** : position du Soleil au début et à la fin de cette journée. S'il a changé de signe entre les deux, Bloom montre les deux au lieu de trancher.
+- **Limite** : la journée est celle du fuseau du profil, pas du lieu de naissance. Une naissance à l'autre bout du monde, un jour de changement ou la veille, peut donner le signe voisin.
+- **Son signe ouvre le chapitre**, au-dessus du ciel du moment. Sans date, la même place propose de le trouver.

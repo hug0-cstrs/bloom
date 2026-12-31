@@ -2,7 +2,7 @@ import { SearchSunLongitude } from "astronomy-engine";
 import { describe, expect, it } from "vitest";
 import { addLocalDays, toLocalDate } from "../dates";
 import { moonOn } from "../moon";
-import { skyOn, type StarName } from "../sky";
+import { skyOn, sunSigns, type StarName } from "../sky";
 
 const PARIS = "Europe/Paris";
 const star = (name: StarName, date: string, timeZone = PARIS) =>
@@ -68,5 +68,22 @@ describe("skyOn", () => {
       sign: "Bélier",
       date: toLocalDate(spring, PARIS),
     });
+  });
+});
+
+describe("sunSigns", () => {
+  // Équinoxe de mars 2026 : le 20 à 14 h 46 UTC, donc le 21 en Nouvelle-Zélande.
+  it("donne un signe, ou deux le jour où le Soleil en change", () => {
+    expect(sunSigns("2026-03-19", PARIS)).toEqual(["Poissons"]);
+    expect(sunSigns("2026-03-20", PARIS)).toEqual(["Poissons", "Bélier"]);
+    expect(sunSigns("2026-03-21", PARIS)).toEqual(["Bélier"]);
+  });
+
+  it("suit le fuseau", () => {
+    expect(sunSigns("2026-03-21", "Pacific/Auckland")).toEqual(["Poissons", "Bélier"]);
+  });
+
+  it("remonte jusqu'en 1900", () => {
+    expect(sunSigns("1900-01-01", PARIS)).toEqual(["Capricorne"]);
   });
 });

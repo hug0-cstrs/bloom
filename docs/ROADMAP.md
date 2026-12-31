@@ -400,7 +400,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 - [x] **M18.1** 🧪 Les 12 signes : chapitre « Astrologie » du grimoire (D70)
   - [x] 🎨 Leurs 12 aquarelles (prompt 8 de `prompts-grimoire.md`)
 - [x] **M18.2** 🧪 Le ciel du moment : dans quel signe se trouvent les sept astres visibles à l'œil nu (D71)
-- [ ] **M18.3** 🔒 Mon signe : date de naissance facultative, effaçable à tout moment
+- [x] **M18.3** 🔒 Mon signe : date de naissance facultative, effaçable à tout moment (D72)
 - Thème natal (date, heure et lieu de naissance) : repoussé après la V3 (Q3)
 
 ## M19 · Finitions

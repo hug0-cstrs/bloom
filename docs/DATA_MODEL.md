@@ -41,7 +41,7 @@ Il n'y a aucune policy ni aucun droit pour `anon`. Une nouvelle fonction n'est e
 | theme | text | `clair-de-lune` · `jardin-enchante` · `nuit-etoilee` ; avec `auto_night`, le thème de la journée |
 | auto_night | bool | Nuit étoilée de 21 h à 6 h, dans `timezone` ; défaut `false` (D49) |
 | timezone | text | défaut `Europe/Paris`, fuseau valide exigé |
-| birth_date | date | facultatif (astrologie) |
+| birth_date | date | facultatif, sert seulement à trouver son signe (D72) |
 | city | text (1–80) | facultatif, choisi à la main (météo du ciel, D25) |
 | city_lat, city_lon | numeric(3,1), numeric(4,1) | position arrondie à 0,1° (≈ 11 km) ; remplies avec `city` ou vides toutes les trois |
 | journal_lock | boolean | verrou du journal, `false` par défaut (D44) ; l'ouverture n'est pas en base |
