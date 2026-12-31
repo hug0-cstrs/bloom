@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 const PORT = 3200;
+const AUDIT = "audit/**";
 
 /** Parcours sur le build de production : `pnpm build` d'abord, avec Supabase local démarré. */
 export default defineConfig({
@@ -24,9 +25,12 @@ export default defineConfig({
   projects: [
     {
       name: "mobile",
+      testIgnore: AUDIT,
       use: { viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true },
     },
-    { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
+    { name: "desktop", testIgnore: AUDIT, use: { viewport: { width: 1280, height: 800 } } },
+    // À la demande et chaque semaine : clavier sur tous les écrans, vitesse (`pnpm test:audit`).
+    { name: "audit", testMatch: AUDIT },
   ],
   webServer: {
     command: `pnpm start -p ${PORT}`,
