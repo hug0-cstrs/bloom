@@ -1,6 +1,6 @@
 import { cn } from "cn";
 
-/** Place (en %) et taille de chaque lueur. Peu à gauche, où se lisent les titres. */
+/** Place (en %) et taille de chaque lueur. Peu à gauche, où se lisent les titres, rien au centre. */
 const LAYERS = [
   [
     [58, 14, 1],
@@ -11,8 +11,8 @@ const LAYERS = [
     [12, 34, 0.8],
   ],
   [
-    [48, 38, 1.2],
-    [76, 42, 0.9],
+    [71, 36, 1.2],
+    [84, 42, 0.9],
     [88, 13, 1.1],
     [60, 78, 0.8],
     [26, 13, 1],

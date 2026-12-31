@@ -10,7 +10,8 @@ export default function MoonPage({ searchParams }: PageProps<"/grimoire/lune">) 
   return (
     <>
       <div className="relative flex min-h-11 items-center pt-safe-6 type-overline">
-        <Ambience className="-inset-x-5 top-0 h-96 lg:-inset-x-10" />
+        {/* Autour de la lune, au-dessus de son nom. */}
+        <Ambience className="-inset-x-5 top-0 h-72 lg:-inset-x-10" />
         <BackLink href="/grimoire">Grimoire</BackLink>
       </div>
       <Suspense fallback={<MoonScreenSkeleton />}>

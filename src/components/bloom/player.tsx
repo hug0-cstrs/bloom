@@ -82,8 +82,12 @@ export function PlayerFrame({
 }) {
   return (
     <div className="relative mx-auto flex min-h-dvh max-w-[480px] flex-col px-5 pt-safe-4 pb-safe-6">
-      {/* Un seul calque : la flamme du minuteur est l'autre boucle. */}
-      <Ambience layers={1} className="inset-x-0 top-0 h-[65dvh]" />
+      {/* Un seul calque : la flamme du minuteur est l'autre boucle. Sous les points d'avancée, où
+          une lueur passerait pour une étape. */}
+      <Ambience
+        layers={1}
+        className="inset-x-0 top-[calc(env(safe-area-inset-top)+7rem)] h-[50dvh]"
+      />
       <header className="grid grid-cols-[5.5rem_1fr_5.5rem] items-center gap-2">
         <Button
           variant="secondary"

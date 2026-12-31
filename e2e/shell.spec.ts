@@ -221,7 +221,8 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
         .locator("[data-parallax]:visible")
         .evaluate((image) => new DOMMatrix(getComputedStyle(image).transform).m42);
     await page.goto("/grimoire");
-    expect(await ambience()).toBe(0);
+    // Attendu : même réduite, une animation existe le temps d'une image.
+    await expect.poll(ambience).toBe(0);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect.poll(ambience).toBe(2);
     expect(await slide()).toBe(0);
