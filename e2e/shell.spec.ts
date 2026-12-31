@@ -207,8 +207,29 @@ test("connexion, navigation, thème et déconnexion", async ({ page, context, is
         }
       });
     };
-    await page.goto("/grimoire/pierres-cristaux");
+    // Ambiance : deux boucles, et une aquarelle qui suit le défilement. Immobile si on le demande.
+    const ambience = () =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter((item) => item instanceof CSSAnimation && item.animationName === "ambience")
+            .length,
+      );
+    const slide = () =>
+      page
+        .locator("[data-parallax]:visible")
+        .evaluate((image) => new DOMMatrix(getComputedStyle(image).transform).m42);
+    await page.goto("/grimoire");
+    expect(await ambience()).toBe(0);
     await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(ambience).toBe(2);
+    expect(await slide()).toBe(0);
+    await page.evaluate(() => window.scrollTo(0, 200));
+    await expect.poll(slide).toBeCloseTo(12, 0);
+    await screenshot(page, "grimoire-defile");
+
+    await page.goto("/grimoire/pierres-cristaux");
     await page.getByRole("link", { name: "Améthyste" }).click();
     await half("page-tourne");
     await expect(page).toHaveURL("/grimoire/pierres-cristaux/amethyste");

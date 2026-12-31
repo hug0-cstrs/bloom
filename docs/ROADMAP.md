@@ -407,7 +407,7 @@ Les sous-lots seront détaillés à l'ouverture de chaque jalon, après les reto
 
 - [x] **M19.1** `CandleTimer` animé (D73)
 - [x] **M19.2a** 📱 Pages qui tournent, « Page précédente » et « Page suivante » (D74)
-- [ ] **M19.2b** 📱 Ambiances avancées, 60 fps
+- [x] **M19.2b** 📱 Ambiances avancées (D75) ; la fluidité se mesure en M19.3
 - [ ] **M19.3** Audit final : sécurité, accessibilité, performance
 
 ---

@@ -37,6 +37,7 @@ export async function TodayHeader() {
       size="display"
       illustration="theme"
       moment={moment}
+      ambient
       overline={
         <>
           {formatLongFr(todayLocal(timeZone, now))}

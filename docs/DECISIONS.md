@@ -476,3 +476,10 @@
 - **« Page précédente » et « Page suivante »** en bas de chaque fiche, dans l'ordre du chapitre, sans boucler : c'est ce qui donne l'impression d'un livre.
 - **Limite** : le geste ou le bouton « retour » du téléphone n'est pas animé, React l'écarte pour garder la position dans la page.
 - **Animations réduites** : aucune transition d'écran ne bouge.
+
+### D75 — Ambiances : quatre écrans, zéro JavaScript · 2026-12
+- **Où** : Aujourd'hui, l'accueil du grimoire, la Lune et les lecteurs (routine et rituel). Ailleurs, le calme aide à lire et ménage la batterie.
+- **Une ambiance par thème** : étoiles, pollen, poussière de lumière. Mêmes places, seuls la forme et le mouvement changent.
+- **Deux calques animés d'un bloc**, pas une boucle par lueur. Un seul dans les lecteurs, où la flamme est l'autre boucle.
+- **Défilement suivi en CSS** (`animation-timeline`), sans Motion : rien à calculer pendant le geste. Un navigateur qui ne le connaît pas garde l'image fixe.
+- **Animations réduites** : les lueurs restent, immobiles.

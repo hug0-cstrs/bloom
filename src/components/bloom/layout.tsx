@@ -2,6 +2,7 @@ import { cn } from "cn";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { PartOfDay } from "@/lib/dates";
+import { Ambience } from "./ambience";
 import { Illustration, type IllustrationName } from "./illustration";
 
 /** Fond fixe de chaque écran : dégradé du thème et grain de papier. */
@@ -29,6 +30,7 @@ export function ScreenHeader({
   action,
   illustration,
   moment,
+  ambient = false,
   size = "title",
 }: {
   title: ReactNode;
@@ -38,6 +40,8 @@ export function ScreenHeader({
   illustration?: "theme" | IllustrationName;
   /** Avec `theme` : l'image change selon le moment de la journée. */
   moment?: PartOfDay;
+  /** Avec `theme` : des lueurs, et une image qui glisse un peu au défilement. */
+  ambient?: boolean;
   size?: "title" | "display";
 }) {
   return (
@@ -46,6 +50,7 @@ export function ScreenHeader({
         <div
           aria-hidden="true"
           data-moment={moment}
+          data-parallax={ambient || undefined}
           className={cn(
             "absolute -inset-x-5 top-(--header-top,0px) -bottom-10 -z-10 bg-(image:--header-image) bg-cover bg-position-(--header-position) opacity-(--header-opacity)",
             HEADER_FADE,
@@ -54,6 +59,7 @@ export function ScreenHeader({
           )}
         />
       )}
+      {ambient && <Ambience className="-inset-x-5 top-0 -bottom-10 lg:-inset-x-10" />}
       {illustration && illustration !== "theme" && (
         <div
           aria-hidden="true"

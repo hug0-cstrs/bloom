@@ -5,6 +5,7 @@ import { XIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { Ambience } from "@/components/bloom/ambience";
 import { Illustration, type IllustrationName } from "@/components/bloom/illustration";
 import { Button } from "@/components/ui/button";
 import { fadeUp } from "@/lib/motion";
@@ -80,7 +81,9 @@ export function PlayerFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col px-5 pt-safe-4 pb-safe-6">
+    <div className="relative mx-auto flex min-h-dvh max-w-[480px] flex-col px-5 pt-safe-4 pb-safe-6">
+      {/* Un seul calque : la flamme du minuteur est l'autre boucle. */}
+      <Ambience layers={1} className="inset-x-0 top-0 h-[65dvh]" />
       <header className="grid grid-cols-[5.5rem_1fr_5.5rem] items-center gap-2">
         <Button
           variant="secondary"

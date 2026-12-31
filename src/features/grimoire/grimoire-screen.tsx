@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Illustration } from "@/components/bloom/illustration";
 import { MoonIcon } from "@/components/bloom/icons";
+import { Ambience } from "@/components/bloom/ambience";
 import { HEADER_FADE, SectionHeader } from "@/components/bloom/layout";
 import { MySpace } from "@/features/profile/my-space";
 import { TINTS, type ChapterIcon, type Tint } from "./chapters";
@@ -45,6 +46,7 @@ export function GrimoireScreen() {
       <header className="relative pt-safe-6 pb-6">
         <div
           aria-hidden="true"
+          data-parallax=""
           className={cn(
             // L'image s'efface juste sous « Bibliothèque nocturne », quelle que soit l'encoche.
             "absolute -inset-x-5 top-(--header-top,0px) bottom-16 -z-10 lg:-inset-x-10",
@@ -58,6 +60,7 @@ export function GrimoireScreen() {
             className="size-full object-cover"
           />
         </div>
+        <Ambience className="-inset-x-5 top-0 bottom-16 lg:-inset-x-10" />
         <div className="flex min-h-11 justify-end">
           <MySpace />
         </div>
