@@ -5,6 +5,7 @@ import { PauseIcon, PencilIcon, PlayIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { CandleTimer } from "@/components/bloom/candle-timer";
 import { BloomCard } from "@/components/bloom/card";
 import { Illustration } from "@/components/bloom/illustration";
 import {
@@ -54,13 +55,10 @@ function writeTimer(routineId: string, saved: SavedTimer | null) {
   listeners.forEach((listener) => listener());
 }
 
-/** Minuteur de l'étape affichée, lu sur l'appareil. Toujours vide au rendu serveur. */
-function useStepTimer(routineId: string, date: LocalDate, index: number): StepTimer | null {
-  const raw = useSyncExternalStore(
-    subscribe,
-    () => localStorage.getItem(timerKey(routineId)),
-    () => null,
-  );
+const readTimer = (routineId: string) => localStorage.getItem(timerKey(routineId));
+
+/** Le minuteur gardé, s'il est bien celui de cette étape. */
+function parseTimer(raw: string | null, date: LocalDate, index: number): StepTimer | null {
   try {
     const saved = JSON.parse(raw ?? "null") as SavedTimer | null;
     return saved?.date === date && saved.index === index
@@ -69,6 +67,16 @@ function useStepTimer(routineId: string, date: LocalDate, index: number): StepTi
   } catch {
     return null;
   }
+}
+
+/** Minuteur de l'étape affichée, lu sur l'appareil. Toujours vide au rendu serveur. */
+function useStepTimer(routineId: string, date: LocalDate, index: number): StepTimer | null {
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => readTimer(routineId),
+    () => null,
+  );
+  return parseTimer(raw, date, index);
 }
 
 export function RoutinePlayer({
@@ -95,13 +103,14 @@ export function RoutinePlayer({
   const { headingRef, markMoved } = useStepFocus();
   const close = useClose("/routines");
 
-  // Une étape chronométrée lance son minuteur à l'ouverture, sauf s'il tourne déjà.
+  // Une étape chronométrée lance son minuteur à l'ouverture, sauf s'il tourne déjà. Relu sur
+  // l'appareil : au rechargement de la page, le premier rendu ne connaît pas encore `timer`.
   const minutes = step?.durationMinutes ?? null;
-  const hasTimer = timer !== null;
   useEffect(() => {
-    if (minutes && !hasTimer) writeTimer(id, { ...startTimer(minutes, Date.now()), date, index });
     if (!minutes) writeTimer(id, null);
-  }, [id, date, index, minutes, hasTimer]);
+    else if (!parseTimer(readTimer(id), date, index))
+      writeTimer(id, { ...startTimer(minutes, Date.now()), date, index });
+  }, [id, date, index, minutes]);
 
   const running = timer?.endsAt != null && remainingMs(timer, now) > 0;
   useEffect(() => {
@@ -200,12 +209,25 @@ export function RoutinePlayer({
             <p aria-live="polite" className="sr-only">
               {elapsed && step ? `Temps écoulé pour ${step.title}.` : ""}
             </p>
-            <Illustration
-              name={MOMENT_ILLUSTRATIONS[moment]}
-              priority
-              sizes="224px"
-              className={cn("rounded-full object-cover shadow-soft", guide ? "size-28" : "size-56")}
-            />
+            {minutes ? (
+              <CandleTimer
+                // Une bougie neuve par étape : la précédente ne remonte pas.
+                key={index}
+                left={timer ? left / (minutes * 60_000) : 1}
+                burning={running}
+                className={cn("animate-in duration-300 fade-in", guide ? "h-28" : "h-56")}
+              />
+            ) : (
+              <Illustration
+                name={MOMENT_ILLUSTRATIONS[moment]}
+                priority
+                sizes="224px"
+                className={cn(
+                  "rounded-full object-cover shadow-soft",
+                  guide ? "size-28" : "size-56",
+                )}
+              />
+            )}
           </div>
 
           {step && (

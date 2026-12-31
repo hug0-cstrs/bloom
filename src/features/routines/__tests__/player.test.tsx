@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatCountdown, pauseTimer, remainingMs, resumeTimer, startTimer } from "../logic";
 import type { RoutinePlay } from "../queries";
@@ -32,6 +33,9 @@ const ROUTINE: RoutinePlay = {
   done: 0,
 };
 const DATE = "2026-12-21";
+
+/** Allumée, éteinte, ou `undefined` sans bougie à l'écran. */
+const candleLit = () => document.querySelector<SVGElement>("svg[data-lit]")?.dataset.lit;
 
 describe("minuteur", () => {
   it("se calcule depuis l'heure de fin, même après une veille", () => {
@@ -75,10 +79,12 @@ describe("RoutinePlayer", () => {
     expect(screen.getByRole("heading", { name: "Démaquillage" })).toBeInTheDocument();
     expect(screen.getByText("Étape 1 sur 3")).toBeInTheDocument();
     expect(screen.getByText("03:00 restant")).toBeInTheDocument();
+    expect(candleLit()).toBe("true");
 
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Terminé" })));
     expect(await screen.findByRole("heading", { name: "Sérum" })).toHaveFocus();
     expect(screen.queryByText(/restant/)).toBeNull();
+    expect(candleLit()).toBeUndefined();
 
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Passer" })));
     await screen.findByRole("heading", { name: "Gratitude" });
@@ -114,6 +120,17 @@ describe("RoutinePlayer", () => {
     expect(screen.getAllByText("01:00 restant").length).toBeGreaterThan(0);
   });
 
+  // Page ouverte par son adresse : React reprend le HTML du serveur, qui ne connaît pas le minuteur.
+  it("garde le minuteur au rechargement de la page", () => {
+    const player = <RoutinePlayer routine={ROUTINE} date={DATE} />;
+    render(player).unmount();
+    vi.setSystemTime(new Date("2026-12-21T20:02:00Z"));
+    const container = document.body.appendChild(document.createElement("div"));
+    container.innerHTML = renderToString(player);
+    render(player, { container, hydrate: true });
+    expect(screen.getByText("01:00 restant")).toBeInTheDocument();
+  });
+
   it("met le minuteur en pause, puis annonce la fin sans enchaîner", () => {
     render(<RoutinePlayer routine={ROUTINE} date={DATE} />);
     fireEvent.click(screen.getByRole("button", { name: "Mettre en pause" }));
@@ -123,6 +140,7 @@ describe("RoutinePlayer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reprendre le minuteur" }));
     act(() => vi.advanceTimersByTime(181_000));
     expect(screen.getByText("Temps écoulé")).toBeInTheDocument();
+    expect(candleLit()).toBe("false");
     expect(screen.getByText("Temps écoulé pour Démaquillage.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Démaquillage" })).toBeInTheDocument();
   });
