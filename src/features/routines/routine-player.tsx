@@ -55,13 +55,10 @@ function writeTimer(routineId: string, saved: SavedTimer | null) {
   listeners.forEach((listener) => listener());
 }
 
-/** Minuteur de l'étape affichée, lu sur l'appareil. Toujours vide au rendu serveur. */
-function useStepTimer(routineId: string, date: LocalDate, index: number): StepTimer | null {
-  const raw = useSyncExternalStore(
-    subscribe,
-    () => localStorage.getItem(timerKey(routineId)),
-    () => null,
-  );
+const readTimer = (routineId: string) => localStorage.getItem(timerKey(routineId));
+
+/** Le minuteur gardé, s'il est bien celui de cette étape. */
+function parseTimer(raw: string | null, date: LocalDate, index: number): StepTimer | null {
   try {
     const saved = JSON.parse(raw ?? "null") as SavedTimer | null;
     return saved?.date === date && saved.index === index
@@ -70,6 +67,16 @@ function useStepTimer(routineId: string, date: LocalDate, index: number): StepTi
   } catch {
     return null;
   }
+}
+
+/** Minuteur de l'étape affichée, lu sur l'appareil. Toujours vide au rendu serveur. */
+function useStepTimer(routineId: string, date: LocalDate, index: number): StepTimer | null {
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => readTimer(routineId),
+    () => null,
+  );
+  return parseTimer(raw, date, index);
 }
 
 export function RoutinePlayer({
@@ -96,13 +103,14 @@ export function RoutinePlayer({
   const { headingRef, markMoved } = useStepFocus();
   const close = useClose("/routines");
 
-  // Une étape chronométrée lance son minuteur à l'ouverture, sauf s'il tourne déjà.
+  // Une étape chronométrée lance son minuteur à l'ouverture, sauf s'il tourne déjà. Relu sur
+  // l'appareil : au rechargement de la page, le premier rendu ne connaît pas encore `timer`.
   const minutes = step?.durationMinutes ?? null;
-  const hasTimer = timer !== null;
   useEffect(() => {
-    if (minutes && !hasTimer) writeTimer(id, { ...startTimer(minutes, Date.now()), date, index });
     if (!minutes) writeTimer(id, null);
-  }, [id, date, index, minutes, hasTimer]);
+    else if (!parseTimer(readTimer(id), date, index))
+      writeTimer(id, { ...startTimer(minutes, Date.now()), date, index });
+  }, [id, date, index, minutes]);
 
   const running = timer?.endsAt != null && remainingMs(timer, now) > 0;
   useEffect(() => {

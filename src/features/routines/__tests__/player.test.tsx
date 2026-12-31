@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatCountdown, pauseTimer, remainingMs, resumeTimer, startTimer } from "../logic";
 import type { RoutinePlay } from "../queries";
@@ -117,6 +118,17 @@ describe("RoutinePlayer", () => {
       container: document.body.appendChild(document.createElement("div")),
     });
     expect(screen.getAllByText("01:00 restant").length).toBeGreaterThan(0);
+  });
+
+  // Page ouverte par son adresse : React reprend le HTML du serveur, qui ne connaît pas le minuteur.
+  it("garde le minuteur au rechargement de la page", () => {
+    const player = <RoutinePlayer routine={ROUTINE} date={DATE} />;
+    render(player).unmount();
+    vi.setSystemTime(new Date("2026-12-21T20:02:00Z"));
+    const container = document.body.appendChild(document.createElement("div"));
+    container.innerHTML = renderToString(player);
+    render(player, { container, hydrate: true });
+    expect(screen.getByText("01:00 restant")).toBeInTheDocument();
   });
 
   it("met le minuteur en pause, puis annonce la fin sans enchaîner", () => {
